@@ -38,7 +38,9 @@ test('parameters update the demo, code, and clipboard', async ({ page, context }
   await expect(button).toHaveAttribute('data-variant', 'danger');
   await page.getByRole('button', { name: '复制代码' }).click();
   await expect(page.getByText('已复制', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('variant="danger"');
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clip).toContain('variant="danger"');
+  expect(clip).toContain('<Theme scheme="light" wildness="standard">');
   await page.getByText('加载中', { exact: true }).click();
   await expect(button).toBeDisabled();
   await page.getByRole('button', { name: '重置参数' }).click();

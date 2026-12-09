@@ -29,12 +29,25 @@ function PreviewControl({ control, state, update }: {
   return <Checkbox label={label} checked={state[control]} onChange={e => update({ [control]: e.currentTarget.checked })} />;
 }
 
-function ComponentPage({ spec }: { spec: Spec }) {
+function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorScheme; wildness: Wildness }) {
   const [state, setState] = useState(defaults);
   const [event, setEvent] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   const codeElement = useRef<HTMLElement>(null);
-  const code = "import { " + spec.name + " } from 'rex-wild-ui';\nimport 'rex-wild-ui/styles.css';\n\n" + spec.code(state);
+  const body = spec.code(state).split('\n').map(line => '      ' + line).join('\n');
+  const code = [
+    "import { Theme, " + spec.name + " } from 'rex-wild-ui';",
+    "import 'rex-wild-ui/styles.css';",
+    '',
+    'export default function Example() {',
+    '  return (',
+    '    <Theme scheme="' + scheme + '" wildness="' + wildness + '">',
+    body,
+    '    </Theme>',
+    '  );',
+    '}',
+  ].join('\n');
+  useEffect(() => { setCopyStatus(''); }, [code]);
   return <>
     <div className="docs-intro">
       <p className="docs-kicker">COMPONENT INDEX / {spec.category}</p>
@@ -150,7 +163,7 @@ export function DocsApp() {
           <Select label="视觉强度" value={wildness} onChange={e => setWildness(e.currentTarget.value as Wildness)}>{levels.map(level => <option key={level} value={level}>{levelLabels[level]}</option>)}</Select>
           <Switch label="暗色" checked={scheme === 'dark'} onChange={e => setScheme(e.currentTarget.checked ? 'dark' : 'light')} />
         </div></div>
-        {spec ? <ComponentPage key={spec.id} spec={spec} /> : notFound
+        {spec ? <ComponentPage key={spec.id} spec={spec} scheme={scheme} wildness={wildness} /> : notFound
           ? <div className="docs-intro"><h1>组件不存在</h1><p><a href="#/">返回组件目录</a></p></div>
           : <Overview results={results} query={query.trim()} onOpen={() => setQuery('')} />}
       </main>
