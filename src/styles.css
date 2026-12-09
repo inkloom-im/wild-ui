@@ -83,8 +83,9 @@
 .rw-card { padding: clamp(.9rem, 3vw, 1.5rem); min-inline-size: 0; }
 .rw-badge {
   display: inline-flex; align-items: center; padding: .13rem .45rem;
-  border: 1px solid currentColor; border-radius: var(--rw-radius);
-  font: 650 .75rem/1.45 var(--rw-mono); background: var(--rw-surface); box-shadow: var(--rw-lip-shadow);
+  border: var(--rw-badge-line, 1px) solid currentColor;
+  border-inline-start-width: var(--rw-badge-spine, 1px); border-radius: var(--rw-radius);
+  font: 650 .75rem/1.45 var(--rw-mono); background: var(--rw-badge-face, var(--rw-surface)); box-shadow: var(--rw-badge-imprint, none);
 }
 .rw-badge[data-tone="danger"] { color: var(--rw-danger); }
 .rw-badge[data-tone="info"] { color: var(--rw-info); }

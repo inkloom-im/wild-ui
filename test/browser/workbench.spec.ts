@@ -44,3 +44,19 @@ test('tactile select and slider keep native keyboard and form semantics', async 
   await expect(slider).toHaveValue('17');
   expect((await new AxeBuilder({page}).analyze()).violations.map(v=>v.id)).toEqual([]);
 });
+
+test('all five wild status badges show an imprinted spine without acting as buttons', async ({ page }, testInfo) => {
+  await page.goto('/#/examples');
+  const badges = page.getByRole('complementary', {name:'组件样板'}).locator('.rw-badge');
+  await expect(badges).toHaveText(['默认', '进行中', '完成', '待确认', '失败']);
+  for (const badge of await badges.all()) {
+    await expect(badge).toHaveCSS('border-inline-start-width', '4px');
+    await expect(badge).toHaveCSS('box-shadow', /inset/);
+    await expect(badge).toHaveCSS('cursor', 'auto');
+    expect(await badge.evaluate(node => node.tabIndex)).toBe(-1);
+  }
+  await badges.first().screenshot({path:testInfo.outputPath('wild-status-badge.png')});
+  await page.getByText('标准', {exact:true}).click();
+  await expect(badges.first()).toHaveCSS('border-inline-start-width', '1px');
+  await expect(badges.first()).toHaveCSS('box-shadow', 'none');
+});
