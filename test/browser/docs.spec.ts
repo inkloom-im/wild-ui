@@ -1,0 +1,81 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('bilingual search, deep links, and the live slider', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '组件目录' })).toBeVisible();
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('searchbox', { name: '搜索组件' });
+  await expect(search).toBeFocused();
+  await search.fill('滑块');
+  await search.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+  await expect(page).not.toHaveURL(/#\/components\/slider$/);
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/slider$/);
+  await page.reload();
+  const preview = page.getByRole('slider', { name: '预览字号' });
+  await preview.press('ArrowRight');
+  await expect(preview).toHaveValue('17');
+  await expect(page.getByText('17 px', { exact: true })).toBeVisible();
+  await page.getByText('禁用', { exact: true }).click();
+  await expect(preview).toBeDisabled();
+  await page.getByRole('link', { name: '组件文档', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '组件目录', exact: true })).toBeVisible();
+  await search.fill('Slider');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/slider$/);
+  await search.fill('下拉框');
+  await expect(page.getByRole('navigation', { name: '组件目录' }).getByRole('link', { name: 'Select 下拉选择' })).toBeVisible();
+  await search.fill('无匹配词');
+  await expect(page.getByText('暂无匹配')).toBeVisible();
+});
+
+test('parameters update the demo, code, and clipboard', async ({ page, context }, testInfo) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#/components/button');
+  await page.getByRole('combobox', { name: '样式' }).selectOption('danger');
+  const button = page.getByRole('button', { name: '保存设置' });
+  await expect(button).toHaveAttribute('data-variant', 'danger');
+  await page.getByRole('button', { name: '复制代码' }).click();
+  await expect(page.getByText('已复制', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('variant="danger"');
+  await page.getByText('加载中', { exact: true }).click();
+  await expect(button).toBeDisabled();
+  await page.getByRole('button', { name: '重置参数' }).click();
+  await expect(button).toBeEnabled();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath('docs-button.png'), fullPage: true });
+});
+
+test('all 11 references and the old scene route stay available', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await page.screenshot({ path: testInfo.outputPath('docs-overview.png'), fullPage: true });
+  const urls = await page.locator('.docs-tiles a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href));
+  expect(new Set(urls).size).toBe(11);
+  for (const url of urls) {
+    await page.goto(url);
+    await expect(page.getByRole('region', { name: '交互预览' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '常用参数' })).toBeVisible();
+  }
+  await page.getByRole('link', { name: '场景', exact: true }).click();
+  await expect(page.getByRole('group', { name: '演示场景' })).toBeVisible();
+  await page.getByRole('link', { name: '组件文档', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '组件目录' })).toBeVisible();
+});
+
+test('mobile component navigation, native select, and dark wild theme', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: '展开组件目录' }).click();
+  await page.getByRole('navigation', { name: '组件目录' }).getByRole('link', { name: 'Select 下拉选择' }).click();
+  await page.getByText('暗色', { exact: true }).click();
+  await page.getByRole('combobox', { name: '视觉强度' }).selectOption('wild');
+  const control = page.getByRole('combobox', { name: '统计周期' });
+  await control.selectOption('monthly');
+  await expect(control).toHaveValue('monthly');
+  await expect(page.locator('[data-rw-theme]')).toHaveAttribute('data-rw-theme', 'dark');
+  await expect(page.locator('[data-rw-theme]')).toHaveAttribute('data-rw-wildness', 'wild');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath('docs-dark-mobile.png'), fullPage: true });
+});

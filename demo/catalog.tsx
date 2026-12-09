@@ -1,0 +1,137 @@
+import type { ReactNode } from 'react';
+import { Badge, Button, Card, Checkbox, Segmented, Select, Slider, Skeleton, Switch, TextArea, TextField } from '../src';
+import type { BadgeProps, ButtonProps } from '../src';
+
+export type PreviewState = { disabled: boolean; variant: NonNullable<ButtonProps['variant']>; size: NonNullable<ButtonProps['size']>; loading: boolean; invalid: boolean; checked: boolean; value: number; tone: NonNullable<BadgeProps['tone']> };
+export const defaults: PreviewState = { disabled: false, variant: 'primary', size: 'md', loading: false, invalid: false, checked: false, value: 16, tone: 'neutral' };
+export type Control = keyof PreviewState;
+type ApiRow = readonly [prop: string, values: string, meaning: string];
+export type Spec = {
+  name: string; id: string; title: string; category: string; summary: string; keyboard: string;
+  controls: readonly Control[]; api: readonly ApiRow[];
+  preview: (state: PreviewState, report: (value: string) => void) => ReactNode;
+  code: (state: PreviewState) => string;
+};
+const options = [{ value: 'weekly', label: '每周' }, { value: 'monthly', label: '每月' }];
+const disabledApi: ApiRow = ['disabled', 'boolean · false', '禁用控件，不可交互。'];
+const labelApi: ApiRow = ['label', 'string · 必填', '用户和辅助技术都能读到的名称。'];
+const errorApi: ApiRow = ['error', 'string', '显示错误并将控件标为无效。'];
+const descriptionApi: ApiRow = ['description', 'string', '通过 aria-describedby 关联一条说明。'];
+const flags = (s: PreviewState) => s.disabled ? ' disabled' : '';
+const error = (s: PreviewState) => s.invalid ? ' error="请检查输入内容。"' : '';
+const segments = [{ value: 'all', label: '全部' }, { value: 'draft', label: '草稿' }, { value: 'published', label: '已发布' }];
+const textApi = [labelApi, descriptionApi, errorApi, disabledApi];
+const skeletonWidths = ['88%', '66%', '43%'];
+
+export const catalog = [
+  {
+    id: 'button', name: 'Button', title: '按钮', category: '操作',
+    summary: '执行明确的操作。默认不提交表单；加载中会阻止重复点击。',
+    keyboard: 'Tab 聚焦，Enter 或空格触发。', controls: ['variant', 'size', 'loading', 'disabled'],
+    api: [['variant', 'primary | secondary | quiet | danger', '视觉优先级；默认 primary。'], ['size', 'sm | md | lg', '按钮尺寸；默认 md。'], ['loading', 'boolean · false', '显示加载并阻止操作。'], ['type', 'button | submit | reset', '默认 button；提交表单要明确写 submit。'], disabledApi],
+    preview: (s, report) => <Button variant={s.variant} size={s.size} loading={s.loading} disabled={s.disabled} onClick={() => report('已点击保存设置。')}>保存设置</Button>,
+    code: s => `<Button variant="${s.variant}" size="${s.size}"${s.loading ? ' loading' : ''}${flags(s)}>保存设置</Button>`,
+  },
+  {
+    id: 'text-field', name: 'TextField', title: '单行输入框', category: '表单',
+    summary: '采集简短文本，把标题、帮助和错误绑定到同一个输入框。',
+    keyboard: 'Tab 聚焦；使用原生文本编辑快捷键。', controls: ['invalid', 'disabled'],
+    api: textApi,
+    preview: s => <TextField label="项目名称" placeholder="例如：素材清单" description="只用于本次预览。" error={s.invalid ? '请检查输入内容。' : undefined} disabled={s.disabled} />,
+    code: s => `<TextField label="项目名称" placeholder="例如：素材清单"\n  description="只用于本次预览。"${error(s)}${flags(s)} />`,
+  },
+  {
+    id: 'text-area', name: 'TextArea', title: '多行输入框', category: '表单',
+    summary: '记录备注或较长内容，保留原生多行输入和尺寸调整。',
+    keyboard: 'Tab 聚焦，Enter 换行。', controls: ['invalid', 'disabled'],
+    api: [...textApi, ['rows', 'number · 4', '初始可见行数。']],
+    preview: s => <TextArea label="编辑备注" placeholder="写下这次修改的理由" rows={3} error={s.invalid ? '请检查输入内容。' : undefined} disabled={s.disabled} />,
+    code: s => `<TextArea label="编辑备注" placeholder="写下这次修改的理由" rows={3}${error(s)}${flags(s)} />`,
+  },
+  {
+    id: 'select', name: 'Select', title: '下拉选择', category: '表单',
+    summary: '从一组选项中单选。保留平台原生菜单，不提供搜索或多选。',
+    keyboard: 'Tab 聚焦，方向键改变选择；展开键随浏览器及系统而异。', controls: ['invalid', 'disabled'],
+    api: [...textApi, ['children', 'option | optgroup', '使用原生选项或选项组。'], ['defaultValue', 'string', '非受控模式下的初始选项。']],
+    preview: (s, report) => <Select label="统计周期" defaultValue="weekly" disabled={s.disabled} error={s.invalid ? '请检查输入内容。' : undefined} onChange={e => report(e.currentTarget.selectedOptions[0].text)}>{options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</Select>,
+    code: s => `<Select label="统计周期" defaultValue="weekly"${error(s)}${flags(s)}>\n${options.map(o => `  <option value="${o.value}">${o.label}</option>`).join('\n')}\n</Select>`,
+  },
+  {
+    id: 'slider', name: 'Slider', title: '滑块', category: '表单',
+    summary: '在一个连续范围内选择数值。目前是单滑块；需要精确值时同时展示数字。',
+    keyboard: 'Tab 聚焦，方向键微调，Home / End 跳到边界。', controls: ['value', 'disabled'],
+    api: [labelApi, descriptionApi, ['min / max / step', 'number', '定义范围与步长。'], ['value / defaultValue', 'number', '受控值或初始值，二选一。'], disabledApi],
+    preview: (s, report) => <Slider key={s.value} label="预览字号" min={12} max={32} step={1} defaultValue={s.value} description="12–32 px" disabled={s.disabled} onChange={e => report(e.currentTarget.value + ' px')} />,
+    code: s => `<Slider label="预览字号" min={12} max={32} step={1}\n  defaultValue={${s.value}} description="12–32 px"${flags(s)} />`,
+  },
+  {
+    id: 'checkbox', name: 'Checkbox', title: '复选框', category: '选择',
+    summary: '适合可独立勾选的选项，或需要和其他字段一起提交的表单值。',
+    keyboard: 'Tab 聚焦，空格切换。', controls: ['checked', 'disabled'],
+    api: [labelApi, ['checked / defaultChecked', 'boolean', '受控状态或默认勾选。'], ['name / value', 'string', '原生表单提交字段。'], disabledApi],
+    preview: (s, report) => <Checkbox key={String(s.checked)} label="附上源文件" defaultChecked={s.checked} disabled={s.disabled} onChange={e => report(e.currentTarget.checked ? '已勾选' : '未勾选')} />,
+    code: s => `<Checkbox label="附上源文件"${s.checked ? ' defaultChecked' : ''}${flags(s)} />`,
+  },
+  {
+    id: 'switch', name: 'Switch', title: '开关', category: '选择',
+    summary: '表达立即生效的开启或关闭。用固定名称描述设置，不随状态改名。',
+    keyboard: 'Tab 聚焦，空格切换。', controls: ['checked', 'disabled'],
+    api: [labelApi, ['checked / defaultChecked', 'boolean', '受控状态或默认开关状态。'], disabledApi],
+    preview: (s, report) => <Switch key={String(s.checked)} label="接收更新通知" defaultChecked={s.checked} disabled={s.disabled} onChange={e => report(e.currentTarget.checked ? '通知已开启' : '通知已关闭')} />,
+    code: s => `<Switch label="接收更新通知"${s.checked ? ' defaultChecked' : ''}${flags(s)} />`,
+  },
+  {
+    id: 'segmented', name: 'Segmented', title: '分段选择', category: '选择',
+    summary: '用并排选项切换简短、互斥的模式；它是单选组，不是分页导航。',
+    keyboard: 'Tab 进入单选组，方向键在可用选项间移动。', controls: ['disabled'],
+    api: [labelApi, ['options', '{ value, label, disabled? }[]', '每个值必须唯一。'], ['value / defaultValue', 'string', '当前值或初始值，二选一。'], ['onValueChange', '(value: string) => void', '选择变化时调用。'], disabledApi],
+    preview: (s, report) => <Segmented label="稿件状态" options={segments} defaultValue="all" disabled={s.disabled} onValueChange={v => report(segments.find(o => o.value === v)?.label ?? v)} />,
+    code: s => `<Segmented label="稿件状态" defaultValue="all"${flags(s)}\n  options={${JSON.stringify(segments, null, 2)}} />`,
+  },
+  {
+    id: 'card', name: 'Card', title: '卡片', category: '展示',
+    summary: '给相关内容一块独立纸面。它本身不是按钮，也不接管内部交互。',
+    keyboard: '卡片本身不进入 Tab 顺序；其中的按钮和链接仍可聚焦。', controls: [],
+    api: [['children', 'ReactNode', '放入标题、说明或其他组件。'], ['className', 'string', '扩展布局样式；保留通用容器属性。']],
+    preview: () => <Card><strong>编辑手记</strong><p>用一条边界把标题和说明留在一起。</p></Card>,
+    code: () => '<Card>\n  <strong>编辑手记</strong>\n  <p>用一条边界把标题和说明留在一起。</p>\n</Card>',
+  },
+  {
+    id: 'badge', name: 'Badge', title: '徽标', category: '展示',
+    summary: '用短文本标注状态。颜色只辅助识别，不能代替可读的状态名称。',
+    keyboard: '纯展示，不需要获得焦点。', controls: ['tone'],
+    api: [['tone', 'neutral | info | success | warning | danger', '状态色，默认 neutral。'], ['children', 'ReactNode', '用可读文字标明状态。']],
+    preview: s => <Badge tone={s.tone}>{badgeLabel[s.tone]}</Badge>,
+    code: s => `<Badge tone="${s.tone}">${badgeLabel[s.tone]}</Badge>`,
+  },
+  {
+    id: 'skeleton', name: 'Skeleton', title: '骨架屏', category: '展示',
+    summary: '等待内容的占位外观，不代表空列表。请由外层容器告知辅助技术正在加载。',
+    keyboard: '占位已从辅助技术树隐藏，不进入 Tab 顺序。', controls: [],
+    api: [['style / className', 'CSSProperties / string', '设置占位的宽度、形状和布局。'], ['children', '不支持', '不要把真实内容放入骨架。']],
+    preview: () => <div className="skeleton-sample" role="status"><span className="rw-sr-only">示例：正在加载</span>{skeletonWidths.map(width => <Skeleton key={width} style={{ width }} />)}</div>,
+    code: () => '<div role="status">\n  <span className="rw-sr-only">正在加载</span>\n' + skeletonWidths.map(width => `  <Skeleton style={{ width: '${width}' }} />`).join('\n') + '\n</div>',
+  },
+] satisfies readonly Spec[];
+
+const badgeLabel = { neutral: '待处理', info: '进行中', success: '已完成', warning: '待确认', danger: '失败' };
+export const categories = [...new Set(catalog.map(item => item.category))];
+
+const aliases: Record<string, string> = {
+  'text-field': '文本框 单行 input',
+  'text-area': '文本域 多行 textarea',
+  select: '下拉框 下拉菜单 dropdown',
+  slider: '范围 区间 拖动 range',
+  checkbox: '勾选 checkbox',
+  segmented: '分段切换 选项卡 单选组 radio',
+  skeleton: '骨架 加载占位 loading',
+};
+export function searchCatalog(query: string) {
+  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches = catalog.filter(item => {
+    const keywords = [item.name, item.id, item.title, item.category, aliases[item.id] ?? '', item.summary, item.keyboard, ...item.api.flat()].join(' ').toLocaleLowerCase();
+    return terms.every(term => keywords.includes(term));
+  });
+  const exact = matches.find(item => [item.name.toLowerCase(), item.title, item.id].includes(query.toLowerCase().trim()));
+  return exact ? [exact, ...matches.filter(item => item !== exact)] : matches;
+}

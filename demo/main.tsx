@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Badge, Button, Card, Checkbox, Segmented, Select, Slider, Skeleton, Switch, TextArea, TextField, Theme } from '../src';
 import type { ColorScheme, Wildness } from '../src';
 import '../src/styles.css';
 import './workbench.css';
+import { DocsApp } from './docs-app';
 
 const modes = [{ value:'restrained',label:'克制' }, { value:'standard',label:'标准' }, { value:'wild',label:'狂野' }] as const;
 const scenes = [{ value:'tools',label:'工具站' }, { value:'editorial',label:'博客' }, { value:'reader',label:'阅读器' }, { value:'forms',label:'表单台' }] as const;
@@ -27,7 +28,7 @@ function App() {
     <div className="sheet">
       <header className="masthead">
         <div className="mast-brand">RW<span aria-hidden="true"> ↘</span> <span className="mast-desc">REX WILD UI</span></div>
-        <a href="https://github.com/rexleimo/rex-wild-ui">GitHub ↗</a>
+        <div className="actions"><a href="#/">组件文档</a><a href="https://github.com/rexleimo/rex-wild-ui">GitHub ↗</a></div>
       </header>
       <main>
         <section className="lead" aria-labelledby="lead-title">
@@ -96,4 +97,13 @@ function App() {
   </Theme>;
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+function subscribeRoute(update: () => void) {
+  window.addEventListener('hashchange', update);
+  return () => window.removeEventListener('hashchange', update);
+}
+const getRoute = () => window.location.hash;
+function Entry() {
+  const route = useSyncExternalStore(subscribeRoute, getRoute);
+  return route === '#/examples' ? <App /> : <DocsApp />;
+}
+createRoot(document.getElementById('root')!).render(<Entry />);

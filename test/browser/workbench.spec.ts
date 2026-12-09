@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('keyboard selection, form feedback, and desktop accessibility', async ({ page }, testInfo) => {
-  await page.goto('/');
+  await page.goto('/#/examples');
   await page.screenshot({ path: testInfo.outputPath('rex-wild-ui-light.png'), fullPage: true, animations: 'disabled' });
   const scenes = page.getByRole('group', {name:'演示场景'});
   await scenes.getByRole('radio', {name:'工具站'}).focus();
@@ -20,7 +20,7 @@ test('keyboard selection, form feedback, and desktop accessibility', async ({ pa
 test('dark wild reading view fits smaller screens, with reduced motion', async ({ page }) => {
   await page.setViewportSize({width: 360, height: 820});
   await page.emulateMedia({reducedMotion: 'reduce'});
-  await page.goto('/');
+  await page.goto('/#/examples');
   await page.getByText('阅读器', {exact:true}).click();
   await page.getByText('狂野', {exact:true}).click();
   await page.getByText('暗色', {exact:true}).click();
@@ -32,7 +32,7 @@ test('dark wild reading view fits smaller screens, with reduced motion', async (
 });
 
 test('tactile select and slider keep native keyboard and form semantics', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/#/examples');
   await page.getByText('表单台', {exact:true}).click();
   const select = page.getByRole('combobox',{name:'输出格式'});
   await select.selectOption('md');
