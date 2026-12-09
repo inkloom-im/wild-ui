@@ -44,6 +44,10 @@ test('parameters update the demo, code, and clipboard', async ({ page, context }
   await page.getByRole('button', { name: '重置参数' }).click();
   await expect(button).toBeEnabled();
   expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
+  const controlsBox = await page.getByRole('combobox', { name: '样式' }).boundingBox();
+  const previewBox = await page.getByRole('region', { name: '交互预览' }).boundingBox();
+  expect(controlsBox!.x + controlsBox!.width).toBeLessThan(previewBox!.x + previewBox!.width);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath('docs-button.png'), fullPage: true });
 });
 
