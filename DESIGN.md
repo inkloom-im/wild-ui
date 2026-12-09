@@ -1,0 +1,17 @@
+# Rex Wild UI · Tactile Editorial
+
+Rex Wild UI expresses editorial order and physical feedback without turning every screen into a control panel. Pages should still look like what they are: a tool, an article, or a reading surface.
+
+## Foundations
+
+- Paper and ceramic in light mode; matte charcoal in dark mode. Use ink for structure and vermilion for the main action. Semantic color communicates status and never replaces a label.
+- Three independent intensity settings: **restrained** uses 6px corners and shallow depth, **standard** uses 2px corners and a slight bevel, **wild** uses square corners, a 2px frame and 3px hard shadows. Light/dark changes color, not intensity.
+- Use bold editorial hierarchy and tabular mono for metadata. Keep long prose calm and do not fetch fonts by default.
+- “Wild outside, precise inside”: a card can cast a hard shadow. A selected segment is an inverse block, not a small floating card. A switch thumb adapts to the track instead of moving by a fixed pixel distance.
+- Components use native elements for keyboard behavior, form values and labels. Keep a real focus outline, a visible border, accessible invalid states, and an explicit disabled state. Dark mode and reduced motion are part of every implementation.
+
+## Boundaries
+
+`--rw-*` values are scoped CSS variables. `Theme` is a rendering boundary, not a global state store. `tokens.css` can also theme non-React surfaces. Product layouts, account flows, workbench state and billing must stay in applications. Do not copy an existing application's classes or font assets into the package.
+
+The first release tests the shared primitives. Data tables, overlays, async widgets and framework adapters follow separately based on adoption evidence.
