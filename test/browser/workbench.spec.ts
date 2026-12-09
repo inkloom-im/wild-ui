@@ -22,6 +22,7 @@ test('dark wild reading view fits smaller screens, with reduced motion', async (
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/#/examples');
   await page.getByText('阅读器', {exact:true}).click();
+  await page.getByText('标准', {exact:true}).click();
   await page.getByText('狂野', {exact:true}).click();
   await page.getByText('暗色', {exact:true}).click();
   await expect(page.locator('[data-rw-theme]')).toHaveAttribute('data-rw-theme','dark');

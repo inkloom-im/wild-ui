@@ -44,7 +44,7 @@
 .rw-input {
   inline-size: 100%; min-block-size: 44px; border: var(--rw-border) solid var(--rw-frame);
   border-radius: var(--rw-radius); padding: .55rem .7rem; font: inherit; background: var(--rw-recessed);
-  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--rw-depth) 70%, transparent);
+  box-shadow: var(--rw-well-shadow);
 }
 .rw-input::placeholder { color: var(--rw-muted); opacity: 1; }
 .rw-input[aria-invalid="true"] { border-color: var(--rw-danger); }
@@ -52,13 +52,13 @@
 .rw-textarea { min-block-size: 5rem; resize: vertical; }
 .rw-select-shell { position: relative; }
 .rw-select {
-  appearance: none; padding-inline-end: 3rem; cursor: pointer; text-overflow: ellipsis;
-  box-shadow: var(--rw-shadow);
+  appearance: none; display: block; padding-inline-end: 3rem; cursor: pointer; text-overflow: ellipsis;
+  box-shadow: var(--rw-select-shadow);
 }
 .rw-select-arrow {
   box-sizing: border-box; position: absolute; inset-block: var(--rw-border); inset-inline-end: var(--rw-border);
   inline-size: 2.35rem; display: grid; place-items: center; pointer-events: none;
-  border-inline-start: var(--rw-border) solid var(--rw-frame); background: var(--rw-surface);
+  border-inline-start: var(--rw-border) solid var(--rw-frame); background: var(--rw-surface); box-shadow: var(--rw-lip-shadow);
 }
 .rw-slider {
   appearance: none; inline-size: 100%; min-block-size: 44px; margin: 0; display: block;
@@ -67,24 +67,24 @@
 .rw-slider:focus-visible { outline: 2px solid var(--rw-focus); outline-offset: 3px; }
 .rw-slider:disabled { opacity: .62; cursor: not-allowed; }
 .rw-slider::-webkit-slider-runnable-track {
-  height: .44rem; border: var(--rw-border) solid var(--rw-frame); background: var(--rw-recessed);
+  height: calc(.44rem + var(--rw-track-boost)); border: var(--rw-border) solid var(--rw-frame); background: var(--rw-recessed); box-shadow: var(--rw-rail-shadow);
 }
 .rw-slider::-moz-range-track {
-  height: .35rem; border: var(--rw-border) solid var(--rw-frame); background: var(--rw-recessed);
+  height: calc(.35rem + var(--rw-track-boost)); border: var(--rw-border) solid var(--rw-frame); background: var(--rw-recessed); box-shadow: var(--rw-rail-shadow);
 }
 .rw-slider::-webkit-slider-thumb {
-  appearance: none; box-sizing: border-box; width: 1rem; height: 1.35rem; margin-top: -.51rem;
-  border: var(--rw-border) solid var(--rw-strong); background: var(--rw-accent); border-radius: var(--rw-radius);
+  appearance: none; box-sizing: border-box; width: 1rem; height: 1.35rem; margin-top: calc(-.51rem + var(--rw-track-boost) / 2);
+  border: var(--rw-border) solid var(--rw-strong); background: var(--rw-accent); border-radius: var(--rw-radius); box-shadow: var(--rw-key-shadow);
 }
 .rw-slider::-moz-range-thumb {
   box-sizing: border-box; width: 1rem; height: 1.35rem;
-  border: var(--rw-border) solid var(--rw-strong); background: var(--rw-accent); border-radius: var(--rw-radius);
+  border: var(--rw-border) solid var(--rw-strong); background: var(--rw-accent); border-radius: var(--rw-radius); box-shadow: var(--rw-key-shadow);
 }
 .rw-card { padding: clamp(.9rem, 3vw, 1.5rem); min-inline-size: 0; }
 .rw-badge {
   display: inline-flex; align-items: center; padding: .13rem .45rem;
   border: 1px solid currentColor; border-radius: var(--rw-radius);
-  font: 650 .75rem/1.45 var(--rw-mono); background: var(--rw-surface);
+  font: 650 .75rem/1.45 var(--rw-mono); background: var(--rw-surface); box-shadow: var(--rw-lip-shadow);
 }
 .rw-badge[data-tone="danger"] { color: var(--rw-danger); }
 .rw-badge[data-tone="info"] { color: var(--rw-info); }
@@ -98,20 +98,20 @@
 .rw-check-box {
   display: grid; place-items: center; flex: none; inline-size: 1.25rem; block-size: 1.25rem;
   box-sizing: border-box; border: var(--rw-border) solid var(--rw-frame);
-  background: var(--rw-recessed); border-radius: var(--rw-radius); font-weight: 850; line-height: 1;
+  background: var(--rw-recessed); border-radius: var(--rw-radius); font-weight: 850; line-height: 1; box-shadow: var(--rw-rail-shadow);
 }
 .rw-check-box span { visibility: hidden; }
 .rw-check:checked + .rw-check-box { background: var(--rw-accent); color: var(--rw-on-accent); }
 .rw-check:checked + .rw-check-box span { visibility: visible; }
-[data-rw-wildness="wild"] .rw-check:checked + .rw-check-box { box-shadow: 2px 2px 0 var(--rw-strong); }
+.rw-check:checked + .rw-check-box { box-shadow: var(--rw-check-set-shadow); }
 .rw-switch-track {
   inline-size: 2.55rem; block-size: 1.35rem; position: relative; flex: none;
-  border: var(--rw-border) solid var(--rw-frame); border-radius: var(--rw-radius); background: var(--rw-recessed);
+  border: var(--rw-border) solid var(--rw-frame); border-radius: var(--rw-radius); background: var(--rw-recessed); box-shadow: var(--rw-rail-shadow);
 }
 .rw-switch-track::after {
   position: absolute; display: block; content: ''; inset-block: 2px; inset-inline-start: 2px;
   inline-size: .85rem; border: 1px solid var(--rw-strong); background: var(--rw-surface);
-  border-radius: var(--rw-radius); box-sizing: border-box;
+  border-radius: var(--rw-radius); box-sizing: border-box; box-shadow: var(--rw-key-shadow);
 }
 .rw-switch-input:checked + .rw-switch-track { background: var(--rw-accent); }
 .rw-switch-input:checked + .rw-switch-track::after { inset-inline-start: auto; inset-inline-end: 2px; }
@@ -119,7 +119,7 @@
 .rw-segmented { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
 .rw-segmented-track {
   display: inline-flex; flex-wrap: wrap; max-inline-size: 100%;
-  border: var(--rw-border) solid var(--rw-frame); border-radius: var(--rw-radius); background: var(--rw-recessed);
+  border: var(--rw-border) solid var(--rw-frame); border-radius: var(--rw-radius); background: var(--rw-recessed); box-shadow: var(--rw-rail-shadow);
 }
 .rw-segment { display: flex; position: relative; flex: 1 1 auto; cursor: pointer; }
 .rw-segment span {
@@ -132,7 +132,7 @@
 
 .rw-skeleton {
   display: block; min-block-size: .85rem; background: var(--rw-recessed);
-  border: 1px solid var(--rw-grid); border-radius: var(--rw-radius);
+  border: 1px solid var(--rw-grid); border-radius: var(--rw-radius); box-shadow: var(--rw-rail-shadow);
 }
 @media (prefers-reduced-motion: reduce) {
   .rw-button { transition: none; }

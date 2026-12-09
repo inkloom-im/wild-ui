@@ -40,7 +40,7 @@ test('parameters update the demo, code, and clipboard', async ({ page, context }
   await expect(page.getByText('已复制', { exact: true })).toBeVisible();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   expect(clip).toContain('variant="danger"');
-  expect(clip).toContain('<Theme scheme="light" wildness="standard">');
+  expect(clip).toContain('<Theme scheme="light" wildness="wild">');
   await page.getByText('加载中', { exact: true }).click();
   await expect(button).toBeDisabled();
   await page.getByRole('button', { name: '重置参数' }).click();
@@ -75,7 +75,7 @@ test('mobile component navigation, native select, and dark wild theme', async ({
   await page.getByRole('button', { name: '展开组件目录' }).click();
   await page.getByRole('navigation', { name: '组件目录' }).getByRole('link', { name: 'Select 下拉选择' }).click();
   await page.getByText('暗色', { exact: true }).click();
-  await page.getByRole('combobox', { name: '视觉强度' }).selectOption('wild');
+  await expect(page.getByRole('combobox', { name: '视觉强度' })).toHaveValue('wild');
   const control = page.getByRole('combobox', { name: '统计周期' });
   await control.selectOption('monthly');
   await expect(control).toHaveValue('monthly');
@@ -84,4 +84,37 @@ test('mobile component navigation, native select, and dark wild theme', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath('docs-dark-mobile.png'), fullPage: true });
+});
+
+test('initial Wild preview separates recessed controls from raised keycaps', async ({ page }, testInfo) => {
+  await page.goto('/#/components/select');
+  const mode = page.getByRole('combobox', { name: '视觉强度' });
+  await expect(mode).toHaveValue('wild');
+  const select = page.getByRole('combobox', { name: '统计周期' });
+  await expect(select).toHaveCSS('box-shadow', /3px 3px.*inset/);
+  const arrow = await page.getByRole('region', { name: '交互预览' }).locator('.rw-select-arrow').boundingBox();
+  const well = await select.boundingBox();
+  expect(arrow!.y + arrow!.height).toBeLessThan(well!.y + well!.height);
+  await select.press('Tab');
+  await select.focus();
+  await expect(select).toHaveCSS('outline-width', '2px');
+  await mode.selectOption('standard');
+  await expect(select).toHaveCSS('border-top-width', '1px');
+  await mode.selectOption('wild');
+  await expect(select).toHaveCSS('border-top-width', '2px');
+  await page.goto('/#/components/text-field');
+  const field = page.getByRole('textbox', { name: '项目名称' });
+  await expect(field).toHaveCSS('box-shadow', /2px 3px.*inset/);
+  await page.goto('/#/components/switch');
+  const track = page.getByRole('region', { name: '交互预览' }).locator('.rw-switch-track');
+  await expect(track).toHaveCSS('box-shadow', /1px 2px.*inset/);
+  const keycap = await track.evaluate(node => getComputedStyle(node, '::after').boxShadow);
+  expect(keycap).toContain('1px 1px');
+  await mode.selectOption('restrained');
+  await expect(track).toHaveCSS('box-shadow', 'none');
+  await page.goto('/#/examples');
+  await expect(page.getByRole('radio', { name: '狂野' })).toBeChecked();
+  await page.getByRole('radio', { name: '表单台' }).press('Space');
+  await expect(page.getByRole('slider', { name: '预览字号' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('wild-form-kit.png'), fullPage: true, animations: 'disabled' });
 });

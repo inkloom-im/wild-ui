@@ -114,7 +114,7 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
 export function DocsApp() {
   const [route, setRoute] = useState(() => window.location.hash);
   const [scheme, setScheme] = useState<ColorScheme>('light');
-  const [wildness, setWildness] = useState<Wildness>('standard');
+  const [wildness, setWildness] = useState<Wildness>('wild');
   const [query, setQuery] = useState('');
   const [navOpen, setNavOpen] = useState(false);
   const search = useRef<HTMLInputElement>(null);

@@ -44,13 +44,13 @@
 .docs-tiles { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 13rem), 1fr)); gap: .65rem; }
 .docs-tiles a { display: flex; justify-content: space-between; align-items: center; gap: .35rem; padding: .75rem .9rem; border: 1px solid var(--rw-outline); background: var(--rw-surface); text-decoration: none; font: 750 .95rem var(--rw-mono); }
 .docs-tiles small { display: block; margin-top: .25rem; color: var(--rw-muted); font: .76rem var(--rw-font); }
-.docs-panel { border: 1px solid var(--rw-strong); background: var(--rw-surface); margin-bottom: 1.45rem; }
+.docs-panel { border: var(--rw-border) solid var(--rw-frame); box-shadow: var(--rw-shadow); background: var(--rw-surface); margin-bottom: 1.45rem; }
 .panel-cap { background: var(--rw-recessed); border-bottom: 1px solid var(--rw-strong); padding: .55rem .85rem; }
 .panel-cap h2 { font-size: .92rem; }
 .docs-preview { display: grid; grid-template-columns: minmax(0,1fr); }
 .docs-preview:has(.docs-controls) { grid-template-columns: minmax(0,1fr) minmax(0,14rem); }
 .specimen-stage { min-height: 11rem; display: grid; place-items: center; padding: 1.25rem; background: linear-gradient(var(--rw-grid) 1px, transparent 1px), linear-gradient(90deg, var(--rw-grid) 1px, transparent 1px); background-size: 1.4rem 1.4rem; }
-.specimen-stage > div { width: min(100%,24rem); background: var(--rw-surface); padding: .9rem; display: grid; justify-items: start; border: 1px solid var(--rw-grid); }
+.specimen-stage > div { width: min(100%,24rem); background: var(--rw-surface); padding: .9rem; display: grid; justify-items: start; }
 .specimen-stage :is(.rw-field,.skeleton-sample,.rw-card) { width: 100%; }
 .skeleton-sample { display: grid; gap: .55rem; }
 .docs-controls { border: 0; border-left: 1px solid var(--rw-grid); border-top: 1px solid transparent; margin: 0; padding: .7rem .85rem .85rem; box-sizing: border-box; width: 100%; min-width: 0; display: grid; align-content: start; gap: .65rem; }

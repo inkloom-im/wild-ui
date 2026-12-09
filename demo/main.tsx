@@ -18,7 +18,7 @@ const copy: Record<Scene, { index:string; name:string; title:string; body:string
 
 function App() {
   const [scheme, setScheme] = useState<ColorScheme>('light');
-  const [wildness, setWildness] = useState<Wildness>('standard');
+  const [wildness, setWildness] = useState<Wildness>('wild');
   const [scene, setScene] = useState<Scene>('tools');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
