@@ -139,6 +139,20 @@
   display: block; min-block-size: .85rem; background: var(--rw-recessed);
   border: 1px solid var(--rw-grid); border-radius: var(--rw-radius); box-shadow: var(--rw-rail-shadow);
 }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .rw-skeleton[data-animation="sweep"] { position: relative; overflow: hidden; }
+  .rw-skeleton[data-animation="sweep"]::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 20%, var(--rw-surface) 50%, transparent 80%);
+    opacity: 0;
+    animation: rw-skeleton-sweep 1.15s ease-in-out 2;
+  }
+}
+@keyframes rw-skeleton-sweep {
+  0% { transform: translateX(-100%); opacity: 0; }
+  18%, 82% { opacity: .55; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .rw-button { transition: none; }
   .rw-button:active:not(:disabled) { transform: none; }

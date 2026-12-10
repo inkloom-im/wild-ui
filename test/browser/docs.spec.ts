@@ -118,3 +118,23 @@ test('initial Wild preview separates recessed controls from raised keycaps', asy
   await expect(page.getByRole('slider', { name: '预览字号' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('wild-form-kit.png'), fullPage: true, animations: 'disabled' });
 });
+
+
+test('skeleton sweeps twice, can be replayed, and honours reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
+  await page.goto('/#/components/skeleton');
+  const skeleton = page.locator('.skeleton-sample .rw-skeleton').first();
+  const sweep = () => skeleton.evaluate(node => {
+    const style = getComputedStyle(node, '::after');
+    return [style.animationName, style.animationIterationCount, style.opacity];
+  });
+  expect((await sweep()).slice(0, 2)).toEqual(['rw-skeleton-sweep', '2']);
+  await expect.poll(() => skeleton.evaluate(node => node.getAnimations({ subtree: true }).length), { timeout: 5000 }).toBe(0);
+  expect((await sweep())[2]).toBe('0');
+  await page.getByRole('button', { name: '重播加载动效' }).click();
+  expect(await skeleton.evaluate(node => node.getAnimations({ subtree: true }).length)).toBe(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect((await sweep())[0]).toBe('none');
+  await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' });
+  expect((await sweep())[0]).toBe('none');
+});

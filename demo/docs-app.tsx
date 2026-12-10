@@ -33,6 +33,7 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
   const [state, setState] = useState(defaults);
   const [event, setEvent] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
+  const [previewRevision, setPreviewRevision] = useState(0);
   const codeElement = useRef<HTMLElement>(null);
   const body = spec.code(state).split('\n').map(line => '      ' + line).join('\n');
   const code = [
@@ -57,7 +58,10 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
     <section className="docs-panel" aria-label="交互预览">
       <div className="panel-cap"><h2>交互预览</h2><span>LIVE SPECIMEN</span></div>
       <div className="docs-preview">
-        <div className="specimen-stage"><div>{spec.preview(state, setEvent)}</div></div>
+        <div className="specimen-stage"><div key={previewRevision}>{spec.preview(state, setEvent)}</div></div>
+        {spec.id === 'skeleton' && <div className="docs-controls">
+          <Button size="sm" variant="secondary" onClick={() => setPreviewRevision(revision => revision + 1)}>重播加载动效</Button>
+        </div>}
         {spec.controls.length > 0 && <fieldset className="docs-controls">
           <legend>调节参数</legend>
           {spec.controls.map(control => <PreviewControl key={control} control={control} state={state} update={change => {

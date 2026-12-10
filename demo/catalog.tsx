@@ -106,9 +106,9 @@ export const catalog = [
   },
   {
     id: 'skeleton', name: 'Skeleton', title: '骨架屏', category: '展示',
-    summary: '等待内容的占位外观，不代表空列表。请由外层容器告知辅助技术正在加载。',
+    summary: '加载时扫过两次后静止，不代表空列表。开启减少动态效果时不播放动画，加载状态由外层容器告知辅助技术。',
     keyboard: '占位已从辅助技术树隐藏，不进入 Tab 顺序。', controls: [],
-    api: [['style / className', 'CSSProperties / string', '设置占位的宽度、形状和布局。'], ['children', '不支持', '不要把真实内容放入骨架。']],
+    api: [['animation', 'sweep | none', '默认扫光两次；none 始终静止。'], ['style / className', 'CSSProperties / string', '设置占位的宽度、形状和布局。'], ['children', '不支持', '不要把真实内容放入骨架。']],
     preview: () => <div className="skeleton-sample" role="status"><span className="rw-sr-only">示例：正在加载</span>{skeletonWidths.map(width => <Skeleton key={width} style={{ width }} />)}</div>,
     code: () => '<div role="status">\n  <span className="rw-sr-only">正在加载</span>\n' + skeletonWidths.map(width => `  <Skeleton style={{ width: '${width}' }} />`).join('\n') + '\n</div>',
   },
