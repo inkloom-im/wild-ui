@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('keyboard selection, form feedback, and desktop accessibility', async ({ page }, testInfo) => {
-  await page.goto('/');
+  await page.goto('/#/examples');
   await page.screenshot({ path: testInfo.outputPath('rex-wild-ui-light.png'), fullPage: true, animations: 'disabled' });
   const scenes = page.getByRole('group', {name:'演示场景'});
   await scenes.getByRole('radio', {name:'工具站'}).focus();
@@ -20,8 +20,9 @@ test('keyboard selection, form feedback, and desktop accessibility', async ({ pa
 test('dark wild reading view fits smaller screens, with reduced motion', async ({ page }) => {
   await page.setViewportSize({width: 360, height: 820});
   await page.emulateMedia({reducedMotion: 'reduce'});
-  await page.goto('/');
+  await page.goto('/#/examples');
   await page.getByText('阅读器', {exact:true}).click();
+  await page.getByText('标准', {exact:true}).click();
   await page.getByText('狂野', {exact:true}).click();
   await page.getByText('暗色', {exact:true}).click();
   await expect(page.locator('[data-rw-theme]')).toHaveAttribute('data-rw-theme','dark');
@@ -32,7 +33,7 @@ test('dark wild reading view fits smaller screens, with reduced motion', async (
 });
 
 test('tactile select and slider keep native keyboard and form semantics', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/#/examples');
   await page.getByText('表单台', {exact:true}).click();
   const select = page.getByRole('combobox',{name:'输出格式'});
   await select.selectOption('md');
@@ -42,4 +43,37 @@ test('tactile select and slider keep native keyboard and form semantics', async 
   await page.keyboard.press('ArrowRight');
   await expect(slider).toHaveValue('17');
   expect((await new AxeBuilder({page}).analyze()).violations.map(v=>v.id)).toEqual([]);
+});
+
+test('wild status badges share a neutral frame and use a color marker without acting as buttons', async ({ page }, testInfo) => {
+  await page.goto('/#/examples');
+  const badges = page.getByRole('complementary', {name:'组件样板'}).locator('.rw-badge');
+  await expect(badges).toHaveText(['默认', '进行中', '完成', '待确认', '失败']);
+  const colors = new Set<string>();
+  const outlines = new Set<string>();
+  const textColors = new Set<string>();
+  for (const badge of await badges.all()) {
+    await expect(badge).toHaveCSS('border-inline-start-width', '1px');
+    await expect(badge).toHaveCSS('border-radius', '0px');
+    const style = await badge.evaluate(node => {
+      const label = getComputedStyle(node);
+      const marker = getComputedStyle(node, '::before');
+      return { outline: label.borderColor, text: label.color, color: marker.backgroundColor, display: marker.display };
+    });
+    expect(style.display).toBe('block');
+    outlines.add(style.outline);
+    textColors.add(style.text);
+    colors.add(style.color);
+    await expect(badge).toHaveCSS('box-shadow', /inset/);
+    await expect(badge).toHaveCSS('cursor', 'auto');
+    expect(await badge.evaluate(node => node.tabIndex)).toBe(-1);
+  }
+  expect(outlines.size).toBe(1);
+  expect(textColors.size).toBe(1);
+  expect(colors.size).toBe(5);
+  await page.getByRole('complementary', {name:'组件样板'}).locator('.tags').screenshot({path:testInfo.outputPath('wild-status-badges.png')});
+  await page.getByText('标准', {exact:true}).click();
+  await expect(badges.first()).toHaveCSS('border-inline-start-width', '1px');
+  await expect(badges.first()).toHaveCSS('box-shadow', 'none');
+  expect(await badges.first().evaluate(node => getComputedStyle(node, '::before').display)).toBe('none');
 });

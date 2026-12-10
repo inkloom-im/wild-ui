@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from 'react';
+import { Badge, Button, Checkbox, Select, Slider, Switch, TextField, Theme } from '../src';
+import type { ColorScheme, Wildness } from '../src';
+import { catalog, categories, defaults, searchCatalog } from './catalog';
+import type { Control, PreviewState, Spec } from './catalog';
+import './docs.css';
+
+const repo = 'https://github.com/rexleimo/rex-wild-ui';
+const componentUrl = (id: string) => '#/components/' + id;
+const levels: readonly Wildness[] = ['restrained', 'standard', 'wild'];
+const levelLabels = { restrained: '克制', standard: '标准', wild: '狂野' };
+const controlLabels = { disabled: '禁用', variant: '样式', size: '尺寸', loading: '加载中', invalid: '错误状态', checked: '默认开启', value: '初始值', tone: '状态色' };
+
+function PreviewControl({ control, state, update }: {
+  control: Control; state: PreviewState; update: (change: Partial<PreviewState>) => void;
+}) {
+  const label = controlLabels[control];
+  if (control === 'value') return <Slider label={label + ' · ' + state.value} min={12} max={32} value={state.value} onChange={e => update({ value: e.currentTarget.valueAsNumber })} />;
+  if (control === 'variant' || control === 'size' || control === 'tone') {
+    const choices = control === 'variant' ? ['primary', 'secondary', 'quiet', 'danger']
+      : control === 'size' ? ['sm', 'md', 'lg'] : ['neutral', 'info', 'success', 'warning', 'danger'];
+    return <Select label={label} value={state[control]} onChange={e => {
+      const v = e.currentTarget.value;
+      if (control === 'variant') update({ variant: v as PreviewState['variant'] });
+      if (control === 'size') update({ size: v as PreviewState['size'] });
+      if (control === 'tone') update({ tone: v as PreviewState['tone'] });
+    }}>{choices.map(v => <option key={v} value={v}>{v}</option>)}</Select>;
+  }
+  return <Checkbox label={label} checked={state[control]} onChange={e => update({ [control]: e.currentTarget.checked })} />;
+}
+
+function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorScheme; wildness: Wildness }) {
+  const [state, setState] = useState(defaults);
+  const [event, setEvent] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
+  const [previewRevision, setPreviewRevision] = useState(0);
+  const codeElement = useRef<HTMLElement>(null);
+  const body = spec.code(state).split('\n').map(line => '      ' + line).join('\n');
+  const code = [
+    "import { Theme, " + spec.name + " } from 'rex-wild-ui';",
+    "import 'rex-wild-ui/styles.css';",
+    '',
+    'export default function Example() {',
+    '  return (',
+    '    <Theme scheme="' + scheme + '" wildness="' + wildness + '">',
+    body,
+    '    </Theme>',
+    '  );',
+    '}',
+  ].join('\n');
+  useEffect(() => { setCopyStatus(''); }, [code]);
+  return <>
+    <div className="docs-intro">
+      <p className="docs-kicker">COMPONENT INDEX / {spec.category}</p>
+      <h1>{spec.name}<span> / {spec.title}</span></h1>
+      <p>{spec.summary}</p>
+    </div>
+    <section className="docs-panel" aria-label="交互预览">
+      <div className="panel-cap"><h2>交互预览</h2><span>LIVE SPECIMEN</span></div>
+      <div className="docs-preview">
+        <div className="specimen-stage"><div key={previewRevision}>{spec.preview(state, setEvent)}</div></div>
+        {spec.id === 'skeleton' && <div className="docs-controls">
+          <Button size="sm" variant="secondary" onClick={() => setPreviewRevision(revision => revision + 1)}>重播加载动效</Button>
+        </div>}
+        {spec.controls.length > 0 && <fieldset className="docs-controls">
+          <legend>调节参数</legend>
+          {spec.controls.map(control => <PreviewControl key={control} control={control} state={state} update={change => {
+            setState(current => ({ ...current, ...change })); setCopyStatus(''); setEvent('');
+          }} />)}
+          <Button size="sm" variant="quiet" onClick={() => { setState(defaults); setCopyStatus(''); setEvent(''); }}>重置参数</Button>
+        </fieldset>}
+      </div>
+      <div className="docs-keyboard"><p><strong>键盘</strong> {spec.keyboard}</p><p aria-live="polite">{event}</p></div>
+    </section>
+    <section className="docs-panel" aria-label="代码示例">
+      <div className="panel-cap"><h2>代码</h2><div className="docs-copy">
+        <span role="status">{copyStatus}</span>
+        <Button size="sm" variant="secondary" onClick={async () => {
+          try { await navigator.clipboard.writeText(code); setCopyStatus('已复制'); }
+          catch {
+            const selection = window.getSelection();
+            if (!selection || !codeElement.current) { setCopyStatus('请手动选择代码'); return; }
+            const range = document.createRange(); range.selectNodeContents(codeElement.current);
+            selection.removeAllRanges(); selection.addRange(range);
+            setCopyStatus('已选中，请手动复制');
+          }
+        }}>复制代码</Button>
+      </div></div>
+      <pre tabIndex={0} aria-label="TSX 示例"><code ref={codeElement}>{code}</code></pre>
+    </section>
+    <section className="docs-api" aria-labelledby="api-heading">
+      <h2 id="api-heading">常用参数</h2>
+      <dl>{spec.api.map(([prop, values, meaning]) => <div key={prop}>
+        <dt><code>{prop}</code><small>{values}</small></dt><dd>{meaning}</dd>
+      </div>)}</dl>
+    </section>
+  </>;
+}
+
+function Overview({ results, query, onOpen }: { results: readonly Spec[]; query: string; onOpen: () => void }) {
+  return <>
+    <div className="docs-intro docs-cover">
+      <p className="docs-kicker">FIELD GUIDE 01 / COMPONENT REFERENCE</p>
+      <h1>触觉组件<br />参考手册<span>。</span></h1>
+      <p>查组件、试操作、复制代码。纸面的秩序，陶瓷的手感。<br />左侧搜索支持中文、英文组件名与常见参数。</p>
+      <div className="docs-cover-actions"><a href={componentUrl('button')}>试用 Button ↗</a><a href="#/examples">浏览四个场景 ↗</a></div>
+      <span className="docs-edition" aria-hidden="true">11<span>PIECES<br />VOL. 01</span></span>
+    </div>
+    <section aria-labelledby="catalog-heading" className="docs-index">
+      <div className="docs-index-title"><h2 id="catalog-heading">{query ? '搜索结果' : '组件目录'}</h2><span>{String(results.length).padStart(2, '0')} / 11</span></div>
+      {results.length > 0 ? <div className="docs-tiles">{results.map(item => <a key={item.id} href={componentUrl(item.id)} onClick={onOpen}>
+        <span><strong>{item.name}</strong><small>{item.title}</small></span><span aria-hidden="true">↗</span>
+      </a>)}</div> : <p>没找到组件。试试「按钮」、Slider 或 disabled。</p>}
+    </section>
+  </>;
+}
+
+export function DocsApp() {
+  const [route, setRoute] = useState(() => window.location.hash);
+  const [scheme, setScheme] = useState<ColorScheme>('light');
+  const [wildness, setWildness] = useState<Wildness>('wild');
+  const [query, setQuery] = useState('');
+  const [navOpen, setNavOpen] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const spec = catalog.find(item => componentUrl(item.id) === route);
+  const results = searchCatalog(query);
+  const notFound = route.startsWith('#/components/') && !spec;
+  useEffect(() => {
+    const onRoute = () => { setRoute(window.location.hash); setNavOpen(false); window.scrollTo(0, 0); if (document.activeElement !== search.current) main.current?.focus({ preventScroll: true }); };
+    const shortcuts = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault(); search.current?.focus(); search.current?.select();
+      }
+    };
+    window.addEventListener('hashchange', onRoute); window.addEventListener('keydown', shortcuts);
+    return () => { window.removeEventListener('hashchange', onRoute); window.removeEventListener('keydown', shortcuts); };
+  }, []);
+  useEffect(() => { document.title = spec ? spec.name + ' / Rex Wild UI' : 'Rex Wild UI · 组件文档'; }, [spec]);
+  return <Theme className="docs-shell" scheme={scheme} wildness={wildness}>
+    <header className="docs-bar"><div className="docs-frame docs-bar-inner">
+      <a href="#/" className="docs-brand"><i aria-hidden="true">RW</i><span>Rex Wild UI<small>触觉组件手册</small></span></a>
+      <nav aria-label="站点导航"><a href="#/" aria-current="page">组件文档</a><a href="#/examples">场景</a><a href={repo}>GitHub ↗</a></nav>
+    </div></header>
+    <div className="docs-frame docs-layout">
+      <aside className="docs-side">
+        <form role="search" onSubmit={e => e.preventDefault()}>
+          <TextField ref={search} type="search" label="搜索组件" placeholder="按钮 / Button" value={query} enterKeyHint="search" onChange={e => setQuery(e.currentTarget.value)} onKeyDown={e => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+            e.preventDefault();
+            if (results[0] && query.trim()) { window.location.hash = componentUrl(results[0].id); setQuery(''); main.current?.focus({ preventScroll: true }); }
+          }} />
+          <kbd aria-hidden="true">⌘ / Ctrl K</kbd>
+          <span className="rw-sr-only" role="status">{results.length} 项匹配</span>
+        </form>
+        <button type="button" className="docs-nav-toggle" aria-controls="component-nav" aria-expanded={navOpen || Boolean(query)} onClick={() => { if (query) setQuery(''); else setNavOpen(!navOpen); }}>{navOpen || query ? '收起' : '展开'}组件目录</button>
+        <nav id="component-nav" className={navOpen || query ? 'is-open' : ''} aria-label="组件目录">
+          {categories.filter(category => results.some(item => item.category === category)).map(category => <div className="docs-nav-group" key={category}>
+            <h2>{category}</h2>
+            {results.filter(item => item.category === category).map(item => <a key={item.id} href={componentUrl(item.id)} onClick={() => setQuery('')} aria-current={spec?.id === item.id ? 'page' : undefined}>{item.name}<small>{item.title}</small></a>)}
+          </div>)}
+          {results.length === 0 && <p>暂无匹配</p>}
+        </nav>
+      </aside>
+      <main ref={main} tabIndex={-1} className="docs-main">
+        <div className="docs-toolbar"><Badge>{spec ? spec.category : 'REACT / 0.1'}</Badge><div>
+          <Select label="视觉强度" value={wildness} onChange={e => setWildness(e.currentTarget.value as Wildness)}>{levels.map(level => <option key={level} value={level}>{levelLabels[level]}</option>)}</Select>
+          <Switch label="暗色" checked={scheme === 'dark'} onChange={e => setScheme(e.currentTarget.checked ? 'dark' : 'light')} />
+        </div></div>
+        {spec ? <ComponentPage key={spec.id} spec={spec} scheme={scheme} wildness={wildness} /> : notFound
+          ? <div className="docs-intro"><h1>组件不存在</h1><p><a href="#/">返回组件目录</a></p></div>
+          : <Overview results={results} query={query.trim()} onOpen={() => setQuery('')} />}
+      </main>
+    </div>
+  </Theme>;
+}
