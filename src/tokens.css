@@ -11,7 +11,10 @@
   --rw-strong: #1c1c1a;
   --rw-accent: #e03e2d;
   --rw-on-accent: #080808;
-  --rw-focus: #0057ff;
+  --rw-focus: #a52c1e;
+  --rw-action-face: #ad3024;
+  --rw-action-ink: #fff9f1;
+  --rw-rim: #786961;
   --rw-danger: #a52c1e;
   --rw-info: #143f9a;
   --rw-success: #136244;
@@ -37,7 +40,9 @@
   --rw-strong: #eae8e1;
   --rw-accent: #ff7666;
   --rw-on-accent: #080808;
-  --rw-focus: #90b5ff;
+  --rw-focus: #ff9385;
+  --rw-action-face: #ae3126;
+  --rw-rim: #88817a;
   --rw-danger: #ff9385;
   --rw-info: #acc7ff;
   --rw-success: #8cdbad;
@@ -75,18 +80,20 @@
   --rw-well-shadow: inset 2px 3px 0 color-mix(in srgb, var(--rw-depth) 85%, transparent),
     inset -1px -1px 0 var(--rw-bevel);
   --rw-rail-shadow: inset 1px 2px 0 color-mix(in srgb, var(--rw-depth) 85%, transparent);
-  --rw-select-shadow: var(--rw-shadow), var(--rw-rail-shadow);
+  --rw-select-shadow: var(--rw-ceramic-shadow), var(--rw-rail-shadow);
   --rw-lip-shadow: inset 0 1px 0 var(--rw-bevel);
   --rw-badge-edge: var(--rw-outline);
   --rw-badge-label: var(--rw-ink);
   --rw-badge-marker-display: block;
   --rw-badge-face: var(--rw-surface);
   --rw-badge-imprint: inset 0 -1px 0 var(--rw-grid);
-  --rw-key-shadow: var(--rw-lip-shadow), 1px 1px 0 var(--rw-strong);
+  --rw-key-shadow: var(--rw-lip-shadow), 0 2px 0 var(--rw-rim);
   --rw-check-set-shadow: var(--rw-lip-shadow), 2px 2px 0 var(--rw-strong);
   --rw-track-boost: 2px;
-  --rw-radius: 0px;
+  --rw-radius: 3px;
   --rw-border: 2px;
   --rw-frame: var(--rw-strong);
-  --rw-shadow: 3px 3px 0 var(--rw-strong);
+  --rw-ceramic-shadow: 0 3px 0 var(--rw-rim), inset 0 1px 0 var(--rw-bevel);
+  --rw-shadow: var(--rw-ceramic-shadow);
+  --rw-card-shadow: 0 1px 2px color-mix(in srgb, var(--rw-strong) 10%, transparent);
 }

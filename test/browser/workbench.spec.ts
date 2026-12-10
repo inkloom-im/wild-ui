@@ -32,16 +32,21 @@ test('dark wild reading view fits smaller screens, with reduced motion', async (
   expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
 });
 
-test('tactile select and slider keep native keyboard and form semantics', async ({page}) => {
+test('tactile select and slider keep keyboard and form semantics', async ({page}) => {
   await page.goto('/#/examples');
   await page.getByText('表单台', {exact:true}).click();
   const select = page.getByRole('combobox',{name:'输出格式'});
-  await select.selectOption('md');
-  await expect(select).toHaveValue('md');
+  await select.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(select).toHaveText('Markdown');
+  await expect(page.locator('select')).toHaveCount(0);
+  expect(await page.locator('form').evaluate(form => new FormData(form as HTMLFormElement).get('format'))).toBe('md');
   const slider = page.getByRole('slider',{name:'预览字号'});
   await slider.focus();
   await page.keyboard.press('ArrowRight');
   await expect(slider).toHaveValue('17');
+  await expect(page.getByText('17 px · 范围 12–24 px')).toBeVisible();
   expect((await new AxeBuilder({page}).analyze()).violations.map(v=>v.id)).toEqual([]);
 });
 

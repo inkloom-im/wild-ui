@@ -1,10 +1,13 @@
-import { useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Badge, Button, Card, Checkbox, Segmented, Select, Slider, Skeleton, Switch, TextArea, TextField, Theme } from '../src';
+import { Badge, Button, Card, Checkbox, Segmented, Slider, Skeleton, Switch, TextArea, TextField, Theme } from '../src';
 import type { ColorScheme, Wildness } from '../src';
 import '../src/styles.css';
 import './workbench.css';
+import { DemoSelect } from './demo-select';
 import { DocsApp } from './docs-app';
+import { catalog } from './catalog';
+const RecordsDemo = lazy(() => import('./records').then(module => ({ default: module.RecordsDemo })));
 
 const modes = [{ value:'restrained',label:'克制' }, { value:'standard',label:'标准' }, { value:'wild',label:'狂野' }] as const;
 const scenes = [{ value:'tools',label:'工具站' }, { value:'editorial',label:'博客' }, { value:'reader',label:'阅读器' }, { value:'forms',label:'表单台' }] as const;
@@ -22,13 +25,14 @@ function App() {
   const [scene, setScene] = useState<Scene>('tools');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const changeScene = (next: string) => { setScene(next as Scene); setError(''); setNotice(''); };
+  const [scale, setScale] = useState(16);
+  const changeScene = (next: string) => { setScene(next as Scene); setError(''); setNotice(''); setScale(16); };
   const c = copy[scene];
   return <Theme className="workbench" scheme={scheme} wildness={wildness}>
     <div className="sheet">
       <header className="masthead">
         <div className="mast-brand">RW<span aria-hidden="true"> ↘</span> <span className="mast-desc">REX WILD UI</span></div>
-        <div className="actions"><a href="#/">组件文档</a><a href="https://github.com/rexleimo/rex-wild-ui">GitHub ↗</a></div>
+        <div className="actions"><a className="rw-pressable" href="#/">组件文档</a><a className="rw-pressable" href="https://github.com/rexleimo/wild-ui">GitHub ↗</a></div>
       </header>
       <main>
         <section className="lead" aria-labelledby="lead-title">
@@ -37,7 +41,7 @@ function App() {
             <h1 id="lead-title">触觉<br className="small-only" />编辑部<span>。</span></h1>
             <p className="intro">纸面的秩序，陶瓷的手感。用同一套组件，做工具、写内容、留住阅读的安静。</p>
           </div>
-          <div className="stamp"><strong>11</strong><span>PRIMITIVES<br />3 INTENSITIES</span></div>
+          <div className="stamp"><strong>{catalog.length}</strong><span>PRIMITIVES<br />3 INTENSITIES</span></div>
         </section>
         <div className="calibrator">
           <Segmented label="演示场景" options={scenes} value={scene} onValueChange={changeScene} />
@@ -62,15 +66,13 @@ function App() {
                   onChange={() => { if (error) setError(''); }} />
                 <TextArea label="备注" name="notes" rows={2} placeholder="可选：留一点上下文" />
                 {scene === 'forms' && <div className="field-pair">
-                  <Select name="format" label="输出格式" defaultValue="text">
-                    <option value="text">纯文本</option><option value="md">Markdown</option><option value="json">JSON</option>
-                  </Select>
-                  <Slider label="预览字号" name="scale" min={12} max={24} step={1} defaultValue={16} description="12–24 px，支持方向键调节" />
+                  <DemoSelect name="format" label="输出格式" defaultValue="text" options={[{ value: 'text', label: '纯文本' }, { value: 'md', label: 'Markdown' }, { value: 'json', label: 'JSON' }]} />
+                  <Slider label="预览字号" name="scale" min={12} max={24} step={1} value={scale} onChange={e => setScale(e.currentTarget.valueAsNumber)} description={`${scale} px · 范围 12–24 px`} />
                 </div>}
                 <Checkbox name="keep" label="保留当前设置" defaultChecked />
                 <div className="actions">
                   <Button type="submit">{c.action}</Button>
-                  <Button variant="secondary" type="reset" onClick={() => { setError(''); setNotice(''); }}>重置</Button>
+                  <Button variant="secondary" type="reset" onClick={() => { setError(''); setNotice(''); setScale(16); }}>重置</Button>
                 </div>
                 <output role="status">{notice}</output>
               </form>
@@ -104,6 +106,7 @@ function subscribeRoute(update: () => void) {
 const getRoute = () => window.location.hash;
 function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
+  if (route === '#/patterns/records') return <Suspense fallback={<p role='status'>正在加载预设工作台…</p>}><RecordsDemo /></Suspense>;
   return route === '#/examples' ? <App /> : <DocsApp />;
 }
 createRoot(document.getElementById('root')!).render(<Entry />);

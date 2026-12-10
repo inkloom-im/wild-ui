@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react';
-import { Badge, Button, Card, Checkbox, Segmented, Select, Slider, Skeleton, Switch, TextArea, TextField } from '../src';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { Badge, Button, Card, Checkbox, Segmented, Slider, Skeleton, Switch, TextArea, TextField } from '../src';
 import type { BadgeProps, ButtonProps } from '../src';
+import { advancedCatalog } from './advanced-catalog';
+import { businessCatalog } from './business-catalog';
 
 export type PreviewState = { disabled: boolean; variant: NonNullable<ButtonProps['variant']>; size: NonNullable<ButtonProps['size']>; loading: boolean; invalid: boolean; checked: boolean; value: number; tone: NonNullable<BadgeProps['tone']> };
 export const defaults: PreviewState = { disabled: false, variant: 'primary', size: 'md', loading: false, invalid: false, checked: false, value: 16, tone: 'neutral' };
@@ -11,7 +13,10 @@ export type Spec = {
   controls: readonly Control[]; api: readonly ApiRow[];
   preview: (state: PreviewState, report: (value: string) => void) => ReactNode;
   code: (state: PreviewState) => string;
+  extraImports?: readonly string[];
+  setup?: (state: PreviewState) => string;
 };
+const ThemedSelect = lazy(() => import('../src/themed-select').then(module => ({ default: module.ThemedSelect })));
 const options = [{ value: 'weekly', label: '每周' }, { value: 'monthly', label: '每月' }];
 const disabledApi: ApiRow = ['disabled', 'boolean · false', '禁用控件，不可交互。'];
 const labelApi: ApiRow = ['label', 'string · 必填', '用户和辅助技术都能读到的名称。'];
@@ -50,11 +55,12 @@ export const catalog = [
   },
   {
     id: 'select', name: 'Select', title: '下拉选择', category: '表单',
-    summary: '从一组选项中单选。保留平台原生菜单，不提供搜索或多选。',
-    keyboard: 'Tab 聚焦，方向键改变选择；展开键随浏览器及系统而异。', controls: ['invalid', 'disabled'],
-    api: [...textApi, ['children', 'option | optgroup', '使用原生选项或选项组。'], ['defaultValue', 'string', '非受控模式下的初始选项。']],
-    preview: (s, report) => <Select label="统计周期" defaultValue="weekly" disabled={s.disabled} error={s.invalid ? '请检查输入内容。' : undefined} onChange={e => report(e.currentTarget.selectedOptions[0].text)}>{options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</Select>,
-    code: s => `<Select label="统计周期" defaultValue="weekly"${error(s)}${flags(s)}>\n${options.map(o => `  <option value="${o.value}">${o.label}</option>`).join('\n')}\n</Select>`,
+    summary: '默认示例的触发框和选项菜单跟随同一套主题。下方还可以试长列表搜索和批量多选。',
+    keyboard: 'Tab 聚焦，Enter 或方向键打开，方向键移动，Enter 选中，Esc 关闭。', controls: ['invalid', 'disabled'],
+    extraImports: ['ThemedSelect'],
+    api: [labelApi, descriptionApi, errorApi, disabledApi, ['options', '{ value, label, disabled? }[]', '主题版的选项，value 需唯一。'], ['value / defaultValue', 'string | null', '受控值或初始值。'], ['onValueChange / name', 'callback / string', '订阅变更或为表单指定字段名。']],
+    preview: (s, report) => <Suspense fallback={<span role="status">正在加载预览…</span>}><ThemedSelect label="统计周期" defaultValue="weekly" disabled={s.disabled} error={s.invalid ? '请检查输入内容。' : undefined} options={options} onValueChange={value => report(options.find(option => option.value === value)?.label ?? '')} /></Suspense>,
+    code: s => `<ThemedSelect label="统计周期" defaultValue="weekly"${error(s)}${flags(s)} options={${JSON.stringify(options)}} />`,
   },
   {
     id: 'slider', name: 'Slider', title: '滑块', category: '表单',
@@ -112,6 +118,8 @@ export const catalog = [
     preview: () => <div className="skeleton-sample" role="status"><span className="rw-sr-only">示例：正在加载</span>{skeletonWidths.map(width => <Skeleton key={width} style={{ width }} />)}</div>,
     code: () => '<div role="status">\n  <span className="rw-sr-only">正在加载</span>\n' + skeletonWidths.map(width => `  <Skeleton style={{ width: '${width}' }} />`).join('\n') + '\n</div>',
   },
+  ...businessCatalog,
+  ...advancedCatalog,
 ] satisfies readonly Spec[];
 
 const badgeLabel = { neutral: '待处理', info: '进行中', success: '已完成', warning: '待确认', danger: '失败' };
@@ -120,11 +128,18 @@ export const categories = [...new Set(catalog.map(item => item.category))];
 const aliases: Record<string, string> = {
   'text-field': '文本框 单行 input',
   'text-area': '文本域 多行 textarea',
-  select: '下拉框 下拉菜单 dropdown',
+  select: '下拉选择 下拉框 select',
   slider: '范围 区间 拖动 range',
   checkbox: '勾选 checkbox',
   segmented: '分段切换 选项卡 单选组 radio',
   skeleton: '骨架 加载占位 loading',
+  field: '字段 提示 校验 表单项 validation',
+  dialog: '弹窗 模态框 modal 确认框',
+  'dropdown-menu': '动作菜单 下拉菜单 更多操作 dropdown',
+  combobox: '搜索选择 可搜索下拉 自动完成 autocomplete',
+  drawer: '侧栏 抽屉 任务面板 side panel',
+  progress: '进度条 任务进度 百分比 导入',
+  toast: '轻提示 消息通知 消息 提醒 snackbar',
 };
 export function searchCatalog(query: string) {
   const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);

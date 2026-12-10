@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { Badge, Button, Checkbox, Select, Slider, Switch, TextField, Theme } from '../src';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Badge, Button, Checkbox, Slider, Switch, TextField, Theme } from '../src';
 import type { ColorScheme, Wildness } from '../src';
 import { catalog, categories, defaults, searchCatalog } from './catalog';
 import type { Control, PreviewState, Spec } from './catalog';
 import './docs.css';
+import { DemoSelect } from './demo-select';
 
-const repo = 'https://github.com/rexleimo/rex-wild-ui';
+const SelectScenarios = lazy(() => import('./select-scenarios'));
+const repo = 'https://github.com/rexleimo/wild-ui';
 const componentUrl = (id: string) => '#/components/' + id;
 const levels: readonly Wildness[] = ['restrained', 'standard', 'wild'];
 const levelLabels = { restrained: '克制', standard: '标准', wild: '狂野' };
@@ -19,12 +21,12 @@ function PreviewControl({ control, state, update }: {
   if (control === 'variant' || control === 'size' || control === 'tone') {
     const choices = control === 'variant' ? ['primary', 'secondary', 'quiet', 'danger']
       : control === 'size' ? ['sm', 'md', 'lg'] : ['neutral', 'info', 'success', 'warning', 'danger'];
-    return <Select label={label} value={state[control]} onChange={e => {
-      const v = e.currentTarget.value;
+    return <DemoSelect label={label} value={state[control]} options={choices.map(value => ({ value, label: value }))} onValueChange={v => {
+      if (v === null) return;
       if (control === 'variant') update({ variant: v as PreviewState['variant'] });
       if (control === 'size') update({ size: v as PreviewState['size'] });
       if (control === 'tone') update({ tone: v as PreviewState['tone'] });
-    }}>{choices.map(v => <option key={v} value={v}>{v}</option>)}</Select>;
+    }} />;
   }
   return <Checkbox label={label} checked={state[control]} onChange={e => update({ [control]: e.currentTarget.checked })} />;
 }
@@ -37,9 +39,10 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
   const codeElement = useRef<HTMLElement>(null);
   const body = spec.code(state).split('\n').map(line => '      ' + line).join('\n');
   const code = [
-    "import { Theme, " + spec.name + " } from 'rex-wild-ui';",
+    "import { " + ['Theme', spec.name, ...(spec.extraImports ?? [])].join(', ') + " } from 'rex-wild-ui';",
     "import 'rex-wild-ui/styles.css';",
     '',
+    ...(spec.setup ? [spec.setup(state), ''] : []),
     'export default function Example() {',
     '  return (',
     '    <Theme scheme="' + scheme + '" wildness="' + wildness + '">',
@@ -72,6 +75,7 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
       </div>
       <div className="docs-keyboard"><p><strong>键盘</strong> {spec.keyboard}</p><p aria-live="polite">{event}</p></div>
     </section>
+    {spec.id === 'select' && <Suspense fallback={<p role="status">正在加载业务示例…</p>}><SelectScenarios /></Suspense>}
     <section className="docs-panel" aria-label="代码示例">
       <div className="panel-cap"><h2>代码</h2><div className="docs-copy">
         <span role="status">{copyStatus}</span>
@@ -103,12 +107,12 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
       <p className="docs-kicker">FIELD GUIDE 01 / COMPONENT REFERENCE</p>
       <h1>触觉组件<br />参考手册<span>。</span></h1>
       <p>查组件、试操作、复制代码。纸面的秩序，陶瓷的手感。<br />左侧搜索支持中文、英文组件名与常见参数。</p>
-      <div className="docs-cover-actions"><a href={componentUrl('button')}>试用 Button ↗</a><a href="#/examples">浏览四个场景 ↗</a></div>
-      <span className="docs-edition" aria-hidden="true">11<span>PIECES<br />VOL. 01</span></span>
+      <div className="docs-cover-actions"><a className="rw-pressable" data-variant="primary" href={componentUrl('button')}>试用 Button ↗</a><a className="rw-pressable" href="#/examples">浏览四个场景 ↗</a><a className="rw-pressable" href="#/patterns/records">试用预设工作台 ↗</a></div>
+      <span className="docs-edition" aria-hidden="true">{catalog.length}<span>PIECES<br />VOL. 01</span></span>
     </div>
     <section aria-labelledby="catalog-heading" className="docs-index">
-      <div className="docs-index-title"><h2 id="catalog-heading">{query ? '搜索结果' : '组件目录'}</h2><span>{String(results.length).padStart(2, '0')} / 11</span></div>
-      {results.length > 0 ? <div className="docs-tiles">{results.map(item => <a key={item.id} href={componentUrl(item.id)} onClick={onOpen}>
+      <div className="docs-index-title"><h2 id="catalog-heading">{query ? '搜索结果' : '组件目录'}</h2><span>{String(results.length).padStart(2, '0')} / {catalog.length}</span></div>
+      {results.length > 0 ? <div className="docs-tiles">{results.map(item => <a key={item.id} className="rw-pressable" href={componentUrl(item.id)} onClick={onOpen}>
         <span><strong>{item.name}</strong><small>{item.title}</small></span><span aria-hidden="true">↗</span>
       </a>)}</div> : <p>没找到组件。试试「按钮」、Slider 或 disabled。</p>}
     </section>
@@ -140,7 +144,7 @@ export function DocsApp() {
   return <Theme className="docs-shell" scheme={scheme} wildness={wildness}>
     <header className="docs-bar"><div className="docs-frame docs-bar-inner">
       <a href="#/" className="docs-brand"><i aria-hidden="true">RW</i><span>Rex Wild UI<small>触觉组件手册</small></span></a>
-      <nav aria-label="站点导航"><a href="#/" aria-current="page">组件文档</a><a href="#/examples">场景</a><a href={repo}>GitHub ↗</a></nav>
+      <nav aria-label="站点导航"><a className="rw-pressable" href="#/" aria-current="page">组件文档</a><a className="rw-pressable" href="#/examples">场景</a><a className="rw-pressable" href={repo}>GitHub ↗</a></nav>
     </div></header>
     <div className="docs-frame docs-layout">
       <aside className="docs-side">
@@ -153,18 +157,18 @@ export function DocsApp() {
           <kbd aria-hidden="true">⌘ / Ctrl K</kbd>
           <span className="rw-sr-only" role="status">{results.length} 项匹配</span>
         </form>
-        <button type="button" className="docs-nav-toggle" aria-controls="component-nav" aria-expanded={navOpen || Boolean(query)} onClick={() => { if (query) setQuery(''); else setNavOpen(!navOpen); }}>{navOpen || query ? '收起' : '展开'}组件目录</button>
+        <button type="button" className="docs-nav-toggle rw-pressable" aria-controls="component-nav" aria-expanded={navOpen || Boolean(query)} onClick={() => { if (query) setQuery(''); else setNavOpen(!navOpen); }}>{navOpen || query ? '收起' : '展开'}组件目录</button>
         <nav id="component-nav" className={navOpen || query ? 'is-open' : ''} aria-label="组件目录">
           {categories.filter(category => results.some(item => item.category === category)).map(category => <div className="docs-nav-group" key={category}>
             <h2>{category}</h2>
-            {results.filter(item => item.category === category).map(item => <a key={item.id} href={componentUrl(item.id)} onClick={() => setQuery('')} aria-current={spec?.id === item.id ? 'page' : undefined}>{item.name}<small>{item.title}</small></a>)}
+            {results.filter(item => item.category === category).map(item => <a key={item.id} className="rw-pressable" href={componentUrl(item.id)} onClick={() => setQuery('')} aria-current={spec?.id === item.id ? 'page' : undefined}>{item.name}<small>{item.title}</small></a>)}
           </div>)}
           {results.length === 0 && <p>暂无匹配</p>}
         </nav>
       </aside>
       <main ref={main} tabIndex={-1} className="docs-main">
         <div className="docs-toolbar"><Badge>{spec ? spec.category : 'REACT / 0.1'}</Badge><div>
-          <Select label="视觉强度" value={wildness} onChange={e => setWildness(e.currentTarget.value as Wildness)}>{levels.map(level => <option key={level} value={level}>{levelLabels[level]}</option>)}</Select>
+          <DemoSelect label="视觉强度" value={wildness} options={levels.map(value => ({ value, label: levelLabels[value] }))} onValueChange={value => { if (value) setWildness(value as Wildness); }} />
           <Switch label="暗色" checked={scheme === 'dark'} onChange={e => setScheme(e.currentTarget.checked ? 'dark' : 'light')} />
         </div></div>
         {spec ? <ComponentPage key={spec.id} spec={spec} scheme={scheme} wildness={wildness} /> : notFound

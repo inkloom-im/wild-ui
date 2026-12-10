@@ -33,7 +33,8 @@ test('bilingual search, deep links, and the live slider', async ({ page }) => {
 test('parameters update the demo, code, and clipboard', async ({ page, context }, testInfo) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/#/components/button');
-  await page.getByRole('combobox', { name: '样式' }).selectOption('danger');
+  await page.getByRole('combobox', { name: '样式' }).click();
+  await page.getByRole('listbox').getByRole('option', { name: 'danger', exact: true }).click();
   const button = page.getByRole('button', { name: '保存设置' });
   await expect(button).toHaveAttribute('data-variant', 'danger');
   await page.getByRole('button', { name: '复制代码' }).click();
@@ -53,11 +54,11 @@ test('parameters update the demo, code, and clipboard', async ({ page, context }
   await page.screenshot({ path: testInfo.outputPath('docs-button.png'), fullPage: true });
 });
 
-test('all 11 references and the old scene route stay available', async ({ page }, testInfo) => {
+test('all 18 references and the old scene route stay available', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.screenshot({ path: testInfo.outputPath('docs-overview.png'), fullPage: true });
   const urls = await page.locator('.docs-tiles a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href));
-  expect(new Set(urls).size).toBe(11);
+  expect(new Set(urls).size).toBe(18);
   for (const url of urls) {
     await page.goto(url);
     await expect(page.getByRole('region', { name: '交互预览' })).toBeVisible();
@@ -69,16 +70,17 @@ test('all 11 references and the old scene route stay available', async ({ page }
   await expect(page.getByRole('heading', { name: '组件目录' })).toBeVisible();
 });
 
-test('mobile component navigation, native select, and dark wild theme', async ({ page }, testInfo) => {
+test('mobile component navigation, themed select, and dark wild theme', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
   await page.getByRole('button', { name: '展开组件目录' }).click();
   await page.getByRole('navigation', { name: '组件目录' }).getByRole('link', { name: 'Select 下拉选择' }).click();
   await page.getByText('暗色', { exact: true }).click();
-  await expect(page.getByRole('combobox', { name: '视觉强度' })).toHaveValue('wild');
-  const control = page.getByRole('combobox', { name: '统计周期' });
-  await control.selectOption('monthly');
-  await expect(control).toHaveValue('monthly');
+  await expect(page.getByRole('combobox', { name: '视觉强度' })).toHaveText('狂野');
+  const control = page.getByRole('combobox', { name: '统计周期', exact: true });
+  await control.click();
+  await page.getByRole('listbox').getByRole('option', { name: '每月' }).click();
+  await expect(control).toHaveText('每月');
   await expect(page.locator('[data-rw-theme]')).toHaveAttribute('data-rw-theme', 'dark');
   await expect(page.locator('[data-rw-theme]')).toHaveAttribute('data-rw-wildness', 'wild');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
@@ -89,18 +91,20 @@ test('mobile component navigation, native select, and dark wild theme', async ({
 test('initial Wild preview separates recessed controls from raised keycaps', async ({ page }, testInfo) => {
   await page.goto('/#/components/select');
   const mode = page.getByRole('combobox', { name: '视觉强度' });
-  await expect(mode).toHaveValue('wild');
-  const select = page.getByRole('combobox', { name: '统计周期' });
-  await expect(select).toHaveCSS('box-shadow', /3px 3px.*inset/);
+  await expect(mode).toHaveText('狂野');
+  const select = page.getByRole('combobox', { name: '统计周期', exact: true });
+  await expect(select).toHaveCSS('box-shadow', /0px 3px 0px.*inset/);
   const arrow = await page.getByRole('region', { name: '交互预览' }).locator('.rw-select-arrow').boundingBox();
   const well = await select.boundingBox();
   expect(arrow!.y + arrow!.height).toBeLessThan(well!.y + well!.height);
   await select.press('Tab');
   await select.focus();
   await expect(select).toHaveCSS('outline-width', '2px');
-  await mode.selectOption('standard');
+  await mode.click();
+  await page.getByRole('listbox').getByRole('option', { name: '标准', exact: true }).click();
   await expect(select).toHaveCSS('border-top-width', '1px');
-  await mode.selectOption('wild');
+  await mode.click();
+  await page.getByRole('listbox').getByRole('option', { name: '狂野', exact: true }).click();
   await expect(select).toHaveCSS('border-top-width', '2px');
   await page.goto('/#/components/text-field');
   const field = page.getByRole('textbox', { name: '项目名称' });
@@ -109,8 +113,9 @@ test('initial Wild preview separates recessed controls from raised keycaps', asy
   const track = page.getByRole('region', { name: '交互预览' }).locator('.rw-switch-track');
   await expect(track).toHaveCSS('box-shadow', /1px 2px.*inset/);
   const keycap = await track.evaluate(node => getComputedStyle(node, '::after').boxShadow);
-  expect(keycap).toContain('1px 1px');
-  await mode.selectOption('restrained');
+  expect(keycap).toContain('0px 2px');
+  await mode.click();
+  await page.getByRole('listbox').getByRole('option', { name: '克制', exact: true }).click();
   await expect(track).toHaveCSS('box-shadow', 'none');
   await page.goto('/#/examples');
   await expect(page.getByRole('radio', { name: '狂野' })).toBeChecked();
@@ -137,4 +142,197 @@ test('skeleton sweeps twice, can be replayed, and honours reduced motion', async
   expect((await sweep())[0]).toBe('none');
   await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' });
   expect((await sweep())[0]).toBe('none');
+});
+test('documentation actions share ceramic depth and do not move with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const primary = page.getByRole('link', { name: /试用 Button/ });
+  const secondary = page.getByRole('link', { name: /浏览四个场景/ });
+  const tile = page.locator('.docs-tiles a').first();
+  for (const control of [primary, secondary, tile]) {
+    await expect(control).toHaveCSS('box-shadow', /0px 3px 0px/);
+  }
+  await expect(primary).toHaveCSS('color', 'rgb(255, 249, 241)');
+  await tile.focus();
+  await expect(tile).toHaveCSS('outline-color', 'rgb(165, 44, 30)');
+  await tile.hover();
+  await page.mouse.down();
+  await expect(tile).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1.5)');
+  await expect(tile).toHaveCSS('box-shadow', /inset/);
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await tile.hover();
+  await page.mouse.down();
+  await expect(tile).toHaveCSS('transform', 'none');
+  await expect(tile).toHaveCSS('box-shadow', /inset/);
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await tile.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/button$/);
+});
+
+test('new business components are searchable and have independent interactive docs', async ({ page }) => {
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: '搜索组件' });
+  await search.fill('下拉菜单');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/dropdown-menu$/);
+  await page.goto('/');
+  await search.fill('下拉选择');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/select$/);
+  await page.goto('/');
+  await search.fill('轻提示');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/toast$/);
+  await page.getByRole('button', { name: '显示通知' }).click();
+  await expect(page.getByText('已保存预设', { exact: true })).toBeVisible();
+  const snippet = page.locator('pre');
+  await expect(snippet).toContainText("import { Theme, Toast, Button, useToast }");
+  await expect(snippet).toContainText('function NotifyButton()');
+
+  await page.goto('/#/components/dialog');
+  const trigger = page.getByRole('button', { name: '打开确认框' });
+  await trigger.click();
+  await expect(page.getByRole('dialog', { name: '归档预设？' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+
+  await page.goto('/#/components/dropdown-menu');
+  await page.getByRole('button', { name: '更多操作' }).press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: '复制预设' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('已选择复制。', { exact: true })).toBeVisible();
+
+  await page.goto('/#/components/field');
+  await page.getByText('错误状态', { exact: true }).click();
+  await expect(page.getByRole('textbox', { name: '预设名称' })).toHaveAccessibleDescription('例如：素材清单 请输入预设名称。');
+  await page.getByRole('link', { name: '组件文档', exact: true }).click();
+  await page.getByRole('link', { name: /试用预设工作台/ }).click();
+  await expect(page.getByRole('heading', { name: '预设工作台' })).toBeVisible();
+});
+
+test('advanced export controls compose inside a responsive drawer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: '搜索组件' });
+  await search.fill('抽屉');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/drawer$/);
+  const trigger = page.getByRole('button', { name: '打开导出抽屉' });
+  await trigger.click();
+  const drawer = page.getByRole('dialog', { name: '导出任务' });
+  await expect(drawer).toBeVisible();
+  const bounds = await drawer.boundingBox();
+  expect(bounds!.y + bounds!.height).toBeCloseTo(780, 0);
+  const input = drawer.getByRole('combobox', { name: '导出格式' });
+  await input.fill('zzzz');
+  await expect(page.getByText('没有匹配的格式')).toBeVisible();
+  await input.fill('mark');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(input).toHaveValue('Markdown');
+  const progress = drawer.getByRole('progressbar', { name: '导出进度' });
+  await expect(progress).toHaveAttribute('aria-valuenow', '30');
+  await drawer.getByRole('button', { name: '模拟准备' }).click();
+  expect(await progress.getAttribute('aria-valuenow')).toBeNull();
+  await drawer.getByRole('button', { name: '推进进度' }).click();
+  await expect(progress).toHaveAttribute('aria-valuenow', '0');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test('Select documents themed, searchable, and batch choices on the same page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto('/#/components/select');
+  await page.getByRole('combobox', { name: '统计周期', exact: true }).click();
+  await page.getByRole('listbox').getByRole('option', { name: '每月', exact: true }).click();
+  await expect(page.locator('select')).toHaveCount(0);
+  const project = page.getByRole('combobox', { name: '目标项目' });
+  await project.fill('无匹配示例');
+  await expect(page.getByText('没有匹配的项目')).toBeVisible();
+  await project.fill('画布');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await project.press('ArrowDown');
+  await project.press('Enter');
+  await expect(project).toHaveValue('画布 · 素材管理');
+
+  const formats = page.getByRole('combobox', { name: '批量导出格式' });
+  await formats.fill('PDF');
+  await expect(page.getByRole('option', { name: 'PDF', exact: true })).toHaveAttribute('aria-disabled', 'true');
+  await formats.fill('Markdown');
+  await page.getByRole('option', { name: 'Markdown', exact: true }).click();
+  await formats.fill('JSON');
+  await page.getByRole('option', { name: 'JSON', exact: true }).click();
+  await page.getByRole('button', { name: '查看表单提交值' }).click();
+  await expect(page.getByText('提交值：md、json')).toBeVisible();
+  await formats.fill('TXT');
+  await page.getByRole('option', { name: '纯文本 TXT', exact: true }).click();
+  await expect(formats).toHaveAttribute('placeholder', '已选全部可用格式');
+  const toggle = page.getByRole('button', { name: '展开格式选项' });
+  await toggle.click();
+  await expect(page.getByRole('option', { name: 'JSON', exact: true })).toHaveAttribute('aria-selected', 'true');
+  const frame = await formats.locator('xpath=ancestor::div[contains(@class,"rw-combobox-group")]').boundingBox();
+  const menu = await page.getByRole('listbox').boundingBox();
+  expect(Math.abs(frame!.width - menu!.width)).toBeLessThan(15);
+  await formats.press('Escape');
+  await page.getByRole('button', { name: '移除 纯文本 TXT' }).click();
+  await page.getByRole('button', { name: '移除 Markdown' }).click();
+  await page.getByRole('button', { name: '查看表单提交值' }).click();
+  await expect(page.getByText('提交值：json')).toBeVisible();
+  expect(await page.locator('body').evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('the themed short Select keeps its menu aligned and inherits the theme', async ({ page }) => {
+  await page.goto('/#/components/select');
+  const trigger = page.getByRole('combobox', {name: '统计周期', exact: true});
+  await trigger.press('Enter');
+  const list = page.getByRole('listbox');
+  await expect(list).toBeVisible();
+  const popup = page.locator('.rw-themed-select-popup');
+  const frame = await trigger.boundingBox();
+  const panel = await popup.boundingBox();
+  expect(Math.abs(frame!.width - panel!.width)).toBeLessThan(2);
+  await expect(list.getByRole('option', { name: '每周' })).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveText('每月');
+  await expect(trigger).toBeFocused();
+  await expect(popup).not.toBeVisible();
+  await page.getByText('暗色', { exact: true }).click();
+  await trigger.click();
+  await expect(popup).toBeVisible();
+  expect(await popup.evaluate(el => Boolean(el.closest('[data-rw-theme="dark"]')))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(list).not.toBeVisible();
+  await expect(trigger).toHaveText('每月');
+});
+
+test('dropdown motion stays short and reduced motion is immediate', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/components/select');
+  const trigger = page.getByRole('combobox', { name: '统计周期', exact: true });
+  const popup = page.locator('.rw-themed-select-popup');
+  await trigger.press('Enter');
+  await expect(popup).toBeVisible();
+  await expect(popup).toHaveCSS('transition-duration', '0.15s, 0.15s');
+  await expect(popup).toHaveCSS('opacity', '1');
+  await page.keyboard.press('Escape');
+  await expect(popup).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await trigger.press('Enter');
+  await expect(popup).toHaveCSS('transition-duration', '0s');
+  await expect(popup).toHaveCSS('transform', 'none');
+  await expect(popup.locator('.rw-themed-select-indicator')).toHaveCSS('animation-name', 'none');
+  await page.keyboard.press('Escape');
+  await expect(popup).not.toBeVisible();
+
+  await page.getByRole('button', { name: '展开格式选项' }).click();
+  const multi = page.locator('.rw-combobox').filter({ has: page.getByRole('option', { name: 'Markdown', exact: true }) });
+  await expect(multi).toBeVisible();
+  await expect(multi).toHaveCSS('transition-duration', '0s');
 });

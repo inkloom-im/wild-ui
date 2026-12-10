@@ -1,59 +1,88 @@
-# Rex Wild UI
+# Wild UI
 
-**通用触觉编辑风 · Tactile Editorial**。一套给工具站、内容站和 React 应用用的原子组件：纸感底色、清楚的边界、短行程的按压反馈。借鉴 MUI / Ant Design 的主题与 API 一致性，不复制它们的外观。
+纸感底色、陶瓷般的按压反馈。一套面向 React 工具站、内容站和轻量后台的 UI 组件库。无需 Tailwind，支持浅色 / 暗色，以及「克制 / 标准 / 狂野」三档视觉强度。
 
-**v0.1**：十一个原语，两种明暗主题，三档视觉张力。不修改已有应用，也不需要 Tailwind。此版本为初始仓库版本，尚未发布到 npm。
+![Wild UI 文档：狂野档的可交互 Select 示例](docs/select-preview.png)
 
-![Rex Wild UI 组件实验台：纸感主题和标准张力](docs/workbench-preview.png)
+> 当前版本尚未发布到 npm。本仓库名是 `wild-ui`，包名仍是 `rex-wild-ui`。
 
-## 本地体验
+## 先试用
+
+需要 Node.js 20.19+（20.x）或 22.12+。
 
 ```sh
+git clone git@github.com:rexleimo/wild-ui.git
+cd wild-ui
 npm ci
 npm run dev
 ```
 
-打开控制台给出的地址，即进入组件文档。用 Ctrl / ⌘ + K 搜组件名、中文别名或参数；点进组件可试操作、调参数、复制 TSX。单组件链接可直接分享。顶部「场景」保留工具站、博客、阅读器和表单台。文档和场景首次打开默认「狂野」，也能切换「克制 / 标准 / 狂野」与亮暗主题。
+打开终端显示的地址。用 **Ctrl / ⌘ + K** 搜中文、英文组件名或参数；组件页可以直接操作、调参数、复制 TSX。想看组件怎么配合使用，试「预设工作台」的创建与删除流程，或在 Drawer 示例里切换导出格式、推进任务进度。文档默认使用「狂野」档。
 
-文档站是组件库外的独立静态产物；运行 npm run build:demo 输出 site-dist，npm run preview 预览。组件地址使用哈希路由，因此子路径托管也无需服务端重写；文档不进入 npm 包。
+## 在 React 项目里用
 
-## 从仓库接入
+在本仓库执行：
 
 ```sh
-npm ci && npm run build && npm pack
-# 在使用方安装生成的 rex-wild-ui-0.1.0.tgz
+npm run build
+npm pack
 ```
 
+把生成的 `rex-wild-ui-0.1.0.tgz` 带到使用方项目根目录，再执行：
+
+```sh
+npm install ./rex-wild-ui-0.1.0.tgz
+```
+
+支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。
+
 ```tsx
-import { Button, TextField, Theme } from 'rex-wild-ui';
+import { Button, Theme, ThemedSelect } from 'rex-wild-ui';
 import 'rex-wild-ui/styles.css';
 
-export function Example() {
+const periods = [
+  { value: 'weekly', label: '每周' },
+  { value: 'monthly', label: '每月' },
+];
+
+export function ReportSettings() {
   return (
-    <Theme scheme="light" wildness="standard">
-      <form>
-        <TextField label="项目名称" name="project" required />
-        <Button type="submit">保存</Button>
-      </form>
+    <Theme scheme="light" wildness="wild">
+      <ThemedSelect label="统计周期" name="period" options={periods} defaultValue="weekly" />
+      <Button>保存设置</Button>
     </Theme>
   );
 }
 ```
 
-React 18.2 或 19。ESM + TypeScript 类型，React 为 peer dependency。若使用 Hugo 或原生 HTML，可单独导入 `rex-wild-ui/tokens.css`，并在容器添加 `data-rw-theme="light"` 和 `data-rw-wildness="standard"`；这只提供变量，不提供组件。
+## 按业务场景选组件
 
-| 分类 | 组件 | 主要约定 |
-| --- | --- | --- |
-| 操作 | `Button` | `primary/secondary/quiet/danger`；不默认提交表单；loading 期间阻止重复操作 |
-| 字段 | `TextField`、`TextArea` | label、description、error 连到真实输入控件 |
-| 选择 | `Checkbox`、`Switch`、`Segmented`、`Select`、`Slider` | 原生复选框或单选组；支持原生键盘与表单值；一期 Select 为单选，Slider 为单滑块 |
-| 展示 | `Card`、`Badge`、`Skeleton` | 状态搭配可读文字；骨架不朗读，业务容器负责加载状态 |
+| 场景 | 组件 |
+| --- | --- |
+| 操作、录入与校验 | `Button`、`TextField`、`TextArea`、`Field` |
+| 短列表单选 | `ThemedSelect`：触发框与菜单共享主题，支持键盘选择 |
+| 长列表、搜索和多选 | `Combobox`：支持搜索单选和带标签的多选。跨页选择与远程加载由应用管理 |
+| 勾选、开关和数值调节 | `Checkbox`、`Switch`、`Segmented`、`Slider` |
+| 信息和加载状态 | `Card`、`Badge`、`Skeleton`、`Progress` |
+| 确认、侧栏和操作反馈 | `Dialog`、`Drawer`、`DropdownMenu`、`Toast` |
 
-用 `Theme` 的 `style` 在单个子树覆盖 `--rw-accent`、`--rw-on-accent` 等语义变量，保持浅色和深色对比度。主题不修改 `body`；演示页布局不是公共包的一部分。
+文档示例采用主题下拉。已有代码的 `Select` 原生 API 暂保留兼容，新页面优先选 `ThemedSelect`。
 
-- [设计原则](DESIGN.md) · [动效约定](MOTION.md) · [跨项目接入建议](docs/adoption.md)
-- `npm run check`：类型、交互测试、库构建、演示构建
-- 浏览器验证：先构建演示，再运行 `npx playwright install chromium` 和 `npm run test:browser`。覆盖真实键盘导航、两档主题展示、移动版溢出和自动化无障碍检查。
-- 维护约定：新增原语应带用户可观察的交互测试与用法，业务需求优先在应用里组合。
+## 主题与动效
 
-MIT
+`Theme` 在当前子树内生效，不修改全局 `body`。可通过 `style` 覆盖 `--rw-accent` 等变量；浮层会继承最近的主题。非 React 页面也能单独使用 `rex-wild-ui/tokens.css`，在容器设置 `data-rw-theme` 和 `data-rw-wildness` 即可读取变量，但不会获得 React 组件。
+
+按钮有短行程按压，主题下拉轻移淡入、快速收起；尊重系统的「减弱动态效果」。详情见 [设计原则](DESIGN.md)、[动效规范](MOTION.md) 和 [跨项目接入](docs/adoption.md)。
+
+## 构建与验证
+
+```sh
+npm run check                   # 类型、单测、组件库与静态文档构建
+npx playwright install chromium
+npm run test:browser            # 键盘、窄屏、主题和交互回归
+npm run test:pack               # React 18 / 19 独立消费者的包验证，不发布
+```
+
+文档产物在 `site-dist/`，可用 `npm run preview` 预览。页面用哈希路由，不需要服务器重写；文档站不打入 npm 包。
+
+[MIT License](LICENSE)
