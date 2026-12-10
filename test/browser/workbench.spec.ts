@@ -45,18 +45,35 @@ test('tactile select and slider keep native keyboard and form semantics', async 
   expect((await new AxeBuilder({page}).analyze()).violations.map(v=>v.id)).toEqual([]);
 });
 
-test('all five wild status badges show an imprinted spine without acting as buttons', async ({ page }, testInfo) => {
+test('wild status badges share a neutral frame and use a color marker without acting as buttons', async ({ page }, testInfo) => {
   await page.goto('/#/examples');
   const badges = page.getByRole('complementary', {name:'组件样板'}).locator('.rw-badge');
   await expect(badges).toHaveText(['默认', '进行中', '完成', '待确认', '失败']);
+  const colors = new Set<string>();
+  const outlines = new Set<string>();
+  const textColors = new Set<string>();
   for (const badge of await badges.all()) {
-    await expect(badge).toHaveCSS('border-inline-start-width', '4px');
+    await expect(badge).toHaveCSS('border-inline-start-width', '1px');
+    await expect(badge).toHaveCSS('border-radius', '0px');
+    const style = await badge.evaluate(node => {
+      const label = getComputedStyle(node);
+      const marker = getComputedStyle(node, '::before');
+      return { outline: label.borderColor, text: label.color, color: marker.backgroundColor, display: marker.display };
+    });
+    expect(style.display).toBe('block');
+    outlines.add(style.outline);
+    textColors.add(style.text);
+    colors.add(style.color);
     await expect(badge).toHaveCSS('box-shadow', /inset/);
     await expect(badge).toHaveCSS('cursor', 'auto');
     expect(await badge.evaluate(node => node.tabIndex)).toBe(-1);
   }
-  await badges.first().screenshot({path:testInfo.outputPath('wild-status-badge.png')});
+  expect(outlines.size).toBe(1);
+  expect(textColors.size).toBe(1);
+  expect(colors.size).toBe(5);
+  await page.getByRole('complementary', {name:'组件样板'}).locator('.tags').screenshot({path:testInfo.outputPath('wild-status-badges.png')});
   await page.getByText('标准', {exact:true}).click();
   await expect(badges.first()).toHaveCSS('border-inline-start-width', '1px');
   await expect(badges.first()).toHaveCSS('box-shadow', 'none');
+  expect(await badges.first().evaluate(node => getComputedStyle(node, '::before').display)).toBe('none');
 });
