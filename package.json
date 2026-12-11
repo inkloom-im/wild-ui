@@ -35,7 +35,7 @@
     "build": "tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
     "build:demo": "vite build --outDir site-dist",
     "test": "vitest run",
-    "check": "pnpm run typecheck && pnpm test && pnpm run build && pnpm run build:demo",
+    "check": "node scripts/check.mjs",
     "test:browser": "playwright test",
     "test:pack": "node scripts/test-pack.mjs"
   },
