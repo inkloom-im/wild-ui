@@ -1,33 +1,49 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const npm = process.env.npm_execpath;
-if (!npm) throw new Error('Run through npm run test:pack.');
+const pnpm = process.env.npm_execpath;
+if (!pnpm || !process.env.npm_config_user_agent?.startsWith('pnpm/')) {
+  throw new Error('Run through pnpm run test:pack.');
+}
 const workspace = fileURLToPath(new URL('../', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'rex-wild-consumer-'));
-const yarnless = { ...process.env, npm_config_fetch_retries: '1', npm_config_fetch_timeout: '20000' };
+const env = { ...process.env, npm_config_fetch_retries: '1', npm_config_fetch_timeout: '20000' };
 
-function run(script, args, cwd, capture = false) {
-  const result = spawnSync(process.execPath, [script, ...args], {
-    cwd, env: yarnless, encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit', timeout: 110_000,
-  });
+function run(command, args, cwd) {
+  const result = spawnSync(command, args, { cwd, env, stdio: 'inherit', timeout: 110_000 });
   if (result.error) throw result.error;
-  if (result.status) throw new Error(result.stderr || result.stdout || script + ' failed');
-  return result.stdout;
+  if (result.status !== 0) throw new Error(command + ' failed');
+}
+
+function runNode(script, args, cwd) {
+  run(process.execPath, [script, ...args], cwd);
+}
+
+// Explicitly test npm downstream; npm_execpath now points to pnpm in this repository.
+function installWithNpm(args, cwd) {
+  if (process.platform !== 'win32') {
+    run('npm', args, cwd);
+    return;
+  }
+  const npmCli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  if (!existsSync(npmCli)) throw new Error('The npm consumer test requires npm alongside Node.js.');
+  runNode(npmCli, args, cwd);
 }
 
 try {
-  run(npm, ['run', 'build'], workspace);
-  const [archive] = JSON.parse(run(npm, ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], workspace, true));
-  const tarball = join(scratch, archive.filename);
+  runNode(pnpm, ['run', 'build'], workspace);
+  runNode(pnpm, ['pack', '--pack-destination', scratch], workspace);
+  const { name, version } = JSON.parse(readFileSync(join(workspace, 'package.json'), 'utf8'));
+  const tarball = join(scratch, name + '-' + version + '.tgz');
+  if (!existsSync(tarball)) throw new Error('Packed archive not found: ' + tarball);
   for (const major of [18, 19]) {
     const app = join(scratch, 'react-' + major);
     mkdirSync(app);
     writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'wild-ui-pack-consumer-' + major, private: true, type: 'module' }));
-    run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major,
+    installWithNpm(['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major,
       'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major], app);
     writeFileSync(join(app, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
       strict: true, target: 'ES2022', lib: ['ES2022', 'DOM'], module: 'ESNext', moduleResolution: 'Bundler',
@@ -61,9 +77,9 @@ try {
       "for (const css of ['styles.css', 'tokens.css']) assert.ok(existsSync(new URL(import.meta.resolve('wild-ui/' + css))));",
       "assert.match(renderToString(createElement(Theme, { wildness: 'wild' }, createElement(Field, { label: 'Title', children: attrs => createElement('input', attrs) }))), /data-rw-wildness=\"wild\"/);",
     ].join('\n'));
-    run(resolve(workspace, 'node_modules/typescript/bin/tsc'), ['--project', join(app, 'tsconfig.json')], app);
-    run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner'], app);
-    run(join(app, 'assert.mjs'), [String(major)], app);
+    runNode(resolve(workspace, 'node_modules/typescript/bin/tsc'), ['--project', join(app, 'tsconfig.json')], app);
+    runNode(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner'], app);
+    runNode(join(app, 'assert.mjs'), [String(major)], app);
     console.log('Packed consumer verified: React ' + major);
   }
 } finally {

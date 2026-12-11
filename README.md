@@ -6,17 +6,18 @@
 
 ![Wild UI 文档：狂野档的可交互 Select 示例](docs/select-preview.png)
 
-> npm 包名为 `wild-ui`，当前版本尚未发布。
+> npm 包名为 `wild-ui`。本仓库使用 pnpm，使用方可用 npm 或 pnpm 安装。
 
 ## 先试用
 
-需要 Node.js 20.19+（20.x）或 22.12+。
+需要 Node.js 20.19+（20.x）或 22.12+，以及 pnpm 10.32.1（见 package.json）。
 
 ```sh
 git clone git@github.com:inkloom-im/wild-ui.git
 cd wild-ui
-npm ci
-npm run dev
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 打开终端显示的地址。用 **Ctrl / ⌘ + K** 搜中文、英文组件名或参数；组件页可以直接操作、调参数、复制 TSX。想看组件怎么配合使用，试「预设工作台」的创建与删除流程，或在 Drawer 示例里切换导出格式、推进任务进度。文档默认使用「狂野」档。业务场景还包含可提交、筛选和重试的后台任务队列，详见 [业务场景路线图](docs/business-patterns.md)。
@@ -26,8 +27,8 @@ npm run dev
 在本仓库执行：
 
 ```sh
-npm run build
-npm pack
+pnpm run build
+pnpm pack
 ```
 
 把生成的 `wild-ui-0.1.0.tgz` 带到使用方项目根目录，再执行：
@@ -80,13 +81,15 @@ export function ReportSettings() {
 ## 构建与验证
 
 ```sh
-npm run check                   # 类型、单测、组件库与静态文档构建
-npx playwright install chromium
-npm run test:browser            # 键盘、窄屏、主题和交互回归
-npm run test:pack               # React 18 / 19 独立消费者的包验证，不发布
+pnpm run check                   # 类型、单测、组件库与静态文档构建
+pnpm exec playwright install chromium
+pnpm run test:browser            # 键盘、窄屏、主题和交互回归
+pnpm run test:pack               # React 18 / 19 独立消费者的包验证，不发布
 ```
 
-文档产物在 `site-dist/`，可用 `npm run preview` 预览。页面用哈希路由，不需要服务器重写；文档站不打入 npm 包。
+Cloudflare Workers 的 Build command 使用 `pnpm run build:demo`；pnpm 版本取自 `packageManager`，现有 Wrangler 部署命令与静态产物目录不变。
+
+文档产物在 `site-dist/`，可用 `pnpm run preview` 预览。页面用哈希路由，不需要服务器重写；文档站不打入 npm 包。
 
 [MIT License](LICENSE)
 
