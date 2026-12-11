@@ -3,7 +3,8 @@ export { Button, type ButtonProps } from './button.js';
 export { Select, Slider, TextArea, TextField, type SelectProps, type SliderProps, type TextAreaProps, type TextFieldProps } from './fields.js';
 export { Checkbox, Switch, Segmented, type CheckboxProps, type SwitchProps, type SegmentedProps, type SegmentedOption } from './selection.js';
 export { Badge, Card, Skeleton, type BadgeProps, type CardProps, type SkeletonProps } from './surfaces.js';
-export { Dialog, type DialogContentProps } from './dialog.js';
+export { Dialog, AlertDialog, Sheet, type SheetContentProps, type SheetSide, type DialogContentProps } from './dialog.js';
+export { AspectRatio, Avatar, ButtonGroup, ScrollArea, type AspectRatioProps, type AvatarProps, type ButtonGroupProps, type ScrollAreaProps } from './editor-layout.js';
 export { DropdownMenu, type DropdownMenuContentProps, type DropdownMenuItemProps } from './dropdown-menu.js';
 export { Toast, useToast, type ToastViewportProps } from './toast.js';
 export { Field, type FieldProps, type FieldControlProps } from './field.js';
@@ -64,3 +65,7 @@ export { StackTrace, type StackTraceProps, type StackFrame } from './stack-trace
 export { Terminal, type TerminalProps, type TerminalState, type TerminalLine } from './terminal.js';
 export { Subagent, type SubagentProps, type SubagentState } from './subagent.js';
 export { ChainOfThought, type ChainOfThoughtProps, type WorkflowEvent, type WorkflowEventState } from './chain-of-thought.js';
+export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from './breadcrumb.js';
+export { Kbd, Separator, type KbdProps, type SeparatorProps } from './utility.js';
+export { Collapsible } from './collapsible.js';
+export { Toggle, ToggleGroup, type ToggleProps, type ToggleGroupProps } from './toggle.js';

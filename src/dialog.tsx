@@ -1,6 +1,7 @@
 'use client';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { Dialog as Base } from '@base-ui/react/dialog';
+import { AlertDialog as BaseAlert } from '@base-ui/react/alert-dialog';
 import { Button } from './button.js';
 import { classes } from './theme.js';
 import { useOverlayContainer } from './overlay-host.js';
@@ -51,3 +52,25 @@ export const Dialog = {
 
 export type DrawerContentProps = DialogContentProps;
 export const Drawer = { ...Dialog, Content: panelContent('drawer') };
+
+const AlertTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<typeof BaseAlert.Trigger>>(
+  ({render,...props},ref)=><BaseAlert.Trigger {...props} ref={ref} render={render??<Button variant="secondary"/>}/>
+);
+AlertTrigger.displayName='AlertDialog.Trigger';
+export const AlertDialog={...Dialog,Root:BaseAlert.Root,Trigger:AlertTrigger};
+
+export type SheetSide='left'|'right'|'top'|'bottom';
+export interface SheetContentProps extends DialogContentProps { side?:SheetSide }
+const SheetContent=forwardRef<HTMLDivElement,SheetContentProps>(function SheetContent({
+  side='right',container,className,children,...props
+},ref){
+  const host=useOverlayContainer(container);
+  if(host===null) return null;
+  return <Base.Portal container={host}>
+    <Base.Backdrop className="rw-dialog-backdrop"/>
+    <Base.Viewport className="rw-dialog-viewport rw-sheet-viewport" data-side={side}>
+      <Base.Popup {...props} ref={ref} data-side={side} className={classes('rw-dialog rw-sheet',className)}>{children}</Base.Popup>
+    </Base.Viewport>
+  </Base.Portal>;
+});
+export const Sheet={...Dialog,Content:SheetContent};

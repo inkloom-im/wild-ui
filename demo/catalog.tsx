@@ -17,6 +17,8 @@ import { checkpointCatalog } from './checkpoint-catalog';
 import { testResultsCatalog } from './test-results-catalog';
 import { stackTraceCatalog } from './stack-trace-catalog';
 import { observationCatalog } from './observation-catalog';
+import { generalFoundationsCatalog } from './general-foundations-catalog';
+import { editorLayoutCatalog } from './editor-layout-catalog';
 import { messageElementsCatalog } from './message-elements-catalog';
 import { modelSelectorCatalog } from './model-selector-catalog';
 import { toolCatalog } from './tool-catalog';
@@ -178,6 +180,8 @@ export const catalog = [
   ...testResultsCatalog,
   ...stackTraceCatalog,
   ...observationCatalog,
+  ...generalFoundationsCatalog,
+  ...editorLayoutCatalog,
   ...messageElementsCatalog,
   ...modelSelectorCatalog,
   ...toolCatalog,
