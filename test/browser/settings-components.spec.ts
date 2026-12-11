@@ -1,0 +1,24 @@
+import {test, expect} from '@playwright/test';
+test('settings tabs keep draft values and share radio, disclosure and form semantics', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/#/components/tabs');
+  await page.getByLabel('显示名称').fill('Wild Lab');
+  const profile=page.getByRole('tab',{name:'个人资料'});
+  const alerts=page.getByRole('tab',{name:'通知偏好'});
+  await profile.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(alerts).toHaveAttribute('aria-selected','true');
+  await page.getByRole('radio',{name:'电子邮件'}).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio',{name:'站内通知'})).toBeChecked();
+  await expect(page.getByRole('radio',{name:'短信'})).toBeDisabled();
+  const guide=page.getByRole('button',{name:'通知策略说明'});
+  await guide.press('Enter');
+  await expect(guide).toHaveAttribute('aria-expanded','true');
+  await profile.click();
+  await expect(page.getByLabel('显示名称')).toHaveValue('Wild Lab');
+  await page.getByRole('button',{name:'保存设置'}).click();
+  await expect(page.getByText('已保存（本地演示）：Wild Lab · 站内通知')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

@@ -1,0 +1,30 @@
+import {expect,test} from '@playwright/test';
+test('Chat keeps draft on model switch, and runs tool only after approval',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/#/components/chat');
+  const chat=page.getByRole('region',{name:'稿件校对'});
+  const input=chat.getByRole('textbox',{name:'检查要求'});
+  await input.fill('检查草稿里的链接');
+  await chat.getByRole('button',{name:/选择模型：Atlas Draft/}).click();
+  await page.getByRole('option',{name:/Atlas Vision/}).click();
+  await expect(input).toHaveValue('检查草稿里的链接');
+  await input.press('Enter');
+  await expect(chat.getByText('Atlas Vision',{exact:true})).toBeVisible();
+  const confirm=chat.getByRole('region',{name:'确认检查稿件链接'});
+  await expect(confirm.getByRole('status')).toHaveText('等待确认');
+  await expect(chat.getByRole('region',{name:'链接检查回执'})).toHaveCount(0);
+  await confirm.getByRole('button',{name:'确认检查'}).press('Enter');
+  await expect(confirm.getByRole('status')).toHaveText('已确认');
+  await expect(chat.getByRole('region',{name:'链接检查回执'})).toBeVisible();
+  await expect(input).toBeEnabled();
+  expect(await page.locator('body').evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(390);
+});
+test('Confirmation keeps a refusal visible without confirming the action',async({page})=>{
+  await page.goto('/#/components/confirmation');
+  const card=page.getByRole('region',{name:'确认导出带备注的副本'});
+  const no=card.getByRole('button',{name:'保留原稿'});
+  await no.press('Enter');
+  await expect(card.getByRole('status')).toHaveText('已拒绝');
+  await expect(no).toBeFocused();
+  await expect(card.getByRole('button',{name:'确认导出副本'})).toBeDisabled();
+});

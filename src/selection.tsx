@@ -1,4 +1,4 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, useState } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { classes } from './theme.js';
 
@@ -11,9 +11,11 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     <span className="rw-check-box" aria-hidden="true"><span>✓</span></span><span>{label}</span>
   </label>;
 });
-export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch({ label, className, ...props }, ref) {
-  return <label className={classes('rw-choice rw-switch', className)}>
-    <input {...props} ref={ref} type="checkbox" role="switch" className="rw-sr-only rw-switch-input" />
+export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch({ label, className, onChange, ...props }, ref) {
+  const [interacted, setInteracted] = useState(false);
+  return <label className={classes('rw-choice rw-switch', className)} data-interacted={interacted || undefined}>
+    <input {...props} ref={ref} type="checkbox" role="switch" className="rw-sr-only rw-switch-input"
+      onChange={event => { if (!interacted) setInteracted(true); onChange?.(event); }} />
     <span className="rw-switch-track" aria-hidden="true" /><span>{label}</span>
   </label>;
 });

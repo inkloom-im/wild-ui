@@ -7,6 +7,10 @@ import './workbench.css';
 import { DemoSelect } from './demo-select';
 import { DocsApp } from './docs-app';
 import { catalog } from './catalog';
+const NavigationPattern = lazy(() => import('./command-catalog').then(module => ({ default: module.NavigationPattern })));
+const AIWorkbench = lazy(() => import('./ai-workbench'));
+const ModelAdmin = lazy(() => import('./model-admin').then(module => ({ default: module.ModelAdmin })));
+const TaskQueueDemo = lazy(() => import('./task-queue').then(module => ({ default: module.TaskQueueDemo })));
 const RecordsDemo = lazy(() => import('./records').then(module => ({ default: module.RecordsDemo })));
 
 const modes = [{ value:'restrained',label:'克制' }, { value:'standard',label:'标准' }, { value:'wild',label:'狂野' }] as const;
@@ -43,6 +47,11 @@ function App() {
           </div>
           <div className="stamp"><strong>{catalog.length}</strong><span>PRIMITIVES<br />3 INTENSITIES</span></div>
         </section>
+        <nav className="rw-ai-toolbar" aria-label="业务场景">
+          <a className="rw-pressable" href="#/patterns/ai-workbench">AI 对话工作台 ↗</a>
+          <a className="rw-pressable" href="#/patterns/task-queue">后台任务队列 ↗</a>
+          <a className="rw-pressable" href="#/patterns/model-admin">模型服务管理台 ↗</a>
+        </nav>
         <div className="calibrator">
           <Segmented label="演示场景" options={scenes} value={scene} onValueChange={changeScene} />
           <div className="mode">
@@ -106,6 +115,10 @@ function subscribeRoute(update: () => void) {
 const getRoute = () => window.location.hash;
 function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
+  if (route === '#/patterns/navigation') return <Suspense fallback={<p role="status">正在加载导航场景…</p>}><NavigationPattern /></Suspense>;
+  if (route === '#/patterns/ai-workbench') return <Suspense fallback={<p role='status'>正在加载工作台…</p>}><AIWorkbench /></Suspense>;
+  if (route === '#/patterns/model-admin') return <Suspense fallback={<p role="status">正在加载模型管理台。</p>}><ModelAdmin /></Suspense>;
+  if (route === '#/patterns/task-queue') return <Suspense fallback={<p role='status'>正在加载后台任务队列…</p>}><TaskQueueDemo /></Suspense>;
   if (route === '#/patterns/records') return <Suspense fallback={<p role='status'>正在加载预设工作台…</p>}><RecordsDemo /></Suspense>;
   return route === '#/examples' ? <App /> : <DocsApp />;
 }
