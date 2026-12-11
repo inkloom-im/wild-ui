@@ -16,6 +16,7 @@ export type DataTableColumn<T> = {
 export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onChange'> & {
   caption: string;
   columns: readonly DataTableColumn<T>[];
+  hiddenColumnIds?: ReadonlySet<string>;
   rows: readonly T[];
   getRowId: (row: T) => string;
   sort?: DataTableSort;
@@ -38,9 +39,12 @@ function PageCheckbox({ mixed, ...props }: ComponentPropsWithoutRef<typeof Check
   return <Checkbox {...props} ref={ref} />;
 }
 const Table = forwardRef(function DataTable<T>({
-  caption, columns, rows, getRowId, sort, onSortChange, selection,
+  caption, columns, hiddenColumnIds, rows, getRowId, sort, onSortChange, selection,
   loading, error, empty = 'No results.', className, ...props
 }: DataTableProps<T>, ref: Ref<HTMLDivElement>) {
+  const filteredColumns = hiddenColumnIds?.size
+    ? columns.filter(column => column.rowHeader || !hiddenColumnIds.has(column.id)) : columns;
+  const visibleColumns = filteredColumns.length ? filteredColumns : columns.slice(0, 1);
   const entries = rows.map(row => ({ row, id: getRowId(row), selectable: selection?.isRowSelectable?.(row) ?? true }));
   const pageIds = entries.filter(entry => entry.selectable).map(entry => entry.id);
   const count = pageIds.filter(id => selection?.ids.has(id)).length;
@@ -62,7 +66,7 @@ const Table = forwardRef(function DataTable<T>({
             mixed={!all && count > 0} disabled={!pageIds.length || selection.disabled || busy || error != null}
             onChange={e => select(pageIds, e.currentTarget.checked)} />
         </th>}
-        {columns.map(column => <th key={column.id} scope="col" aria-sort={sort?.column === column.id ? sort.direction : undefined}>
+        {visibleColumns.map(column => <th key={column.id} scope="col" aria-sort={sort?.column === column.id ? sort.direction : undefined}>
           {column.sortable && onSortChange
             ? <Button size="sm" variant="quiet" disabled={busy} onClick={() => onSortChange({
                 column: column.id, direction: sort?.column === column.id && sort.direction === 'ascending' ? 'descending' : 'ascending',
@@ -71,14 +75,14 @@ const Table = forwardRef(function DataTable<T>({
         </th>)}
       </tr></thead>
       <tbody>{error != null || loading != null || !entries.length
-        ? <tr><td colSpan={Math.max(1, columns.length + (selection ? 1 : 0))}>
+        ? <tr><td colSpan={Math.max(1, visibleColumns.length + (selection ? 1 : 0))}>
             <div role={error != null ? 'alert' : 'status'}>{error ?? loading ?? empty}</div>
           </td></tr>
         : entries.map(({ row, id, selectable }) => <tr key={id} data-selected={selection?.ids.has(id) || undefined}>
           {selection && <td className="rw-data-table-check"><Checkbox label={selection.rowLabel(row)}
             disabled={!selectable || selection.disabled || busy} checked={selection.ids.has(id)}
             onChange={e => select([id], e.currentTarget.checked)} /></td>}
-          {columns.map(column => column.rowHeader
+          {visibleColumns.map(column => column.rowHeader
             ? <th key={column.id} scope="row">{column.cell(row)}</th>
             : <td key={column.id}>{column.cell(row)}</td>)}
         </tr>)}</tbody>

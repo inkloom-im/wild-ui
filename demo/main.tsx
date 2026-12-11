@@ -36,7 +36,7 @@ function App() {
     <div className="sheet">
       <header className="masthead">
         <div className="mast-brand">RW<span aria-hidden="true"> ↘</span> <span className="mast-desc">REX WILD UI</span></div>
-        <div className="actions"><a className="rw-pressable" href="#/">组件文档</a><a className="rw-pressable" href="https://github.com/rexleimo/wild-ui">GitHub ↗</a></div>
+        <div className="actions"><a className="rw-pressable" href="#/">组件文档</a><a className="rw-pressable" href="https://github.com/inkloom-im/wild-ui">GitHub ↗</a></div>
       </header>
       <main>
         <section className="lead" aria-labelledby="lead-title">

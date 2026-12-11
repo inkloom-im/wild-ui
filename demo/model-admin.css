@@ -8,3 +8,5 @@
 .model-admin-filters{display:flex;align-items:end;gap:.75rem;flex-wrap:wrap}
 .model-admin-filters>*:first-child{flex:1 1 14rem}
 .model-admin-result{border-inline-start:3px solid var(--rw-accent);padding:.25rem .75rem .5rem}
+
+.model-admin-table-options { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; }

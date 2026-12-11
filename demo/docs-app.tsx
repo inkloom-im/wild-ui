@@ -7,7 +7,7 @@ import './docs.css';
 import { DemoSelect } from './demo-select';
 
 const SelectScenarios = lazy(() => import('./select-scenarios'));
-const repo = 'https://github.com/rexleimo/wild-ui';
+const repo = 'https://github.com/inkloom-im/wild-ui';
 const componentUrl = (id: string) => '#/components/' + id;
 const levels: readonly Wildness[] = ['restrained', 'standard', 'wild'];
 const levelLabels = { restrained: '克制', standard: '标准', wild: '狂野' };
@@ -39,8 +39,8 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
   const codeElement = useRef<HTMLElement>(null);
   const body = spec.code(state).split('\n').map(line => '      ' + line).join('\n');
   const code = [
-    "import { " + ['Theme', spec.name, ...(spec.extraImports ?? [])].join(', ') + " } from 'rex-wild-ui';",
-    "import 'rex-wild-ui/styles.css';",
+    "import { " + ['Theme', spec.name, ...(spec.extraImports ?? [])].join(', ') + " } from 'wild-ui';",
+    "import 'wild-ui/styles.css';",
     '',
     ...(spec.setup ? [spec.setup(state), ''] : []),
     'export default function Example() {',

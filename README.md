@@ -6,14 +6,14 @@
 
 ![Wild UI 文档：狂野档的可交互 Select 示例](docs/select-preview.png)
 
-> 当前版本尚未发布到 npm。本仓库名是 `wild-ui`，包名仍是 `rex-wild-ui`。
+> npm 包名为 `wild-ui`，当前版本尚未发布。
 
 ## 先试用
 
 需要 Node.js 20.19+（20.x）或 22.12+。
 
 ```sh
-git clone git@github.com:rexleimo/wild-ui.git
+git clone git@github.com:inkloom-im/wild-ui.git
 cd wild-ui
 npm ci
 npm run dev
@@ -30,17 +30,17 @@ npm run build
 npm pack
 ```
 
-把生成的 `rex-wild-ui-0.1.0.tgz` 带到使用方项目根目录，再执行：
+把生成的 `wild-ui-0.1.0.tgz` 带到使用方项目根目录，再执行：
 
 ```sh
-npm install ./rex-wild-ui-0.1.0.tgz
+npm install ./wild-ui-0.1.0.tgz
 ```
 
 支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。
 
 ```tsx
-import { Button, Theme, ThemedSelect } from 'rex-wild-ui';
-import 'rex-wild-ui/styles.css';
+import { Button, Theme, ThemedSelect } from 'wild-ui';
+import 'wild-ui/styles.css';
 
 const periods = [
   { value: 'weekly', label: '每周' },
@@ -73,7 +73,7 @@ export function ReportSettings() {
 
 ## 主题与动效
 
-`Theme` 在当前子树内生效，不修改全局 `body`。可通过 `style` 覆盖 `--rw-accent` 等变量；浮层会继承最近的主题。非 React 页面也能单独使用 `rex-wild-ui/tokens.css`，在容器设置 `data-rw-theme` 和 `data-rw-wildness` 即可读取变量，但不会获得 React 组件。
+`Theme` 在当前子树内生效，不修改全局 `body`。可通过 `style` 覆盖 `--rw-accent` 等变量；浮层会继承最近的主题。非 React 页面也能单独使用 `wild-ui/tokens.css`，在容器设置 `data-rw-theme` 和 `data-rw-wildness` 即可读取变量，但不会获得 React 组件。
 
 按钮有短行程按压，主题下拉轻移淡入、快速收起；尊重系统的「减弱动态效果」。详情见 [设计原则](DESIGN.md)、[动效规范](MOTION.md) 和 [跨项目接入](docs/adoption.md)。
 
