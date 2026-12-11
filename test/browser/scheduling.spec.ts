@@ -1,0 +1,34 @@
+import {expect,test} from '@playwright/test';
+test('Calendar handles arrow navigation, unavailable dates and cross-month selection',async({page})=>{
+  await page.goto('/#/components/calendar');
+  const calendar=page.getByRole('grid');
+  const day=(n:number)=>calendar.getByRole('button',{name:new RegExp('12月'+n+'日')});
+  await day(14).press('ArrowRight');
+  await expect(day(15)).toBeFocused();
+  await expect(day(15)).toBeDisabled();
+  await day(15).press('Enter');
+  await expect(page.getByText(/已选日期：2026-12-14/)).toBeVisible();
+  await day(15).press('ArrowRight');
+  await day(16).press('Enter');
+  await expect(page.getByText(/已选日期：2026-12-16/)).toBeVisible();
+  await day(16).press('PageDown');
+  await expect(calendar.getByRole('button',{name:/1月16日/})).toBeFocused();
+  await expect(page.getByRole('button',{name:'下个月'})).toBeDisabled();
+});
+test('Date Picker submits local dates, clears and returns focus on mobile',async({page})=>{
+  await page.setViewportSize({width:320,height:760});
+  await page.goto('/#/components/date-picker');
+  await page.getByRole('button',{name:/稿件交付日 选择日期/}).press('Enter');
+  await page.getByRole('grid').getByRole('button',{name:/12月14日/}).click();
+  const trigger=page.getByRole('button',{name:/稿件交付日 2026-12-14/});
+  await expect(trigger).toBeFocused();
+  await page.getByRole('button',{name:'保存排期'}).press('Enter');
+  await expect(page.getByText('已保存交付日：2026-12-14')).toBeVisible();
+  await trigger.click();
+  const popup=await page.getByRole('dialog').boundingBox();
+  expect(popup?.x).toBeGreaterThanOrEqual(0);
+  expect((popup?.x??0)+(popup?.width??Infinity)).toBeLessThanOrEqual(320);
+  await page.getByRole('button',{name:'清除日期'}).press('Enter');
+  await page.getByRole('button',{name:'保存排期'}).click();
+  await expect(page.getByText('尚未选择交付日')).toBeVisible();
+});

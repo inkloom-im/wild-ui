@@ -17,6 +17,14 @@ import { checkpointCatalog } from './checkpoint-catalog';
 import { testResultsCatalog } from './test-results-catalog';
 import { stackTraceCatalog } from './stack-trace-catalog';
 import { observationCatalog } from './observation-catalog';
+import { editorialFoundationsCatalog } from './editorial-foundations-catalog';
+import { interactionCatalog } from './interaction-catalog';
+import { workspaceCatalog } from './workspace-catalog';
+import { operationsCatalog } from './operations-catalog';
+import { generalFoundationsCatalog } from './general-foundations-catalog';
+import { editorLayoutCatalog } from './editor-layout-catalog';
+import { schedulingCatalog } from './scheduling-catalog';
+import { contentFoundationsCatalog } from './content-foundations-catalog';
 import { messageElementsCatalog } from './message-elements-catalog';
 import { modelSelectorCatalog } from './model-selector-catalog';
 import { toolCatalog } from './tool-catalog';
@@ -52,13 +60,13 @@ const skeletonWidths = ['88%', '66%', '43%'];
 export const catalog = [
   {
     id: 'data-table', name: 'DataTable', title: '数据表格', category: '展示',
-    summary: '展示当前页数据，并回传排序和选中变化。跨页状态由业务层持有。',
+    summary: '展示当前页数据，支持受控列显隐、排序、跨页选择与异步加载状态；筛选与请求由业务层持有。',
     keyboard: 'Tab 可进入表格滚动区域；表头和行操作使用标准按钮及复选框。',
     controls: [],
-    api: [['rows / columns', 'readonly array', '当前页的数据与列定义。'], ['getRowId', '(row) => string', '跨页稳定、唯一的行标识。'], ['sort / onSortChange', 'controlled', '回传排序列和方向。'], ['selection', 'controlled', '当前页全选不会清除其他页的选中项。'], ['empty / loading / error', 'ReactNode', '独立自定义表格状态。']],
+    api: [['rows / columns', 'readonly array', '当前页的数据与列定义。'], ['getRowId', '(row) => string', '跨页稳定、唯一的行标识。'], ['hiddenColumnIds', 'ReadonlySet<string>', '隐藏非行标题列，至少保留一列。若隐藏排序列，业务层可重设排序（示例回到模型名）。'], ['sort / onSortChange', 'controlled', '回传排序列和方向。'], ['selection', 'controlled', '当前页全选不会清除其他页的选中项。'], ['empty / loading / error', 'ReactNode', '独立自定义表格状态。']],
     preview: () => <><DataTable caption="示例数据表" rows={[{ id: 'demo', name: 'Atlas Chat' }]}
       getRowId={row => row.id} columns={[{ id: 'name', header: '模型', cell: row => row.name }]} />
-      <p><a href="#/patterns/model-admin">试用跨页选择和失败重试</a></p></>,
+      <p><a href="#/patterns/model-admin">试用组合筛选、列显隐、跨页选择和失败重试</a></p></>,
     code: () => '<DataTable caption="模型服务" rows={rows} getRowId={row => row.id} columns={columns} />',
   },
   {
@@ -178,6 +186,14 @@ export const catalog = [
   ...testResultsCatalog,
   ...stackTraceCatalog,
   ...observationCatalog,
+  ...editorialFoundationsCatalog,
+  ...interactionCatalog,
+  ...workspaceCatalog,
+  ...operationsCatalog,
+  ...generalFoundationsCatalog,
+  ...editorLayoutCatalog,
+  ...schedulingCatalog,
+  ...contentFoundationsCatalog,
   ...messageElementsCatalog,
   ...modelSelectorCatalog,
   ...toolCatalog,

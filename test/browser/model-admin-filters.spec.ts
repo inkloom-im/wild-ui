@@ -1,0 +1,46 @@
+import {expect,test} from '@playwright/test';
+test('DataTable combines name and status filters, keeps selected rows and controls column visibility',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/#/patterns/model-admin');
+  const table=page.getByRole('table',{name:'模型服务'});
+  await table.getByRole('checkbox',{name:'选择 Atlas Chat'}).press('Space');
+  await page.getByRole('button',{name:'下一页'}).press('Enter');
+  await page.getByRole('radio',{name:'仅已停用'}).press('Space');
+  const query=page.getByRole('textbox',{name:'筛选模型'});
+  await query.fill('Raven');
+  await expect(table.getByRole('rowheader',{name:'Raven Code'})).toBeVisible();
+  await expect(table.getByRole('rowheader',{name:'Ember Code'})).toHaveCount(0);
+  await expect(page.getByText('已选 1 项，其中 1 项不在本页')).toBeVisible();
+  const usage=page.getByRole('switch',{name:'显示用途列'});
+  await usage.press('Space');
+  await expect(table.getByRole('columnheader',{name:'用途'})).toHaveCount(0);
+  await expect(table.getByRole('rowheader',{name:'Raven Code'})).toBeVisible();
+  await usage.press('Space');
+  await expect(table.getByRole('columnheader',{name:'用途'})).toBeVisible();
+  await page.getByRole('button',{name:'模拟加载失败'}).press('Enter');
+  await expect(table.getByRole('alert')).toBeVisible();
+  await table.getByRole('button',{name:'重新加载'}).press('Enter');
+  const region=page.getByRole('region',{name:'模型服务'});
+  await expect(region).toBeFocused();
+  await expect(table.getByRole('rowheader',{name:'Raven Code'})).toBeVisible();
+  await expect(region).toBeFocused();
+  await expect(query).toHaveValue('Raven');
+  await expect(page.getByText('已选 1 项，其中 1 项不在本页')).toBeVisible();
+});
+
+test('hiding a sorted optional column falls back to model name in the consumer', async({page})=>{
+  await page.goto('/#/patterns/model-admin');
+  const table=page.getByRole('table',{name:'模型服务'});
+  await table.getByRole('button',{name:'用途',exact:true}).press('Enter');
+  const family=table.getByRole('columnheader',{name:'用途',exact:true});
+  await expect(family).toHaveAttribute('aria-sort','ascending');
+  const toggle=page.getByRole('switch',{name:'显示用途列'});
+  await toggle.press('Space');
+  await expect(family).toHaveCount(0);
+  const name=table.getByRole('columnheader',{name:'模型',exact:true});
+  await expect(name).toHaveAttribute('aria-sort','ascending');
+  await expect(table.getByRole('rowheader').first()).toHaveText('Atlas Chat');
+  await toggle.press('Space');
+  await expect(family).toBeVisible();
+  await expect(name).toHaveAttribute('aria-sort','ascending');
+});

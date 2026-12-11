@@ -40,6 +40,8 @@ test('parameters update the demo, code, and clipboard', async ({ page, context }
   await page.getByRole('button', { name: '复制代码' }).click();
   await expect(page.getByText('已复制', { exact: true })).toBeVisible();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clip).toContain("from 'wild-ui';");
+  expect(clip).toContain("import 'wild-ui/styles.css';");
   expect(clip).toContain('variant="danger"');
   expect(clip).toContain('<Theme scheme="light" wildness="wild">');
   await page.getByText('加载中', { exact: true }).click();
