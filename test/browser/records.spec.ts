@@ -30,6 +30,7 @@ test('preset actions validate fields, restore focus, and announce deletion', asy
   await expect(trigger).toBeFocused();
 
   await trigger.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: '删除预设' })).toBeFocused();
   await page.keyboard.press('Enter');
   await dialog.getByRole('button', { name: '确认删除' }).click();
   await expect(trigger).toHaveCount(0);

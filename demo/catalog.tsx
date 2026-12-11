@@ -1,8 +1,29 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { Badge, Button, Card, Checkbox, Segmented, Slider, Skeleton, Switch, TextArea, TextField } from '../src';
+import { Badge, Button, Card, Checkbox, DataTable, Segmented, Slider, Skeleton, Switch, TextArea, TextField } from '../src';
 import type { BadgeProps, ButtonProps } from '../src';
 import { advancedCatalog } from './advanced-catalog';
 import { businessCatalog } from './business-catalog';
+import { chatCatalog } from './chat-catalog';
+import { settingsCatalog } from './settings-catalog';
+import { sidebarCatalog } from './sidebar-catalog';
+import { commandCatalog } from './command-catalog';
+import { suggestionCatalog } from './suggestion-catalog';
+import { sourcesCatalog } from './sources-catalog';
+import { floatingCatalog } from './floating-catalog';
+import { aiReadingCatalog } from './ai-reading-catalog';
+import { aiTaskCatalog } from './ai-task-catalog';
+import { planCatalog } from './plan-catalog';
+import { checkpointCatalog } from './checkpoint-catalog';
+import { testResultsCatalog } from './test-results-catalog';
+import { stackTraceCatalog } from './stack-trace-catalog';
+import { observationCatalog } from './observation-catalog';
+import { messageElementsCatalog } from './message-elements-catalog';
+import { modelSelectorCatalog } from './model-selector-catalog';
+import { toolCatalog } from './tool-catalog';
+import { feedbackCatalog } from './feedback-catalog';
+import { chatShellCatalog } from './chat-shell-catalog';
+import { aiInputsCatalog } from './ai-inputs-catalog';
+import { PaginationPreview } from './pagination-preview';
 
 export type PreviewState = { disabled: boolean; variant: NonNullable<ButtonProps['variant']>; size: NonNullable<ButtonProps['size']>; loading: boolean; invalid: boolean; checked: boolean; value: number; tone: NonNullable<BadgeProps['tone']> };
 export const defaults: PreviewState = { disabled: false, variant: 'primary', size: 'md', loading: false, invalid: false, checked: false, value: 16, tone: 'neutral' };
@@ -29,6 +50,30 @@ const textApi = [labelApi, descriptionApi, errorApi, disabledApi];
 const skeletonWidths = ['88%', '66%', '43%'];
 
 export const catalog = [
+  {
+    id: 'data-table', name: 'DataTable', title: '数据表格', category: '展示',
+    summary: '展示当前页数据，并回传排序和选中变化。跨页状态由业务层持有。',
+    keyboard: 'Tab 可进入表格滚动区域；表头和行操作使用标准按钮及复选框。',
+    controls: [],
+    api: [['rows / columns', 'readonly array', '当前页的数据与列定义。'], ['getRowId', '(row) => string', '跨页稳定、唯一的行标识。'], ['sort / onSortChange', 'controlled', '回传排序列和方向。'], ['selection', 'controlled', '当前页全选不会清除其他页的选中项。'], ['empty / loading / error', 'ReactNode', '独立自定义表格状态。']],
+    preview: () => <><DataTable caption="示例数据表" rows={[{ id: 'demo', name: 'Atlas Chat' }]}
+      getRowId={row => row.id} columns={[{ id: 'name', header: '模型', cell: row => row.name }]} />
+      <p><a href="#/patterns/model-admin">试用跨页选择和失败重试</a></p></>,
+    code: () => '<DataTable caption="模型服务" rows={rows} getRowId={row => row.id} columns={columns} />',
+  },
+  {
+    id: 'pagination', name: 'Pagination', title: '分页', category: '导航',
+    summary: '为列表提供受控翻页，可接本地数据或后端分页；不在组件内请求数据。',
+    keyboard: 'Tab 聚焦页码或上一页、下一页，Enter 或空格翻页。',
+    controls: ['disabled'],
+    preview: s => <PaginationPreview disabled={s.disabled} />,
+    setup: s => ['import { useState } from "react";', '', 'function PageControls() {',
+      '  const [page, setPage] = useState(1);',
+      '  return <Pagination page={page} pageCount={12} onPageChange={setPage}' + (s.disabled ? ' disabled' : '') + ' />;',
+      '}'].join('\n'),
+    api: [['page / pageCount', 'number', '当前页从 1 开始；少于两页时隐藏。'], ['onPageChange', '(page) => void', '发出翻页意图；由应用加载数据并更新页码。'], ['labels', 'Partial<PaginationLabels>', '覆盖上一页、下一页、页码和摘要文本。'], ['disabled / aria-busy', 'boolean', '阻止重复翻页。']],
+    code: () => '<PageControls />',
+  },
   {
     id: 'button', name: 'Button', title: '按钮', category: '操作',
     summary: '执行明确的操作。默认不提交表单；加载中会阻止重复点击。',
@@ -80,7 +125,7 @@ export const catalog = [
   },
   {
     id: 'switch', name: 'Switch', title: '开关', category: '选择',
-    summary: '表达立即生效的开启或关闭。用固定名称描述设置，不随状态改名。',
+    summary: '状态立即切换；狂野模式用内凹轨道、凸起滑块和单次止挡反馈。减少动态效果时不播放。',
     keyboard: 'Tab 聚焦，空格切换。', controls: ['checked', 'disabled'],
     api: [labelApi, ['checked / defaultChecked', 'boolean', '受控状态或默认开关状态。'], disabledApi],
     preview: (s, report) => <Switch key={String(s.checked)} label="接收更新通知" defaultChecked={s.checked} disabled={s.disabled} onChange={e => report(e.currentTarget.checked ? '通知已开启' : '通知已关闭')} />,
@@ -119,6 +164,26 @@ export const catalog = [
     code: () => '<div role="status">\n  <span className="rw-sr-only">正在加载</span>\n' + skeletonWidths.map(width => `  <Skeleton style={{ width: '${width}' }} />`).join('\n') + '\n</div>',
   },
   ...businessCatalog,
+  ...chatCatalog,
+  ...settingsCatalog,
+  ...sidebarCatalog,
+  ...commandCatalog,
+  ...suggestionCatalog,
+  ...sourcesCatalog,
+  ...floatingCatalog,
+  ...aiReadingCatalog,
+  ...aiTaskCatalog,
+  ...planCatalog,
+  ...checkpointCatalog,
+  ...testResultsCatalog,
+  ...stackTraceCatalog,
+  ...observationCatalog,
+  ...messageElementsCatalog,
+  ...modelSelectorCatalog,
+  ...toolCatalog,
+  ...feedbackCatalog,
+  ...chatShellCatalog,
+  ...aiInputsCatalog,
   ...advancedCatalog,
 ] satisfies readonly Spec[];
 
@@ -137,7 +202,8 @@ const aliases: Record<string, string> = {
   dialog: '弹窗 模态框 modal 确认框',
   'dropdown-menu': '动作菜单 下拉菜单 更多操作 dropdown',
   combobox: '搜索选择 可搜索下拉 自动完成 autocomplete',
-  drawer: '侧栏 抽屉 任务面板 side panel',
+  sidebar: '侧栏 工作区导航',
+  drawer: '抽屉 任务面板 side panel',
   progress: '进度条 任务进度 百分比 导入',
   toast: '轻提示 消息通知 消息 提醒 snackbar',
 };
@@ -147,6 +213,8 @@ export function searchCatalog(query: string) {
     const keywords = [item.name, item.id, item.title, item.category, aliases[item.id] ?? '', item.summary, item.keyboard, ...item.api.flat()].join(' ').toLocaleLowerCase();
     return terms.every(term => keywords.includes(term));
   });
-  const exact = matches.find(item => [item.name.toLowerCase(), item.title, item.id].includes(query.toLowerCase().trim()));
+  const normalized = query.toLocaleLowerCase().trim();
+  const exact = matches.find(item => [item.name.toLocaleLowerCase(), item.title, item.id].includes(normalized))
+    ?? matches.find(item => (aliases[item.id] ?? '').toLocaleLowerCase().split(/\s+/u).includes(normalized));
   return exact ? [exact, ...matches.filter(item => item !== exact)] : matches;
 }

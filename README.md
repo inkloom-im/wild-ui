@@ -1,5 +1,7 @@
 # Wild UI
 
+[shadcn/ui 能力对照与补齐顺序](docs/shadcn-coverage.md)
+
 纸感底色、陶瓷般的按压反馈。一套面向 React 工具站、内容站和轻量后台的 UI 组件库。无需 Tailwind，支持浅色 / 暗色，以及「克制 / 标准 / 狂野」三档视觉强度。
 
 ![Wild UI 文档：狂野档的可交互 Select 示例](docs/select-preview.png)
@@ -17,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-打开终端显示的地址。用 **Ctrl / ⌘ + K** 搜中文、英文组件名或参数；组件页可以直接操作、调参数、复制 TSX。想看组件怎么配合使用，试「预设工作台」的创建与删除流程，或在 Drawer 示例里切换导出格式、推进任务进度。文档默认使用「狂野」档。
+打开终端显示的地址。用 **Ctrl / ⌘ + K** 搜中文、英文组件名或参数；组件页可以直接操作、调参数、复制 TSX。想看组件怎么配合使用，试「预设工作台」的创建与删除流程，或在 Drawer 示例里切换导出格式、推进任务进度。文档默认使用「狂野」档。业务场景还包含可提交、筛选和重试的后台任务队列，详见 [业务场景路线图](docs/business-patterns.md)。
 
 ## 在 React 项目里用
 
@@ -63,6 +65,7 @@ export function ReportSettings() {
 | 短列表单选 | `ThemedSelect`：触发框与菜单共享主题，支持键盘选择 |
 | 长列表、搜索和多选 | `Combobox`：支持搜索单选和带标签的多选。跨页选择与远程加载由应用管理 |
 | 勾选、开关和数值调节 | `Checkbox`、`Switch`、`Segmented`、`Slider` |
+| 列表导航 | `Pagination`：支持应用控制页码、请求中禁用、窄屏模式和本地化。 |
 | 信息和加载状态 | `Card`、`Badge`、`Skeleton`、`Progress` |
 | 确认、侧栏和操作反馈 | `Dialog`、`Drawer`、`DropdownMenu`、`Toast` |
 
@@ -86,3 +89,7 @@ npm run test:pack               # React 18 / 19 独立消费者的包验证，�
 文档产物在 `site-dist/`，可用 `npm run preview` 预览。页面用哈希路由，不需要服务器重写；文档站不打入 npm 包。
 
 [MIT License](LICENSE)
+
+### DataTable & BulkActions
+
+Use `DataTable` with typed columns, `getRowId`, and the current page of rows. Sorting and selection are controlled; page-level selection preserves IDs from other pages. Use `BulkActions` for localized selection counts, an optional clear callback, and app-owned mutations. See the model service admin demo in the local docs and [business patterns](docs/business-patterns.md) for the behavior contract.

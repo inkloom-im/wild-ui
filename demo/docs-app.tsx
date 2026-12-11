@@ -110,6 +110,16 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
       <div className="docs-cover-actions"><a className="rw-pressable" data-variant="primary" href={componentUrl('button')}>试用 Button ↗</a><a className="rw-pressable" href="#/examples">浏览四个场景 ↗</a><a className="rw-pressable" href="#/patterns/records">试用预设工作台 ↗</a></div>
       <span className="docs-edition" aria-hidden="true">{catalog.length}<span>PIECES<br />VOL. 01</span></span>
     </div>
+    {!query && <section aria-labelledby="patterns-heading" className="docs-index">
+      <div className="docs-index-title"><h2 id="patterns-heading">业务场景</h2><span>WORKING PATTERNS</span></div>
+      <div className="docs-tiles">
+        <a className="rw-pressable" href="#/patterns/navigation"><span><strong>导航工作台</strong><small>可折叠侧栏、移动抽屉与键盘命令</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/ai-workbench"><span><strong>AI 对话工作台</strong><small>附件校验、生成、停止和失败重试</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/records"><span><strong>预设工作台</strong><small>创建、确认删除和反馈</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/model-admin"><span><strong>模型服务管理台</strong><small>筛选、跨页选择、批量操作与局部失败重试</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/task-queue"><span><strong>后台任务队列</strong><small>提交、进度、重试和详情</small></span><span aria-hidden="true">↗</span></a>
+      </div>
+    </section>}
     <section aria-labelledby="catalog-heading" className="docs-index">
       <div className="docs-index-title"><h2 id="catalog-heading">{query ? '搜索结果' : '组件目录'}</h2><span>{String(results.length).padStart(2, '0')} / {catalog.length}</span></div>
       {results.length > 0 ? <div className="docs-tiles">{results.map(item => <a key={item.id} className="rw-pressable" href={componentUrl(item.id)} onClick={onOpen}>

@@ -54,11 +54,13 @@ test('parameters update the demo, code, and clipboard', async ({ page, context }
   await page.screenshot({ path: testInfo.outputPath('docs-button.png'), fullPage: true });
 });
 
-test('all 18 references and the old scene route stay available', async ({ page }, testInfo) => {
+test('all component references and the old scene route stay available', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.screenshot({ path: testInfo.outputPath('docs-overview.png'), fullPage: true });
-  const urls = await page.locator('.docs-tiles a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href));
-  expect(new Set(urls).size).toBe(18);
+  const urls = await page.locator('section[aria-labelledby=catalog-heading] .docs-tiles a').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href));
+  expect(urls.length).toBeGreaterThanOrEqual(20);
+  expect(new Set(urls).size).toBe(urls.length);
+  expect(urls.some(url => url.endsWith('/components/data-table'))).toBe(true);
   for (const url of urls) {
     await page.goto(url);
     await expect(page.getByRole('region', { name: '交互预览' })).toBeVisible();
@@ -111,9 +113,9 @@ test('initial Wild preview separates recessed controls from raised keycaps', asy
   await expect(field).toHaveCSS('box-shadow', /2px 3px.*inset/);
   await page.goto('/#/components/switch');
   const track = page.getByRole('region', { name: '交互预览' }).locator('.rw-switch-track');
-  await expect(track).toHaveCSS('box-shadow', /1px 2px.*inset/);
+  await expect(track).toHaveCSS('box-shadow', /0px 2px 3px 0px inset/);
   const keycap = await track.evaluate(node => getComputedStyle(node, '::after').boxShadow);
-  expect(keycap).toContain('0px 2px');
+  expect(keycap).toMatch(/0px -2px.*inset.*0px 1px/);
   await mode.click();
   await page.getByRole('listbox').getByRole('option', { name: '克制', exact: true }).click();
   await expect(track).toHaveCSS('box-shadow', 'none');
@@ -148,7 +150,7 @@ test('documentation actions share ceramic depth and do not move with reduced mot
   await page.goto('/');
   const primary = page.getByRole('link', { name: /试用 Button/ });
   const secondary = page.getByRole('link', { name: /浏览四个场景/ });
-  const tile = page.locator('.docs-tiles a').first();
+  const tile = page.locator('section[aria-labelledby=catalog-heading] a[href="#/components/button"]');
   for (const control of [primary, secondary, tile]) {
     await expect(control).toHaveCSS('box-shadow', /0px 3px 0px/);
   }
@@ -335,4 +337,68 @@ test('dropdown motion stays short and reduced motion is immediate', async ({ pag
   const multi = page.locator('.rw-combobox').filter({ has: page.getByRole('option', { name: 'Markdown', exact: true }) });
   await expect(multi).toBeVisible();
   await expect(multi).toHaveCSS('transition-duration', '0s');
+});
+
+test('wild Segmented has both raised and recessed states without changing key size', async ({page}) => {
+  await page.setViewportSize({width:390,height:800});
+  await page.goto('/#/components/segmented');
+  const stage=page.locator('.specimen-stage');
+  const checked=stage.locator('.rw-segment-input:checked');
+  const unchecked=stage.locator('.rw-segment-input:not(:checked):not(:disabled)').first();
+  const track=stage.locator('.rw-segmented-track');
+  await expect(track).toHaveCSS('padding-left','3px');
+  const before=await unchecked.locator('xpath=following-sibling::span').boundingBox();
+  const railBefore=await track.boundingBox();
+  const raised=await unchecked.evaluate(e=>getComputedStyle(e.nextElementSibling!).boxShadow);
+  const sunk=await checked.evaluate(e=>getComputedStyle(e.nextElementSibling!).boxShadow);
+  expect(raised).not.toBe(sunk);
+  expect(sunk).toContain('inset');
+  const firstValue=await unchecked.getAttribute('value');
+  await unchecked.locator('xpath=..').click();
+  await expect(checked).toHaveValue(firstValue!);
+  const after=await checked.locator('xpath=following-sibling::span').boundingBox();
+  const railAfter=await track.boundingBox();
+  if(!before||!after||!railBefore||!railAfter) throw new Error('Missing segment geometry');
+  expect(after.width).toBe(before.width);
+  expect(after.height).toBe(before.height);
+  expect(after.x-railAfter.x).toBeCloseTo(before.x-railBefore.x,1);
+  expect(after.y-railAfter.y).toBeCloseTo(before.y-railBefore.y,1);
+  await checked.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(checked).not.toHaveValue(firstValue!);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('wild switch slides, stops without overshoot, and respects motion preferences', async ({page}) => {
+  await page.goto('/#/components/switch');
+  const stage = page.locator('.specimen-stage');
+  const toggle = stage.getByRole('switch',{name:'接收更新通知'});
+  const track = stage.locator('.rw-switch-track');
+  const thumb = () => track.evaluate(e => {
+    const s = getComputedStyle(e,'::after');
+    return {pos:parseFloat(s.insetInlineStart), transition:s.transitionProperty, animation:s.animationName, shadow:s.boxShadow};
+  });
+  await expect(toggle).not.toBeChecked();
+  const start=await thumb();
+  expect(start.shadow).toContain('inset');
+  expect(start.transition).toBe('inset-inline-start');
+  expect(start.animation).toBe('none');
+  await toggle.press('Space');
+  await expect(toggle).toBeChecked();
+  expect((await thumb()).animation).toBe('rw-switch-contact-on');
+  await expect.poll(async ()=>(await thumb()).pos).toBeGreaterThan(start.pos+15);
+  await toggle.press('Space');
+  await expect(toggle).not.toBeChecked();
+  expect((await thumb()).animation).toBe('rw-switch-contact-off');
+  await expect.poll(async ()=>(await thumb()).pos).toBe(start.pos);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await toggle.press('Space');
+  await expect(toggle).toBeChecked();
+  expect((await thumb()).animation).toBe('none');
+  expect((await thumb()).transition).not.toBe('inset-inline-start');
+  expect((await thumb()).pos).toBeGreaterThan(start.pos+15);
+  await page.emulateMedia({reducedMotion:'no-preference', forcedColors:'active'});
+  await toggle.press('Space');
+  expect((await thumb()).animation).toBe('none');
+  await expect(track).toHaveCSS('outline-style','solid');
 });

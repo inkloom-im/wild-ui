@@ -8,8 +8,10 @@ Rex Wild UI expresses editorial order and physical feedback without turning ever
 - Three independent intensity settings: **restrained** uses 6px corners and shallow depth, **standard** uses 2px corners and a slight bevel, **wild** uses 3px corners, a confident 2px frame, and short bottom rims on actionable surfaces. Light/dark changes color, not intensity.
 - Wild mode distinguishes raised keycaps from recessed inputs and tracks. Use a single outer frame and keep interior segments flat. Wild status badges use a shared fine outline and a small square state marker; the neutral text stays readable, with no lifted shadow or press state. Skeletons do not mimic clickable controls.
 - Use bold editorial hierarchy and tabular mono for metadata. Keep long prose calm and do not fetch fonts by default.
-- Keep static cards calm; reserve visible depth and press feedback for actions, including navigation tiles. A selected segment is an inverse block, not a small floating card. A switch thumb adapts to the track instead of moving by a fixed pixel distance.
+- Keep static cards calm; reserve visible depth and press feedback for actions, including navigation tiles. A selected segment is an inverse block recessed into the shared rail. In Wild, unselected segments use a shallow ceramic bevel without individual heavy borders or layout shifts. A Wild switch uses a single recessed rail, a raised ceramic thumb and small on/off marks. Thumb travel derives from the track dimensions.
 - Components use native elements for keyboard behavior, form values and labels. Keep a real focus outline, a visible border, accessible invalid states, and an explicit disabled state. Dark mode and reduced motion are part of every implementation.
+
+- Use spacing and role labels to group chat prose; do not add an ornamental side rail. Use lines only when they communicate a real boundary or state.
 
 ## Boundaries
 

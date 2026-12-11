@@ -36,21 +36,21 @@ try {
     writeFileSync(join(app, 'index.html'), '<main id="root"></main><script type="module" src="/main.tsx"></script>');
     writeFileSync(join(app, 'main.tsx'), [
       "import { createRoot } from 'react-dom/client';",
-      "import { Theme, Dialog, DropdownMenu, Toast, Field, useToast } from 'rex-wild-ui';",
+      "import { Theme, Dialog, DropdownMenu, Toast, Field, Pagination, DataTable, BulkActions, Popover, Tooltip, InlineCitation, Reasoning, Queue, Task, Message, MessageScroller, ModelSelector, Tool, Alert, Empty, Spinner, Chat, Confirmation, FileTree, Context, Plan, Checkpoint, TestResults, StackTrace, Terminal, Subagent, ChainOfThought, useToast } from 'rex-wild-ui';",
       "import 'rex-wild-ui/styles.css';",
       "function Actions() { const toast = useToast(); return <><Field label='Title' required>{attrs => <input {...attrs} />}</Field>",
       "<DropdownMenu.Root><DropdownMenu.Trigger>Menu</DropdownMenu.Trigger><DropdownMenu.Content><DropdownMenu.Item onClick={() => toast.add({ title: 'Saved' })}>Save</DropdownMenu.Item></DropdownMenu.Content></DropdownMenu.Root>",
       "<Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger><Dialog.Content><Dialog.Title>Title</Dialog.Title><Dialog.Description>Details</Dialog.Description><Dialog.Close>Close</Dialog.Close></Dialog.Content></Dialog.Root></>; }",
-      "createRoot(document.getElementById('root')!).render(<Theme wildness='wild' style={{ '--rw-accent': 'tomato' }}><Toast.Provider><Actions /><Toast.Viewport /></Toast.Provider></Theme>);",
+      "createRoot(document.getElementById('root')!).render(<Theme wildness='wild' style={{ '--rw-accent': 'tomato' }}><Toast.Provider><Pagination page={1} pageCount={3} onPageChange={() => {}} /><DataTable caption='Models' columns={[{ id: 'name', header: 'Name', cell: row => row.name }]} rows={[{ id: 'demo', name: 'Demo' }]} getRowId={row => row.id} /><BulkActions selectedCount={0} actions={null} /><Popover.Root><Popover.Trigger>Export</Popover.Trigger><Popover.Content><Popover.Title>Options</Popover.Title><Popover.Close>Close</Popover.Close></Popover.Content></Popover.Root><Tooltip.Root><Tooltip.Trigger>Help</Tooltip.Trigger><Tooltip.Content>Details</Tooltip.Content></Tooltip.Root><InlineCitation label='[1]' title='Reference' /><Reasoning>Reviewed</Reasoning><Task title='Render' state='running' progress={42} /><Queue items={[{ id: 'render', title: 'Render', state: 'done' }]} /><MessageScroller><Message role='assistant'>Ready</Message></MessageScroller><ModelSelector items={[]} value={null} onValueChange={() => {}} /><Tool title='Validate' state='queued' /><Alert title='Saved' tone='success' /><Empty title='No results' /><Spinner label='Working' /><Chat composer={<textarea aria-label='Prompt' />}>Hello</Chat><Confirmation title='Confirm' onDecision={() => {}}>Preview only</Confirmation><FileTree nodes={[]} onSelect={() => {}} /><Context usedTokens={10} maxTokens={100} /><Plan title='Publish' steps={[]} /><Checkpoint title='Draft' impact='Retain inputs' onRestore={() => {}} /><TestResults title='Verification' results={[]} /><StackTrace title='Error' message='Sanitized' frames={[]} /><Terminal title='Output' lines={[]} /><Subagent title='Review' agent='QA' state='queued' assignment='Check label' /><ChainOfThought title='Public events' events={[]} /><Actions /><Toast.Viewport /></Toast.Provider></Theme>);",
     ].join('\n'));
     writeFileSync(join(app, 'assert.mjs'), [
       "import assert from 'node:assert/strict';",
       "import { existsSync } from 'node:fs';",
       "import { version, createElement } from 'react';",
       "import { renderToString } from 'react-dom/server';",
-      "import { Theme, Field, Dialog, DropdownMenu, Toast, useToast } from 'rex-wild-ui';",
+      "import { Theme, Field, Dialog, DropdownMenu, Toast, Pagination, DataTable, BulkActions, Popover, Tooltip, InlineCitation, Reasoning, Queue, Task, Message, MessageScroller, ModelSelector, Tool, Alert, Empty, Spinner, Chat, Confirmation, FileTree, Context, Plan, Checkpoint, TestResults, StackTrace, Terminal, Subagent, ChainOfThought, useToast } from 'rex-wild-ui';",
       "assert.equal(version.split('.')[0], process.argv[2]);",
-      "assert.ok(Dialog.Content && DropdownMenu.Item && Toast.Viewport && useToast);",
+      "assert.ok(Dialog.Content && DropdownMenu.Item && Toast.Viewport && Pagination && DataTable && BulkActions && Popover.Content && Tooltip.Content && InlineCitation && Reasoning && Queue && Task && Message && MessageScroller && ModelSelector && Tool && Alert && Empty && Spinner && Chat && Confirmation && FileTree && Context && Plan && Checkpoint && TestResults && StackTrace && Terminal && Subagent && ChainOfThought && useToast);",
       "for (const css of ['styles.css', 'tokens.css']) assert.ok(existsSync(new URL(import.meta.resolve('rex-wild-ui/' + css))));",
       "assert.match(renderToString(createElement(Theme, { wildness: 'wild' }, createElement(Field, { label: 'Title', children: attrs => createElement('input', attrs) }))), /data-rw-wildness=\"wild\"/);",
     ].join('\n'));

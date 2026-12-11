@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+
+test('model admin preserves cross-page selection and retries only the failed ID', async ({ page }) => {
+  await page.goto('/#/patterns/model-admin');
+  const table = page.getByRole('table', { name: '模型服务' });
+  await table.getByRole('checkbox', { name: '选择 Atlas Chat' }).focus();
+  await page.keyboard.press('Space');
+  await expect(table.getByRole('checkbox', { name: '全选当前页' })).toBeChecked({ indeterminate: true });
+  await page.getByRole('button', { name: '下一页' }).click();
+  await expect(page.getByText('已选 1 项，其中 1 项不在本页')).toBeVisible();
+  await table.getByRole('checkbox', { name: '全选当前页' }).press('Space');
+  await expect(table.getByRole('checkbox', { name: '选择 Piper Audio' })).toBeChecked();
+  await expect(table.getByRole('checkbox', { name: '选择 Raven Code' })).toBeDisabled();
+  await table.getByRole('checkbox', { name: '选择 Piper Audio' }).press('Space');
+  await page.getByRole('button', { name: '批量停用' }).click();
+  await expect(page.getByText(/本次提交：Atlas Chat、Nova Chat/)).toBeVisible();
+  await expect(page.getByText(/停用失败：Nova Chat/)).toBeVisible();
+  await page.getByRole('button', { name: '仅重试失败项' }).click();
+  await expect(page.getByText('本次提交：Nova Chat。已停用：Nova Chat。')).toBeVisible();
+  await expect(page.getByText('已选 0 项')).toBeVisible();
+  await expect(table.getByRole('row').filter({ hasText: 'Nova Chat' })).toContainText('已停用');
+});
+test('390px docs entry supports empty/error states, sorting and keyboard details', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('link', { name: /模型服务管理台/ }).click();
+  const table = page.getByRole('table', { name: '模型服务' });
+  await page.getByRole('textbox', { name: '筛选模型' }).fill('no-match');
+  await expect(table.getByText('没有匹配的模型。')).toBeVisible();
+  await page.getByRole('textbox', { name: '筛选模型' }).clear();
+  await page.getByRole('button', { name: '模拟加载失败' }).click();
+  await expect(table.getByRole('alert')).toBeVisible();
+  await table.getByRole('button', { name: '重新加载' }).click();
+  await table.getByRole('button', { name: '模型', exact: true }).click();
+  await expect(table.getByRole('columnheader', { name: '模型', exact: true })).toHaveAttribute('aria-sort', 'descending');
+  const details = table.getByRole('button', { name: '查看 Raven Code' });
+  await details.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Raven Code' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(details).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
