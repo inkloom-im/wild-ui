@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const npm = process.env.npm_execpath;
-if (!npm) throw new Error('Run through npm run test:pack.');
+const pm = process.env.npm_execpath;
+if (!pm) throw new Error('Run through pnpm run test:pack.');
+const isPnpm = pm.toLowerCase().includes('pnpm');
 const workspace = fileURLToPath(new URL('../', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'rex-wild-consumer-'));
 const yarnless = { ...process.env, npm_config_fetch_retries: '1', npm_config_fetch_timeout: '20000' };
@@ -20,15 +21,21 @@ function run(script, args, cwd, capture = false) {
 }
 
 try {
-  run(npm, ['run', 'build'], workspace);
-  const [archive] = JSON.parse(run(npm, ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], workspace, true));
-  const tarball = join(scratch, archive.filename);
+  run(pm, ['run', 'build'], workspace);
+  const packArgs = isPnpm
+    ? ['pack', '--json', '--pack-destination', scratch]
+    : ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch];
+  const packed = JSON.parse(run(pm, packArgs, workspace, true));
+  const archive = Array.isArray(packed) ? packed[0] : packed;
+  const tarball = resolve(scratch, archive.filename);
   for (const major of [18, 19]) {
     const app = join(scratch, 'react-' + major);
     mkdirSync(app);
     writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'wild-ui-pack-consumer-' + major, private: true, type: 'module' }));
-    run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major,
-      'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major], app);
+    const installArgs = isPnpm
+      ? ['add', '--ignore-scripts', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major]
+      : ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major];
+    run(pm, installArgs, app);
     writeFileSync(join(app, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
       strict: true, target: 'ES2022', lib: ['ES2022', 'DOM'], module: 'ESNext', moduleResolution: 'Bundler',
       jsx: 'react-jsx', noEmit: true, skipLibCheck: false,

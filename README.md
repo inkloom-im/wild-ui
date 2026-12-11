@@ -15,8 +15,8 @@
 ```sh
 git clone git@github.com:inkloom-im/wild-ui.git
 cd wild-ui
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 打开终端显示的地址。用 **Ctrl / ⌘ + K** 搜中文、英文组件名或参数；组件页可以直接操作、调参数、复制 TSX。想看组件怎么配合使用，试「预设工作台」的创建与删除流程，或在 Drawer 示例里切换导出格式、推进任务进度。文档默认使用「狂野」档。业务场景还包含可提交、筛选和重试的后台任务队列，详见 [业务场景路线图](docs/business-patterns.md)。
@@ -26,14 +26,14 @@ npm run dev
 在本仓库执行：
 
 ```sh
-npm run build
-npm pack
+pnpm run build
+pnpm pack
 ```
 
 把生成的 `wild-ui-0.1.0.tgz` 带到使用方项目根目录，再执行：
 
 ```sh
-npm install ./wild-ui-0.1.0.tgz
+pnpm add ./wild-ui-0.1.0.tgz
 ```
 
 支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。
@@ -80,13 +80,13 @@ export function ReportSettings() {
 ## 构建与验证
 
 ```sh
-npm run check                   # 类型、单测、组件库与静态文档构建
-npx playwright install chromium
-npm run test:browser            # 键盘、窄屏、主题和交互回归
-npm run test:pack               # React 18 / 19 独立消费者的包验证，不发布
+pnpm run check                  # 类型、单测、组件库与静态文档构建
+pnpm exec playwright install chromium
+pnpm run test:browser           # 键盘、窄屏、主题和交互回归
+pnpm run test:pack              # React 18 / 19 独立消费者的包验证，不发布
 ```
 
-文档产物在 `site-dist/`，可用 `npm run preview` 预览。页面用哈希路由，不需要服务器重写；文档站不打入 npm 包。
+文档产物在 `site-dist/`，可用 `pnpm run preview` 预览。页面用哈希路由，不需要服务器重写；文档站不打入 npm 包。
 
 [MIT License](LICENSE)
 

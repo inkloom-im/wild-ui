@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wild-ui",
+  "compatibility_date": "2026-04-01",
+  "routes": [
+    {
+      "pattern": "ui.inkloom.im",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./site-dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
