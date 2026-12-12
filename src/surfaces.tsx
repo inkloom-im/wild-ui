@@ -1,10 +1,17 @@
-import type { ComponentPropsWithoutRef } from 'react';
+'use client';
+import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import { useRender } from '@base-ui/react/use-render';
 import { classes } from './theme.js';
 
-export type CardProps = ComponentPropsWithoutRef<'div'>;
-export function Card({ className, ...props }: CardProps) {
-  return <div {...props} className={classes('rw-card', className)} />;
-}
+export type CardProps = ComponentPropsWithoutRef<'div'> & {
+  density?: 'normal' | 'compact' | 'flush';
+  render?: useRender.RenderProp;
+};
+export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({ density, render, className, ...props }, ref) {
+  return useRender({ defaultTagName: 'div', render, ref, props: {
+    ...props, className: classes(render ? 'rw-card rw-card-rendered' : 'rw-card', className), 'data-density': density,
+  } });
+});
 
 export interface BadgeProps extends ComponentPropsWithoutRef<'span'> {
   tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
@@ -18,4 +25,23 @@ export interface SkeletonProps extends Omit<ComponentPropsWithoutRef<'span'>, 'c
 }
 export function Skeleton({ animation = 'sweep', className, ...props }: SkeletonProps) {
   return <span {...props} aria-hidden="true" data-animation={animation} className={classes('rw-skeleton', className)} />;
+}
+
+export function CardHeader({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
+  return <div {...props} className={classes('rw-card-header', className)} />;
+}
+export function CardTitle({ as: Heading = 'h3', className, ...props }: ComponentPropsWithoutRef<'h3'> & { as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' }) {
+  return <Heading {...props} className={classes('rw-card-title', className)} />;
+}
+export function CardDescription({ className, ...props }: ComponentPropsWithoutRef<'p'>) {
+  return <p {...props} className={classes('rw-card-description', className)} />;
+}
+export function CardContent({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
+  return <div {...props} className={classes('rw-card-content', className)} />;
+}
+export function CardFooter({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
+  return <div {...props} className={classes('rw-card-footer', className)} />;
+}
+export function CardAction({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
+  return <div {...props} className={classes('rw-card-action', className)} />;
 }

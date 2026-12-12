@@ -2,7 +2,8 @@
 
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
-import type { ReactNode } from 'react';
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { classes } from './theme.js';
 
 export interface NavigationItem {
   value: string;
@@ -18,16 +19,32 @@ export interface TabsProps {
   onValueChange?: (value: string) => void;
   orientation?: 'horizontal' | 'vertical';
 }
-export function Tabs({label, items, value, defaultValue, onValueChange, orientation = 'horizontal'}: TabsProps) {
-  return <BaseTabs.Root className="rw-tabs" orientation={orientation} value={value}
-    defaultValue={defaultValue ?? items.find(item => !item.disabled)?.value ?? null}
-    onValueChange={next => { if (typeof next === 'string') onValueChange?.(next); }}>
-    <BaseTabs.List className="rw-tabs-list" aria-label={label}>
-      {items.map(item => <BaseTabs.Tab key={item.value} className="rw-button rw-tab" value={item.value} disabled={item.disabled}>{item.label}</BaseTabs.Tab>)}
-    </BaseTabs.List>
-    {items.map(item => <BaseTabs.Panel key={item.value} className="rw-tab-panel" value={item.value} keepMounted>{item.content}</BaseTabs.Panel>)}
-  </BaseTabs.Root>;
-}
+export type CompoundTabsProps = ComponentPropsWithoutRef<typeof BaseTabs.Root> & { items?: never };
+export const Tabs = forwardRef<HTMLDivElement, TabsProps | CompoundTabsProps>(function Tabs(props, ref) {
+  if (props.items) {
+    const { items, label, value, defaultValue, onValueChange, orientation = 'horizontal' } = props;
+    return <BaseTabs.Root ref={ref} className="rw-tabs" orientation={orientation} value={value}
+      defaultValue={defaultValue ?? items.find(item => !item.disabled)?.value ?? null}
+      onValueChange={next => { if (typeof next === 'string') onValueChange?.(next); }}>
+      <TabsList aria-label={label}>
+        {items.map(item => <TabsTrigger key={item.value} value={item.value} disabled={item.disabled}>{item.label}</TabsTrigger>)}
+      </TabsList>
+      {items.map(item => <TabsContent key={item.value} value={item.value} keepMounted>{item.content}</TabsContent>)}
+    </BaseTabs.Root>;
+  }
+  const { className, ...rest } = props;
+  return <BaseTabs.Root {...rest} ref={ref} className={state => classes('rw-tabs', typeof className === 'function' ? className(state) : className)} />;
+});
+
+export const TabsList = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof BaseTabs.List>>(function TabsList({ className, ...props }, ref) {
+  return <BaseTabs.List {...props} ref={ref} className={state => classes('rw-tabs-list', typeof className === 'function' ? className(state) : className)} />;
+});
+export const TabsTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<typeof BaseTabs.Tab>>(function TabsTrigger({ className, ...props }, ref) {
+  return <BaseTabs.Tab {...props} ref={ref} className={state => classes('rw-button rw-tab', typeof className === 'function' ? className(state) : className)} />;
+});
+export const TabsContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof BaseTabs.Panel>>(function TabsContent({ className, ...props }, ref) {
+  return <BaseTabs.Panel {...props} ref={ref} className={state => classes('rw-tab-panel', typeof className === 'function' ? className(state) : className)} />;
+});
 
 export interface AccordionProps {
   items: readonly NavigationItem[];

@@ -1,8 +1,9 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import { classes } from './theme.js';
 
-export function InputGroup({ children, className, ...props }: ComponentPropsWithoutRef<'div'>) {
-  return <div {...props} className={classes('rw-input-group', className)}>{children}</div>;
+export type InputGroupProps = ComponentPropsWithoutRef<'div'> & { layout?: 'stacked' | 'inline' };
+export function InputGroup({ children, className, layout, ...props }: InputGroupProps) {
+  return <div {...props} className={classes('rw-input-group', className)} data-layout={layout}>{children}</div>;
 }
 
 export interface InputGroupAddonProps extends ComponentPropsWithoutRef<'div'> {
