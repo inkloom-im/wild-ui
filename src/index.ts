@@ -2,7 +2,8 @@ export { Theme, type ThemeProps, type WildThemeStyle, type Wildness, type ColorS
 export { Button, type ButtonProps } from './button.js';
 export { Select, Slider, TextArea, TextField, type SelectProps, type SliderProps, type TextAreaProps, type TextFieldProps } from './fields.js';
 export { Checkbox, Switch, Segmented, type CheckboxProps, type SwitchProps, type SegmentedProps, type SegmentedOption } from './selection.js';
-export { Badge, Card, Skeleton, type BadgeProps, type CardProps, type SkeletonProps } from './surfaces.js';
+export { Badge, Card, type BadgeProps, type CardProps } from './surfaces.js';
+export { Skeleton, type SkeletonProps } from './skeleton.js';
 export { Dialog, AlertDialog, Sheet, type SheetContentProps, type SheetSide, type DialogContentProps } from './dialog.js';
 export { AspectRatio, Avatar, ButtonGroup, ScrollArea, type AspectRatioProps, type AvatarProps, type ButtonGroupProps, type ScrollAreaProps } from './editor-layout.js';
 export { DropdownMenu, type DropdownMenuContentProps, type DropdownMenuItemProps } from './dropdown-menu.js';
@@ -14,7 +15,9 @@ export { Progress, type ProgressProps } from './progress.js';
 export { ThemedSelect, type ThemedSelectOption, type ThemedSelectProps } from './themed-select.js';
 
 export { Pagination, type PaginationProps, type PaginationLabels } from './pagination.js';
-export { DataTable, BulkActions, type DataTableProps, type DataTableColumn, type DataTableSort, type BulkActionsProps } from './data-table.js';
+export { DataTable, BulkActions, type DataTableProps, type DataTableColumn, type DataTableSort, type DataTableExpansion, type BulkActionsProps } from './data-table.js';
+export { DataTableColumnSettings, type DataTableColumnSettingsProps } from './data-table-columns.js';
+export { useDataTableColumns } from './use-data-table-columns.js';
 
 export { Attachment, PromptInput, MessageList, type AttachmentProps, type PromptInputProps, type MessageListProps, type ChatAttachment, type ChatMessage } from './chat.js';
 

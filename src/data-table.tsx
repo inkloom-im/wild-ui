@@ -1,8 +1,13 @@
 'use client';
 
-import { forwardRef, useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react';
+import { Fragment, forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react';
 import { Button } from './button.js';
+import { ColumnResizeHandle, columnSize, visibleTableColumns } from './data-table-columns.js';
+import { EditableCell } from './data-table-edit.js';
+import { VirtualRows } from './data-table-virtual.js';
+import { orderedTableColumns, useColumnMove, type ColumnOrderProps } from './data-table-order.js';
 import { Checkbox } from './selection.js';
+import { Skeleton, skeletonCellWidth } from './skeleton.js';
 import { classes } from './theme.js';
 
 export type DataTableSort = { column: string; direction: 'ascending' | 'descending' };
@@ -10,18 +15,43 @@ export type DataTableColumn<T> = {
   id: string;
   header: string;
   cell: (row: T) => ReactNode;
+  editable?: boolean;
+  accessorKey?: keyof T;
   sortable?: boolean;
   rowHeader?: boolean;
+  pinned?: 'left' | 'right';
+  width?: number;
+  minWidth?: number;
+  maxWidth?: number;
+  resizable?: boolean;
 };
-export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onChange'> & {
+export interface DataTableExpansion<T> {
+  expandedRowKeys: readonly string[];
+  onExpandChange: (keys: string[]) => void;
+  renderExpandedRow: (row: T) => ReactNode;
+  rowLabel?: (row: T) => string;
+  columnLabel?: string;
+}
+export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onChange'> & ColumnOrderProps & {
   caption: string;
   columns: readonly DataTableColumn<T>[];
   hiddenColumnIds?: ReadonlySet<string>;
+  columnWidths?: ReadonlyMap<string, number>;
+  onColumnWidthsChange?: (widths: ReadonlyMap<string, number>) => void;
   rows: readonly T[];
   getRowId: (row: T) => string;
+  onCellCommit?: (rowKey: string, columnId: string, nextValue: string) => void | Promise<void>;
+  cellEditLabel?: (row: T, column: DataTableColumn<T>) => string;
+  density?: 'comfortable' | 'compact';
+  stickyHeader?: boolean;
+  virtualized?: boolean;
+  /** Zero-based rendered range, excluding the end index. Includes overscan. */
+  onVirtualRangeChange?: (start: number, end: number) => void;
+  expandable?: DataTableExpansion<T>;
   sort?: DataTableSort;
   onSortChange?: (sort: DataTableSort) => void;
   selection?: {
+    pinned?: 'left';
     ids: ReadonlySet<string>;
     onChange: (ids: ReadonlySet<string>) => void;
     pageLabel?: string;
@@ -29,63 +59,260 @@ export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<'div'>, 'children'
     disabled?: boolean;
     isRowSelectable?: (row: T) => boolean;
   };
+  /** true shows aligned skeleton rows. A custom node replaces the loading body. */
   loading?: ReactNode;
+  skeletonRows?: number;
   empty?: ReactNode;
+  /** Distinguish no matches from an empty data source when rows is empty. */
+  filtered?: boolean;
+  noMatch?: ReactNode;
+  onClearFilters?: () => void;
   error?: ReactNode;
+  onRetry?: () => void;
+  stateLabels?: { loading?: string; clearFilters?: string; retry?: string };
 };
 function PageCheckbox({ mixed, ...props }: ComponentPropsWithoutRef<typeof Checkbox> & { mixed: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => { if (ref.current) ref.current.indeterminate = mixed; }, [mixed]);
   return <Checkbox {...props} ref={ref} />;
 }
+
+function pinProps(side: 'left' | 'right' | undefined, index: number) {
+  if (!side) return {};
+  return { 'data-pinned': side, style: { [side]: `var(--rw-pin-${index}, 0px)` } };
+}
+
+function tableState(error: ReactNode, loading: ReactNode, rowCount: number, filtered: boolean) {
+  if (error != null && error !== false) return 'error';
+  if (loading === true) return 'skeleton';
+  if (loading != null && loading !== false) return 'loading';
+  if (rowCount) return 'rows';
+  return filtered ? 'no-match' : 'empty';
+}
+
+const useTableLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// Native table layout resolves widths from the whole column, including the body.
+// Share the measured offsets across rows without doing work on scroll.
+function observeTableLayout(table: HTMLTableElement, stickyHeader: boolean) {
+  const viewport = table.parentElement!;
+  const header = table.tHead!;
+  const cells = Array.from(header.rows[0].cells).filter(cell => cell.dataset.pinned);
+  const left = cells.filter(cell => cell.dataset.pinned === 'left');
+  const right = cells.filter(cell => cell.dataset.pinned === 'right').reverse();
+  function measure() {
+    const headerHeight = stickyHeader ? header.getBoundingClientRect().height : 0;
+    const offsets = new Map<number, number>();
+    function measureSide(group: HTMLTableCellElement[]) {
+      let offset = 0;
+      for (const cell of group) {
+        offsets.set(cell.cellIndex, offset);
+        offset += cell.getBoundingClientRect().width;
+      }
+      return offset;
+    }
+    const leftWidth = measureSide(left);
+    const rightWidth = measureSide(right);
+    const width = viewport.clientWidth;
+    for (const [index, offset] of offsets) {
+      table.style.setProperty(`--rw-pin-${index}`, `${offset}px`);
+    }
+    // Keep the middle columns reachable even if both pinned groups fill the viewport.
+    const overflow = leftWidth + rightWidth >= width;
+    table.toggleAttribute('data-pin-overflow', overflow);
+    viewport.style.setProperty('--rw-table-top', `${headerHeight}px`);
+    viewport.style.setProperty('--rw-table-left', `${overflow ? 0 : leftWidth}px`);
+    viewport.style.setProperty('--rw-table-right', `${overflow ? 0 : rightWidth}px`);
+    viewport.style.setProperty('--rw-table-viewport', `${width}px`);
+  }
+  measure();
+  const indices = cells.map(cell => cell.cellIndex);
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+  for (const element of [viewport, header, ...cells]) observer?.observe(element);
+  return () => {
+    observer?.disconnect();
+    for (const index of indices) table.style.removeProperty(`--rw-pin-${index}`);
+    table.removeAttribute('data-pin-overflow');
+    for (const name of ['top', 'left', 'right', 'viewport']) viewport.style.removeProperty(`--rw-table-${name}`);
+  };
+}
+
 const Table = forwardRef(function DataTable<T>({
-  caption, columns, hiddenColumnIds, rows, getRowId, sort, onSortChange, selection,
-  loading, error, empty = 'No results.', className, ...props
+  caption, columns, columnOrder, onColumnOrderChange, hiddenColumnIds, columnWidths, onColumnWidthsChange, rows, getRowId,
+  density = 'comfortable', stickyHeader = false, expandable, sort, onSortChange, selection, onCellCommit, cellEditLabel,
+  loading, skeletonRows = 6, error, empty = 'No results.', filtered = false, noMatch = 'No matching results.',
+  onClearFilters, onRetry, stateLabels, virtualized, onVirtualRangeChange, className, ...props
 }: DataTableProps<T>, ref: Ref<HTMLDivElement>) {
-  const filteredColumns = hiddenColumnIds?.size
-    ? columns.filter(column => column.rowHeader || !hiddenColumnIds.has(column.id)) : columns;
-  const visibleColumns = filteredColumns.length ? filteredColumns : columns.slice(0, 1);
-  const entries = rows.map(row => ({ row, id: getRowId(row), selectable: selection?.isRowSelectable?.(row) ?? true }));
+  const ordered = orderedTableColumns(columns, columnOrder);
+  const reorder = useColumnMove(ordered, onColumnOrderChange, false);
+  const visibleColumns = visibleTableColumns(ordered, hiddenColumnIds);
+  const leadingPin = visibleColumns.some(column => column.pinned === 'left') || selection?.pinned ? 'left' : undefined;
+  const hasPins = Boolean(leadingPin || visibleColumns.some(column => column.pinned === 'right'));
+  const hasSelection = Boolean(selection);
+  const hasExpansion = Boolean(expandable);
+  const leadingCount = Number(hasSelection) + Number(hasExpansion);
+  const columnCount = Math.max(1, visibleColumns.length + leadingCount);
+  const [localWidths, setLocalWidths] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const widths = columnWidths ?? localWidths;
+  const sized = columns.some(column => column.resizable || column.width != null ||
+    column.minWidth != null || column.maxWidth != null || widths.has(column.id));
+  const sizes = visibleColumns.map(column => columnSize(column, widths.get(column.id)));
+  const controlWidth = density === 'compact' ? 36 : 48;
+  const tableWidth = leadingCount * controlWidth + sizes.reduce((sum, size) => sum + size.width, 0);
+  function resizeColumn(id: string, width: number | undefined) {
+    const next = new Map(widths);
+    if (width === undefined) next.delete(id);
+    else next.set(id, width);
+    if (columnWidths === undefined) setLocalWidths(next);
+    onColumnWidthsChange?.(next);
+  }
+  const expandProps = pinProps(leadingPin, 0);
+  const checkProps = pinProps(leadingPin, Number(hasExpansion));
+  const cellProps = visibleColumns.map((column, index) => pinProps(column.pinned, leadingCount + index));
+  const state = tableState(error, loading, rows.length, filtered);
+  const failed = state === 'error';
+  const pending = state === 'loading' || state === 'skeleton';
+  const message = state !== 'rows' && state !== 'skeleton';
+  const windowed = virtualized && state === 'rows';
+  const tableRef = useRef<HTMLTableElement>(null);
+  useTableLayoutEffect(() => {
+    if (tableRef.current && (hasPins || stickyHeader || message)) return observeTableLayout(tableRef.current, stickyHeader);
+  }, [columns, columnOrder, hiddenColumnIds, stickyHeader, hasPins, leadingPin, hasExpansion, hasSelection, message]);
+  const panelIdPrefix = useId();
+  const expandedKeys = new Set(expandable?.expandedRowKeys);
+  let rowCount = 1;
+  const entries = (state === 'rows' ? rows : []).map(row => {
+    const id = getRowId(row);
+    const expanded = expandedKeys.has(id);
+    const rowIndex = ++rowCount;
+    if (expanded) rowCount++;
+    return { row, id, rowIndex, expanded, selectable: selection?.isRowSelectable?.(row) ?? true };
+  });
   const pageIds = entries.filter(entry => entry.selectable).map(entry => entry.id);
   const count = pageIds.filter(id => selection?.ids.has(id)).length;
   const all = pageIds.length > 0 && pageIds.length === count;
-  const busy = loading != null || props['aria-busy'] === true || props['aria-busy'] === 'true';
+  const busy = pending || props['aria-busy'] === true || props['aria-busy'] === 'true';
   function select(ids: readonly string[], checked: boolean) {
     if (!selection || selection.disabled || busy) return;
     const next = new Set(selection.ids);
     for (const id of ids) checked ? next.add(id) : next.delete(id);
     selection.onChange(next);
   }
+  function renderSkeleton() {
+    const count = Number.isFinite(skeletonRows) ? Math.max(1, Math.floor(skeletonRows)) : 6;
+    return <tbody aria-hidden="true" className="rw-table-skeleton">
+      {Array.from({ length: count }, (_, row) => <tr key={row}>
+        {expandable && <td className="rw-data-table-expand" {...expandProps}><Skeleton /></td>}
+        {selection && <td className="rw-data-table-check" {...checkProps}><Skeleton /></td>}
+        {visibleColumns.map((column, index) => <td key={column.id} {...cellProps[index]}>
+          <Skeleton style={{ inlineSize: skeletonCellWidth(row, index) }} />
+        </td>)}
+      </tr>)}
+    </tbody>;
+  }
+  function renderMessage() {
+    const action = failed ? onRetry : state === 'no-match' ? onClearFilters : undefined;
+    const content = failed ? (error === true ? 'Could not load data.' : error)
+      : pending ? loading : filtered ? noMatch : empty;
+    return <tbody><tr className="rw-table-message"><td colSpan={columnCount}>
+      <div className="rw-table-state" data-state={state}>
+        {!pending && <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none"
+          stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          {failed ? <path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v.3" /> : filtered
+            ? <><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6" /></>
+            : <path d="M3 13 7 5h10l4 8v6H3v-6Zm0 0h6l1 3h4l1-3h6" />}
+        </svg>}
+        <div role={failed ? 'alert' : 'status'}>{content}</div>
+        {action && <Button size="sm" disabled={busy} onClick={() => {
+          tableRef.current?.parentElement?.focus({ preventScroll: true });
+          action();
+        }}>{failed ? stateLabels?.retry ?? 'Retry' : stateLabels?.clearFilters ?? 'Clear filters'}</Button>}
+      </div>
+    </td></tr></tbody>;
+  }
+  function renderRow(index: number) {
+    const { row, id, rowIndex, expanded, selectable } = entries[index];
+    const panelId = `${panelIdPrefix}-detail-${index}`;
+    return <Fragment key={id}>
+      <tr data-row-id={windowed ? id : undefined} aria-rowindex={windowed ? rowIndex : undefined}
+        data-selected={selection?.ids.has(id) || undefined}>
+        {expandable && <td className="rw-data-table-expand" {...expandProps}>
+          <Button size="sm" variant="quiet" aria-expanded={expanded}
+            aria-controls={expanded ? panelId : undefined}
+            aria-label={expandable.rowLabel?.(row) ?? `Row details: ${id}`}
+            onClick={() => {
+              const next = new Set(expandedKeys);
+              if (expanded) next.delete(id);
+              else next.add(id);
+              expandable.onExpandChange([...next]);
+            }}>
+            <span className="rw-data-table-chevron" aria-hidden="true">▸</span>
+          </Button>
+        </td>}
+        {selection && <td className="rw-data-table-check" {...checkProps}><Checkbox label={selection.rowLabel(row)}
+          disabled={!selectable || selection.disabled || busy} checked={selection.ids.has(id)}
+          onChange={e => select([id], e.currentTarget.checked)} /></td>}
+        {visibleColumns.map((column, index) => {
+          const content = column.cell(row);
+          if (column.editable && onCellCommit && !busy) {
+            const raw = row[column.accessorKey ?? column.id as keyof T];
+            return <EditableCell key={column.id} {...cellProps[index]} rowHeader={column.rowHeader}
+              value={String(raw ?? '')} numeric={typeof raw === 'number'}
+              label={cellEditLabel?.(row, column) ?? `Edit ${column.header}, ${id}`}
+              onCommit={value => onCellCommit(id, column.id, value)}>{content}</EditableCell>;
+          }
+          return column.rowHeader
+            ? <th key={column.id} scope="row" {...cellProps[index]}>{content}</th>
+            : <td key={column.id} {...cellProps[index]}>{content}</td>;
+        })}
+      </tr>
+      {expandable && expanded && <tr className="rw-data-table-expanded"
+        data-detail-id={windowed ? id : undefined} aria-rowindex={windowed ? rowIndex + 1 : undefined}>
+        <td colSpan={columnCount}>
+          <div id={panelId} className="rw-data-table-panel">{expandable.renderExpandedRow(row)}</div>
+        </td>
+      </tr>}
+    </Fragment>;
+  }
   return <div {...props} ref={ref} className={classes('rw-data-table', className)}
-    aria-busy={busy || undefined} role="region" aria-label={props['aria-label'] ?? caption} tabIndex={props.tabIndex ?? 0}>
-    <table>
+    data-virtualized={virtualized || undefined}
+    data-sized={sized || undefined} data-rw-density={density} aria-busy={busy || undefined} role="region" aria-label={props['aria-label'] ?? caption} tabIndex={props.tabIndex ?? 0}>
+    {state === 'skeleton' && <span role="status" className="rw-sr-only">{stateLabels?.loading ?? 'Loading…'}</span>}
+    <table ref={tableRef} data-sticky-header={stickyHeader || undefined} data-has-pins={hasPins || undefined}
+      aria-rowcount={windowed ? rowCount : undefined}
+      style={sized ? { tableLayout: 'fixed', inlineSize: tableWidth } : undefined}>
       <caption className="rw-sr-only">{caption}</caption>
-      <thead><tr>
-        {selection && <th scope="col" className="rw-data-table-check">
+      {sized && <colgroup>
+        {expandable && <col style={{ width: controlWidth }} />}
+        {selection && <col style={{ width: controlWidth }} />}
+        {visibleColumns.map((column, index) => <col key={column.id} style={{ width: sizes[index].width }} />)}
+      </colgroup>}
+      <thead><tr aria-rowindex={windowed ? 1 : undefined}>
+        {expandable && <th scope="col" className="rw-data-table-expand" {...expandProps}>
+          <span className="rw-sr-only">{expandable.columnLabel ?? 'Row details'}</span>
+        </th>}
+        {selection && <th scope="col" className="rw-data-table-check" {...checkProps}>
           <PageCheckbox label={selection.pageLabel ?? 'Select this page'} checked={all}
-            mixed={!all && count > 0} disabled={!pageIds.length || selection.disabled || busy || error != null}
+            mixed={!all && count > 0} disabled={!pageIds.length || selection.disabled || busy || failed}
             onChange={e => select(pageIds, e.currentTarget.checked)} />
         </th>}
-        {visibleColumns.map(column => <th key={column.id} scope="col" aria-sort={sort?.column === column.id ? sort.direction : undefined}>
+        {visibleColumns.map((column, index) => <th key={column.id} scope="col" {...cellProps[index]}
+          {...reorder.item(column)} {...reorder.handle(column)}
+          aria-label={column.resizable ? column.header : undefined}
+          aria-sort={sort?.column === column.id ? sort.direction : undefined}>
           {column.sortable && onSortChange
-            ? <Button size="sm" variant="quiet" disabled={busy} onClick={() => onSortChange({
+            ? <Button size="sm" variant="quiet" disabled={busy || failed} onClick={() => onSortChange({
                 column: column.id, direction: sort?.column === column.id && sort.direction === 'ascending' ? 'descending' : 'ascending',
               })}>{column.header}<span aria-hidden="true">{sort?.column === column.id ? sort.direction === 'ascending' ? ' ↑' : ' ↓' : ' ↕'}</span></Button>
             : column.header}
+          {column.resizable && <ColumnResizeHandle label={column.header} {...sizes[index]}
+            fromLeft={column.pinned === 'right'} onResize={width => resizeColumn(column.id, width)} />}
         </th>)}
       </tr></thead>
-      <tbody>{error != null || loading != null || !entries.length
-        ? <tr><td colSpan={Math.max(1, visibleColumns.length + (selection ? 1 : 0))}>
-            <div role={error != null ? 'alert' : 'status'}>{error ?? loading ?? empty}</div>
-          </td></tr>
-        : entries.map(({ row, id, selectable }) => <tr key={id} data-selected={selection?.ids.has(id) || undefined}>
-          {selection && <td className="rw-data-table-check"><Checkbox label={selection.rowLabel(row)}
-            disabled={!selectable || selection.disabled || busy} checked={selection.ids.has(id)}
-            onChange={e => select([id], e.currentTarget.checked)} /></td>}
-          {visibleColumns.map(column => column.rowHeader
-            ? <th key={column.id} scope="row">{column.cell(row)}</th>
-            : <td key={column.id}>{column.cell(row)}</td>)}
-        </tr>)}</tbody>
+      {state === 'skeleton' ? renderSkeleton() : message ? renderMessage() : windowed
+        ? <VirtualRows entries={entries} columnCount={columnCount} compact={density === 'compact'}
+            renderRow={renderRow} onRangeChange={onVirtualRangeChange} />
+        : <tbody>{entries.map((_, index) => renderRow(index))}</tbody>}
     </table>
   </div>;
 });
