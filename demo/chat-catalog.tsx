@@ -1,9 +1,44 @@
 import { lazy, Suspense } from 'react';
 import type { Spec } from './catalog';
+import { AIChatPreview, ComposerPreview } from './model-chat';
+import { DiffPreview } from './model-diff';
 const ChatPreview = lazy(() => import('./ai-workbench').then(module => ({ default: module.ChatPreview })));
 const preview = (kind: 'attachment' | 'prompt-input' | 'message-list' | 'file-picker' | 'input-group'): Spec['preview'] => (s, report) =>
   <Suspense fallback={<span role="status">正在加载预览…</span>}><ChatPreview key={kind} kind={kind} disabled={s.disabled} report={report} /></Suspense>;
 export const chatCatalog: readonly Spec[] = [
+  { id: 'diff-view', name: 'DiffView', title: '差异对比与校对', category: 'AI 工作台',
+    summary: '按代码行或中文语句分段，对照原文和修改建议。采纳后更新合并结果，驳回或待处理的段落保留原文。',
+    keyboard: 'Tab 移动，Enter 或空格决定。再次按下已选操作可撤销该段决定。', controls: [],
+    preview: () => <DiffPreview/>, api: [
+      ['kind / before / after', 'code | text / string / string', '传入两版内容，自动识别变更块。切换内容后清除旧决定。'],
+      ['defaultMode / label', 'unified | split / string', '初始显示行内或并排视图，标题用作区域名称。'],
+      ['defaultDecisions', 'DiffDecision[]', '按变更顺序恢复相同内容的选择。每项使用 pending、accepted 或 rejected。'],
+      ['onReviewChange', '(review: DiffReview) => void', '返回按顺序排列的 decisions、待处理数 pending 和合并文本 result。批量操作会覆盖全部选择。'],
+      ['changes', 'DiffChange[]', '也可传入字段名与前后值，显示只读对比。'],
+    ], code: () => '<DiffView kind="text" before="支持普通对话。" after="支持多轮对话。" onReviewChange={review => setDraft(review.result)} />' },
+  { id: 'composer', name: 'Composer', title: '对话输入框', category: 'AI 工作台',
+    summary: '输入框随内容从 1 行增高到 8 行。用 @ 引用上下文，用 / 插入可编辑的指令，粘贴长文本会自动生成可预览的附件。',
+    keyboard: '方向键移动，Enter 或 Tab 选中，Esc 关闭候选。Enter 发送，Shift + Enter 换行。', controls: [],
+    preview: () => <ComposerPreview/>, api: [
+      ['value / onChange / onSend', 'ComposerDraft / function / function', '受控草稿包含 text、references 和 attachments。发送后由调用方清理。'],
+      ['references / commands', 'ComposerReference[] / ComposerCommand[]', '引用提供 id、label 和 content。指令提供 name、label 和 prompt。'],
+      ['pasteThreshold', 'number', '自动折叠为文本附件的起始字数，默认 500。完整内容保留在本地草稿中。'],
+      ['busy / onStop', 'boolean / function', '生成中可起草下一条消息，或停止当前生成。'],
+      ['modelSelector / characterBudget', 'ReactNode / number', '底栏模型选择器与按字符估算的输入容量环。'],
+    ], code: () => '<Composer value={draft} onChange={setDraft} onSend={send} references={sources} commands={commands} />' },
+  { id: 'ai-chat', name: 'AIChat', title: '流式模型对话', category: 'AI 工作台',
+    summary: '试试生成服务巡检报告。每轮回复可依次显示思考摘要、工具执行状态、Markdown 正文、引用来源和可下载的结果。支持停止、重新生成和版本切换。',
+    keyboard: 'Enter 发送，Shift + Enter 换行。Tab 可到达停止生成、重新生成和版本按钮。', controls: [],
+    preview: () => <AIChatPreview/>, api: [
+      ['stream', '(request: AIChatRequest) => AsyncIterable<string | MessagePart>', '字符串追加正文，同一 id 的消息段原位更新。messages 包含当前问题和已选历史，attempt 从 1 开始，停止时 signal 中止。'],
+      ['assistant / label', 'string', '回复署名和对话区域名称。'],
+      ['composer', 'ComposerOptions', '设置 @ 引用、/ 快捷指令、附件阈值和模型选择器。用户消息中的 references 和 attachments 保留本轮引用和粘贴原文。'],
+      ['suggestions / empty', 'string[] / ReactNode', '空白会话中的示例问题和引导。切换独立会话时更新 React key。'],
+      ['StreamingMarkdown', 'markdown / streaming', '传入累计文本和生成状态。支持标题、列表、引用、表格、代码与 HTTP(S) 链接。'],
+      ['AssistantTurn', 'parts / markdown / status / onRegenerate / branch', '按 parts 的顺序展示回复，兼容单段 markdown。branch 的版本下标从零开始。'],
+      ['MessagePart', 'reasoning | tool | text | citation | artifact | checkpoint | confirmation | diff | test-results', '检查点传 checkpointId，确认卡传 requestId。diff 传 title、kind、before 和 after。test-results 传 runId，应用通过 tasks.testResults 提供记录和重跑操作。用 /test 试用。'],
+      ['tasks / header', 'ChatTasks / ReactNode', '应用按 ID 提供检查点和确认卡，顶部可放版本列表。试试 /tune，批准或拒绝后可继续对话。'],
+    ], code: () => '<AIChat assistant="Atlas Chat" stream={streamReply} suggestions={["介绍一下你的能力"]} />' },
   { id: 'file-picker', name: 'FilePicker', title: '自定义上传入口', category: 'AI 工作台',
     summary: '可替换按钮，不渲染拖拽区，也不自动上传。业务层负责校验和进度。',
     keyboard: 'Tab 聚焦自定义按钮，Enter 或空格选择文件。', controls: ['disabled'],

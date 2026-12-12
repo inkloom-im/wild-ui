@@ -59,6 +59,8 @@ export { Tool, type ToolProps, type ToolState } from './tool.js';
 export { Alert, Empty, Spinner, type AlertProps, type EmptyProps, type SpinnerProps } from './feedback.js';
 
 export { Chat, type ChatProps } from './chat-shell.js';
+export { AIChat, AssistantTurn, type AIChatMessage, type AIChatRequest, type AIChatProps, type AssistantTurnProps } from './ai-chat.js';
+export type { ChatTasks, MessagePart } from './message-parts.js';
 export { Composer, type ComposerProps, type ComposerOptions, type ComposerDraft, type ComposerCommand, type ComposerReference, type ComposerAttachment } from './composer.js';
 export { StreamingMarkdown, type StreamingMarkdownProps } from './streaming-markdown.js';
 export { Confirmation, type ConfirmationProps, type ConfirmationState } from './confirmation.js';
@@ -67,6 +69,8 @@ export { FileTree, type FileTreeNode, type FileTreeProps } from './file-tree.js'
 export { Context, type ContextItem, type ContextProps } from './context.js';
 export { Plan, type PlanProps, type PlanStep, type PlanStepState } from './plan.js';
 export { Checkpoint, type CheckpointProps } from './checkpoint.js';
+export { DiffView, type DiffViewProps, type DiffChange } from './diff-view.js';
+export type { DiffDecision, DiffReview } from './diff.js';
 export { TestResults, type TestResult, type TestResultState, type TestResultsProps } from './test-results.js';
 export { StackTrace, type StackTraceProps, type StackFrame } from './stack-trace.js';
 export { Terminal, type TerminalProps, type TerminalState, type TerminalLine } from './terminal.js';

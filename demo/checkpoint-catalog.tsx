@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Checkpoint, Plan } from '../src';
+import { Checkpoint, DiffView, Plan } from '../src';
 import type { Spec } from './catalog';
 
 function CheckpointPreview() {
@@ -14,6 +14,7 @@ function CheckpointPreview() {
       {id:'send', title:'送交编辑校对', state:'pending'},
     ]} />
     <Checkpoint title="横版封面生成前" description="保存了参考图与文案。"
+      diff={<DiffView changes={[{ label: '封面状态', before: '合成失败', after: '等待生成' }]}/>}
       impact="参考图与文案会保留；本次失败的封面结果会被移除，且不会自动发布。"
       onRestore={async () => {
         await new Promise(resolve => window.setTimeout(resolve, 350));
@@ -32,6 +33,8 @@ export const checkpointCatalog: readonly Spec[] = [{
   controls:[], preview:() => <CheckpointPreview />,
   api:[
     ['title / description','string / ReactNode','检查点名称与保存内容。'],
+    ['version / current / inactive','string / boolean / boolean','版本号、当前版本与回退后保留的历史节点。当前版本不可重复恢复。'],
+    ['diff','ReactNode','展开查看差异。DiffView 接收 changes，每项提供 label、before 和 after，支持行内和并排对比。'],
     ['impact','ReactNode','告诉用户将保留、替换或移除哪些内容。'],
     ['onRestore','() => void | Promise<void>','只在确认后调用；拒绝时可重试。接入真实服务时，由业务层确保重试不会重复执行。'],
     ['disabledReason','string','不可恢复时显示原因并禁用入口。'],

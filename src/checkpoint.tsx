@@ -13,24 +13,35 @@ export interface CheckpointProps {
   /** Owns the actual restore. Reject to show a safe, retryable error. */
   onRestore: () => void | Promise<void>;
   disabledReason?: string;
+  version?: string;
+  current?: boolean;
+  inactive?: boolean;
+  diff?: ReactNode;
   className?: string;
 }
 
 type Stage = 'confirm' | 'restoring' | 'failed' | 'restored';
 
-export function Checkpoint({title, description, impact, onRestore, disabledReason, className}: CheckpointProps) {
+export function Checkpoint({title, description, impact, onRestore, disabledReason, className,
+  version, current, inactive, diff}: CheckpointProps) {
   const titleId = useId();
+  const diffId = useId();
+  const [showDiff, setShowDiff] = useState(false);
+  const pointRef = useRef<HTMLElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<Stage>('confirm');
+  const [receipt, setReceipt] = useState<ReactNode>();
 
   async function restore() {
-    if (pending.current || disabledReason || stage === 'restored') return;
+    if (pending.current || current || disabledReason || stage === 'restored') return;
     pending.current = true;
     setStage('restoring');
     try {
       await onRestore();
+      // The parent may already be showing the restored version. Keep the confirmed comparison.
+      setReceipt(impact);
       setStage('restored');
     } catch {
       setStage('failed');
@@ -39,25 +50,34 @@ export function Checkpoint({title, description, impact, onRestore, disabledReaso
     }
   }
 
-  return <section className={classes('rw-checkpoint', className)} aria-labelledby={titleId}>
+  const name = version ? version + ' ' + title : title;
+  const trigger = version ? '回退到此点' : '查看恢复';
+  return <section ref={pointRef} tabIndex={version ? -1 : undefined}
+    className={classes('rw-checkpoint', className)} aria-labelledby={titleId}
+    data-version={version} data-inactive={inactive || undefined} aria-current={current ? 'step' : undefined}>
     <div className="rw-checkpoint-copy">
-      <strong id={titleId}>{title}</strong>
+      <strong id={titleId}>{version && <code>{version} </code>}{title}</strong>
       {description && <div>{description}</div>}
       {disabledReason && <div>{disabledReason}</div>}
-      <div role="status">{stage === 'restored' && !open && <Badge tone="success">已恢复</Badge>}</div>
+      <div role="status">{current ? '当前版本' : inactive ? '历史版本' :
+        !version && stage === 'restored' && !open && <Badge tone="success">已恢复</Badge>}</div>
     </div>
+    <div className="rw-checkpoint-buttons">
+    {diff && <Button size="sm" variant="quiet" aria-controls={diffId} aria-expanded={showDiff}
+      onClick={() => setShowDiff(!showDiff)}>{showDiff ? '收起 Diff' : '查看 Diff'}</Button>}
     <Dialog.Root open={open} onOpenChange={(next, details) => {
       if (!next && pending.current) { details.cancel(); return; }
       if (next && !disabledReason) setStage('confirm');
       setOpen(next);
     }}>
-      <Dialog.Trigger disabled={!!disabledReason} aria-label={'查看恢复：' + title}>查看恢复</Dialog.Trigger>
-      <Dialog.Content initialFocus={cancelRef} className="rw-checkpoint-dialog">
+      <Dialog.Trigger render={<Button variant="secondary" size={version ? 'sm' : 'md'}/>}
+        disabled={!!disabledReason || current} aria-label={trigger + '：' + name}>{trigger}</Dialog.Trigger>
+      <Dialog.Content initialFocus={cancelRef} finalFocus={current ? pointRef : undefined} className="rw-checkpoint-dialog">
         <header className="rw-checkpoint-heading">
-          <Dialog.Title>恢复到「{title}」？</Dialog.Title>
-          <Dialog.Description>确认前不会更改当前任务。</Dialog.Description>
+          <Dialog.Title>{stage === 'restored' ? '已恢复到「' + name + '」' : '恢复到「' + name + '」？'}</Dialog.Title>
+          <Dialog.Description>{stage === 'restored' ? '本次恢复的变更如下。' : '确认前不会更改当前任务。'}</Dialog.Description>
         </header>
-        <div className="rw-checkpoint-impact">{impact}</div>
+        <div className="rw-checkpoint-impact">{stage === 'restored' ? receipt : impact}</div>
         <div role="status">
           {stage === 'restoring' && '正在恢复，请稍候。'}
           {stage === 'restored' && '已恢复到此检查点。'}
@@ -74,5 +94,7 @@ export function Checkpoint({title, description, impact, onRestore, disabledReaso
         </div>
       </Dialog.Content>
     </Dialog.Root>
+    </div>
+    {diff && <div className="rw-checkpoint-diff" id={diffId} hidden={!showDiff}>{showDiff && diff}</div>}
   </section>;
 }

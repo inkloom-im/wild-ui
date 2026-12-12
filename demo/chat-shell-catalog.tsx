@@ -46,7 +46,7 @@ function ChatPreview() {
 function ConfirmationPreview() {
   const [state,setState]=useState<'pending'|'approved'|'declined'>('pending');
   return <Confirmation title="确认导出带备注的副本" state={state} onDecision={approved=>setState(approved?'approved':'declined')}
-    approveLabel="确认导出副本" declineLabel="保留原稿">
+    parameters={<p>文件格式为 PDF，包含 2 条备注。</p>} approveLabel="确认导出副本" declineLabel="保留原稿">
     <p>这次只导出副本，不修改原稿；副本会包含 2 条编辑备注。</p>
   </Confirmation>;
 }
@@ -67,7 +67,13 @@ export const chatShellCatalog: readonly Spec[] = [
     summary:'在执行前明确说明影响，允许拒绝；决定后的状态留在原位，历史里仍看得见。',
     keyboard:'Tab 聚焦两种决定，Enter 或空格确认。提交结束后可读到结果，不会再次触发回调。',
     controls:[],preview:()=> <ConfirmationPreview/>,
-    api:[['state','pending | submitting | approved | declined | error','由应用持有决定与提交状态。'],['onDecision','(approved) => void','只有用户点击或键盘激活才回传选择。'],['approveLabel / declineLabel / danger','文案 / 文案 / boolean','为具体业务描述确认和拒绝。']],
+    api:[
+      ['state','pending | submitting | approved | declined | error','由应用持有决定与提交状态。'],
+      ['onDecision','(approved, reason?) => void','只有用户点击或键盘激活才回传选择。'],
+      ['parameters / compact','ReactNode / boolean','折叠展示操作参数。紧凑模式在决定后收起卡片，保留状态印章。'],
+      ['allowReason / declineReason','boolean / string','允许填写拒绝原因，应用可保存并回显原因。'],
+      ['approveLabel / declineLabel / danger','文案 / 文案 / boolean','为具体业务描述确认和拒绝。'],
+    ],
     code:()=>'<Confirmation title="确认导出带备注的副本" onDecision={console.log}>\n  只导出副本，不修改原稿。\n</Confirmation>',
   },
 ];

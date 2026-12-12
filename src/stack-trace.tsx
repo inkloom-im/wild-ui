@@ -14,14 +14,15 @@ export interface StackTraceProps {
   title: string;
   message: string;
   frames: readonly StackFrame[];
+  defaultExpanded?: boolean;
   className?: string;
 }
 
 /** Displays sanitized diagnostic data; no code is run or fetched. */
-export function StackTrace({title, message, frames, className}: StackTraceProps) {
+export function StackTrace({title, message, frames, className, defaultExpanded = false}: StackTraceProps) {
   const labelId = useId();
   const listId = useId();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [includeDependencies, setIncludeDependencies] = useState(false);
   const [notice, setNotice] = useState('');
   const [copying, setCopying] = useState(false);
