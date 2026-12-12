@@ -16,6 +16,7 @@ jobs:
       contents: read
     outputs:
       checksum: ${{ steps.pack.outputs.checksum }}
+      stable: ${{ steps.pack.outputs.stable }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +34,9 @@ jobs:
         shell: bash
         run: |
           node -e 'const p = require("./package.json"); if (p.name !== "wild-ui" || p.version !== "0.2.0-rc.2") process.exit(1)'
+          stable=$(npm view wild-ui dist-tags.latest --registry=https://registry.npmjs.org --prefer-online)
+          [[ "$stable" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
           mkdir -p "${{ runner.temp }}/wild-ui-release"
           pnpm pack --pack-destination "${{ runner.temp }}/wild-ui-release"
           cd "${{ runner.temp }}/wild-ui-release"
@@ -66,32 +70,26 @@ jobs:
         run: |
           [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{64}$ ]]
           echo "$EXPECTED_SHA  wild-ui-0.2.0-rc.2.tgz" | sha256sum --check
-          status=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' https://registry.npmjs.org/wild-ui/0.2.0-rc.2)
+          status=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/wild-ui/0.2.0-rc.2?preflight=$GITHUB_RUN_ID")
           test "$status" = 404
           npm publish ./wild-ui-0.2.0-rc.2.tgz --tag next --ignore-scripts --registry https://registry.npmjs.org
+
+  verify:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - name: Verify registry tags and bytes
-        shell: bash
         env:
+          VERSION: 0.2.0-rc.2
           EXPECTED_SHA: ${{ needs.build.outputs.checksum }}
-        run: |
-          for attempt in {1..6}; do
-            if node --input-type=module -e '
-              import { createHash } from "node:crypto";
-              const root = "https://registry.npmjs.org";
-              const get = async (path) => {
-                const r = await fetch(root + path, { signal: AbortSignal.timeout(10000), cache: "no-store" });
-                if (!r.ok) throw Error(path + " HTTP " + r.status);
-                return r;
-              };
-              const tags = await (await get("/-/package/wild-ui/dist-tags")).json();
-              if (tags.next !== "0.2.0-rc.2" || tags.latest !== "0.1.0") throw Error(JSON.stringify(tags));
-              const bytes = await (await get("/wild-ui/-/wild-ui-0.2.0-rc.2.tgz")).arrayBuffer();
-              const sha = createHash("sha256").update(Buffer.from(bytes)).digest("hex");
-              if (sha !== process.env.EXPECTED_SHA) throw Error("Registry tarball integrity mismatch");
-              console.log("Verified tags and registry tarball:", tags);
-            '; then
-              exit 0
-            fi
-            sleep 5
-          done
-          exit 1
+          STABLE: ${{ needs.build.outputs.stable }}
+        run: node scripts/verify-publish.mjs
