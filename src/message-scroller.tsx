@@ -28,8 +28,26 @@ export function MessageScroller({
     const body = content.current;
     if (!pane || !body) return;
 
+    let lastAnchor: Element | null = null;
     function alignEnd() {
-      if (pane && following.current) pane.scrollTop = pane.scrollHeight;
+      if (!pane || !following.current) return;
+      // Revealing a long result must not push its focused disclosure above the viewport.
+      const focused = pane.ownerDocument.activeElement;
+      const incoming = body?.lastElementChild?.querySelector('[data-rw-scroll-start]') ?? null;
+      const target = focused && pane.contains(focused) && focused.matches('button[aria-expanded="true"]')
+        ? focused : incoming !== lastAnchor ? incoming : null;
+      lastAnchor = incoming;
+      if (target) {
+        const offset = target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+        const anchor = Math.max(0, pane.scrollTop + offset - 12);
+        if (pane.scrollHeight - pane.clientHeight - anchor > threshold) {
+          following.current = false;
+          pane.scrollTop = anchor;
+          setShowLatest(true);
+          return;
+        }
+      }
+      pane.scrollTop = pane.scrollHeight;
     }
     alignEnd();
     if (typeof ResizeObserver === 'undefined') return;
@@ -37,7 +55,7 @@ export function MessageScroller({
     observer.observe(pane);
     observer.observe(body);
     return () => observer.disconnect();
-  }, []);
+  }, [threshold]);
 
   return <div className={classes('rw-message-scroller', className)}>
     <div id={id} ref={viewport} tabIndex={0} role="region" aria-label={label} className="rw-message-viewport"

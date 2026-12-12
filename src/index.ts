@@ -59,6 +59,8 @@ export { Tool, type ToolProps, type ToolState } from './tool.js';
 export { Alert, Empty, Spinner, type AlertProps, type EmptyProps, type SpinnerProps } from './feedback.js';
 
 export { Chat, type ChatProps } from './chat-shell.js';
+export { Composer, type ComposerProps, type ComposerOptions, type ComposerDraft, type ComposerCommand, type ComposerReference, type ComposerAttachment } from './composer.js';
+export { StreamingMarkdown, type StreamingMarkdownProps } from './streaming-markdown.js';
 export { Confirmation, type ConfirmationProps, type ConfirmationState } from './confirmation.js';
 
 export { FileTree, type FileTreeNode, type FileTreeProps } from './file-tree.js';
