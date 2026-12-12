@@ -6,9 +6,10 @@
 | --- | --- |
 | Button / IconButton | 原生 button；xs/sm/md/lg/icon-sm/icon/icon-lg；primary/secondary/quiet/outline/ghost/link/danger；loading & disabled；asChild 用一个会传递事件和 ref 的子元素，Route Link 保留真实链接语义；render 可覆盖元素。IconButton 必须有 aria-label。 |
 | Input | 仅一个 input 节点，支持原生属性、ref 和 invalid；用 Field 做 label 和错误关联，用 InputGroup layout="inline" 和 Addon 做前后缀。 |
+| NumberInput | 带 Wild UI 数字步进按键，支持 min/max/step、value/defaultValue、onValueChange、unit 和可本地化的 incrementLabel/decrementLabel。裸 Input type="number" 仍保留浏览器默认外观，避免影响旧消费者。 |
 | Card | CardHeader/Title/Description/Content/Footer/Action 可省略；density normal/compact/flush；整张卡可用 render={<Link to="…" />}，不可再嵌套按钮或链接；有多项操作用 CardAction。 |
 | Alert | 可选富文本 title、icon、actions；或直接组合 AlertTitle/Description/Icon/Action。toneLabel=false 隐藏内置徽标；lang 可选中英文默认文案，toneLabel 和 closeLabel 可传自定义翻译。announcement off/polite/assertive。 |
-| Dialog | Root 支持 controlled/defaultOpen、disablePointerDismissal、disableEscapeDismissal；Content 支持 initialFocus/finalFocus/container、mobileLayout default/fullscreen/bottom、scrollBody；Header/Body/Footer 自由组合；按需放 Close，可用 render 替换。 |
+| Dialog | Root 支持 controlled/defaultOpen、disablePointerDismissal、disableEscapeDismissal；Content 支持 initialFocus/finalFocus/container、mobileLayout default/fullscreen/bottom、scrollBody；Header/Body/Footer 自由组合，--rw-dialog-section-gap / --rw-dialog-body-gap 可微调；按需放 Close，可用 render 替换。 |
 | Toast | 原有 Provider 保留局部队列；应用级用一个 GlobalProvider 和一个 Viewport，toast 与 useToast 使用同一队列。id 相同更新而不重复堆叠；update、close、promise、timeout（0 不自动关闭）、actionProps、Viewport position 和 closeLabel。 |
 | Select | 原生 Select 和 ThemedSelect 不变；新 SelectRoot + Trigger/Value/Content/Group/Label/Item/ItemText/Separator。用 items 提供稳定的值到标签映射；Item label 用于键盘按字搜索；Value children 是所选值的渲染函数。Popup style 和 positioner 可控制面板。 |
 | Tabs | items 模式保留；新的 TabsList（给 aria-label）、TabsTrigger、TabsContent。orientation horizontal/vertical；默认按需挂载，keepMounted 在离开时保留表单。 |

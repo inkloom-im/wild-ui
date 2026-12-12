@@ -74,3 +74,29 @@ test('has no form and interactive-control accessibility violations in each theme
     }
   }
 });
+
+test('budget uses Wild stepper keys and leaves space around form and dialog controls', async ({ page }) => {
+  const budget = page.getByLabel('Budget', { exact: true });
+  const increase = page.getByRole('button', { name: 'Increase budget' });
+  const decrease = page.getByRole('button', { name: 'Decrease budget' });
+  await expect(budget).toHaveValue('0');
+  await expect(decrease).toBeDisabled();
+  await expect(budget).not.toHaveAttribute('type', 'number');
+  await increase.click();
+  await expect(budget).toHaveValue('1');
+  await budget.press('ArrowUp');
+  await expect(budget).toHaveValue('2');
+  await decrease.click();
+  await expect(budget).toHaveValue('1');
+
+  const rail = page.locator('.rw-number-rail');
+  const alert = page.getByRole('status').filter({ hasText: 'Drafts stay' });
+  const [railBox, alertBox] = await Promise.all([rail.boundingBox(), alert.boundingBox()]);
+  expect(alertBox!.y - (railBox!.y + railBox!.height)).toBeGreaterThanOrEqual(10);
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  const input = page.getByRole('textbox', { name: 'Configuration name' });
+  const trigger = page.getByRole('button', { name: 'Open second confirmation' });
+  await expect(input).toBeFocused();
+  const [inputBox, triggerBox] = await Promise.all([input.boundingBox(), trigger.boundingBox()]);
+  expect(triggerBox!.y - (inputBox!.y + inputBox!.height)).toBeGreaterThanOrEqual(10);
+});

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Alert, AlertDescription, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
-  DataTable, Dialog, Field, IconButton, Input, InputGroup, InputGroupAddon, SelectContent, SelectGroup, SelectItem,
+  DataTable, Dialog, Field, IconButton, Input, NumberInput, SelectContent, SelectGroup, SelectItem,
   SelectItemText, SelectLabel, SelectRoot, SelectTrigger, SelectValue, Tabs, TabsContent, TabsList, TabsTrigger,
   Textarea, TextareaCount, toast, Toast, type DataTableColumn, type DataTableSort } from '../src';
 import snippets from '../docs/production-foundations.md?raw';
@@ -22,13 +22,12 @@ export function ProductionFoundations() {
   return <Toast.GlobalProvider>
     <section aria-labelledby="production-foundations-heading" className="docs-intro" style={{ display: 'grid', gap: '1rem', minWidth: 0 }}>
       <h1 id="production-foundations-heading">Production foundations</h1>
-      <Card density="compact">
-        <CardHeader><CardTitle as="h2">Image model configuration</CardTitle></CardHeader>
-        <CardDescription>Native fields, composed overlays, and responsive inventory.</CardDescription>
-        <CardContent>
+      <Card density="compact" className="docs-production-card">
+        <CardHeader className="docs-production-heading"><CardTitle as="h2">Image model configuration</CardTitle>
+        <CardDescription>Native fields, composed overlays, and responsive inventory.</CardDescription></CardHeader>
+        <CardContent className="docs-production-fields">
           <Field label="Budget">
-            {control => <InputGroup layout="inline"><Input {...control} type="number" min={0} />
-              <InputGroupAddon placement="end">USD</InputGroupAddon></InputGroup>}
+            {control => <NumberInput {...control} name="budget" min={0} max={20} step={1} defaultValue={0} unit="USD" incrementLabel="Increase budget" decrementLabel="Decrease budget" />}
           </Field>
           <Alert announcement="polite" tone="info"><AlertDescription>Drafts stay in this form when you switch tabs.</AlertDescription></Alert>
           <Tabs defaultValue="prompt">
@@ -63,7 +62,7 @@ export function ProductionFoundations() {
               <Dialog.Header><Dialog.Title>Review configuration</Dialog.Title></Dialog.Header>
               <Dialog.Body>
                 <Dialog.Description>Review the local demo only. Nothing is submitted.</Dialog.Description>
-                <Input ref={initial} aria-label="Configuration name" />
+                <Field label="Configuration name">{control => <Input {...control} ref={initial} />}</Field>
                 <Dialog.Root><Dialog.Trigger>Open second confirmation</Dialog.Trigger><Dialog.Content>
                   <Dialog.Title>Second confirmation</Dialog.Title><Dialog.Close>Back</Dialog.Close>
                 </Dialog.Content></Dialog.Root>

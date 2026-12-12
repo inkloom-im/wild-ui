@@ -87,3 +87,5 @@ export { Input, type InputProps } from './input.js';
 export { Textarea, TextareaCount, type TextareaProps } from './textarea.js';
 
 export { SelectRoot, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectLabel, SelectItem, SelectItemText, SelectSeparator, type SelectContentProps } from './compound-select.js';
+
+export { NumberInput, type NumberInputProps } from './number-input.js';

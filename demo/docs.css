@@ -113,3 +113,8 @@
 
 
 .rw-demo-suggestions { display: grid; gap: 1rem; inline-size: 100%; min-inline-size: 0; }
+
+.docs-production-card { display: grid; gap: 1rem; }
+.docs-production-heading { display: grid; gap: .3rem; }
+.docs-production-fields { display: grid; gap: .9rem; }
+.docs-production-fields > .rw-tabs { margin-block-end: 0; }
