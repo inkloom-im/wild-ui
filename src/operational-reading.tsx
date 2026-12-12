@@ -1,4 +1,4 @@
-import {useId,type ReactNode} from 'react';
+import {useId,type CSSProperties,type ReactNode} from 'react';
 import {Button} from './button.js';
 import {Marker} from './content-primitives.js';
 
@@ -29,35 +29,53 @@ export type ChartDatum={id:string;label:string;value:number};
 export interface ChartProps {
   label:string; data:readonly ChartDatum[]; unit?:string; empty?:ReactNode;
   formatValue?:(value:number)=>string;
+  /** A shared upper bound for comparing views. Larger readings expand the scale. */
+  max?:number;
 }
-export function Chart({label,data,unit='',empty='暂无数据',formatValue=value=>String(value)}:ChartProps){
+
+function ReadingTrack({start=0,length,state}: {start?:number;length:number;state?:TraceSpan['status']}) {
+  return <span aria-hidden="true" className="rw-chart-track" data-state={state}>
+    <span className="rw-chart-fill" style={{'--rw-reading-start':start+'%','--rw-reading-width':length+'%'} as CSSProperties}/>
+  </span>;
+}
+
+function ReadingAxis({limit,format}: {limit:number;format:(value:number)=>string}) {
+  return <div className="rw-reading-scale" aria-hidden="true">
+    <span>{format(0)}</span><span>{format(limit/2)}</span><span>{format(limit)}</span>
+  </div>;
+}
+
+export function Chart({label,data,unit='',empty='暂无数据',formatValue=value=>String(value),max}:ChartProps){
   const title=useId();
   const valid=data.filter(row=>Number.isFinite(row.value)&&row.value>=0);
-  const maximum=valid.reduce((max,row)=>Math.max(max,row.value),0);
+  const maximum=valid.reduce((maximum,row)=>Math.max(maximum,row.value),typeof max==='number'&&Number.isFinite(max)?Math.max(0,max):0);
   return <figure className="rw-chart" aria-labelledby={title}><figcaption id={title}>{label}</figcaption>
-    {valid.length===0?<p role="status">{empty}</p>:<ul aria-label={label}>
+    {valid.length===0?<p role="status">{empty}</p>:<>
+      <div className="rw-chart-axis" aria-hidden="true"><ReadingAxis limit={maximum} format={formatValue}/><span>{unit}</span></div>
+      <ul aria-label={label}>
       {valid.map(row=><li key={row.id}><span>{row.label}</span>
-        <span aria-hidden="true" className="rw-chart-track"><span style={{inlineSize:(maximum?row.value/maximum*100:0)+'%'}}/></span>
+        <ReadingTrack length={maximum?row.value/maximum*100:0}/>
         <span>{formatValue(row.value)}{unit&&' '+unit}</span>
       </li>)}
-    </ul>}
+      </ul>
+    </>}
   </figure>;
 }
 
 export type TraceSpan={id:string;label:string;start:number;duration:number;status:'ok'|'error'|'pending';details?:ReactNode;children?:readonly TraceSpan[]};
 export interface TraceProps { label:string; spans:readonly TraceSpan[]; empty?:ReactNode; unit?:string; }
 const state={ok:['成功','success'],error:['失败','danger'],pending:['等待','neutral']} as const;
-function SpanTree({spans,total,unit}:{spans:readonly TraceSpan[];total:number;unit:string}){
+function SpanTree({spans,total,unit,depth=0}:{spans:readonly TraceSpan[];total:number;unit:string;depth?:number}){
   return <ol className="rw-trace-tree">{spans.map(span=>{
     const start=Number.isFinite(span.start)?Math.max(0,span.start):0;
     const duration=Number.isFinite(span.duration)?Math.max(0,span.duration):0;
     return <li key={span.id}><details>
-      <summary><strong>{span.label}</strong><Marker tone={state[span.status][1]}>{state[span.status][0]}</Marker>
+      <summary style={{'--rw-trace-indent':Math.min(depth,6)*.5+'rem'} as CSSProperties}><strong>{span.label}</strong><Marker tone={state[span.status][1]}>{state[span.status][0]}</Marker>
+      <ReadingTrack start={Math.min(100,start/total*100)} length={Math.min(100,duration/total*100)} state={span.status}/>
       <span>{duration} {unit}</span></summary>
       <div className="rw-trace-detail">
-        <p>偏移 {start} {unit} · 持续 {duration} {unit}</p>
-        <div aria-hidden="true" className="rw-chart-track"><span style={{insetInlineStart:Math.min(100,start/total*100)+'%',inlineSize:Math.min(100,duration/total*100)+'%'}}/></div>
-        {span.details}{span.children?.length?<SpanTree spans={span.children} total={total} unit={unit}/>:null}
+        <div className="rw-trace-notes"><p>偏移 {start} {unit} · 持续 {duration} {unit}</p>{span.details}</div>
+        {span.children?.length?<SpanTree spans={span.children} total={total} unit={unit} depth={depth+1}/>:null}
       </div>
     </details></li>;
   })}</ol>;
@@ -65,5 +83,9 @@ function SpanTree({spans,total,unit}:{spans:readonly TraceSpan[];total:number;un
 const traceEnd=(spans:readonly TraceSpan[]):number=>spans.reduce((end,span)=>Math.max(end,
   (Number.isFinite(span.start)?Math.max(0,span.start):0)+(Number.isFinite(span.duration)?Math.max(0,span.duration):0),traceEnd(span.children??[])),1);
 export function Trace({label,spans,empty='暂无记录',unit='ms'}:TraceProps){
-  return <section aria-label={label} className="rw-trace">{spans.length?<SpanTree spans={spans} total={traceEnd(spans)} unit={unit}/>:<p role="status">{empty}</p>}</section>;
+  const total=traceEnd(spans);
+  return <section aria-label={label} className="rw-trace">{spans.length?<>
+    <div className="rw-trace-axis" aria-hidden="true"><ReadingAxis limit={total} format={value=>String(Math.round(value))}/><span>{unit}</span></div>
+    <SpanTree spans={spans} total={total} unit={unit}/>
+  </>:<p role="status">{empty}</p>}</section>;
 }

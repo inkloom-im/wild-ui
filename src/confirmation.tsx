@@ -25,12 +25,17 @@ export function Confirmation({
 }: ConfirmationProps) {
   const heading = useId();
   const enabled = state === 'pending' || state === 'error';
-  return <section className={classes('rw-confirmation',className)} aria-labelledby={heading}>
+  const decided = state === 'approved' || state === 'declined';
+  return <section className={classes('rw-confirmation', className)} data-state={state} data-danger={danger || undefined}
+    aria-labelledby={heading}>
     <header>
       <strong id={heading}>{title}</strong>
-      <span role="status"><Badge tone={state==='approved'?'success':state==='error'?'danger':'neutral'}>{names[state]}</Badge></span>
+      <span role="status">{decided
+        ? <span key={state} className="rw-confirmation-stamp">{names[state]}</span>
+        : <Badge tone={state === 'error' ? 'danger' : state === 'submitting' ? 'info' : 'neutral'}>{names[state]}</Badge>}
+      </span>
     </header>
-    <div>{children}</div>
+    <div className="rw-confirmation-body">{children}</div>
     {state === 'error' && error && <p role="alert" className="rw-confirmation-error">{error}</p>}
     <div className="rw-feedback-actions">
       <Button aria-disabled={!enabled} variant="secondary" onClick={()=>{if(enabled)onDecision(false);}}>{declineLabel}</Button>

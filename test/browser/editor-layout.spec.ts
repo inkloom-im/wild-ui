@@ -24,11 +24,12 @@ test('Sheet reaches each side at narrow widths, retaining unsaved name',async({p
     const trigger=page.getByRole('button',{name:'查看稿件属性'});
     await trigger.click();
     await expect(panel).toHaveAttribute('data-side',side);
-    const box=await panel.boundingBox();
-    expect(box).not.toBeNull();
-    const distance= side==='left'?box!.x:side==='right'?390-box!.x-box!.width:
-      side==='top'?box!.y:760-box!.y-box!.height;
-    expect(Math.abs(distance)).toBeLessThanOrEqual(3);
+    await expect.poll(async()=>{
+      const box=await panel.boundingBox();
+      if(!box)return Infinity;
+      const distance=side==='left'?box.x:side==='right'?390-box.x-box.width:side==='top'?box.y:760-box.y-box.height;
+      return Math.abs(distance);
+    }).toBeLessThanOrEqual(3);
     const input=panel.getByRole('textbox',{name:'稿件名称'});
     if(side==='right') await input.fill('新命名');
     else await expect(input).toHaveValue('新命名');

@@ -23,7 +23,12 @@ export function Questionnaire({label,questions,onSubmit,defaultAnswers={},empty=
   const question=visible[current];
   const last=current===visible.length-1;
   const valid=(q:Question)=>q.options.some(option=>!option.disabled&&option.value===answers[q.id]);
-  function move(next:number){setActiveId(visible[next]?.id);setStep(next);setError(false);requestAnimationFrame(()=>heading.current?.focus());}
+  function move(next:number){
+    setActiveId(visible[next]?.id);
+    setStep(next);
+    setError(false);
+    heading.current?.focus();
+  }
   function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!question||submitted)return;
     if(question.required&&!valid(question)){setError(true);return;}
@@ -31,7 +36,8 @@ export function Questionnaire({label,questions,onSubmit,defaultAnswers={},empty=
     const unanswered=visible.findIndex(q=>q.required&&!valid(q));
     if(unanswered>=0){move(unanswered);setError(true);return;}
     onSubmit(Object.fromEntries(visible.flatMap(q=>valid(q)?[[q.id,answers[q.id]]]:[])));
-    setSubmitted(true);requestAnimationFrame(()=>heading.current?.focus());
+    setSubmitted(true);
+    heading.current?.focus();
   }
   return <form className="rw-questionnaire" aria-label={label} onSubmit={submit}>
     <h3 ref={heading} tabIndex={-1}>{submitted?'已提交问卷':label}</h3>

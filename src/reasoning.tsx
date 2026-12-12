@@ -25,12 +25,13 @@ export function Reasoning({
     if (open === undefined) setLocalOpen(!expanded);
     onOpenChange?.(!expanded);
   }
-  return <div className="rw-reasoning">
-    <Button variant="secondary" className="rw-reasoning-trigger" aria-controls={id} aria-expanded={expanded} onClick={toggle}>
-      <span>{label}</span>
-      <span className="rw-reasoning-icon" aria-hidden="true">{expanded ? '−' : '+'}</span>
-    </Button>
-    <span className="rw-reasoning-status" data-state={status} role="status">{statusLabels?.[status] ?? defaults[status]}</span>
+  return <div className="rw-reasoning" data-open={expanded || undefined}>
+    <div className="rw-reasoning-head">
+      <Button variant="quiet" className="rw-reasoning-trigger" aria-controls={id} aria-expanded={expanded} onClick={toggle}>
+        <span className="rw-reasoning-icon" aria-hidden="true">▸</span><span>{label}</span>
+      </Button>
+      <span className="rw-reasoning-status" data-state={status} role="status">{statusLabels?.[status] ?? defaults[status]}</span>
+    </div>
     <div id={id} hidden={!expanded} className="rw-reasoning-panel">{children}</div>
   </div>;
 }

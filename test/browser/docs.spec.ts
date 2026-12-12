@@ -117,7 +117,7 @@ test('initial Wild preview separates recessed controls from raised keycaps', asy
   const track = page.getByRole('region', { name: '交互预览' }).locator('.rw-switch-track');
   await expect(track).toHaveCSS('box-shadow', /0px 2px 3px 0px inset/);
   const keycap = await track.evaluate(node => getComputedStyle(node, '::after').boxShadow);
-  expect(keycap).toMatch(/0px -2px.*inset.*0px 1px/);
+  expect(keycap).toMatch(/inset.*0px 2px 0px/);
   await mode.click();
   await page.getByRole('listbox').getByRole('option', { name: '克制', exact: true }).click();
   await expect(track).toHaveCSS('box-shadow', 'none');
@@ -153,11 +153,36 @@ test('documentation actions share ceramic depth and do not move with reduced mot
   const primary = page.getByRole('link', { name: /试用 Button/ });
   const secondary = page.getByRole('link', { name: /浏览四个场景/ });
   const tile = page.locator('section[aria-labelledby=catalog-heading] a[href="#/components/button"]');
-  for (const control of [primary, secondary, tile]) {
-    await expect(control).toHaveCSS('box-shadow', /0px 3px 0px/);
+  for (const control of [primary, secondary]) {
+    await expect(control).toHaveCSS('box-shadow', /0px 4px 0px/);
   }
+  await expect(tile).toHaveCSS('box-shadow', /0px 3px 0px/);
   await expect(primary).toHaveCSS('color', 'rgb(255, 249, 241)');
+  const key = page.getByRole('button', { name: '试按键帽' });
+  await key.hover();
+  await expect(key).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1.5)');
+  await expect(key).toHaveCSS('box-shadow', /0px 6px 0px/);
+  await page.mouse.down();
+  await expect(key).toHaveCSS('transform', 'matrix(0.972, 0, 0, 0.972, 0, 4)');
+  await page.mouse.up();
+  const rebound = await key.evaluate(node => {
+    const transition = node.getAnimations().find(animation => animation instanceof CSSTransition && animation.transitionProperty === 'transform');
+    if (!transition) throw new Error('The shared key did not rebound.');
+    transition.pause();
+    transition.currentTime = 90;
+    const y = new DOMMatrixReadOnly(getComputedStyle(node).transform).m42;
+    transition.finish();
+    return y;
+  });
+  expect(rebound).toBeLessThan(-1.5);
+  await expect(page.getByText('已试按 1 次')).toBeVisible();
+  await key.press('Enter');
+  expect(await key.evaluate(node => node.getAnimations().some(animation => animation.id === 'rw-keyboard-press'))).toBe(true);
+  await expect(page.getByText('已试按 2 次')).toBeVisible();
   await tile.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(tile).toBeFocused();
   await expect(tile).toHaveCSS('outline-color', 'rgb(165, 44, 30)');
   await tile.hover();
   await page.mouse.down();
@@ -228,8 +253,10 @@ test('advanced export controls compose inside a responsive drawer', async ({ pag
   await trigger.click();
   const drawer = page.getByRole('dialog', { name: '导出任务' });
   await expect(drawer).toBeVisible();
-  const bounds = await drawer.boundingBox();
-  expect(bounds!.y + bounds!.height).toBeCloseTo(780, 0);
+  await expect.poll(async () => {
+    const bounds = await drawer.boundingBox();
+    return bounds ? bounds.y + bounds.height : -1;
+  }).toBeCloseTo(780, 0);
   const input = drawer.getByRole('combobox', { name: '导出格式' });
   await input.fill('zzzz');
   await expect(page.getByText('没有匹配的格式')).toBeVisible();
@@ -341,7 +368,7 @@ test('dropdown motion stays short and reduced motion is immediate', async ({ pag
   await expect(multi).toHaveCSS('transition-duration', '0s');
 });
 
-test('wild Segmented has both raised and recessed states without changing key size', async ({page}) => {
+test('wild Segmented raises only the selection without moving the hit targets', async ({page}) => {
   await page.setViewportSize({width:390,height:800});
   await page.goto('/#/components/segmented');
   const stage=page.locator('.specimen-stage');
@@ -351,13 +378,17 @@ test('wild Segmented has both raised and recessed states without changing key si
   await expect(track).toHaveCSS('padding-left','3px');
   const before=await unchecked.locator('xpath=following-sibling::span').boundingBox();
   const railBefore=await track.boundingBox();
-  const raised=await unchecked.evaluate(e=>getComputedStyle(e.nextElementSibling!).boxShadow);
-  const sunk=await checked.evaluate(e=>getComputedStyle(e.nextElementSibling!).boxShadow);
+  const plate=(e: Element)=>getComputedStyle(e.nextElementSibling!, '::before').boxShadow;
+  const raised=await checked.evaluate(plate);
+  const sunk=await unchecked.evaluate(plate);
   expect(raised).not.toBe(sunk);
-  expect(sunk).toContain('inset');
+  expect(raised).toContain('inset');
+  expect(sunk).toBe('none');
+  await expect(track).toHaveCSS('box-shadow', /inset/);
   const firstValue=await unchecked.getAttribute('value');
   await unchecked.locator('xpath=..').click();
   await expect(checked).toHaveValue(firstValue!);
+  expect(await checked.evaluate(e=>getComputedStyle(e.nextElementSibling!, '::before').animationName)).toBe('rw-segment-seat');
   const after=await checked.locator('xpath=following-sibling::span').boundingBox();
   const railAfter=await track.boundingBox();
   if(!before||!after||!railBefore||!railAfter) throw new Error('Missing segment geometry');
@@ -368,6 +399,8 @@ test('wild Segmented has both raised and recessed states without changing key si
   await checked.focus();
   await page.keyboard.press('ArrowRight');
   await expect(checked).not.toHaveValue(firstValue!);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await checked.evaluate(e=>getComputedStyle(e.nextElementSibling!, '::before').animationName)).toBe('none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 

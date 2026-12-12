@@ -53,13 +53,13 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
   ].join('\n');
   useEffect(() => { setCopyStatus(''); }, [code]);
   return <>
-    <div className="docs-intro">
-      <p className="docs-kicker">COMPONENT INDEX / {spec.category}</p>
+    <div className="docs-intro docs-component-heading">
+      <p className="docs-kicker">{spec.category} / 组件目录</p>
       <h1>{spec.name}<span> / {spec.title}</span></h1>
       <p>{spec.summary}</p>
     </div>
-    <section className="docs-panel" aria-label="交互预览">
-      <div className="panel-cap"><h2>交互预览</h2><span>LIVE SPECIMEN</span></div>
+    <section className="docs-panel" aria-label="交互预览" data-component={spec.id}>
+      <div className="panel-cap"><h2>交互预览</h2><span>{spec.title}</span></div>
       <div className="docs-preview">
         <div className="specimen-stage"><div key={previewRevision}>{spec.preview(state, setEvent)}</div></div>
         {spec.id === 'skeleton' && <div className="docs-controls">
@@ -102,19 +102,32 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
 }
 
 function Overview({ results, query, onOpen }: { results: readonly Spec[]; query: string; onOpen: () => void }) {
+  const [imprint, setImprint] = useState(0);
   return <>
-    <div className="docs-intro docs-cover">
-      <p className="docs-kicker">FIELD GUIDE 01 / COMPONENT REFERENCE</p>
-      <h1>触觉组件<br />参考手册<span>。</span></h1>
-      <p>查组件、试操作、复制代码。纸面的秩序，陶瓷的手感。<br />左侧搜索支持中文、英文组件名与常见参数。</p>
-      <div className="docs-cover-actions"><a className="rw-pressable" data-variant="primary" href={componentUrl('button')}>试用 Button ↗</a><a className="rw-pressable" href="#/examples">浏览四个场景 ↗</a><a className="rw-pressable" href="#/patterns/records">试用预设工作台 ↗</a></div>
-      <span className="docs-edition" aria-hidden="true">{catalog.length}<span>PIECES<br />VOL. 01</span></span>
-    </div>
+    {!query && <section className="docs-intro docs-cover" aria-labelledby="docs-cover-title">
+      <div className="docs-cover-lead">
+        <h1 id="docs-cover-title">触觉组件<br />参考手册<span>。</span></h1>
+        <p>直接试用按钮、输入框和工作台。用上方的视觉强度切换比较手感。</p>
+        <div className="docs-cover-actions">
+          <a className="rw-pressable" data-variant="primary" href={componentUrl('button')}>试用 Button ↗</a>
+          <a className="rw-pressable" data-variant="secondary" href="#/examples">浏览四个场景 ↗</a>
+          <a className="rw-pressable docs-cover-link" href="#/patterns/records">试用预设工作台 ↗</a>
+        </div>
+      </div>
+      <section className="docs-key-tray" aria-label="手感试按">
+        <h2>手感试按</h2>
+        <div className="docs-key-well">
+          <TextField label="编辑输入槽" placeholder="在这里输入…" />
+          <Button size="lg" onClick={() => setImprint(count => count + 1)}><span aria-hidden="true">↳</span> 试按键帽</Button>
+        </div>
+        <output aria-live="polite">{imprint ? '已试按 ' + imprint + ' 次' : '按下，再松手，感受回弹。'}</output>
+      </section>
+    </section>}
     {!query && <section aria-labelledby="patterns-heading" className="docs-index">
-      <div className="docs-index-title"><h2 id="patterns-heading">业务场景</h2><span>WORKING PATTERNS</span></div>
-      <div className="docs-tiles">
+      <div className="docs-index-title"><h2 id="patterns-heading">业务场景</h2></div>
+      <div className="docs-tiles docs-patterns">
         <a className="rw-pressable" href="#/patterns/navigation"><span><strong>导航工作台</strong><small>可折叠侧栏、移动抽屉与键盘命令</small></span><span aria-hidden="true">↗</span></a>
-        <a className="rw-pressable" href="#/patterns/ai-workbench"><span><strong>AI 对话工作台</strong><small>附件校验、生成、停止和失败重试</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/ai-workbench"><span><strong>AI 对话工作台</strong><small>引用稿件、对话生成与逐块采纳</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/records"><span><strong>预设工作台</strong><small>创建、确认删除和反馈</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/model-admin"><span><strong>模型服务管理台</strong><small>筛选、跨页选择、批量操作与局部失败重试</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/task-queue"><span><strong>后台任务队列</strong><small>提交、进度、重试和详情</small></span><span aria-hidden="true">↗</span></a>
@@ -150,10 +163,10 @@ export function DocsApp() {
     window.addEventListener('hashchange', onRoute); window.addEventListener('keydown', shortcuts);
     return () => { window.removeEventListener('hashchange', onRoute); window.removeEventListener('keydown', shortcuts); };
   }, []);
-  useEffect(() => { document.title = spec ? spec.name + ' / Rex Wild UI' : 'Rex Wild UI · 组件文档'; }, [spec]);
+  useEffect(() => { document.title = spec ? spec.name + ' / Wild UI' : 'Wild UI · 组件文档'; }, [spec]);
   return <Theme className="docs-shell" scheme={scheme} wildness={wildness}>
     <header className="docs-bar"><div className="docs-frame docs-bar-inner">
-      <a href="#/" className="docs-brand"><i aria-hidden="true">RW</i><span>Rex Wild UI<small>触觉组件手册</small></span></a>
+      <a href="#/" className="docs-brand"><i aria-hidden="true">W</i><span>Wild UI<small>Inkloom 开源组件库</small></span></a>
       <nav aria-label="站点导航"><a className="rw-pressable" href="#/" aria-current="page">组件文档</a><a className="rw-pressable" href="#/examples">场景</a><a className="rw-pressable" href={repo}>GitHub ↗</a></nav>
     </div></header>
     <div className="docs-frame docs-layout">

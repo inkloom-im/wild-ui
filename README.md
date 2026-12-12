@@ -91,6 +91,16 @@ Cloudflare Workers 的 Build command 使用 `pnpm run build:demo`；pnpm 版本�
 
 文档产物在 `site-dist/`，可用 `pnpm run preview` 预览。页面用哈希路由，不需要服务器重写；文档站不打入 npm 包。
 
+## AI 对话工作台
+
+运行 `pnpm dev` 或构建后运行 `pnpm run preview --host 127.0.0.1`。未配置云端密钥时，审阅默认使用 `127.0.0.1:18089` 的 Qwen4 服务。也可在 `.env.local` 或服务进程设置 `WORKBENCH_REVIEW_PROVIDER=qwen4` 显式使用本地模型，模型 ID 通过 `WORKBENCH_REVIEW_QWEN_MODEL` 覆盖。
+
+要使用 OpenAI，请设置 `WORKBENCH_REVIEW_PROVIDER=openai` 和 `OPENAI_API_KEY`。默认模型为 `gpt-5.4-mini`，可用 `OPENAI_REVIEW_MODEL` 更换。工作台在发送前显示当前使用的服务。
+
+工作台读取 64 KiB 以内的 UTF-8 Markdown 或 TXT。选中文件并引用后，点击发送会将这份稿件和指令交给当前模型。本地 Qwen4 仍受启动时配置的上下文限制。右栏采纳后可下载更新的稿件，下载保留文件扩展名和原有 BOM。
+
+本地 Vite 的 `POST /api/workbench/review` 只接受来自本机的同源请求。纯静态部署可运行示例。要在部署站点启用真实审阅，需要提供有认证保护的同源服务端入口，密钥由服务端持有。
+
 [MIT License](LICENSE)
 
 ### DataTable & BulkActions

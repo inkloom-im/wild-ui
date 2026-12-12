@@ -18,14 +18,28 @@ test('Message Notice supports read and dismiss as independent actions',async({pa
 });
 test('Chart retains labeled data when switching periods on mobile',async({page})=>{
   await page.setViewportSize({width:320,height:780});await page.goto('/#/components/chart');
+  const bar = page.getByRole('listitem').filter({hasText:'生成预览'}).locator('.rw-chart-fill');
+  const wide = (await bar.boundingBox())!.width;
   await page.getByRole('button',{name:'看本周'}).press('Enter');
   const data=page.getByRole('list',{name:'本周各步骤耗时'});
   await expect(data.getByRole('listitem').filter({hasText:'生成预览'})).toContainText('33 秒');
+  expect(await bar.evaluate(node => node.getAnimations().some(animation => animation instanceof CSSTransition))).toBe(true);
+  await expect.poll(async () => (await bar.boundingBox())!.width / wide).toBeCloseTo(33 / 48, 1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.getByRole('button',{name:'看上周'}).press('Enter');
+  expect(await bar.evaluate(node => node.getAnimations().length)).toBe(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 test('Trace reveals nested failure details without relabeling successful spans',async({page})=>{
   await page.goto('/#/components/trace');
+  const row = (label: string) => page.getByText(label,{exact:true}).locator('..');
+  const rail = (label: string) => row(label).locator('.rw-chart-track');
+  await expect(rail('导出封面')).toBeVisible();
+  await expect(rail('保存原始草稿')).toBeVisible();
+  await expect(rail('编码预览')).toBeHidden();
   await page.getByText('导出封面',{exact:true}).locator('..').press('Enter');
+  const [parent, child] = await Promise.all([rail('导出封面').boundingBox(), rail('编码预览').boundingBox()]);
+  expect(child).toMatchObject({x:parent!.x,width:parent!.width});
   await page.getByText('编码预览',{exact:true}).locator('..').press('Enter');
   await expect(page.getByText(/缩略图尺寸超过设定值/)).toBeVisible();
   await expect(page.getByText('偏移 180 ms · 持续 280 ms')).toBeVisible();

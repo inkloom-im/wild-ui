@@ -3,7 +3,7 @@ import { SidebarExample } from './sidebar-catalog';
 import type { Spec } from './catalog';
 
 export function NavigationPattern() {
-  return <Theme wildness="wild"><main className="navigation-pattern">
+  return <Theme className="navigation-page" wildness="wild"><main className="navigation-pattern">
     <a href="#/">返回组件目录</a>
     <header><Badge>工作区 · 导航</Badge><h1>导航工作台</h1><p>侧栏与命令面板操作同一组页面。搜索 “jobs” 或 “任务”，直接打开后台队列。</p></header>
     <SidebarExample command />

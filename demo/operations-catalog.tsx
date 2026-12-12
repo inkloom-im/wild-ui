@@ -22,7 +22,7 @@ function MessagePreview(){
 function ChartPreview(){
   const [week,setWeek]=useState(0);
   return <div className="rw-plan-demo">
-    <Chart label={week?'本周各步骤耗时':'上周各步骤耗时'} unit="秒"
+    <Chart label={week?'本周各步骤耗时':'上周各步骤耗时'} unit="秒" max={60}
       data={[{id:'edit',label:'整理素材',value:week?12:15},{id:'render',label:'生成预览',value:week?33:48},{id:'check',label:'核对封面',value:week?8:13}]}/>
     <Button size="sm" variant="secondary" onClick={()=>setWeek(value=>1-value)}>{week?'看上周':'看本周'}</Button>
   </div>;
@@ -58,8 +58,8 @@ function NativePreview(){
 export const operationsCatalog:readonly Spec[]=[
   {id:'bubble',name:'Bubble',title:'对话气泡',category:'展示',summary:'支持人员对话的头像外正文、时刻、送达状态和重发动作。',keyboard:'只让真正的气泡动作进 Tab 顺序。',controls:[],api:[['author / time / dateTime','string','消息作者与时间。'],['align / status / actions','start | end / string / ReactNode','消息排列、送达状态和插槽。']],preview:()=> <BubblePreview/>,code:()=> '<Bubble author="审稿人" time="14:08">请换回原图。</Bubble>'},
   {id:'message-notice',name:'MessageNotice',title:'消息通知',category:'反馈',summary:'面向工作区收件箱，不依赖 AI 角色或模型生成状态。',keyboard:'通知本身不抢焦点，关闭、标为已读等动作用标准按钮。',controls:[],api:[['title / tone / metadata','string / enum / ReactNode','通知标题、语义和元信息。'],['onDismiss / actions','callback / ReactNode','由业务负责状态变更。']],preview:()=> <MessagePreview/>,code:()=> '<MessageNotice title="素材校验" tone="warning">请补充封面。</MessageNotice>'},
-  {id:'chart',name:'Chart',title:'横向图表',category:'展示',summary:'对比非负指标的横条图，不让色彩代替标签与原值。',keyboard:'数值本身可阅读，不添加无意义的 Tab 停靠。',controls:[],api:[['data','readonly ChartDatum[]','稳定 ID、可读名称与非负数值。'],['unit / formatValue','string / function','单位及数字格式。']],preview:()=> <ChartPreview/>,code:()=> '<Chart label="处理耗时" unit="秒" data={measurements} />'},
-  {id:'trace',name:'Trace',title:'流程追踪',category:'展示',summary:'检查任务的时间偏移、耗时、状态与嵌套阶段。',keyboard:'Tab 到阶段，Enter 或空格展开。',controls:[],api:[['spans','readonly TraceSpan[]','阶段状态、偏移、持续时间和嵌套子阶段。']],preview:()=> <TracePreview/>,code:()=> '<Trace label="导出记录" spans={runs} />'},
+  {id:'chart',name:'Chart',title:'横向图表',category:'展示',summary:'在同一刻度下比较数据。切换周期时，凹槽中的刻度条随数值更新。',keyboard:'Tab 到周期按钮切换。每行同时显示标签和原值。',controls:[],api:[['data','readonly ChartDatum[]','稳定 ID、可读名称与非负数值。'],['max','number','跨周期比较时使用同一个上限。'],['unit / formatValue','string / function','单位及数字格式。']],preview:()=> <ChartPreview/>,code:()=> '<Chart label="处理耗时" unit="秒" max={60} data={measurements} />'},
+  {id:'trace',name:'Trace',title:'流程追踪',category:'展示',summary:'各阶段在同一时间轨道上显示偏移与耗时。展开可查看子阶段和详情。',keyboard:'Tab 到阶段，Enter 或空格展开。',controls:[],api:[['spans','readonly TraceSpan[]','阶段状态、偏移、持续时间和嵌套子阶段。']],preview:()=> <TracePreview/>,code:()=> '<Trace label="导出记录" spans={runs} />'},
   {id:'questionnaire',name:'Questionnaire',title:'分步问卷',category:'表单',summary:'按已有答案决定后续问题，可返回修改，不提交已跳过的答案。',keyboard:'原生单选与必填校验；翻题时焦点回到问卷。',controls:[],api:[['questions / onSubmit','readonly Question[] / callback','问题及可见分支答案；when 根据答案决定问题是否可见。'],['defaultAnswers','Readonly<Record<string,string>>','初始回填。']],preview:()=> <QuestionnairePreview/>,code:()=> '<Questionnaire label="交付要求" questions={questions} onSubmit={save} />'},
   {id:'native-select',name:'NativeSelect',title:'原生表单适配',category:'表单',summary:'兼容旧表单的原生字段值、必填校验和重置，视觉仍用 Wild 下拉。',keyboard:'只聚焦主题下拉；错误时回到可见入口，不打开系统菜单。',controls:[],api:[['name / form / required','string / string / boolean','字段名、表单关联和必填。'],['value / defaultValue / onNativeChange','controlled / initial / event','受控值、初始值与原生字段变更事件。']],preview:()=> <NativePreview/>,code:()=> '<NativeSelect label="导出格式" name="format" options={formats} required />'},
 ];

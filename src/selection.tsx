@@ -32,7 +32,8 @@ export interface SegmentedProps extends Omit<ComponentPropsWithoutRef<'fieldset'
 
 export function Segmented({ label, options, name, value, defaultValue, onValueChange, className, ...props }: SegmentedProps) {
   const groupName = useId();
-  return <fieldset {...props} className={classes('rw-segmented', className)}>
+  const [interacted, setInteracted] = useState(false);
+  return <fieldset {...props} className={classes('rw-segmented', className)} data-interacted={interacted || undefined}>
     <legend className="rw-sr-only">{label}</legend>
     <div className="rw-segmented-track">
       {options.map(option => <label key={option.value} className="rw-segment">
@@ -40,7 +41,11 @@ export function Segmented({ label, options, name, value, defaultValue, onValueCh
           disabled={option.disabled} className="rw-sr-only rw-segment-input"
           checked={value === undefined ? undefined : option.value === value}
           defaultChecked={value === undefined ? option.value === defaultValue : undefined}
-          onChange={event => { if (event.currentTarget.checked) onValueChange?.(option.value); }} />
+          onChange={event => {
+            if (!event.currentTarget.checked) return;
+            if (!interacted) setInteracted(true);
+            onValueChange?.(option.value);
+          }} />
         <span>{option.label}</span>
       </label>)}
     </div>

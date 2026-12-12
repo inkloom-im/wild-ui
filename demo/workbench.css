@@ -1,4 +1,8 @@
 body { margin: 0; }
+.workbench, .records-page, .queue-page, .model-admin, .navigation-page {
+  background-image: var(--rw-drafting-grid);
+  background-size: 24px 24px;
+}
 .workbench { min-block-size: 100vh; border-block-start: 6px solid var(--rw-accent); }
 .sheet { max-inline-size: 71rem; margin-inline: auto; padding-inline: clamp(.9rem, 4vw, 3.5rem); }
 .masthead, .lead, .calibrator, footer { border-block-end: 1px solid var(--rw-strong); }
