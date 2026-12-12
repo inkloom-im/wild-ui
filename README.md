@@ -34,7 +34,7 @@ pnpm pack
 把生成的压缩包带到使用方项目根目录，按实际版本号安装。例如：
 
 ```sh
-pnpm add ./wild-ui-0.2.0-rc.0.tgz
+pnpm add ./wild-ui-0.2.0-rc.1.tgz
 ```
 
 支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。
@@ -94,6 +94,12 @@ Cloudflare Workers 的 Build command 使用 `pnpm run build:demo`；pnpm 版本�
 
 ## AI 对话工作台
 
+在 `#/patterns/ai-workbench` 与 `#/patterns/ai-workbench/code` 之间切换，可分别试用文档审阅和代码助手。切换模式会保留当前页面中的草稿。代码助手使用本地示例回复，可用 `@` 引用画布内容，或粘贴至少 500 个字符作为附件。示例只取第一份附件或第一条引用，不执行代码，也不会把代码发给审阅服务。
+
+点击回复中的「打开画布」，编辑后逐段采纳或驳回差异，再确认保存。保存会生成检查点，可通过「回退到此点」恢复旧版本。草稿和版本只保留在当前工作台内，刷新或离开工作台前请复制所需内容。接入应用时，给 `AIChat` 或 `CodeBlock` 传入 `onOpenCode={({ code, language }) => …}` 即可连接自有编辑器。
+
+### 文档审阅
+
 运行 `pnpm dev` 或构建后运行 `pnpm run preview --host 127.0.0.1`。未配置云端密钥时，审阅默认使用 `127.0.0.1:18089` 的 Qwen4 服务。也可在 `.env.local` 或服务进程设置 `WORKBENCH_REVIEW_PROVIDER=qwen4` 显式使用本地模型，模型 ID 通过 `WORKBENCH_REVIEW_QWEN_MODEL` 覆盖。
 
 要使用 OpenAI，请设置 `WORKBENCH_REVIEW_PROVIDER=openai` 和 `OPENAI_API_KEY`。默认模型为 `gpt-5.4-mini`，可用 `OPENAI_REVIEW_MODEL` 更换。工作台在发送前显示当前使用的服务。
@@ -105,5 +111,9 @@ Cloudflare Workers 的 Build command 使用 `pnpm run build:demo`；pnpm 版本�
 [MIT License](LICENSE)
 
 ### DataTable & BulkActions
+
+在 `#/patterns/model-admin/pagination` 试用万条分页示例。表格容器宽度不超过 640 像素时自动切换为卡片，勾选、排序和分页由管理台保留。普通分页可手动开启「窄屏卡片」。虚拟滚动使用原生表格测量行高，小屏仍可横向滚动。组件接入示例见 [生产接入指南](docs/production-foundations.md)。
+
+在管理台点击「模拟空数据」「模拟加载失败」「模拟无权限」，或搜索不存在的名称，可检查四种状态及恢复动作。无权限仅演示界面，真实访问控制由服务端负责。
 
 Use `DataTable` with typed columns, `getRowId`, and the current page of rows. Sorting and selection are controlled; page-level selection preserves IDs from other pages. Use `BulkActions` for localized selection counts, an optional clear callback, and app-owned mutations. See the model service admin demo in the local docs and [business patterns](docs/business-patterns.md) for the behavior contract.

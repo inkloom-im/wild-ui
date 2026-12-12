@@ -35,4 +35,12 @@ import 'wild-ui/styles.css';
 </Theme>
 ```
 
-发布检查：使用打包产物而不是源码别名，在 React 18 / 19 各自安装构建；消费方 SSR 不读取 DOM，水合后按容器宽度更新响应布局。React Hook Form 直接通过 `{...register(name)}` 使用裸输入。核对工具栏、列表和危险操作后，再逐路线迁移。
+## 响应式表格和数据状态
+
+`responsive="cards"` 在容器宽度不超过 `responsiveBreakpoint` 时启用。卡片按当前列顺序显示，过滤已隐藏的列及标记为 `mobile: 'hidden'` 的字段。将操作列标为隐藏后，用 `cardActions` 提供卡片操作。使用 `onRowClick` 和 `rowActionLabel` 同时支持点击与键盘打开详情。自定义交互区域可以添加 `data-rw-ignore-row-click`。启用 `virtualized` 时保留表格滚动，避免挂载整批卡片。
+
+`Empty` 可选 `variant="empty" | "no-match" | "error" | "forbidden"`，由组件提供图标与标题播报。省略 variant 时保持原有行为。DataTable 使用字符串状态文案时可传 `stateDescriptions` 增加说明，`emptyAction` 提供首次录入入口。无权访问时传 `error` 与 `errorVariant="forbidden"`，由业务决定是否提供下一步操作。
+
+## 消费方验证
+
+`pnpm run test:pack` 在临时目录中分别安装 React 18 和 19 及本地打包产物，执行 TypeScript、Vite、服务端渲染与 JSDOM 水合检查。检查覆盖链接事件、敏感值遮蔽和水合后按容器宽度切换卡片。React Hook Form 可以通过 `{...register(name)}` 使用裸输入。核对工具栏、列表和危险操作后，再逐条路由迁移。
