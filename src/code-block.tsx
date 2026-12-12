@@ -1,15 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Button } from './button.js';
 
-export interface CodeBlockProps {
+export interface CodeSnippet {
   code: string;
-  label: string;
   language?: string;
+}
+export const OpenCodeContext = createContext<((snippet: CodeSnippet) => void) | undefined>(undefined);
+
+export interface CodeBlockProps extends CodeSnippet {
+  label: string;
+  onOpenCode?: (snippet: CodeSnippet) => void;
+  openLabel?: string;
   copyLabel?: string;
   copiedLabel?: string;
   copyErrorLabel?: string;
 }
-export function CodeBlock({code,label,language,copyLabel='复制代码',copiedLabel='已复制',copyErrorLabel='复制失败，可手动选择代码。'}:CodeBlockProps){
+export function CodeBlock({code,label,language,onOpenCode,openLabel='打开画布',copyLabel='复制代码',copiedLabel='已复制',copyErrorLabel='复制失败，可手动选择代码。'}:CodeBlockProps){
+  const openFromChat = useContext(OpenCodeContext);
+  const open = onOpenCode ?? openFromChat;
   const [status,setStatus]=useState('');
   const request=useRef(0);
   useEffect(()=>{ setStatus(''); return ()=>{request.current++;}; },[code]);
@@ -26,6 +34,7 @@ export function CodeBlock({code,label,language,copyLabel='复制代码',copiedLa
   return <figure className="rw-code-block">
     <figcaption><strong>{label}</strong>{language&&<span>{language}</span>}
       <Button variant="secondary" size="sm" onClick={copy}>{copyLabel}</Button>
+      {open && <Button size="sm" onClick={() => open({code, language})}>{openLabel}</Button>}
     </figcaption>
     <pre tabIndex={0} aria-label={label}><code>{code}</code></pre>
     <div role="status">{status}</div>

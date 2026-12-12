@@ -4,6 +4,7 @@ import { sampleFiles, sampleTree, type SampleFile } from './ai-workbench-content
 import { applyDecisions, downloadDocument, locateEdits, readDocument, reviewEndpoint, maxInstructionLength, type DocumentChange, type ReviewDecision, type ReviewDecisions, type UploadedDocument } from './ai-workbench-document';
 import { ReviewEnvelope, ReviewSheet } from './ai-workbench-review';
 import './ai-workbench.css';
+import { CodeWorkbench } from './code-workbench';
 
 type Kind = 'attachment' | 'prompt-input' | 'message-list' | 'file-picker' | 'input-group';
 const models = [{ value: 'fast', label: '快速模型（模拟）' }, { value: 'pro', label: '细致模型（模拟）' }];
@@ -74,7 +75,7 @@ function changesFor(turn?: Turn) {
   return turn?.changes ?? (turn?.file && !isUpload(turn.file) ? turn.file.changes : []);
 }
 
-export default function AIWorkbench() {
+export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }) {
   const [value, setValue] = useState('');
   const [model, setModel] = useState('fast');
   const [effort, setEffort] = useState('standard');
@@ -309,6 +310,10 @@ export default function AIWorkbench() {
     <header className="ai-review-bar">
       <div className="ai-review-frame ai-review-bar-inner">
         <a href="#/" className="ai-review-brand" title="返回组件文档"><span aria-hidden="true">W</span> Wild UI</a>
+        <nav aria-label="工作台模式" className="ai-workbench-modes">
+          <a href="#/patterns/ai-workbench" aria-current={codeMode ? undefined : 'page'}>文档审阅</a>
+          <a href="#/patterns/ai-workbench/code" aria-current={codeMode ? 'page' : undefined}>代码助手</a>
+        </nav>
         <div className="ai-review-controls">
           <Segmented label="界面强度" options={modes} value={wildness} onValueChange={next => setWildness(next as Wildness)} />
           <Switch label="暗色" checked={dark} onChange={event => setDark(event.currentTarget.checked)} />
@@ -317,6 +322,8 @@ export default function AIWorkbench() {
     </header>
 
     <main className="ai-review-frame ai-review-main">
+      <div hidden={!codeMode}><CodeWorkbench /></div>
+      <div hidden={codeMode}>
       <div className="ai-review-grid">
         <section className="ai-review-panel ai-review-files" aria-labelledby="ai-review-files-title">
           <header className="ai-review-panel-heading"><h2 id="ai-review-files-title">资料索引</h2><small>{uploads.length} 份已上传</small></header>
@@ -439,6 +446,7 @@ export default function AIWorkbench() {
               <p>拆开对话里的审阅稿，在这里比较原文和建议。</p>
             </div>}
         </section>
+      </div>
       </div>
     </main>
   </Theme>;

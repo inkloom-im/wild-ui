@@ -32,6 +32,7 @@ export const chatCatalog: readonly Spec[] = [
     preview: () => <AIChatPreview/>, api: [
       ['stream', '(request: AIChatRequest) => AsyncIterable<string | MessagePart>', '字符串追加正文，同一 id 的消息段原位更新。messages 包含当前问题和已选历史，attempt 从 1 开始，停止时 signal 中止。'],
       ['assistant / label', 'string', '回复署名和对话区域名称。'],
+      ['onOpenCode', '(snippet: CodeSnippet) => void', '在已完成回复的代码块上启用打开画布，回调接收代码原文及语言。'],
       ['composer', 'ComposerOptions', '设置 @ 引用、/ 快捷指令、附件阈值和模型选择器。用户消息中的 references 和 attachments 保留本轮引用和粘贴原文。'],
       ['suggestions / empty', 'string[] / ReactNode', '空白会话中的示例问题和引导。切换独立会话时更新 React key。'],
       ['StreamingMarkdown', 'markdown / streaming', '传入累计文本和生成状态。支持标题、列表、引用、表格、代码与 HTTP(S) 链接。'],

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { Chat } from './chat-shell.js';
+import { OpenCodeContext, type CodeSnippet } from './code-block.js';
 import { Composer, type ComposerOptions, type ComposerDraft } from './composer.js';
 import { Message, type MessageState } from './message.js';
 import { StreamingMarkdown } from './streaming-markdown.js';
@@ -28,6 +29,8 @@ export interface AIChatProps {
   composer?: ComposerOptions;
   tasks?: ChatTasks;
   header?: ReactNode;
+  /** Enable opening completed code blocks in a host-owned editor. */
+  onOpenCode?: (snippet: CodeSnippet) => void;
 }
 
 interface Answer { parts: MessagePart[]; status?: MessageState }
@@ -108,7 +111,7 @@ export function AssistantTurn({ label, markdown, parts, status, onRegenerate, br
   </Message>;
 }
 
-export function AIChat({ stream, assistant = '助手', label = 'AI 对话', empty, suggestions, composer, tasks, header }: AIChatProps) {
+export function AIChat({ stream, assistant = '助手', label = 'AI 对话', empty, suggestions, composer, tasks, header, onOpenCode }: AIChatProps) {
   const [draft, setDraft] = useState<ComposerDraft>({ text: '' });
   const [turns, setTurns] = useState<Turn[]>([]);
   const active = useRef<AbortController | null>(null);
@@ -194,12 +197,14 @@ export function AIChat({ stream, assistant = '助手', label = 'AI 对话', empt
           </details>)}
           {turn.prompt.text}
         </Message>
+        <OpenCodeContext.Provider value={answer.status ? undefined : onOpenCode}>
         <AssistantTurn label={assistant} parts={answer.parts} status={answer.status} tasks={tasks} actionable={latest}
           branch={latest && !waiting && turn.answers.length > 1 ? {
             current: turn.selected, total: turn.answers.length,
             onChange: selected => setTurns([...turns.slice(0, -1), { ...turn, selected }]),
           } : undefined}
           onRegenerate={latest && !waiting ? () => void generate(turn.prompt, true) : undefined}/>
+        </OpenCodeContext.Provider>
       </div>;
     }) : null}
   </Chat>;

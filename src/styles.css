@@ -2138,7 +2138,7 @@ button.rw-stat-card:enabled:hover { background: var(--rw-surface); border-color:
 .rw-code-block, .rw-static-table-frame { inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; margin: 0; }
 .rw-code-block figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-block-end: .5rem; }
 .rw-code-block figcaption span { font: .72rem/1.4 var(--rw-mono); color: var(--rw-muted); }
-.rw-code-block figcaption button { margin-inline-start: auto; }
+.rw-code-block figcaption button:first-of-type { margin-inline-start: auto; }
 .rw-code-block pre { max-inline-size: 100%; max-block-size: 24rem; overflow: auto; margin: 0; padding: .8rem; border: 1px solid var(--rw-grid); border-radius: var(--rw-radius); background: var(--rw-recessed); color: var(--rw-ink); font: .84rem/1.55 var(--rw-mono); }
 .rw-code-block [role=status] { font-size: .78rem; color: var(--rw-muted); }
 .rw-code-block [role=status]:not(:empty) { margin-block-start: .4rem; }

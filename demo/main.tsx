@@ -116,7 +116,9 @@ const getRoute = () => window.location.hash;
 function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
   if (route === '#/patterns/navigation') return <Suspense fallback={<p role="status">正在加载导航场景…</p>}><NavigationPattern /></Suspense>;
-  if (route === '#/patterns/ai-workbench') return <Suspense fallback={<p role='status'>正在加载工作台…</p>}><AIWorkbench /></Suspense>;
+  if (route === '#/patterns/ai-workbench' || route === '#/patterns/ai-workbench/code') {
+    return <Suspense fallback={<p role="status">正在加载工作台…</p>}><AIWorkbench codeMode={route.endsWith('/code')} /></Suspense>;
+  }
   if (route === '#/patterns/model-admin' || route === '#/patterns/model-admin/virtual' || route === '#/patterns/model-admin/pagination') {
     return <Suspense fallback={<p role="status">正在加载模型管理台。</p>}>
       <ModelAdmin key={route} virtual={route.endsWith('/virtual')} large={route.endsWith('/pagination')} />

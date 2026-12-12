@@ -31,7 +31,7 @@ function TablePreview(){
 export const contentFoundationsCatalog:readonly Spec[]=[
   {id:'code-block',name:'CodeBlock',title:'代码块',category:'展示',
     summary:'把导出设置、配置片段或代码原样显示并复制，不执行内容。',keyboard:'Tab 聚焦复制与代码区，长行可以横向滚动。',controls:[],
-    api:[['code','string','原样展示和复制，不渲染为 HTML。'],['label / language','string','代码区名称及语言标签。'],['copyLabel / copiedLabel / copyErrorLabel','string','覆盖复制按钮和结果反馈。']],
+    api:[['code','string','原样展示和复制，不渲染为 HTML。'],['label / language','string','代码区名称及语言标签。'],['onOpenCode / openLabel','(snippet: CodeSnippet) => void / string','启用打开画布操作，自定义按钮文案。'],['copyLabel / copiedLabel / copyErrorLabel','string','覆盖复制按钮和结果反馈。']],
     preview:()=> <CodeBlock label="素材导出参数" language="JSON" code={payload}/>,
     code:()=> '<CodeBlock label="素材导出参数" language="JSON" code={JSON.stringify(config)} />'},
   {id:'label',name:'Label',title:'标签',category:'表单',

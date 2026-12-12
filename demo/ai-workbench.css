@@ -39,6 +39,28 @@
 .ai-review-controls .rw-segment span { min-block-size: 32px; }
 
 .ai-review-main { padding-block: 1.15rem 3.5rem; }
+.ai-workbench-modes { display: flex; flex-wrap: wrap; gap: 1rem; font: 650 .9rem var(--rw-font); }
+.ai-workbench-modes a { color: var(--rw-muted); padding-block: .5rem; text-decoration: none; }
+.ai-workbench-modes a[aria-current] { color: var(--rw-ink); box-shadow: inset 0 -2px var(--rw-accent); }
+.ai-code-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+.ai-code-grid .ai-review-panel-heading h1 { font: 750 1.25rem/1.35 var(--rw-serif); margin: 0; }
+.ai-code-grid .rw-ai-chat { --rw-ai-chat-height: clamp(26rem, 72dvh, 54rem); box-sizing: border-box; padding: .8rem; }
+.ai-code-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; padding: 1rem; }
+.ai-code-body .rw-empty { width: 100%; padding-block: 3rem; justify-items: center; text-align: center; background: transparent; border: 0; }
+.ai-code-body .rw-empty-description { color: var(--rw-muted); }
+.ai-code-body label, .ai-code-body summary { font: 650 .875rem/1.5 var(--rw-font); }
+.ai-code-body summary { cursor: pointer; padding-block: .4rem; }
+.ai-code-body textarea.rw-input {
+  display: block; inline-size: 100%; min-block-size: 12rem; margin-block-start: .5rem;
+  resize: vertical; font: .875rem/1.65 var(--rw-mono); tab-size: 2;
+}
+.ai-code-body h3 { margin: .35rem 0 0; padding-block-start: .7rem; border-top: 1px solid var(--rw-grid); font: 700 1rem var(--rw-serif); }
+.ai-code-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font: .82rem var(--rw-font); color: var(--rw-muted); }
+@media (max-width: 850px) {
+  .ai-code-grid { grid-template-columns: minmax(0, 1fr); }
+  .ai-code-grid .rw-ai-chat { --rw-ai-chat-height: 32rem; padding: .5rem; }
+  .ai-code-body { padding: .75rem; }
+}
 .ai-review-intro { padding: 1rem 1.15rem .85rem; border-block-end: 1px solid var(--ai-review-rule); }
 .ai-review-intro h1 { font: 850 clamp(1.5rem, 2.25vw, 2.15rem)/1.2 var(--rw-serif); letter-spacing: -.035em; }
 .ai-review-intro p { margin-block-start: .42rem; color: var(--rw-muted); font-size: .88rem; }

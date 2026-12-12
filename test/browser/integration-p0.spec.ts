@@ -58,3 +58,49 @@ test('empty, no-match, failure and simulated access denial provide a recovery ac
   await state.getByRole('button', { name: '恢复模拟权限' }).click();
   await expect(list.getByRole('listitem').first()).toContainText('Atlas Chat');
 });
+
+test('code workspace reviews edits, asks before saving and restores a checkpoint', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#/patterns/ai-workbench');
+  await page.getByRole('link', { name: '代码助手' }).click();
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('生成请求量格式化函数').click();
+  await button('打开画布').click();
+  const editor = page.getByRole('textbox', { name: '编辑代码' });
+  const original = await editor.inputValue();
+  expect(original).toContain('formatRequests');
+  const edited = original.replace(' 次', ' 次请求');
+  await editor.fill(edited);
+  await button('并排').click();
+  await button('全部采纳').click();
+  await button('继续编辑').click();
+  await expect(editor).toHaveValue(edited);
+  await button('全部采纳').click();
+  await expect(page.locator('.rw-checkpoint')).toHaveCount(1);
+  await button('确认保存').click();
+  await expect(page.locator('.rw-checkpoint')).toHaveCount(2);
+  await page.getByText('查看并复制草稿').click();
+  await page.locator('.ai-code-body details').getByRole('button', { name: '复制代码' }).click();
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')).toBe(edited);
+  await button('回退到此点：CP-01 打开代码').click();
+  await button('确认恢复').click();
+  await page.getByRole('dialog', { name: /已恢复到/ }).getByRole('button', { name: '关闭' }).click();
+  await expect(editor).toHaveValue(original);
+  await expect(page.locator('.rw-checkpoint[aria-current="step"]')).toContainText('CP-01');
+});
+
+test('mobile canvas protects unsaved drafts when switching modes or opening a new response', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/#/patterns/ai-workbench/code');
+  await page.getByRole('button', { name: '生成延迟格式化函数' }).click();
+  await page.getByRole('button', { name: '打开画布' }).click();
+  const editor = page.getByRole('textbox', { name: '编辑代码' });
+  await editor.fill('local draft');
+  await page.getByRole('link', { name: '文档审阅' }).click();
+  await page.getByRole('link', { name: '代码助手' }).click();
+  await expect(editor).toHaveValue('local draft');
+  await page.getByRole('button', { name: '打开画布' }).click();
+  await page.getByRole('button', { name: '保留草稿' }).click();
+  await expect(editor).toHaveValue('local draft');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

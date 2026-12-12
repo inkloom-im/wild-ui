@@ -95,7 +95,7 @@ export { Calendar, type CalendarProps } from './calendar.js';
 export { DatePicker, type DatePickerProps } from './date-picker.js';
 export { DateRangePicker, type DateRangePickerProps } from './date-range-picker.js';
 export type { DateRangeValue, DateRangePreset } from './date-range.js';
-export { CodeBlock, type CodeBlockProps } from './code-block.js';
+export { CodeBlock, type CodeBlockProps, type CodeSnippet } from './code-block.js';
 export { Label, type LabelProps } from './label.js';
 export { Table, type TableProps } from './table.js';
 
