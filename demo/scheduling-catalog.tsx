@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Button,Calendar,DatePicker} from '../src';
+import {Button,Calendar,DatePicker,DateRangePicker,type DateRangeValue} from '../src';
 import type {Spec} from './catalog';
 
 const schedule={defaultMonth:'2026-12-01',min:'2026-12-12',max:'2027-01-20',isDateDisabled:(day:string)=>day==='2026-12-15'};
@@ -21,7 +21,26 @@ function PickerPreview(){
     <div role="status">{report}</div>
   </form>;
 }
+function RangePreview() {
+  const [value, setValue] = useState<DateRangeValue | null>(null);
+  return <div className="rw-plan-demo">
+    <DateRangePicker label="部署时间" value={value} onValueChange={setValue} timeZone="Asia/Shanghai"/>
+    <span role="status">{value ? value.start.replace('T', ' ') + ' 至 ' + value.end.replace('T', ' ') : '不限部署时间'}</span>
+  </div>;
+}
 export const schedulingCatalog: readonly Spec[]=[
+  {id:'date-range-picker',name:'DateRangePicker',title:'日期范围选择器',category:'表单',
+    extraImports:['type DateRangeValue'],
+    summary:'快捷范围、手动录入和双月日历共用一份草稿。应用后生效，起止分钟均包含在内。近 7 天包含今天和之前 6 个自然日。',
+    keyboard:'方向键移动日期，PageUp 和 PageDown 翻月，Enter 选择日期或校验输入，Esc 取消。',controls:[],
+    preview:()=> <RangePreview/>,
+    api:[
+      ['value / onValueChange','DateRangeValue | null / function','start 和 end 为 YYYY-MM-DDTHH:mm，preset 记录快捷项。清除时返回 null。'],
+      ['label / timeZone','string / string','日期范围名称及 IANA 时区。默认使用浏览器时区，结果按标注时区的本地分钟表示。'],
+      ['now / disabled','Date / boolean','可固定快捷项的参考时刻或禁用入口。'],
+    ],
+    code:()=>'<DeploymentRange />',
+    setup:()=> 'import { useState } from "react";\nfunction DeploymentRange() {\n  const [value, setValue] = useState<DateRangeValue | null>(null);\n  return <DateRangePicker label="部署时间" value={value} onValueChange={setValue} timeZone="Asia/Shanghai" />;\n}'},
   {id:'calendar',name:'Calendar',title:'日历',category:'表单',summary:'选择稿件可排日期；支持跨月、可选范围和单日排除。使用不带时区的日期值。',
     keyboard:'方向键移动，PageUp/PageDown 翻月，Home/End 到周首尾，Enter 确认。',controls:[],preview:()=> <CalendarPreview/>,
     api:[['value / onValueChange','YYYY-MM-DD / (date) => void','业务保存日期。'],['min / max / isDateDisabled','string / string / (date) => boolean','日期范围和停排判定。']],

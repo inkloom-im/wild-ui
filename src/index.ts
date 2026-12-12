@@ -76,6 +76,8 @@ export { ContextMenu, HoverCard, type HoverCardContentProps } from './supplement
 export { Carousel, Resizable, type CarouselProps, type CarouselSlide, type ResizableProps } from './workbench-layout.js';
 export { Menubar, NavigationMenu } from './application-navigation.js';
 export { Bubble, MessageNotice, Chart, Trace, type BubbleProps, type MessageNoticeProps, type ChartProps, type ChartDatum, type TraceProps, type TraceSpan } from './operational-reading.js';
+export type { ChartSeries, ChartPoint, SeriesPlotProps } from './series-plot.js';
+export { Sparkline, StatCard, type SparklineProps, type StatCardProps } from './stat-card.js';
 export { Questionnaire, type QuestionnaireProps, type QuestionnaireAnswers, type Question } from './questionnaire.js';
 export { NativeSelect, type NativeSelectProps } from './native-select.js';
 export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from './breadcrumb.js';
@@ -84,6 +86,8 @@ export { Collapsible } from './collapsible.js';
 export { Toggle, ToggleGroup, type ToggleProps, type ToggleGroupProps } from './toggle.js';
 export { Calendar, type CalendarProps } from './calendar.js';
 export { DatePicker, type DatePickerProps } from './date-picker.js';
+export { DateRangePicker, type DateRangePickerProps } from './date-range-picker.js';
+export type { DateRangeValue, DateRangePreset } from './date-range.js';
 export { CodeBlock, type CodeBlockProps } from './code-block.js';
 export { Label, type LabelProps } from './label.js';
 export { Table, type TableProps } from './table.js';

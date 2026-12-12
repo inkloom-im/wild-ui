@@ -1,6 +1,7 @@
 import {useId,type CSSProperties,type ReactNode} from 'react';
 import {Button} from './button.js';
 import {Marker} from './content-primitives.js';
+import {SeriesPlot, type SeriesPlotProps} from './series-plot.js';
 
 export interface BubbleProps {
   author:string; children:ReactNode; align?:'start'|'end'; time?:string; dateTime?:string;
@@ -26,12 +27,14 @@ export function MessageNotice({title,children,tone='neutral',metadata,actions,on
 }
 
 export type ChartDatum={id:string;label:string;value:number};
-export interface ChartProps {
+interface BarChartProps {
+  type?:'bar';
   label:string; data:readonly ChartDatum[]; unit?:string; empty?:ReactNode;
   formatValue?:(value:number)=>string;
   /** A shared upper bound for comparing views. Larger readings expand the scale. */
   max?:number;
 }
+export type ChartProps = BarChartProps | SeriesPlotProps;
 
 function ReadingTrack({start=0,length,state}: {start?:number;length:number;state?:TraceSpan['status']}) {
   return <span aria-hidden="true" className="rw-chart-track" data-state={state}>
@@ -45,8 +48,10 @@ function ReadingAxis({limit,format}: {limit:number;format:(value:number)=>string
   </div>;
 }
 
-export function Chart({label,data,unit='',empty='暂无数据',formatValue=value=>String(value),max}:ChartProps){
+export function Chart(props:ChartProps){
   const title=useId();
+  if('series' in props) return <SeriesPlot {...props}/>;
+  const {label,data,unit='',empty='暂无数据',formatValue=value=>String(value),max}=props;
   const valid=data.filter(row=>Number.isFinite(row.value)&&row.value>=0);
   const maximum=valid.reduce((maximum,row)=>Math.max(maximum,row.value),typeof max==='number'&&Number.isFinite(max)?Math.max(0,max):0);
   return <figure className="rw-chart" aria-labelledby={title}><figcaption id={title}>{label}</figcaption>
