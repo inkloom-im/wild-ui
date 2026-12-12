@@ -9,6 +9,7 @@ export { AspectRatio, Avatar, ButtonGroup, ScrollArea, type AspectRatioProps, ty
 export { DropdownMenu, type DropdownMenuContentProps, type DropdownMenuItemProps } from './dropdown-menu.js';
 export { Toast, useToast, type ToastViewportProps } from './toast.js';
 export { Field, type FieldProps, type FieldControlProps } from './field.js';
+export { Form, FormField, FormSection, type FormProps, type FormFieldProps, type FormSectionProps, type FormErrors } from './form.js';
 export { Drawer, type DrawerContentProps } from './dialog.js';
 export { Combobox, type ComboboxContentProps } from './combobox.js';
 export { Progress, type ProgressProps } from './progress.js';
@@ -18,6 +19,7 @@ export { Pagination, type PaginationProps, type PaginationLabels } from './pagin
 export { DataTable, BulkActions, type DataTableProps, type DataTableColumn, type DataTableSort, type DataTableExpansion, type BulkActionsProps } from './data-table.js';
 export { DataTableColumnSettings, type DataTableColumnSettingsProps } from './data-table-columns.js';
 export { useDataTableColumns } from './use-data-table-columns.js';
+export { FilterBar, type FilterBarProps, type FilterBarLabels, type FilterChipItem } from './filter-bar.js';
 
 export { Attachment, PromptInput, MessageList, type AttachmentProps, type PromptInputProps, type MessageListProps, type ChatAttachment, type ChatMessage } from './chat.js';
 

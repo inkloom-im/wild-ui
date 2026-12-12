@@ -44,3 +44,37 @@ test('hiding a sorted optional column falls back to model name in the consumer',
   await expect(family).toBeVisible();
   await expect(name).toHaveAttribute('aria-sort','ascending');
 });
+
+test('FilterBar removes one condition at a time and clears filters without losing selection or view settings', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/patterns/model-admin');
+  const filters = page.getByRole('group', { name: '模型筛选', exact: true });
+  const query = filters.getByRole('textbox', { name: '筛选模型' });
+  const table = page.getByRole('table', { name: '模型服务' });
+  const chips = filters.getByRole('list', { name: '已应用的筛选' });
+  const status = chips.getByRole('button', { name: '移除 状态: 仅已停用' });
+  const columnToggle = filters.getByRole('switch', { name: '显示用途列' });
+
+  await table.getByRole('checkbox', { name: '选择 Atlas Chat' }).press('Space');
+  await columnToggle.press('Space');
+  await filters.getByRole('radio', { name: '仅已停用' }).press('Space');
+  await query.fill(' Raven ');
+  await expect(table.getByRole('rowheader')).toHaveText(['Raven Code']);
+  await chips.getByRole('button', { name: '移除 搜索: Raven' }).press('Enter');
+  await expect(status).toBeFocused();
+  await expect(query).toHaveValue('');
+  await expect(table.getByRole('rowheader')).toHaveText(['Ember Code', 'Raven Code']);
+
+  await query.fill('no-match-'.repeat(30));
+  await expect(table.getByText('没有匹配的模型。')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await filters.getByRole('button', { name: '清空筛选' }).press('Space');
+  await expect(chips).toHaveCount(0);
+  await expect(query).toHaveValue('');
+  await expect(filters.getByRole('radio', { name: '全部状态' })).toBeChecked();
+  await expect(columnToggle).not.toBeChecked();
+  await expect(table.getByRole('columnheader', { name: '用途' })).toHaveCount(0);
+  await expect(table.getByRole('checkbox', { name: '选择 Atlas Chat' })).toBeChecked();
+  await page.keyboard.press('Tab');
+  await expect(query).toBeFocused();
+});
