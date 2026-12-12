@@ -1,27 +1,58 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+'use client';
+import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { IconButton } from './button.js';
 import { Badge, type BadgeProps } from './surfaces.js';
 import { classes } from './theme.js';
 
 type AlertTone = Extract<NonNullable<BadgeProps['tone']>, 'info' | 'success' | 'warning' | 'danger'>;
-const toneLabels: Record<AlertTone, string> = { info: '说明', success: '成功', warning: '注意', danger: '错误' };
+const labels = {
+  en: { info: 'Information', success: 'Success', warning: 'Warning', danger: 'Error', dismiss: 'Dismiss alert' },
+  zh: { info: '说明', success: '成功', warning: '注意', danger: '错误', dismiss: '关闭提示' },
+};
 export interface AlertProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title' | 'role'> {
-  title: string;
+  title?: ReactNode;
+  icon?: ReactNode;
+  toneLabel?: string | false;
+  closeLabel?: string;
+  onDismiss?: () => void;
   tone?: AlertTone;
-  toneLabel?: string;
   /** Use assertive only for an urgent message added in response to an action. */
-  announcement?: 'polite' | 'assertive';
+  announcement?: 'off' | 'polite' | 'assertive';
   actions?: ReactNode;
 }
 export function Alert({
-  title, tone = 'info', toneLabel, announcement, actions, children, className, ...props
+  title, tone = 'info', toneLabel, announcement, actions, icon, closeLabel, onDismiss, children, className, lang, ...props
 }: AlertProps) {
-  return <div {...props} className={classes('rw-alert', className)}>
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
+  const localized = lang?.toLowerCase().startsWith('zh') ? labels.zh : labels.en;
+  const label = toneLabel === undefined && title != null ? localized[tone] : toneLabel;
+  return <div {...props} lang={lang} data-tone={tone} className={classes('rw-alert', className)}>
+    {icon && <AlertIcon>{icon}</AlertIcon>}
     <div className="rw-alert-copy" role={announcement === 'assertive' ? 'alert' : announcement === 'polite' ? 'status' : undefined}>
-      <div className="rw-alert-heading"><Badge tone={tone}>{toneLabel ?? toneLabels[tone]}</Badge><strong>{title}</strong></div>
+      {(label || title != null) && <div className="rw-alert-heading">
+        {label && <Badge tone={tone}>{label}</Badge>}
+        {title != null && <AlertTitle>{title}</AlertTitle>}
+      </div>}
       {children && <div className="rw-alert-body">{children}</div>}
     </div>
-    {actions && <div className="rw-feedback-actions">{actions}</div>}
+    {actions && <AlertAction>{actions}</AlertAction>}
+    {(closeLabel || onDismiss) && <IconButton variant="ghost" size="icon-sm" aria-label={closeLabel ?? localized.dismiss}
+      onClick={() => { setDismissed(true); onDismiss?.(); }}><span aria-hidden="true">×</span></IconButton>}
   </div>;
+}
+
+export function AlertTitle({ className, ...props }: ComponentPropsWithoutRef<'strong'>) {
+  return <strong {...props} className={classes('rw-alert-title', className)} />;
+}
+export function AlertDescription({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
+  return <div {...props} className={classes('rw-alert-description', className)} />;
+}
+export function AlertIcon({ className, ...props }: ComponentPropsWithoutRef<'span'>) {
+  return <span aria-hidden="true" {...props} className={classes('rw-alert-icon', className)} />;
+}
+export function AlertAction({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
+  return <div {...props} className={classes('rw-feedback-actions', className)} />;
 }
 
 export interface EmptyProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {

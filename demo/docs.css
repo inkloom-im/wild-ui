@@ -180,3 +180,8 @@
   min-height: 30px; font: inherit; color: var(--rw-ink); background: var(--rw-paper);
   border: 1px solid var(--rw-outline); border-radius: var(--rw-radius); padding-inline: .3rem;
 }
+
+.docs-production-card { display: grid; gap: 1rem; }
+.docs-production-heading { display: grid; gap: .3rem; }
+.docs-production-fields { display: grid; gap: .9rem; }
+.docs-production-fields > .rw-tabs { margin-block-end: 0; }

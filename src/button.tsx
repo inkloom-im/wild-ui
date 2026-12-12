@@ -1,12 +1,14 @@
 'use client';
-import { forwardRef } from 'react';
-import type { ComponentPropsWithoutRef } from 'react';
+import { cloneElement, forwardRef, isValidElement, type ComponentPropsWithoutRef, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { useRender } from '@base-ui/react/use-render';
 import { classes } from './theme.js';
 
 export interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
-  variant?: 'primary' | 'secondary' | 'quiet' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: 'primary' | 'secondary' | 'quiet' | 'outline' | 'ghost' | 'link' | 'danger';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm' | 'icon-lg';
   loading?: boolean;
+  asChild?: boolean;
+  render?: useRender.RenderProp;
 }
 
 function pressWithKeyboard(button: HTMLButtonElement) {
@@ -32,14 +34,45 @@ function pressWithKeyboard(button: HTMLButtonElement) {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({
   type = 'button', variant = 'primary', size = 'md', disabled, loading = false,
-  className, children, onClick, ...props
+  asChild, render, className, children, onClick, onClickCapture, ...props
 }, ref) {
-  return <button {...props} ref={ref} type={type} data-variant={variant} data-size={size}
-    aria-busy={loading || undefined} disabled={disabled || loading} className={classes('rw-button', className)}
-    onClick={event => {
-      if (event.detail === 0 && props['aria-disabled'] !== true && props['aria-disabled'] !== 'true') pressWithKeyboard(event.currentTarget);
-      onClick?.(event);
-    }}>
-    {loading && <span className="rw-busy" aria-hidden="true">↻</span>}{children}
-  </button>;
+  const unavailable = Boolean(disabled || loading);
+  const child = asChild && isValidElement(children) ? children as ReactElement<{ children?: ReactNode }> : undefined;
+  const custom = render ?? child;
+  const content = child ? child.props.children : children;
+  const busy = loading && <span className="rw-busy" aria-hidden="true">◌</span>;
+  return useRender({
+    defaultTagName: 'button', ref,
+    render: child && !render && loading ? cloneElement(child, {}, busy, content) : custom,
+    props: {
+      ...props, children: child ? undefined : <>{busy}{content}</>,
+      className: classes('rw-button', className), 'data-variant': variant, 'data-size': size,
+      'aria-busy': loading || undefined,
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        if (event.detail === 0 && !unavailable && props['aria-disabled'] !== true && props['aria-disabled'] !== 'true') {
+          pressWithKeyboard(event.currentTarget);
+        }
+        onClick?.(event);
+      },
+      ...(custom ? {
+        'aria-disabled': unavailable || props['aria-disabled'],
+        onClickCapture: (event: MouseEvent<HTMLButtonElement>) => {
+          if (unavailable) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          onClickCapture?.(event);
+        },
+      } : { type, disabled: unavailable, onClickCapture }),
+    },
+  });
+});
+
+export type IconButtonProps = Omit<ButtonProps, 'size' | 'aria-label'> & {
+  size?: 'icon-sm' | 'icon' | 'icon-lg';
+  'aria-label': string;
+};
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ size = 'icon', ...props }, ref) {
+  return <Button {...props} ref={ref} size={size} />;
 });

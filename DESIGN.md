@@ -15,6 +15,11 @@ Rex Wild UI expresses editorial order and physical feedback without turning ever
 
 - Use spacing and role labels to group chat prose; do not add an ornamental side rail. Use lines only when they communicate a real boundary or state.
 
+## Structured forms
+
+- Separate stacked fields and supporting actions with at least .75rem of breathing room. Keep helper text with the field it explains. Dialog headers, scroll bodies and footers are separate readable groups, with room for the focus ring at the scroll edge.
+- Composed number fields have one recessed rail. Supply an explicit unit and localized increment/decrement labels where appropriate. Steppers use shared ceramic press tokens and remain available by keyboard arrows; use at least 44px targets on touch. Keep the native number input available when styled steppers are not needed.
+
 ## Boundaries
 
 `--rw-*` values are scoped CSS variables. `Theme` is a rendering boundary, not a global state store. `tokens.css` can also theme non-React surfaces. Product layouts, account flows, workbench state and billing must stay in applications. Do not copy an existing application's classes or font assets into the package.

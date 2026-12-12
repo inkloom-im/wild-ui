@@ -1,14 +1,14 @@
 export { Theme, type ThemeProps, type WildThemeStyle, type Wildness, type ColorScheme } from './theme.js';
-export { Button, type ButtonProps } from './button.js';
+export { Button, IconButton, type ButtonProps, type IconButtonProps } from './button.js';
 export { Select, Slider, TextArea, TextField, type SelectProps, type SliderProps, type TextAreaProps, type TextFieldProps } from './fields.js';
 export { Checkbox, Switch, Segmented, type CheckboxProps, type SwitchProps, type SegmentedProps, type SegmentedOption } from './selection.js';
-export { Badge, Card, type BadgeProps, type CardProps } from './surfaces.js';
+export { Badge, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardAction, type BadgeProps, type CardProps } from './surfaces.js';
 export { Skeleton, type SkeletonProps } from './skeleton.js';
 export { DescriptionList, type DescriptionListItem, type DescriptionListLabels, type DescriptionListProps } from './description-list.js';
-export { Dialog, AlertDialog, Sheet, type SheetContentProps, type SheetSide, type DialogContentProps } from './dialog.js';
+export { Dialog, AlertDialog, Sheet, type SheetContentProps, type SheetSide, type DialogContentProps, type DialogRootProps } from './dialog.js';
 export { AspectRatio, Avatar, ButtonGroup, ScrollArea, type AspectRatioProps, type AvatarProps, type ButtonGroupProps, type ScrollAreaProps } from './editor-layout.js';
 export { DropdownMenu, type DropdownMenuContentProps, type DropdownMenuItemProps } from './dropdown-menu.js';
-export { Toast, useToast, type ToastViewportProps } from './toast.js';
+export { Toast, toast, useToast, type ToastOptions, type ToastUpdate, type ToastViewportProps } from './toast.js';
 export { Field, type FieldProps, type FieldControlProps } from './field.js';
 export { Form, FormField, FormSection, type FormProps, type FormFieldProps, type FormSectionProps, type FormErrors } from './form.js';
 export { Drawer, type DrawerContentProps } from './dialog.js';
@@ -26,9 +26,9 @@ export { Attachment, PromptInput, MessageList, type AttachmentProps, type Prompt
 
 export { FilePicker, type FilePickerProps } from './file-picker.js';
 export { AttachmentItem, type AttachmentItemProps } from './attachment-item.js';
-export { InputGroup, InputGroupAddon, type InputGroupAddonProps } from './input-group.js';
+export { InputGroup, InputGroupAddon, type InputGroupProps, type InputGroupAddonProps } from './input-group.js';
 
-export { Tabs, Accordion, type TabsProps, type AccordionProps, type NavigationItem } from './navigation.js';
+export { Tabs, TabsList, TabsTrigger, TabsContent, Accordion, type CompoundTabsProps, type TabsProps, type AccordionProps, type NavigationItem } from './navigation.js';
 export { RadioGroup, type RadioGroupProps, type RadioOption } from './radio-group.js';
 
 export { Sidebar, type SidebarProps, type SidebarGroup, type SidebarItem } from './sidebar.js';
@@ -57,7 +57,7 @@ export { MessageScroller, type MessageScrollerProps } from './message-scroller.j
 export { ModelSelector, type ModelSelectorProps, type ModelOption } from './model-selector.js';
 export { Tool, type ToolProps, type ToolState } from './tool.js';
 
-export { Alert, Empty, Spinner, type AlertProps, type EmptyProps, type SpinnerProps } from './feedback.js';
+export { Alert, AlertTitle, AlertDescription, AlertIcon, AlertAction, Empty, Spinner, type AlertProps, type EmptyProps, type SpinnerProps } from './feedback.js';
 
 export { Chat, type ChatProps } from './chat-shell.js';
 export { AIChat, AssistantTurn, type AIChatMessage, type AIChatRequest, type AIChatProps, type AssistantTurnProps } from './ai-chat.js';
@@ -98,3 +98,10 @@ export type { DateRangeValue, DateRangePreset } from './date-range.js';
 export { CodeBlock, type CodeBlockProps } from './code-block.js';
 export { Label, type LabelProps } from './label.js';
 export { Table, type TableProps } from './table.js';
+
+export { Input, type InputProps } from './input.js';
+export { Textarea, TextareaCount, type TextareaProps } from './textarea.js';
+
+export { SelectRoot, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectLabel, SelectItem, SelectItemText, SelectSeparator, type SelectContentProps } from './compound-select.js';
+
+export { NumberInput, type NumberInputProps } from './number-input.js';

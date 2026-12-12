@@ -1,50 +1,41 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const pnpm = process.env.npm_execpath;
-if (!pnpm || !process.env.npm_config_user_agent?.startsWith('pnpm/')) {
-  throw new Error('Run through pnpm run test:pack.');
-}
+const pm = process.env.npm_execpath;
+if (!pm) throw new Error('Run through pnpm run test:pack.');
+const isPnpm = pm.toLowerCase().includes('pnpm');
 const workspace = fileURLToPath(new URL('../', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'rex-wild-consumer-'));
-const env = { ...process.env, npm_config_fetch_retries: '1', npm_config_fetch_timeout: '20000' };
+const yarnless = { ...process.env, npm_config_fetch_retries: '1', npm_config_fetch_timeout: '20000' };
 
-function run(command, args, cwd) {
-  const result = spawnSync(command, args, { cwd, env, stdio: 'inherit', timeout: 110_000 });
+function run(script, args, cwd, capture = false) {
+  const result = spawnSync(process.execPath, [script, ...args], {
+    cwd, env: yarnless, encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit', timeout: 110_000,
+  });
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(command + ' failed');
-}
-
-function runNode(script, args, cwd) {
-  run(process.execPath, [script, ...args], cwd);
-}
-
-// Explicitly test npm downstream; npm_execpath now points to pnpm in this repository.
-function installWithNpm(args, cwd) {
-  if (process.platform !== 'win32') {
-    run('npm', args, cwd);
-    return;
-  }
-  const npmCli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-  if (!existsSync(npmCli)) throw new Error('The npm consumer test requires npm alongside Node.js.');
-  runNode(npmCli, args, cwd);
+  if (result.status) throw new Error(result.stderr || result.stdout || script + ' failed');
+  return result.stdout;
 }
 
 try {
-  runNode(pnpm, ['run', 'build'], workspace);
-  runNode(pnpm, ['pack', '--pack-destination', scratch], workspace);
-  const { name, version } = JSON.parse(readFileSync(join(workspace, 'package.json'), 'utf8'));
-  const tarball = join(scratch, name + '-' + version + '.tgz');
-  if (!existsSync(tarball)) throw new Error('Packed archive not found: ' + tarball);
+  run(pm, ['run', 'build'], workspace);
+  const packArgs = isPnpm
+    ? ['pack', '--json', '--pack-destination', scratch]
+    : ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch];
+  const packed = JSON.parse(run(pm, packArgs, workspace, true));
+  const archive = Array.isArray(packed) ? packed[0] : packed;
+  const tarball = resolve(scratch, archive.filename);
   for (const major of [18, 19]) {
     const app = join(scratch, 'react-' + major);
     mkdirSync(app);
     writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'wild-ui-pack-consumer-' + major, private: true, type: 'module' }));
-    installWithNpm(['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major,
-      'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major], app);
+    const installArgs = isPnpm
+      ? ['add', '--ignore-scripts', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major]
+      : ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major];
+    run(pm, installArgs, app);
     writeFileSync(join(app, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
       strict: true, target: 'ES2022', lib: ['ES2022', 'DOM'], module: 'ESNext', moduleResolution: 'Bundler',
       jsx: 'react-jsx', noEmit: true, skipLibCheck: false,
@@ -53,6 +44,7 @@ try {
     writeFileSync(join(app, 'main.tsx'), [
       "import { createRoot } from 'react-dom/client';",
       "import { Theme, Dialog, DropdownMenu, Toast, Field, Pagination, DataTable, BulkActions, Popover, Tooltip, InlineCitation, Reasoning, Queue, Task, Message, MessageScroller, ModelSelector, Tool, Alert, Empty, Spinner, Chat, Confirmation, FileTree, Context, Plan, Checkpoint, TestResults, StackTrace, Terminal, Subagent, ChainOfThought, Breadcrumb, Separator, Kbd, Collapsible, Toggle, ToggleGroup, AlertDialog, Sheet, Avatar, AspectRatio, ButtonGroup, ScrollArea, Calendar, DatePicker, CodeBlock, Label, Table, useToast } from 'wild-ui';",
+      "import { Input, NumberInput, Textarea, IconButton, CardHeader, AlertDescription, SelectRoot, SelectTrigger, TabsList, TabsTrigger, TabsContent, toast } from 'wild-ui';",
       "import { Direction, Item, Marker, Typography, InputOTP, ContextMenu, HoverCard } from 'wild-ui';",
       "import { Carousel, Resizable, Menubar, NavigationMenu, Bubble, MessageNotice, Chart, Trace, Questionnaire, NativeSelect } from 'wild-ui';",
       "import 'wild-ui/styles.css';",
@@ -67,19 +59,21 @@ try {
       "import { version, createElement } from 'react';",
       "import { renderToString } from 'react-dom/server';",
       "import { Theme, Field, Dialog, DropdownMenu, Toast, Pagination, DataTable, BulkActions, Popover, Tooltip, InlineCitation, Reasoning, Queue, Task, Message, MessageScroller, ModelSelector, Tool, Alert, Empty, Spinner, Chat, Confirmation, FileTree, Context, Plan, Checkpoint, TestResults, StackTrace, Terminal, Subagent, ChainOfThought, Breadcrumb, Separator, Kbd, Collapsible, Toggle, ToggleGroup, AlertDialog, Sheet, Avatar, AspectRatio, ButtonGroup, ScrollArea, Calendar, DatePicker, CodeBlock, Label, Table, useToast } from 'wild-ui';",
+      "import { Input, NumberInput, Textarea, IconButton, CardHeader, AlertDescription, SelectRoot, SelectTrigger, TabsList, TabsTrigger, TabsContent, toast } from 'wild-ui';",
       "import { Direction, Item, Marker, Typography } from 'wild-ui';",
       "assert.equal(version.split('.')[0], process.argv[2]);",
       "import { InputOTP, ContextMenu, HoverCard } from 'wild-ui';",
       "import { Carousel, Resizable, Menubar, NavigationMenu, Bubble, MessageNotice, Chart, Trace, Questionnaire, NativeSelect } from 'wild-ui';",
+      "assert.ok(Input && NumberInput && Textarea && IconButton && CardHeader && AlertDescription && SelectRoot && SelectTrigger && TabsList && TabsTrigger && TabsContent && toast.promise);",
       "assert.ok(Direction && Item && Marker && Typography && InputOTP && ContextMenu.Content && HoverCard.Content);",
       "assert.ok(Carousel && Resizable && Menubar.Menu && NavigationMenu.Popup && Bubble && MessageNotice && Chart && Trace && Questionnaire && NativeSelect);",
       "assert.ok(Dialog.Content && DropdownMenu.Item && Toast.Viewport && Pagination && DataTable && BulkActions && Popover.Content && Tooltip.Content && InlineCitation && Reasoning && Queue && Task && Message && MessageScroller && ModelSelector && Tool && Alert && Empty && Spinner && Chat && Confirmation && FileTree && Context && Plan && Checkpoint && TestResults && StackTrace && Terminal && Subagent && ChainOfThought && Breadcrumb && Separator && Kbd && Collapsible.Panel && Toggle && ToggleGroup && AlertDialog.Content && Sheet.Content && Avatar && AspectRatio && ButtonGroup && ScrollArea && Calendar && DatePicker && CodeBlock && Label && Table.Body && useToast);",
       "for (const css of ['styles.css', 'tokens.css']) assert.ok(existsSync(new URL(import.meta.resolve('wild-ui/' + css))));",
       "assert.match(renderToString(createElement(Theme, { wildness: 'wild' }, createElement(Field, { label: 'Title', children: attrs => createElement('input', attrs) }))), /data-rw-wildness=\"wild\"/);",
     ].join('\n'));
-    runNode(resolve(workspace, 'node_modules/typescript/bin/tsc'), ['--project', join(app, 'tsconfig.json')], app);
-    runNode(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner'], app);
-    runNode(join(app, 'assert.mjs'), [String(major)], app);
+    run(resolve(workspace, 'node_modules/typescript/bin/tsc'), ['--project', join(app, 'tsconfig.json')], app);
+    run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner'], app);
+    run(join(app, 'assert.mjs'), [String(major)], app);
     console.log('Packed consumer verified: React ' + major);
   }
 } finally {

@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react';
+import { Fragment, forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { Button } from './button.js';
 import { ColumnResizeHandle, columnSize, visibleTableColumns } from './data-table-columns.js';
 import { EditableCell } from './data-table-edit.js';
@@ -8,6 +8,7 @@ import { VirtualRows } from './data-table-virtual.js';
 import { orderedTableColumns, useColumnMove, type ColumnOrderProps } from './data-table-order.js';
 import { Checkbox } from './selection.js';
 import { Skeleton, skeletonCellWidth } from './skeleton.js';
+import { useCompactTable } from './data-table-responsive.js';
 import { classes } from './theme.js';
 
 export type DataTableSort = { column: string; direction: 'ascending' | 'descending' };
@@ -19,6 +20,7 @@ export type DataTableColumn<T> = {
   accessorKey?: keyof T;
   sortable?: boolean;
   rowHeader?: boolean;
+  mobile?: 'primary' | 'secondary' | 'hidden';
   pinned?: 'left' | 'right';
   width?: number;
   minWidth?: number;
@@ -59,6 +61,14 @@ export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<'div'>, 'children'
     disabled?: boolean;
     isRowSelectable?: (row: T) => boolean;
   };
+  responsive?: 'scroll' | 'cards' | 'collapse';
+  responsiveBreakpoint?: number;
+  onRowClick?: (row: T) => void;
+  rowActionLabel?: (row: T) => string;
+  cardActions?: (row: T) => ReactNode;
+  renderCard?: (row: T, fields: ReactNode) => ReactNode;
+  sortLabel?: string;
+  moreLabel?: string;
   /** true shows aligned skeleton rows. A custom node replaces the loading body. */
   loading?: ReactNode;
   skeletonRows?: number;
@@ -140,12 +150,30 @@ function observeTableLayout(table: HTMLTableElement, stickyHeader: boolean) {
 const Table = forwardRef(function DataTable<T>({
   caption, columns, columnOrder, onColumnOrderChange, hiddenColumnIds, columnWidths, onColumnWidthsChange, rows, getRowId,
   density = 'comfortable', stickyHeader = false, expandable, sort, onSortChange, selection, onCellCommit, cellEditLabel,
+  responsive = 'scroll', responsiveBreakpoint = 640, onRowClick, rowActionLabel, cardActions, renderCard,
+  sortLabel = 'Sort by', moreLabel = 'More fields',
   loading, skeletonRows = 6, error, empty = 'No results.', filtered = false, noMatch = 'No matching results.',
   onClearFilters, onRetry, stateLabels, virtualized, onVirtualRangeChange, className, ...props
 }: DataTableProps<T>, ref: Ref<HTMLDivElement>) {
   const ordered = orderedTableColumns(columns, columnOrder);
   const reorder = useColumnMove(ordered, onColumnOrderChange, false);
-  const visibleColumns = visibleTableColumns(ordered, hiddenColumnIds);
+  const available = visibleTableColumns(ordered, hiddenColumnIds);
+  const region = useRef<HTMLDivElement | null>(null);
+  const setRegion = useCallback((node: HTMLDivElement | null) => {
+    region.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  }, [ref]);
+  // VirtualRows measures native table rows. Keep its bounded window on small screens.
+  const compact = useCompactTable(region, !virtualized && responsive !== 'scroll', responsiveBreakpoint);
+  const cards = compact && responsive === 'cards';
+  const collapse = compact && responsive === 'collapse';
+  const mobileColumns = available.filter(column => column.mobile !== 'hidden');
+  const primary = mobileColumns.find(column => column.mobile === 'primary')
+    ?? mobileColumns.find(column => column.rowHeader) ?? mobileColumns[0] ?? available[0];
+  const collapsedColumns = collapse ? mobileColumns.filter(column => column !== primary && column.mobile === 'secondary') : [];
+  const visibleColumns = collapse ? [primary, ...mobileColumns.filter(column => column !== primary && column.mobile !== 'secondary')].filter(Boolean) : available;
+
   const leadingPin = visibleColumns.some(column => column.pinned === 'left') || selection?.pinned ? 'left' : undefined;
   const hasPins = Boolean(leadingPin || visibleColumns.some(column => column.pinned === 'right'));
   const hasSelection = Boolean(selection);
@@ -177,7 +205,7 @@ const Table = forwardRef(function DataTable<T>({
   const tableRef = useRef<HTMLTableElement>(null);
   useTableLayoutEffect(() => {
     if (tableRef.current && (hasPins || stickyHeader || message)) return observeTableLayout(tableRef.current, stickyHeader);
-  }, [columns, columnOrder, hiddenColumnIds, stickyHeader, hasPins, leadingPin, hasExpansion, hasSelection, message]);
+  }, [columns, columnOrder, hiddenColumnIds, stickyHeader, hasPins, leadingPin, hasExpansion, hasSelection, message, cards, collapse]);
   const panelIdPrefix = useId();
   const expandedKeys = new Set(expandable?.expandedRowKeys);
   let rowCount = 1;
@@ -214,7 +242,7 @@ const Table = forwardRef(function DataTable<T>({
     const action = failed ? onRetry : state === 'no-match' ? onClearFilters : undefined;
     const content = failed ? (error === true ? 'Could not load data.' : error)
       : pending ? loading : filtered ? noMatch : empty;
-    return <tbody><tr className="rw-table-message"><td colSpan={columnCount}>
+    const body = (
       <div className="rw-table-state" data-state={state}>
         {!pending && <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none"
           stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -224,18 +252,54 @@ const Table = forwardRef(function DataTable<T>({
         </svg>}
         <div role={failed ? 'alert' : 'status'}>{content}</div>
         {action && <Button size="sm" disabled={busy} onClick={() => {
-          tableRef.current?.parentElement?.focus({ preventScroll: true });
+          region.current?.focus({ preventScroll: true });
           action();
         }}>{failed ? stateLabels?.retry ?? 'Retry' : stateLabels?.clearFilters ?? 'Clear filters'}</Button>}
       </div>
-    </td></tr></tbody>;
+    );
+    return cards ? body : <tbody><tr className="rw-table-message"><td colSpan={columnCount}>{body}</td></tr></tbody>;
   }
+  const pageCheck = selection && <PageCheckbox label={selection.pageLabel ?? 'Select this page'} checked={all}
+    mixed={!all && count > 0} disabled={!pageIds.length || selection.disabled || busy || failed}
+    onChange={event => select(pageIds, event.currentTarget.checked)} />;
+  function rowCheck(row: T, id: string, selectable: boolean) {
+    return selection && <Checkbox label={selection.rowLabel(row)} disabled={!selectable || selection.disabled || busy}
+      checked={selection.ids.has(id)} onChange={event => select([id], event.currentTarget.checked)} />;
+  }
+  function open(row: T, event: MouseEvent<HTMLElement>) {
+    if (event.defaultPrevented || busy || !onRowClick) return;
+    const target = event.target as Element;
+    if (target.closest('button,a,input,.rw-editable-cell,textarea,select,label,details,[contenteditable],[role="button"],[role="link"],[data-rw-ignore-row-click]')) return;
+    onRowClick(row);
+  }
+  function fields(row: T, take: readonly DataTableColumn<T>[]) {
+    return <dl className="rw-data-fields">{take.map(column =>
+      <div key={column.id}><dt>{column.header}</dt><dd>{column.cell(row)}</dd></div>
+    )}</dl>;
+  }
+  function rowAction(row: T) {
+    return onRowClick && <Button variant="ghost" size="xs" disabled={busy || failed} onClick={() => onRowClick(row)}>
+      {rowActionLabel?.(row) ?? 'Open details'}
+    </Button>;
+  }
+  function sortControl(column: DataTableColumn<T>) {
+    return column.sortable && onSortChange
+      ? <Button size="sm" variant="quiet" disabled={busy || failed}
+          aria-pressed={cards || collapsedColumns.includes(column) ? sort?.column === column.id : undefined}
+          aria-label={cards || collapsedColumns.includes(column) ? sortLabel + ': ' + column.header + (sort?.column === column.id ? ' (' + sort.direction + ')' : '') : undefined}
+          onClick={() => onSortChange({
+            column: column.id, direction: sort?.column === column.id && sort.direction === 'ascending' ? 'descending' : 'ascending',
+          })}>{column.header}<span aria-hidden="true">{sort?.column === column.id ? sort.direction === 'ascending' ? ' ↑' : ' ↓' : ' ↕'}</span></Button>
+      : column.header;
+  }
+  const cardSort = mobileColumns.filter(column => column.sortable);
   function renderRow(index: number) {
     const { row, id, rowIndex, expanded, selectable } = entries[index];
     const panelId = `${panelIdPrefix}-detail-${index}`;
     return <Fragment key={id}>
       <tr data-row-id={windowed ? id : undefined} aria-rowindex={windowed ? rowIndex : undefined}
-        data-selected={selection?.ids.has(id) || undefined}>
+        data-selected={selection?.ids.has(id) || undefined}
+        data-clickable={Boolean(onRowClick) || undefined} onClick={onRowClick ? event => open(row, event) : undefined}>
         {expandable && <td className="rw-data-table-expand" {...expandProps}>
           <Button size="sm" variant="quiet" aria-expanded={expanded}
             aria-controls={expanded ? panelId : undefined}
@@ -253,7 +317,11 @@ const Table = forwardRef(function DataTable<T>({
           disabled={!selectable || selection.disabled || busy} checked={selection.ids.has(id)}
           onChange={e => select([id], e.currentTarget.checked)} /></td>}
         {visibleColumns.map((column, index) => {
-          const content = column.cell(row);
+          const content = column === primary && (onRowClick || collapsedColumns.length) ? <>
+            {column.cell(row)}
+            {rowAction(row)}
+            {collapsedColumns.length > 0 && <details><summary>{moreLabel}</summary>{fields(row, collapsedColumns)}</details>}
+          </> : column.cell(row);
           if (column.editable && onCellCommit && !busy) {
             const raw = row[column.accessorKey ?? column.id as keyof T];
             return <EditableCell key={column.id} {...cellProps[index]} rowHeader={column.rowHeader}
@@ -274,10 +342,30 @@ const Table = forwardRef(function DataTable<T>({
       </tr>}
     </Fragment>;
   }
-  return <div {...props} ref={ref} className={classes('rw-data-table', className)}
+  return <div {...props} ref={setRegion} className={classes('rw-data-table', className)}
+    data-responsive={cards ? 'cards' : collapse ? 'collapse' : 'scroll'}
     data-virtualized={virtualized || undefined}
     data-sized={sized || undefined} data-rw-density={density} aria-busy={busy || undefined} role="region" aria-label={props['aria-label'] ?? caption} tabIndex={props.tabIndex ?? 0}>
     {state === 'skeleton' && <span role="status" className="rw-sr-only">{stateLabels?.loading ?? 'Loading…'}</span>}
+    {cards ? <>
+      {(pageCheck || (cardSort.length > 0 && onSortChange)) && <div className="rw-data-card-tools">
+        {pageCheck}
+        {onSortChange && cardSort.length > 0 && <div role="group" aria-label={sortLabel}>{cardSort.map(column => <span key={column.id}>{sortControl(column)}</span>)}</div>}
+      </div>}
+      {state === 'skeleton' ? <Skeleton variant="list" rows={skeletonRows} /> : message ? renderMessage() : <ul className="rw-data-cards" role="list">
+        {entries.map(({ row, id, selectable }) => <li key={id} data-selected={selection?.ids.has(id) || undefined}
+          data-clickable={Boolean(onRowClick) || undefined} onClick={onRowClick ? event => open(row, event) : undefined}>
+          {renderCard
+            ? renderCard(row, fields(row, mobileColumns))
+            : <>{primary && <div className="rw-data-card-primary">{primary.cell(row)}</div>}
+              {fields(row, mobileColumns.filter(column => column !== primary))}</>}
+          <div className="rw-data-card-tools">{rowCheck(row, id, selectable)}{rowAction(row)}{cardActions?.(row)}</div>
+        </li>)}
+      </ul>}
+    </> : <>
+      {onSortChange && collapsedColumns.some(column => column.sortable) && <div className="rw-data-card-tools" role="group" aria-label={sortLabel}>
+        {collapsedColumns.filter(column => column.sortable).map(column => <span key={column.id}>{sortControl(column)}</span>)}
+      </div>}
     <table ref={tableRef} data-sticky-header={stickyHeader || undefined} data-has-pins={hasPins || undefined}
       aria-rowcount={windowed ? rowCount : undefined}
       style={sized ? { tableLayout: 'fixed', inlineSize: tableWidth } : undefined}>
@@ -292,19 +380,13 @@ const Table = forwardRef(function DataTable<T>({
           <span className="rw-sr-only">{expandable.columnLabel ?? 'Row details'}</span>
         </th>}
         {selection && <th scope="col" className="rw-data-table-check" {...checkProps}>
-          <PageCheckbox label={selection.pageLabel ?? 'Select this page'} checked={all}
-            mixed={!all && count > 0} disabled={!pageIds.length || selection.disabled || busy || failed}
-            onChange={e => select(pageIds, e.currentTarget.checked)} />
+          {pageCheck}
         </th>}
         {visibleColumns.map((column, index) => <th key={column.id} scope="col" {...cellProps[index]}
           {...reorder.item(column)} {...reorder.handle(column)}
           aria-label={column.resizable ? column.header : undefined}
           aria-sort={sort?.column === column.id ? sort.direction : undefined}>
-          {column.sortable && onSortChange
-            ? <Button size="sm" variant="quiet" disabled={busy || failed} onClick={() => onSortChange({
-                column: column.id, direction: sort?.column === column.id && sort.direction === 'ascending' ? 'descending' : 'ascending',
-              })}>{column.header}<span aria-hidden="true">{sort?.column === column.id ? sort.direction === 'ascending' ? ' ↑' : ' ↓' : ' ↕'}</span></Button>
-            : column.header}
+          {sortControl(column)}
           {column.resizable && <ColumnResizeHandle label={column.header} {...sizes[index]}
             fromLeft={column.pinned === 'right'} onResize={width => resizeColumn(column.id, width)} />}
         </th>)}
@@ -314,6 +396,7 @@ const Table = forwardRef(function DataTable<T>({
             renderRow={renderRow} onRangeChange={onVirtualRangeChange} />
         : <tbody>{entries.map((_, index) => renderRow(index))}</tbody>}
     </table>
+    </>}
   </div>;
 });
 export const DataTable = Table as <T>(props: DataTableProps<T> & { ref?: Ref<HTMLDivElement> }) => ReactNode;

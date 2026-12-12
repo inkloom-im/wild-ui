@@ -10,7 +10,7 @@
 
 ## 先试用
 
-需要 Node.js 20.19+（20.x）或 22.12+，以及 pnpm 10.32.1（见 package.json）。
+需要 Node.js 20.19+（20.x）或 22.12+，以及 pnpm 10.30.1（见 package.json）。
 
 ```sh
 git clone git@github.com:inkloom-im/wild-ui.git
@@ -31,10 +31,10 @@ pnpm run build
 pnpm pack
 ```
 
-把生成的 `wild-ui-0.1.0.tgz` 带到使用方项目根目录，再执行：
+把生成的压缩包带到使用方项目根目录，按实际版本号安装。例如：
 
 ```sh
-npm install ./wild-ui-0.1.0.tgz
+pnpm add ./wild-ui-0.2.0-rc.0.tgz
 ```
 
 支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。

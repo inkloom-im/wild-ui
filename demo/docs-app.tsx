@@ -4,6 +4,7 @@ import type { ColorScheme, Wildness } from '../src';
 import { catalog, categories, defaults, searchCatalog, skeletonLabels } from './catalog';
 import type { Control, PreviewState, Spec } from './catalog';
 import './docs.css';
+import { ProductionFoundations } from './production-foundations';
 import { DemoSelect } from './demo-select';
 
 const SelectScenarios = lazy(() => import('./select-scenarios'));
@@ -183,6 +184,7 @@ export function DocsApp() {
         </form>
         <button type="button" className="docs-nav-toggle rw-pressable" aria-controls="component-nav" aria-expanded={navOpen || Boolean(query)} onClick={() => { if (query) setQuery(''); else setNavOpen(!navOpen); }}>{navOpen || query ? '收起' : '展开'}组件目录</button>
         <nav id="component-nav" className={navOpen || query ? 'is-open' : ''} aria-label="组件目录">
+          <a className="rw-pressable" href="#/patterns/production-foundations">生产接入示例</a>
           {categories.filter(category => results.some(item => item.category === category)).map(category => <div className="docs-nav-group" key={category}>
             <h2>{category}</h2>
             {results.filter(item => item.category === category).map(item => <a key={item.id} className="rw-pressable" href={componentUrl(item.id)} onClick={() => setQuery('')} aria-current={spec?.id === item.id ? 'page' : undefined}>{item.name}<small>{item.title}</small></a>)}
@@ -195,7 +197,7 @@ export function DocsApp() {
           <DemoSelect label="视觉强度" value={wildness} options={levels.map(value => ({ value, label: levelLabels[value] }))} onValueChange={value => { if (value) setWildness(value as Wildness); }} />
           <Switch label="暗色" checked={scheme === 'dark'} onChange={e => setScheme(e.currentTarget.checked ? 'dark' : 'light')} />
         </div></div>
-        {spec ? <ComponentPage key={spec.id} spec={spec} scheme={scheme} wildness={wildness} /> : notFound
+        {route === '#/patterns/production-foundations' ? <ProductionFoundations /> : spec ? <ComponentPage key={spec.id} spec={spec} scheme={scheme} wildness={wildness} /> : notFound
           ? <div className="docs-intro"><h1>组件不存在</h1><p><a href="#/">返回组件目录</a></p></div>
           : <Overview results={results} query={query.trim()} onOpen={() => setQuery('')} />}
       </main>
