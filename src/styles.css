@@ -256,11 +256,15 @@
 
 [data-rw-overlays] { display: contents; }
 /* Business patterns: panels stay quiet; actions keep the ceramic rim. */
-.rw-dialog-backdrop { position: fixed; inset: 0; z-index: 70; background: rgb(18 16 14 / 55%); }
+/* Each mounted portal is one layer: its dimmer must cover earlier popups, not just the page. */
+.rw-dialog-layer { position: relative; isolation: isolate; z-index: 70; pointer-events: auto; }
+.rw-dialog-backdrop { position: fixed; inset: 0; z-index: 0; background: rgb(18 16 14 / 55%); }
 .rw-dialog-viewport {
-  position: fixed; inset: 0; z-index: 71; display: grid; place-items: center;
+  position: fixed; inset: 0; z-index: 1; display: grid; place-items: center;
   padding: 1rem; overflow-y: auto; box-sizing: border-box; overscroll-behavior: contain;
 }
+.rw-dialog-layer:has(> .rw-dialog-viewport > .rw-dialog[data-nested]) > .rw-dialog-backdrop { background: rgb(18 16 14 / 60%); }
+.rw-dialog[data-nested-dialog-open] { pointer-events: none; }
 .rw-dialog, .rw-menu, .rw-toast {
   box-sizing: border-box; color: var(--rw-ink); background: var(--rw-surface);
   border: var(--rw-border) solid var(--rw-frame); border-radius: var(--rw-radius);

@@ -64,7 +64,15 @@ export function ProductionFoundations() {
                 <Dialog.Description>Review the local demo only. Nothing is submitted.</Dialog.Description>
                 <Field label="Configuration name">{control => <Input {...control} ref={initial} />}</Field>
                 <Dialog.Root><Dialog.Trigger>Open second confirmation</Dialog.Trigger><Dialog.Content>
-                  <Dialog.Title>Second confirmation</Dialog.Title><Dialog.Close>Back</Dialog.Close>
+                  <Dialog.Header><Dialog.Title>Second confirmation</Dialog.Title></Dialog.Header>
+                  <Dialog.Body>
+                    <Dialog.Root><Dialog.Trigger>Open final confirmation</Dialog.Trigger><Dialog.Content mobileLayout="bottom">
+                      <Dialog.Header><Dialog.Title>Final confirmation</Dialog.Title></Dialog.Header>
+                      <Dialog.Body><Dialog.Description>This action only affects the demo.</Dialog.Description></Dialog.Body>
+                      <Dialog.Footer><Dialog.Close>Back to second confirmation</Dialog.Close></Dialog.Footer>
+                    </Dialog.Content></Dialog.Root>
+                  </Dialog.Body>
+                  <Dialog.Footer><Dialog.Close>Back</Dialog.Close></Dialog.Footer>
                 </Dialog.Content></Dialog.Root>
               </Dialog.Body>
               <Dialog.Footer><Dialog.Close>Cancel</Dialog.Close>

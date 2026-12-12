@@ -100,3 +100,48 @@ test('budget uses Wild stepper keys and leaves space around form and dialog cont
   const [inputBox, triggerBox] = await Promise.all([input.boundingBox(), trigger.boundingBox()]);
   expect(triggerBox!.y - (inputBox!.y + inputBox!.height)).toBeGreaterThanOrEqual(10);
 });
+
+for (const width of [1100, 390]) {
+  test('three modal layers isolate backdrops, input and focus at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const launcher = page.getByRole('button', { name: 'Review configuration' });
+    await launcher.click();
+    const name = page.getByRole('textbox', { name: 'Configuration name' });
+    await name.fill('Keep this draft');
+    const second = page.getByRole('button', { name: 'Open second confirmation' });
+    await second.click();
+    const third = page.getByRole('button', { name: 'Open final confirmation' });
+    await third.click();
+    const active = page.getByRole('dialog', { name: 'Final confirmation' });
+    const back = active.getByRole('button', { name: 'Back to second confirmation' });
+    await expect(back).toBeFocused();
+    const layers = page.locator('.rw-dialog-layer');
+    await expect(layers).toHaveCount(3);
+    await expect(page.locator('.rw-dialog-backdrop')).toHaveCount(3);
+    await expect(page.locator('.rw-dialog[data-nested-dialog-open]')).toHaveCount(2);
+    const stacking = await active.evaluate(popup => {
+      const topLayer = popup.closest('.rw-dialog-layer');
+      const viewport = popup.parentElement;
+      const box = popup.getBoundingClientRect();
+      const x = Math.round(box.left + box.width / 2);
+      const y = Math.round(box.top + box.height / 2);
+      const stack = document.elementsFromPoint(x, y);
+      return {
+        front: stack[0]?.closest('.rw-dialog-layer') === topLayer && viewport?.parentElement === topLayer,
+        covered: Array.from(document.querySelectorAll('.rw-dialog[data-nested-dialog-open]'))
+          .every(dialog => getComputedStyle(dialog).pointerEvents === 'none'),
+      };
+    });
+    expect(stacking).toEqual({ front: true, covered: true });
+    await page.keyboard.press('Tab');
+    await expect(back).toBeFocused();
+    if (width === 1100) await page.mouse.click(4, 4);
+    else await page.keyboard.press('Escape');
+    await expect(third).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(second).toBeFocused();
+    await expect(name).toHaveValue('Keep this draft');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(launcher).toBeFocused();
+  });
+}

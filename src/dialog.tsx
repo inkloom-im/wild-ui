@@ -18,8 +18,8 @@ function panelContent(kind: 'dialog' | 'drawer') {
     ({ className, container, children, mobileLayout, scrollBody, ...props }, ref) => {
       const host = useOverlayContainer(container);
       if (host === null) return null;
-      return <Base.Portal container={host}>
-        <Base.Backdrop className="rw-dialog-backdrop" />
+      return <Base.Portal container={host} className="rw-dialog-layer">
+        <Base.Backdrop forceRender className="rw-dialog-backdrop" />
         <Base.Viewport data-mobile-layout={mobileLayout} className={kind === 'drawer' ? 'rw-dialog-viewport rw-drawer-viewport' : 'rw-dialog-viewport'}>
           <Base.Popup {...props} ref={ref} data-scroll-body={scrollBody || undefined} className={classes(kind === 'drawer' ? 'rw-dialog rw-drawer' : 'rw-dialog', className)}>{children}</Base.Popup>
         </Base.Viewport>
@@ -85,8 +85,8 @@ const SheetContent=forwardRef<HTMLDivElement,SheetContentProps>(function SheetCo
 },ref){
   const host=useOverlayContainer(container);
   if(host===null) return null;
-  return <Base.Portal container={host}>
-    <Base.Backdrop className="rw-dialog-backdrop"/>
+  return <Base.Portal container={host} className="rw-dialog-layer">
+    <Base.Backdrop forceRender className="rw-dialog-backdrop"/>
     <Base.Viewport className="rw-dialog-viewport rw-sheet-viewport" data-side={side} data-mobile-layout={mobileLayout}>
       <Base.Popup {...props} ref={ref} data-side={side} data-scroll-body={scrollBody || undefined} className={classes('rw-dialog rw-sheet',className)}>{children}</Base.Popup>
     </Base.Viewport>
