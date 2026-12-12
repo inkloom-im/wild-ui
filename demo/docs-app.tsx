@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Badge, Button, Checkbox, Slider, Switch, TextField, Theme } from '../src';
 import type { ColorScheme, Wildness } from '../src';
-import { catalog, categories, defaults, searchCatalog } from './catalog';
+import { catalog, categories, defaults, searchCatalog, skeletonLabels } from './catalog';
 import type { Control, PreviewState, Spec } from './catalog';
 import './docs.css';
 import { DemoSelect } from './demo-select';
@@ -11,12 +11,15 @@ const repo = 'https://github.com/inkloom-im/wild-ui';
 const componentUrl = (id: string) => '#/components/' + id;
 const levels: readonly Wildness[] = ['restrained', 'standard', 'wild'];
 const levelLabels = { restrained: '克制', standard: '标准', wild: '狂野' };
-const controlLabels = { disabled: '禁用', variant: '样式', size: '尺寸', loading: '加载中', invalid: '错误状态', checked: '默认开启', value: '初始值', tone: '状态色' };
+const controlLabels = { disabled: '禁用', variant: '样式', size: '尺寸', loading: '加载中', invalid: '错误状态', checked: '默认开启', value: '初始值', tone: '状态色', skeleton: '占位样式' };
 
 function PreviewControl({ control, state, update }: {
   control: Control; state: PreviewState; update: (change: Partial<PreviewState>) => void;
 }) {
   const label = controlLabels[control];
+  if (control === 'skeleton') return <DemoSelect label={label} value={state.skeleton}
+    options={Object.entries(skeletonLabels).map(([value, label]) => ({ value, label }))}
+    onValueChange={value => { if (value) update({ skeleton: value as PreviewState['skeleton'] }); }} />;
   if (control === 'value') return <Slider label={label + ' · ' + state.value} min={12} max={32} value={state.value} onChange={e => update({ value: e.currentTarget.valueAsNumber })} />;
   if (control === 'variant' || control === 'size' || control === 'tone') {
     const choices = control === 'variant' ? ['primary', 'secondary', 'quiet', 'danger']
@@ -62,14 +65,12 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
       <div className="panel-cap"><h2>交互预览</h2><span>{spec.title}</span></div>
       <div className="docs-preview">
         <div className="specimen-stage"><div key={previewRevision}>{spec.preview(state, setEvent)}</div></div>
-        {spec.id === 'skeleton' && <div className="docs-controls">
-          <Button size="sm" variant="secondary" onClick={() => setPreviewRevision(revision => revision + 1)}>重播加载动效</Button>
-        </div>}
         {spec.controls.length > 0 && <fieldset className="docs-controls">
           <legend>调节参数</legend>
           {spec.controls.map(control => <PreviewControl key={control} control={control} state={state} update={change => {
             setState(current => ({ ...current, ...change })); setCopyStatus(''); setEvent('');
           }} />)}
+          {spec.id === 'skeleton' && <Button size="sm" variant="secondary" onClick={() => setPreviewRevision(revision => revision + 1)}>重播加载动效</Button>}
           <Button size="sm" variant="quiet" onClick={() => { setState(defaults); setCopyStatus(''); setEvent(''); }}>重置参数</Button>
         </fieldset>}
       </div>

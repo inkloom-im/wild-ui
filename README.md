@@ -67,6 +67,7 @@ export function ReportSettings() {
 | 长列表、搜索和多选 | `Combobox`：支持搜索单选和带标签的多选。跨页选择与远程加载由应用管理 |
 | 勾选、开关和数值调节 | `Checkbox`、`Switch`、`Segmented`、`Slider` |
 | 列表导航 | `Pagination`：支持应用控制页码、请求中禁用、窄屏模式和本地化。 |
+| 键值详情 | `DescriptionList` 支持响应式分栏、长文本折叠、敏感值遮蔽和复制原文。 |
 | 信息和加载状态 | `Card`、`Badge`、`Skeleton`、`Progress` |
 | 确认、侧栏和操作反馈 | `Dialog`、`Drawer`、`DropdownMenu`、`Toast` |
 

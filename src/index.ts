@@ -4,6 +4,7 @@ export { Select, Slider, TextArea, TextField, type SelectProps, type SliderProps
 export { Checkbox, Switch, Segmented, type CheckboxProps, type SwitchProps, type SegmentedProps, type SegmentedOption } from './selection.js';
 export { Badge, Card, type BadgeProps, type CardProps } from './surfaces.js';
 export { Skeleton, type SkeletonProps } from './skeleton.js';
+export { DescriptionList, type DescriptionListItem, type DescriptionListLabels, type DescriptionListProps } from './description-list.js';
 export { Dialog, AlertDialog, Sheet, type SheetContentProps, type SheetSide, type DialogContentProps } from './dialog.js';
 export { AspectRatio, Avatar, ButtonGroup, ScrollArea, type AspectRatioProps, type AvatarProps, type ButtonGroupProps, type ScrollAreaProps } from './editor-layout.js';
 export { DropdownMenu, type DropdownMenuContentProps, type DropdownMenuItemProps } from './dropdown-menu.js';

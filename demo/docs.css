@@ -88,8 +88,15 @@
   border: 1px solid var(--rw-grid); border-radius: var(--rw-radius); padding: clamp(.7rem, 2vw, 1.25rem); display: grid; justify-items: start;
 }
 .docs-panel:is([data-component="chart"], [data-component="trace"]) { --docs-specimen-width: 45rem; }
+.docs-panel[data-component="description-list"] { --docs-specimen-width: 64rem; }
+.description-list-example { display: grid; gap: 1rem; justify-items: start; min-width: 0; width: 100%; }
 .docs-panel[data-component="chart"] .rw-plan-demo { inline-size: 100%; justify-items: stretch; }
 .docs-panel[data-component="chart"] .rw-plan-demo > button { justify-self: start; margin-block-start: .45rem; }
+.docs-panel[data-component="stat-card"] .rw-stat-card { inline-size: 100%; }
+.docs-panel:is([data-component="ai-chat"], [data-component="composer"]) { --docs-specimen-width: 38rem; }
+.composer-example { width: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+.composer-example > p { min-height: 11rem; overflow-wrap: anywhere; margin: 0; font-size: .875rem; color: var(--rw-muted); }
+.model-plot-switch .rw-segment span { min-height: 26px; padding-inline: .6rem; font: 600 .8rem var(--rw-font); }
 .specimen-stage :is(.rw-field,.skeleton-sample,.rw-card) { width: 100%; }
 .skeleton-sample { display: grid; gap: .55rem; }
 .docs-controls { border: 0; border-left: 1px solid var(--rw-grid); border-top: 1px solid transparent; margin: 0; padding: .7rem .85rem .85rem; box-sizing: border-box; width: 100%; min-width: 0; display: grid; align-content: start; gap: .65rem; }
@@ -158,3 +165,18 @@
 
 
 .rw-demo-suggestions { display: grid; gap: 1rem; inline-size: 100%; min-inline-size: 0; }
+.model-task-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .35rem; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums;
+}
+.model-task-header strong { font: 750 1rem var(--rw-mono); }
+.model-checkpoints.rw-dialog {
+  inline-size: min(100%, 39rem); display: grid; gap: .85rem;
+  grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere;
+}
+.model-checkpoints > .rw-button { justify-self: end; }
+.model-test-history { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .78rem; color: var(--rw-muted); }
+.model-test-history select {
+  min-height: 30px; font: inherit; color: var(--rw-ink); background: var(--rw-paper);
+  border: 1px solid var(--rw-outline); border-radius: var(--rw-radius); padding-inline: .3rem;
+}

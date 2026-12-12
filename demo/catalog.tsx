@@ -1,6 +1,6 @@
-import { lazy, Suspense, type ReactNode } from 'react';
-import { Badge, Button, Card, Checkbox, DataTable, Segmented, Slider, Skeleton, Switch, TextArea, TextField } from '../src';
-import type { BadgeProps, ButtonProps } from '../src';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { Badge, Button, Card, Checkbox, DataTable, DataTableColumnSettings, DescriptionList, FilterBar, Form, Segmented, Slider, Skeleton, Switch, TextArea, TextField, useDataTableColumns } from '../src';
+import type { BadgeProps, ButtonProps, SkeletonProps } from '../src';
 import { advancedCatalog } from './advanced-catalog';
 import { businessCatalog } from './business-catalog';
 import { chatCatalog } from './chat-catalog';
@@ -33,8 +33,8 @@ import { chatShellCatalog } from './chat-shell-catalog';
 import { aiInputsCatalog } from './ai-inputs-catalog';
 import { PaginationPreview } from './pagination-preview';
 
-export type PreviewState = { disabled: boolean; variant: NonNullable<ButtonProps['variant']>; size: NonNullable<ButtonProps['size']>; loading: boolean; invalid: boolean; checked: boolean; value: number; tone: NonNullable<BadgeProps['tone']> };
-export const defaults: PreviewState = { disabled: false, variant: 'primary', size: 'md', loading: false, invalid: false, checked: false, value: 16, tone: 'neutral' };
+export type PreviewState = { disabled: boolean; variant: NonNullable<ButtonProps['variant']>; size: NonNullable<ButtonProps['size']>; loading: boolean; invalid: boolean; checked: boolean; value: number; tone: NonNullable<BadgeProps['tone']>; skeleton: NonNullable<SkeletonProps['variant']> };
+export const defaults: PreviewState = { disabled: false, variant: 'primary', size: 'md', loading: false, invalid: false, checked: false, value: 16, tone: 'neutral', skeleton: 'text' };
 export type Control = keyof PreviewState;
 type ApiRow = readonly [prop: string, values: string, meaning: string];
 export type Spec = {
@@ -55,31 +55,263 @@ const flags = (s: PreviewState) => s.disabled ? ' disabled' : '';
 const error = (s: PreviewState) => s.invalid ? ' error="请检查输入内容。"' : '';
 const segments = [{ value: 'all', label: '全部' }, { value: 'draft', label: '草稿' }, { value: 'published', label: '已发布' }];
 const textApi = [labelApi, descriptionApi, errorApi, disabledApi];
-const skeletonWidths = ['88%', '66%', '43%'];
+export const skeletonLabels = { text: '文本', card: '卡片', table: '表格', list: '列表', chart: '图表', bar: '单条' };
+
+function FilterBarExample() {
+  const [query, setQuery] = useState('Atlas');
+  const clear = () => setQuery('');
+  return <FilterBar aria-label="模型筛选" onClear={clear}
+    filters={query.trim() ? [{ key: 'query', label: '搜索', valueLabel: query.trim(), onRemove: clear }] : []}
+    labels={{ active: '已应用的筛选', clear: '清空筛选', remove: (label, value) => `移除 ${label}: ${value}` }}>
+    <TextField label="筛选模型" value={query} onChange={event => setQuery(event.currentTarget.value)} />
+  </FilterBar>;
+}
+
+const tableStates = ['正常', '加载中', '空数据', '无匹配', '加载失败'].map(label => ({ label, value: label }));
+
+function DataTableExample() {
+  const [state, setState] = useState('正常');
+  const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>([]);
+  const [rows, setRows] = useState([{ id: 'atlas', name: 'Atlas Chat', family: '对话' }]);
+  const columns = [
+    { id: 'name', header: '模型', rowHeader: true, width: 160, minWidth: 110, resizable: true, cell: (row: typeof rows[number]) => row.name },
+    { id: 'family', header: '用途', editable: true, width: 108, resizable: true, cell: (row: typeof rows[number]) => row.family },
+  ];
+  const { tableProps, settingsProps } = useDataTableColumns(columns, 'wild-ui:example:columns');
+  return <div style={{ display: 'grid', gap: '.75rem', minWidth: 0 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.75rem', justifyContent: 'space-between', alignItems: 'end' }}>
+      <Segmented label="表格状态" options={tableStates} value={state} onValueChange={setState} />
+      <DataTableColumnSettings columns={columns} {...settingsProps}
+        labels={{ title: '列配置', close: '完成', reset: '恢复默认', move: header => `移动${header}列，拖动或按上下方向键` }} />
+    </div>
+    <DataTable caption="示例数据表" density="compact" rows={state === '正常' ? rows : []} columns={columns}
+      loading={state === '加载中'} skeletonRows={4}
+      empty="暂无模型服务。" filtered={state === '无匹配'} noMatch="没有匹配的模型。" onClearFilters={() => setState('正常')}
+      error={state === '加载失败' && '暂时无法读取模型列表。'} onRetry={() => setState('正常')}
+      stateLabels={{ loading: '正在加载模型…', clearFilters: '清除筛选条件', retry: '重新加载' }}
+      {...tableProps} getRowId={row => row.id}
+      cellEditLabel={(row, column) => `编辑 ${row.name} 的${column.header}`}
+      onCellCommit={(id, key, value) => {
+        if (!value.trim()) throw new Error('用途不能为空');
+        setRows(current => current.map(row => row.id === id ? { ...row, [key]: value.trim() } : row));
+      }}
+      expandable={{
+        expandedRowKeys, onExpandChange: setExpandedRowKeys, columnLabel: '行内详情',
+        rowLabel: row => `行内详情 ${row.name}`, renderExpandedRow: row => <code>{row.id}</code>,
+      }} />
+  </div>;
+}
+
+function DescriptionListExample() {
+  const [columns, setColumns] = useState('3');
+  return <div className="description-list-example">
+    <Segmented label="最大列数" value={columns} onValueChange={setColumns}
+      options={[{ value: '1', label: '单栏' }, { value: '2', label: '双栏' }, { value: '3', label: '三栏' }]} />
+    <DescriptionList aria-label="模型配置" columns={columns === '3' ? 3 : columns === '2' ? 2 : 1} items={[
+      { label: '服务标识', value: 'atlas', copyable: true },
+      { label: '部署区域', value: '华东 · 上海' },
+      { label: '版本', value: 'v1.0.0' },
+      { label: 'API Key', value: 'demo-only-atlas-example', fullWidth: true, sensitive: true, copyable: true },
+      { label: '调用说明', fullWidth: true, collapseAfter: 24, value: '请在请求的 model 字段填写服务标识 atlas。示例密钥仅用于预览，无法调用真实接口。' },
+    ]} />
+  </div>;
+}
 
 export const catalog = [
   {
-    id: 'data-table', name: 'DataTable', title: '数据表格', category: '展示',
-    summary: '展示当前页数据，支持受控列显隐、排序、跨页选择与异步加载状态；筛选与请求由业务层持有。',
-    keyboard: 'Tab 可进入表格滚动区域；表头和行操作使用标准按钮及复选框。',
+    id: 'form', name: 'Form', title: '分节表单', category: '表单',
+    summary: '统一处理必填、业务校验与异步提交。在抽屉中滚动字段时，底部操作栏保持可见。',
+    keyboard: '离开字段时检查输入，按 Enter 提交。校验失败后焦点移到第一个错误字段。提交期间锁定控件。',
     controls: [],
-    api: [['rows / columns', 'readonly array', '当前页的数据与列定义。'], ['getRowId', '(row) => string', '跨页稳定、唯一的行标识。'], ['hiddenColumnIds', 'ReadonlySet<string>', '隐藏非行标题列，至少保留一列。若隐藏排序列，业务层可重设排序（示例回到模型名）。'], ['sort / onSortChange', 'controlled', '回传排序列和方向。'], ['selection', 'controlled', '当前页全选不会清除其他页的选中项。'], ['empty / loading / error', 'ReactNode', '独立自定义表格状态。']],
-    preview: () => <><DataTable caption="示例数据表" rows={[{ id: 'demo', name: 'Atlas Chat' }]}
-      getRowId={row => row.id} columns={[{ id: 'name', header: '模型', cell: row => row.name }]} />
-      <p><a href="#/patterns/model-admin">试用组合筛选、列显隐、跨页选择和失败重试</a></p></>,
-    code: () => '<DataTable caption="模型服务" rows={rows} getRowId={row => row.id} columns={columns} />',
+    api: [
+      ['Form.Field', 'name / label / required / hint', '将渲染函数收到的属性展开到输入控件，自动关联标签、提示和错误。可单独导入 FormField。'],
+      ['readOnly / density', 'boolean / compact | comfortable', '在字段上设置只读展示和紧凑尺寸。'],
+      ['Form.Section', 'title / children', '用分隔线和小标题组织字段。也可单独导入 FormSection。'],
+      ['validate', '(data: FormData) => FormErrors', '按字段名返回错误消息，覆盖原生约束的提示。requiredMessage 可定制必填提示。'],
+      ['onSubmit', '(data: FormData) => void | FormErrors | Promise', '校验通过后提交。返回字段错误或抛出错误时保留输入。'],
+      ['actions / onSubmittingChange', 'render / callback', 'actions 接收 submitting。可通过 onSubmittingChange 同步抽屉关闭限制。'],
+    ],
+    extraImports: ['Button'],
+    preview: (_, report) => <>
+      <Form aria-label="示例表单" requiredMessage="请输入模型名称"
+        validate={data => String(data.get('name')).trim() === 'Atlas' ? { name: '模型名称已存在' } : {}}
+        onSubmit={async data => {
+          await new Promise(resolve => setTimeout(resolve, 700));
+          report(`已保存 ${data.get('name')}`);
+        }}
+        actions={({ submitting }) => <Button type="submit" loading={submitting}>{submitting ? '正在提交…' : '保存'}</Button>}>
+        <Form.Section title="基础配置">
+          <Form.Field name="name" label="模型名称" required hint="输入 Atlas 可试用重名校验。">
+            {control => <input {...control} className="rw-input" />}
+          </Form.Field>
+        </Form.Section>
+      </Form>
+      <p><a href="#/patterns/model-admin">在管理台试用新增和编辑模型</a></p>
+    </>,
+    code: () => [
+      '<Form aria-label="示例表单" requiredMessage="请输入模型名称"',
+      '  validate={data => String(data.get("name")).trim() === "Atlas" ? { name: "模型名称已存在" } : {}}',
+      '  onSubmit={async data => {',
+      '    await new Promise(resolve => setTimeout(resolve, 700));',
+      '    console.log(data.get("name"));',
+      '  }}',
+      '  actions={({ submitting }) => <Button type="submit" loading={submitting}>保存</Button>}>',
+      '  <Form.Section title="基础配置">',
+      '    <Form.Field name="name" label="模型名称" required hint="输入 Atlas 可试用重名校验。">',
+      '      {control => <input {...control} className="rw-input" />}',
+      '    </Form.Field>',
+      '  </Form.Section>',
+      '</Form>',
+    ].join('\n'),
+  },
+  {
+    id: 'filter-bar', name: 'FilterBar', title: '筛选栏', category: '表单',
+    summary: '组织列表顶部的搜索、筛选和视图操作，显示已应用条件，支持逐项移除和清空。',
+    keyboard: 'Tab 聚焦筛选控件或标签。Enter 或空格移除标签，焦点移到相邻标签或筛选区。',
+    controls: [],
+    api: [
+      ['children / actions', 'ReactNode', '左侧筛选控件与右侧视图操作，窄屏自动折行。'],
+      ['filters', 'readonly FilterChipItem[]', '应用传入已生效的条件。每项提供稳定 key、名称、显示值和移除回调。'],
+      ['onClear', '() => void', '提供时显示清空按钮。由应用更新已生效的条件。'],
+      ['labels', 'Partial<FilterBarLabels>', '本地化标签列表、清空按钮与移除按钮的名称。'],
+    ],
+    preview: () => <><FilterBarExample /><p><a href="#/patterns/model-admin">在模型服务管理台试用组合筛选</a></p></>,
+    extraImports: ['TextField'],
+    setup: () => [
+      'import { useState } from "react";',
+      '',
+      'function ModelFilters() {',
+      '  const [query, setQuery] = useState("Atlas");',
+      '  const clear = () => setQuery("");',
+      '  return (',
+      '    <FilterBar aria-label="Model filters" onClear={clear}',
+      '      filters={query.trim() ? [{ key: "query", label: "Search", valueLabel: query.trim(), onRemove: clear }] : []}>',
+      '      <TextField label="Search models" value={query} onChange={event => setQuery(event.currentTarget.value)} />',
+      '    </FilterBar>',
+      '  );',
+      '}',
+    ].join('\n'),
+    code: () => '<ModelFilters />',
+  },
+  {
+    id: 'data-table', name: 'DataTable', title: '数据表格', category: '展示',
+    summary: '双击「用途」单元格或点击铅笔编辑，回车或失焦保存，Esc 取消。拖动表头换序，拖动分隔线调整列宽，双击分隔线恢复单列宽度。刷新后保留列配置。',
+    keyboard: '聚焦铅笔后按 Enter 编辑，输入法选词时不会触发保存。聚焦列配置中的拖动手柄后，用上下键移动，Home / End 移到首尾。Esc 取消拖动。聚焦分隔线后用左右键调宽，Shift 加大步长，Enter 恢复默认宽度。行首三角可用 Enter 或空格展开详情。',
+    controls: [],
+    api: [
+      ['rows / columns', 'readonly array', '传入当前页或虚拟滚动所需的全部记录，以及列定义。'],
+      ['virtualized', 'boolean · false', '超过 200 行时建议开启。为滚动容器设置最大高度，普通行保持等高，展开区单独测量。表头全选作用于传入的全部可选记录。'],
+      ['onVirtualRangeChange', '(start, end) => void', '返回从 0 开始的渲染范围，包含上下缓冲行，不包含结束位置。'],
+      ['getRowId', '(row) => string', '跨页稳定、唯一的行标识。'],
+      ['columns[].editable / accessorKey', 'boolean / keyof T', '传入 onCellCommit 后可按列启用编辑。输入框从行数据读取原始值，字段名默认使用列 ID。'],
+      ['onCellCommit', '(rowKey, columnId, text) => void | Promise<void>', '接收文本，由业务层校验、转换类型并更新 rows。原值未改时跳过提交。抛出 Error 或拒绝 Promise 时保留原值并显示错误提示。'],
+      ['cellEditLabel', '(row, column) => string', '为编辑按钮和输入框提供可访问名称。'],
+      ['stickyHeader', 'boolean · false', '将表头固定在表格滚动区域顶部。用 style 或 className 设置容器最大高度。'],
+      ['columns[].pinned', 'left | right', '固定列按原顺序排列在两侧。左侧有固定列时，行首的展开和勾选控件也会固定。'],
+      ['columns[].resizable', 'boolean · false', '在表头边缘启用拖拽和键盘调宽。右侧固定列从左边缘调整。'],
+      ['width / minWidth / maxWidth', 'number · px', '列的初始宽度及可调范围。启用列宽配置后，未指定宽度的列默认占 144px。'],
+      ['columnWidths / onColumnWidthsChange', 'ReadonlyMap<string, number> / callback', '可用列 ID 控制宽度。省略时由表格管理，隐藏再显示仍保留宽度。'],
+      ['columnOrder / onColumnOrderChange', 'readonly string[] / callback', '表格和面板共用可移动列的 ID 顺序，含隐藏列。传入回调启用拖动。固定列保持原位。'],
+      ['useDataTableColumns', '(columns, storageKey?)', '将 tableProps、settingsProps 分别传给表格和面板。指定独立键名后用 localStorage 保存列宽、顺序和显隐。省略键名则仅当前页面生效，读写失败时 storageError 为 true。'],
+      ['DataTableColumnSettings', 'columns / hiddenColumnIds / onHiddenColumnIdsChange', '与表格共享列定义和隐藏集合。onReset 可恢复默认列宽、顺序和显隐，labels 可定制文案。'],
+      ['selection.pinned', 'left', '可单独固定勾选列及前面的展开按钮。'],
+      ['density', 'comfortable | compact', '默认使用常规行距。紧凑布局的基础行高为 34px，表头为 36px。'],
+      ['expandable', 'DataTableExpansion<T>', '传入 expandedRowKeys、onExpandChange 和 renderExpandedRow。可用 rowLabel 与 columnLabel 自定义可访问名称。'],
+      ['hiddenColumnIds', 'ReadonlySet<string>', '隐藏非行标题列，至少保留一列。若隐藏排序列，业务层可重设排序（示例回到模型名）。'],
+      ['sort / onSortChange', 'controlled', '回传排序列和方向。'],
+      ['selection', 'controlled', '当前页全选保留其他页的选中项。'],
+      ['loading / skeletonRows', 'boolean | ReactNode / number · 6', 'loading 为 true 时按当前列宽和固定位置绘制骨架行，也可传入自定义加载内容。'],
+      ['empty / filtered / noMatch', 'ReactNode / boolean / ReactNode', '数据为空时显示 empty。如果数据源有记录且筛选后没有匹配项，设置 filtered 显示 noMatch。'],
+      ['onClearFilters / onRetry', '() => void', '无匹配时显示清除筛选按钮，传入 error 时显示重试按钮。按钮仅在提供对应回调时出现。'],
+      ['error / stateLabels', 'ReactNode / object', 'error 提供错误摘要。stateLabels 可设置 loading、clearFilters 和 retry 文案。'],
+    ],
+    preview: () => <><DataTableExample />
+      <p><a href="#/patterns/model-admin">在模型服务管理台试用列配置、表头吸顶和固定列</a></p>
+      <p><a href="#/patterns/model-admin/virtual">试用 10,000 条记录的虚拟滚动</a></p></>,
+    extraImports: ['DataTableColumnSettings', 'useDataTableColumns', 'Segmented'],
+    setup: () => [
+      'import { useState } from "react";',
+      '',
+      'function ModelTable() {',
+      '  const [state, setState] = useState("正常");',
+      '  const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>([]);',
+      '  const [rows, setRows] = useState([{ id: "atlas", name: "Atlas Chat", family: "对话" }]);',
+      '  const columns = [',
+      '    { id: "name", header: "模型", rowHeader: true, width: 160, minWidth: 110, resizable: true, cell: (row: typeof rows[number]) => row.name },',
+      '    { id: "family", header: "用途", editable: true, width: 108, resizable: true, cell: (row: typeof rows[number]) => row.family },',
+      '  ];',
+      '  const { tableProps, settingsProps } = useDataTableColumns(columns, "wild-ui:example:columns");',
+      '  return <>',
+      '    <Segmented label="表格状态" value={state} onValueChange={setState}',
+      '      options={["正常", "加载中", "空数据", "无匹配", "加载失败"].map(label => ({ label, value: label }))} />',
+      '    <DataTableColumnSettings columns={columns} {...settingsProps}',
+      '      labels={{ title: "列配置", close: "完成", reset: "恢复默认", move: header => "移动" + header + "列，拖动或按上下方向键" }} />',
+      '    <DataTable caption="模型服务" density="compact" rows={state === "正常" ? rows : []} columns={columns}',
+      '    loading={state === "加载中"} skeletonRows={4}',
+      '    empty="暂无模型服务。" filtered={state === "无匹配"} noMatch="没有匹配的模型。" onClearFilters={() => setState("正常")}',
+      '    error={state === "加载失败" && "暂时无法读取模型列表。"} onRetry={() => setState("正常")}',
+      '    stateLabels={{ loading: "正在加载模型…", clearFilters: "清除筛选条件", retry: "重新加载" }}',
+      '    getRowId={row => row.id} {...tableProps}',
+      '    cellEditLabel={(row, column) => "编辑 " + row.name + " 的" + column.header}',
+      '    onCellCommit={(id, key, value) => {',
+      '      if (!value.trim()) throw new Error("用途不能为空");',
+      '      setRows(current => current.map(row => row.id === id ? { ...row, [key]: value.trim() } : row));',
+      '    }}',
+      '    expandable={{',
+      '      expandedRowKeys, onExpandChange: setExpandedRowKeys, columnLabel: "行内详情",',
+      '      rowLabel: row => `行内详情 ${row.name}`, renderExpandedRow: row => <code>{row.id}</code>,',
+      '    }} />',
+      '  </>;',
+      '}',
+    ].join('\n'),
+    code: () => '<ModelTable />',
+  },
+  {
+    id: 'description-list', name: 'DescriptionList', title: '详情列表', category: '展示',
+    summary: '用键值网格展示只读详情，按可用宽度自动减少列数。敏感值默认隐藏，复制原文会将完整值写入剪贴板。',
+    keyboard: 'Tab 移动到操作按钮，Enter 或空格切换显示、展开文本或复制。',
+    controls: [],
+    preview: () => <DescriptionListExample />,
+    api: [
+      ['items', 'readonly DescriptionListItem[]', '每项提供 label 和 value。标签重复时传入唯一 id。空值显示为破折号。'],
+      ['columns', '1 | 2 | 3 · 2', '最大列数。容器宽度达到 34rem 可显示两栏，达到 51rem 可显示三栏。'],
+      ['fullWidth', 'boolean', '该字段独占一行，适合说明、地址和密钥。'],
+      ['sensitive', 'boolean', '只遮蔽界面显示。请勿将用户无权读取的原文发送到客户端。'],
+      ['collapseAfter', 'number', '文本超过指定字符数时显示展开按钮。'],
+      ['copyable', 'boolean', '复制完整值，成功或失败均有提示。复制、折叠和遮蔽仅支持字符串或数字。'],
+      ['labels', 'Partial<DescriptionListLabels>', '自定义按钮文字、遮蔽说明和复制反馈。'],
+    ],
+    code: () => `<DescriptionList columns={3} aria-label="模型配置" items={[
+  { label: '服务标识', value: 'atlas', copyable: true },
+  { label: '部署区域', value: '华东 · 上海' },
+  { label: '版本', value: 'v1.0.0' },
+  { label: 'API Key', value: 'demo-only-atlas-example', sensitive: true, copyable: true, fullWidth: true },
+  { label: '调用说明', value: '请在请求的 model 字段填写服务标识 atlas。示例密钥仅用于预览，无法调用真实接口。', collapseAfter: 24, fullWidth: true },
+]} />`,
   },
   {
     id: 'pagination', name: 'Pagination', title: '分页', category: '导航',
-    summary: '为列表提供受控翻页，可接本地数据或后端分页；不在组件内请求数据。',
-    keyboard: 'Tab 聚焦页码或上一页、下一页，Enter 或空格翻页。',
+    summary: '展示筛选后的总条数，切换每页条数或跳到指定页。切换条数时保留当前页首条记录所在的位置。',
+    keyboard: '聚焦翻页按钮后，左右方向键翻页，Home 和 End 到首尾页。输入页码后按 Enter 跳转，Esc 清空输入。',
     controls: ['disabled'],
     preview: s => <PaginationPreview disabled={s.disabled} />,
     setup: s => ['import { useState } from "react";', '', 'function PageControls() {',
       '  const [page, setPage] = useState(1);',
-      '  return <Pagination page={page} pageCount={12} onPageChange={setPage}' + (s.disabled ? ' disabled' : '') + ' />;',
+      '  const [size, setSize] = useState(20);',
+      '  return <Pagination page={page} total={237} pageSize={size} showQuickJumper',
+      '    onPageSizeChange={(size, page) => { setSize(size); setPage(page); }}',
+      '    onPageChange={setPage}' + (s.disabled ? ' disabled' : '') + ' />;',
       '}'].join('\n'),
-    api: [['page / pageCount', 'number', '当前页从 1 开始；少于两页时隐藏。'], ['onPageChange', '(page) => void', '发出翻页意图；由应用加载数据并更新页码。'], ['labels', 'Partial<PaginationLabels>', '覆盖上一页、下一页、页码和摘要文本。'], ['disabled / aria-busy', 'boolean', '阻止重复翻页。']],
+    api: [
+      ['page / pageCount', 'number', '页码从 1 开始。可直接传入总页数，或通过 total 与 pageSize 计算。'],
+      ['total / pageSize', 'number', '筛选后的记录数和每页条数。传入总数后，即使只有一页也会展示统计。'],
+      ['pageSizeOptions', 'readonly number[]', '默认可选 20、50、100，自动包含当前条数。'],
+      ['onPageSizeChange', '(size, page) => void', '启用条数选择器。回调给出新条数及原首条记录所在的页码，应用需同时更新二者。'],
+      ['showQuickJumper', 'boolean', '有多页时显示跳转输入框，校验整数及范围。'],
+      ['onPageChange', '(page) => void', '由应用加载数据并更新页码。'],
+      ['labels', 'Partial<PaginationLabels>', '覆盖翻页、统计、条数、跳转和错误提示文案。'],
+      ['disabled / aria-busy', 'boolean', '阻止重复操作。'],
+    ],
     code: () => '<PageControls />',
   },
   {
@@ -165,11 +397,22 @@ export const catalog = [
   },
   {
     id: 'skeleton', name: 'Skeleton', title: '骨架屏', category: '展示',
-    summary: '加载时扫过两次后静止，不代表空列表。开启减少动态效果时不播放动画，加载状态由外层容器告知辅助技术。',
-    keyboard: '占位已从辅助技术树隐藏，不进入 Tab 顺序。', controls: [],
-    api: [['animation', 'sweep | none', '默认扫光两次；none 始终静止。'], ['style / className', 'CSSProperties / string', '设置占位的宽度、形状和布局。'], ['children', '不支持', '不要把真实内容放入骨架。']],
-    preview: () => <div className="skeleton-sample" role="status"><span className="rw-sr-only">示例：正在加载</span>{skeletonWidths.map(width => <Skeleton key={width} style={{ width }} />)}</div>,
-    code: () => '<div role="status">\n  <span className="rw-sr-only">正在加载</span>\n' + skeletonWidths.map(width => `  <Skeleton style={{ width: '${width}' }} />`).join('\n') + '\n</div>',
+    summary: '按内容选择加载占位。开启减少动态效果时保持静止，加载状态由外层容器统一播报。',
+    keyboard: '占位已从辅助技术树隐藏，不进入 Tab 顺序。', controls: ['skeleton'],
+    api: [
+      ['variant', 'bar | text | card | table | list | chart', '默认显示单条。已有表头和固定列时使用 DataTable 的 loading 属性。'],
+      ['lines', 'number · 3', '文本行数，范围 1–100。'],
+      ['rows / columns', 'number · 4 / 4', '列表项或表格正文行数为 1–100。表格另有一行表头，列数为 1–24。'],
+      ['animation', 'sweep | none', '默认扫光两次，none 始终静止。'],
+      ['style / className', 'CSSProperties / string', '设置占位的宽度、形状和布局。'],
+    ],
+    preview: ({ skeleton }) => <div className="skeleton-sample" role="status">
+      <span className="rw-sr-only">正在加载</span><Skeleton key={skeleton} variant={skeleton} />
+    </div>,
+    code: ({ skeleton }) => {
+      const size = skeleton === 'text' ? ' lines={3}' : skeleton === 'list' ? ' rows={4}' : skeleton === 'table' ? ' rows={4} columns={4}' : '';
+      return `<div role="status">\n  <span className="rw-sr-only">正在加载</span>\n  <Skeleton variant="${skeleton}"${size} />\n</div>`;
+    },
   },
   ...businessCatalog,
   ...chatCatalog,

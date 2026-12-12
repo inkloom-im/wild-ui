@@ -117,7 +117,11 @@ function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
   if (route === '#/patterns/navigation') return <Suspense fallback={<p role="status">正在加载导航场景…</p>}><NavigationPattern /></Suspense>;
   if (route === '#/patterns/ai-workbench') return <Suspense fallback={<p role='status'>正在加载工作台…</p>}><AIWorkbench /></Suspense>;
-  if (route === '#/patterns/model-admin') return <Suspense fallback={<p role="status">正在加载模型管理台。</p>}><ModelAdmin /></Suspense>;
+  if (route === '#/patterns/model-admin' || route === '#/patterns/model-admin/virtual' || route === '#/patterns/model-admin/pagination') {
+    return <Suspense fallback={<p role="status">正在加载模型管理台。</p>}>
+      <ModelAdmin key={route} virtual={route.endsWith('/virtual')} large={route.endsWith('/pagination')} />
+    </Suspense>;
+  }
   if (route === '#/patterns/task-queue') return <Suspense fallback={<p role='status'>正在加载后台任务队列…</p>}><TaskQueueDemo /></Suspense>;
   if (route === '#/patterns/records') return <Suspense fallback={<p role='status'>正在加载预设工作台…</p>}><RecordsDemo /></Suspense>;
   return route === '#/examples' ? <App /> : <DocsApp />;
