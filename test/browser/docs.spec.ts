@@ -376,8 +376,13 @@ test('wild Segmented raises only the selection without moving the hit targets', 
   const unchecked=stage.locator('.rw-segment-input:not(:checked):not(:disabled)').first();
   const track=stage.locator('.rw-segmented-track');
   await expect(track).toHaveCSS('padding-left','3px');
-  const before=await unchecked.locator('xpath=following-sibling::span').boundingBox();
-  const railBefore=await track.boundingBox();
+  // Read both rectangles in one frame, including while the page scrolls into view.
+  const geometry = (input: Element) => {
+    const face = input.nextElementSibling!.getBoundingClientRect();
+    const rail = input.closest('.rw-segmented-track')!.getBoundingClientRect();
+    return { width: face.width, height: face.height, x: face.x - rail.x, y: face.y - rail.y };
+  };
+  const before=await unchecked.evaluate(geometry);
   const plate=(e: Element)=>getComputedStyle(e.nextElementSibling!, '::before').boxShadow;
   const raised=await checked.evaluate(plate);
   const sunk=await unchecked.evaluate(plate);
@@ -389,13 +394,11 @@ test('wild Segmented raises only the selection without moving the hit targets', 
   await unchecked.locator('xpath=..').click();
   await expect(checked).toHaveValue(firstValue!);
   expect(await checked.evaluate(e=>getComputedStyle(e.nextElementSibling!, '::before').animationName)).toBe('rw-segment-seat');
-  const after=await checked.locator('xpath=following-sibling::span').boundingBox();
-  const railAfter=await track.boundingBox();
-  if(!before||!after||!railBefore||!railAfter) throw new Error('Missing segment geometry');
+  const after=await checked.evaluate(geometry);
   expect(after.width).toBe(before.width);
   expect(after.height).toBe(before.height);
-  expect(after.x-railAfter.x).toBeCloseTo(before.x-railBefore.x,1);
-  expect(after.y-railAfter.y).toBeCloseTo(before.y-railBefore.y,1);
+  expect(after.x).toBeCloseTo(before.x,1);
+  expect(after.y).toBeCloseTo(before.y,1);
   await checked.focus();
   await page.keyboard.press('ArrowRight');
   await expect(checked).not.toHaveValue(firstValue!);

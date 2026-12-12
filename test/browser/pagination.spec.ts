@@ -7,9 +7,9 @@ test('pagination keeps both arrows on the same line in a narrow card on desktop 
   const previous = pager.getByRole('button', { name: '上一页' });
   for (const width of [410, 274, 205]) {
     await pager.evaluate((node, w) => { node.style.inlineSize = w + 'px'; }, width);
-    const previousBox = (await previous.boundingBox())!;
-    const nextBox = (await next.boundingBox())!;
-    expect(Math.abs(previousBox.y - nextBox.y)).toBeLessThan(1);
+    const tops = await previous.or(next).evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().top));
+    expect(tops).toHaveLength(2);
+    expect(Math.abs(tops[0] - tops[1])).toBeLessThan(1);
     expect(await pager.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(width);
   }
   for (let i = 0; i < 5; i++) await next.click();

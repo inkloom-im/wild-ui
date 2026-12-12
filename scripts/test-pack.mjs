@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -74,6 +74,8 @@ try {
     run(resolve(workspace, 'node_modules/typescript/bin/tsc'), ['--project', join(app, 'tsconfig.json')], app);
     run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner'], app);
     run(join(app, 'assert.mjs'), [String(major)], app);
+    copyFileSync(join(workspace, 'scripts/verify-hydration.mjs'), join(app, 'verify-hydration.mjs'));
+    run(join(app, 'verify-hydration.mjs'), [join(workspace, 'package.json')], app);
     console.log('Packed consumer verified: React ' + major);
   }
 } finally {
