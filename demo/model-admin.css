@@ -73,6 +73,14 @@
 .model-admin-filters .rw-range-trigger { min-block-size: 32px; padding-block: .22rem; }
 .model-admin-result{border-inline-start:3px solid var(--rw-accent);padding:.25rem .75rem .5rem}
 .model-admin .rw-data-table { max-block-size: clamp(14rem, 40vh, 20rem); font-variant-numeric: tabular-nums; }
+.model-admin .rw-data-table[data-responsive="cards"] { max-block-size: 65dvh; padding: .6rem; }
+.model-admin .rw-data-cards > li { overflow-wrap: anywhere; }
+.model-admin .rw-data-cards .rw-data-card-tools { border-block-start: 1px solid var(--rw-grid); padding-block-start: .6rem; }
+.model-admin .rw-data-cards .rw-data-card-tools .rw-choice { margin-inline-end: auto; }
+.model-admin .rw-data-cards .rw-choice > span:last-child {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.model-admin .rw-data-cards .rw-button { max-inline-size: 100%; overflow-wrap: anywhere; }
 .model-admin .rw-data-table[data-virtualized] { max-block-size: clamp(16rem, 45vh, 32rem); }
 .model-admin .rw-data-table > table > tbody > tr > :is(th, td):not([colspan], .rw-data-table-expand, .rw-data-table-check, [data-pinned="right"]) {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

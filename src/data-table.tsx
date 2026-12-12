@@ -2,6 +2,7 @@
 
 import { Fragment, forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { Button } from './button.js';
+import { Empty } from './feedback.js';
 import { ColumnResizeHandle, columnSize, visibleTableColumns } from './data-table-columns.js';
 import { EditableCell } from './data-table-edit.js';
 import { VirtualRows } from './data-table-virtual.js';
@@ -79,6 +80,9 @@ export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<'div'>, 'children'
   onClearFilters?: () => void;
   error?: ReactNode;
   onRetry?: () => void;
+  errorVariant?: 'error' | 'forbidden';
+  stateDescriptions?: Partial<Record<'empty' | 'no-match' | 'error' | 'forbidden', ReactNode>>;
+  emptyAction?: ReactNode;
   stateLabels?: { loading?: string; clearFilters?: string; retry?: string };
 };
 function PageCheckbox({ mixed, ...props }: ComponentPropsWithoutRef<typeof Checkbox> & { mixed: boolean }) {
@@ -153,7 +157,8 @@ const Table = forwardRef(function DataTable<T>({
   responsive = 'scroll', responsiveBreakpoint = 640, onRowClick, rowActionLabel, cardActions, renderCard,
   sortLabel = 'Sort by', moreLabel = 'More fields',
   loading, skeletonRows = 6, error, empty = 'No results.', filtered = false, noMatch = 'No matching results.',
-  onClearFilters, onRetry, stateLabels, virtualized, onVirtualRangeChange, className, ...props
+  onClearFilters, onRetry, errorVariant = 'error', stateLabels, stateDescriptions, emptyAction,
+  virtualized, onVirtualRangeChange, className, ...props
 }: DataTableProps<T>, ref: Ref<HTMLDivElement>) {
   const ordered = orderedTableColumns(columns, columnOrder);
   const reorder = useColumnMove(ordered, onColumnOrderChange, false);
@@ -242,21 +247,17 @@ const Table = forwardRef(function DataTable<T>({
     const action = failed ? onRetry : state === 'no-match' ? onClearFilters : undefined;
     const content = failed ? (error === true ? 'Could not load data.' : error)
       : pending ? loading : filtered ? noMatch : empty;
-    const body = (
-      <div className="rw-table-state" data-state={state}>
-        {!pending && <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none"
-          stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          {failed ? <path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v.3" /> : filtered
-            ? <><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6" /></>
-            : <path d="M3 13 7 5h10l4 8v6H3v-6Zm0 0h6l1 3h4l1-3h6" />}
-        </svg>}
-        <div role={failed ? 'alert' : 'status'}>{content}</div>
-        {action && <Button size="sm" disabled={busy} onClick={() => {
-          region.current?.focus({ preventScroll: true });
-          action();
-        }}>{failed ? stateLabels?.retry ?? 'Retry' : stateLabels?.clearFilters ?? 'Clear filters'}</Button>}
-      </div>
-    );
+    const variant = failed ? errorVariant : filtered ? 'no-match' : 'empty';
+    const actions = action ? <Button size="sm" disabled={busy} onClick={() => {
+      region.current?.focus({ preventScroll: true });
+      action();
+    }}>{failed ? stateLabels?.retry ?? 'Retry' : stateLabels?.clearFilters ?? 'Clear filters'}</Button>
+      : state === 'empty' ? emptyAction : null;
+    const body = <div className="rw-table-state" data-state={state}>
+      {!pending && typeof content === 'string'
+        ? <Empty variant={variant} title={content} description={stateDescriptions?.[variant]} actions={actions}/>
+        : <><div role={failed ? 'alert' : 'status'}>{content}</div>{actions}</>}
+    </div>;
     return cards ? body : <tbody><tr className="rw-table-message"><td colSpan={columnCount}>{body}</td></tr></tbody>;
   }
   const pageCheck = selection && <PageCheckbox label={selection.pageLabel ?? 'Select this page'} checked={all}
@@ -344,6 +345,7 @@ const Table = forwardRef(function DataTable<T>({
   }
   return <div {...props} ref={setRegion} className={classes('rw-data-table', className)}
     data-responsive={cards ? 'cards' : collapse ? 'collapse' : 'scroll'}
+    data-adaptive={!virtualized && responsive !== 'scroll' || undefined}
     data-virtualized={virtualized || undefined}
     data-sized={sized || undefined} data-rw-density={density} aria-busy={busy || undefined} role="region" aria-label={props['aria-label'] ?? caption} tabIndex={props.tabIndex ?? 0}>
     {state === 'skeleton' && <span role="status" className="rw-sr-only">{stateLabels?.loading ?? 'Loading…'}</span>}

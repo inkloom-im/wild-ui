@@ -656,6 +656,8 @@
   padding: 0; border: 0; block-size: auto; line-height: 0;
 }
 .rw-data-table[data-sized] { inline-size: fit-content; box-sizing: border-box; }
+/* Observe the available width even when a card's intrinsic width is below the breakpoint. */
+.rw-data-table[data-adaptive] { inline-size: 100%; box-sizing: border-box; }
 .rw-data-table[data-sized] > table > thead > tr > th { position: relative; }
 .rw-data-table[data-sized] > table > thead > tr > th:not(.rw-data-table-check, .rw-data-table-expand) {
   overflow: hidden; text-overflow: ellipsis;
@@ -757,8 +759,10 @@
   display: flex; flex-direction: column; gap: .65rem; align-items: center; justify-content: center;
   padding: 1.5rem .75rem; text-align: center; overflow-wrap: anywhere; font-size: .9375rem;
 }
-.rw-table-state > svg { color: var(--rw-muted); }
-.rw-table-state[data-state="error"] > svg { color: var(--rw-danger); }
+.rw-data-table[data-responsive="cards"] > .rw-table-state { display: grid; place-items: center; padding: 1rem; }
+.rw-table-state .rw-empty { border: 0; background: transparent; padding: 0; justify-items: center; text-align: center; }
+.rw-empty[data-variant] .rw-empty-icon { padding: 0; background: transparent; }
+.rw-empty[data-variant="error"] .rw-empty-icon { color: var(--rw-danger); }
 .rw-table-state > .rw-button { margin-block-start: .25rem; }
 .rw-table-skeleton > tr { block-size: var(--rw-row-height, 3.5rem); }
 .rw-table-skeleton .rw-skeleton {

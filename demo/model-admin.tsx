@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Badge, BulkActions, Button, DataTable, DataTableColumnSettings, DateRangePicker, DescriptionList, Drawer, FilterBar, Pagination, Segmented, Skeleton, Switch, TextField, Theme, useDataTableColumns } from '../src';
 import type { DataTableColumn, DataTableSort, DateRangeValue, FilterBarLabels, FilterChipItem } from '../src';
 import { localMinute } from '../src/date-range';
+import { useCompactTable } from '../src/data-table-responsive';
 import { ModelForm, modelFieldError, regions, type ModelSettings } from './model-form';
 import { ModelOverview, RequestCell } from './model-metrics';
 import { ModelChat } from './model-chat';
@@ -62,7 +63,7 @@ function createModels(large: boolean): Model[] {
   });
 }
 const familyOrder = new Intl.Collator('zh-CN');
-type Panel = { mode: 'create' | 'edit' | 'details' | 'chat'; id?: string; trigger: HTMLButtonElement };
+type Panel = { mode: 'create' | 'edit' | 'details' | 'chat'; id?: string; trigger: HTMLElement };
 const modelColumns = (open: (panel: Panel) => void): DataTableColumn<Model>[] => [
   { id: 'name', header: '模型', editable: true, pinned: 'left', sortable: true, rowHeader: true, width: 116, minWidth: 104, maxWidth: 320, resizable: true, cell: row => row.name },
   { id: 'family', header: '用途', editable: true, sortable: true, width: 112, minWidth: 96, resizable: true, cell: row => row.family },
@@ -103,7 +104,10 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
     setOpen(true);
     setNotice('');
   }, []);
-  const columns = useMemo(() => modelColumns(openPanel), [openPanel]);
+  const columns = useMemo(() => modelColumns(openPanel).map(column => ({
+    ...column, mobile: column.rowHeader ? 'primary' as const :
+      ['actions', 'requests', 'updated', 'latency'].includes(column.id) ? 'hidden' as const : 'secondary' as const,
+  })), [openPanel]);
   const display = (ids: readonly string[]) => (virtual || large) && ids.length > 5
     ? `${ids.length.toLocaleString('zh-CN')} 项`
     : ids.map(id => models.find(model => model.id === id)?.name).join('、');
@@ -114,7 +118,8 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
   const [sort, setSort] = useState<DataTableSort>({ column: 'name', direction: 'ascending' });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<'ready' | 'loading' | 'empty' | 'error'>('ready');
+  const [view, setView] = useState<'ready' | 'loading' | 'empty' | 'error' | 'forbidden'>('ready');
+  const denied = view === 'forbidden';
   const ready = view === 'ready';
   const loading = view === 'loading';
   const [status, setStatus] = useState('all');
@@ -123,6 +128,8 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
   const [compact, setCompact] = useState(true);
   const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>([]);
   const tableRegion = useRef<HTMLDivElement>(null);
+  const [autoCards, setAutoCards] = useState(large);
+  const cards = useCompactTable(tableRegion, autoCards && !virtual, 640);
   const range = useRef<HTMLSpanElement>(null);
   const savedTop = useRef(0);
   function simulate(next: typeof view) {
@@ -187,7 +194,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
       const height = viewport.querySelector('tbody tr[data-row-id]')?.getBoundingClientRect().height ?? 34;
       viewport.scrollTop = index * height - viewport.clientHeight / 2;
     } else {
-      const row = viewport.querySelectorAll('tbody tr:not(.rw-data-table-expanded)')[index % pageSize];
+      const row = viewport.querySelectorAll('.rw-data-cards > li, tbody tr:not(.rw-data-table-expanded)')[index % pageSize];
       if (row) viewport.scrollTop += row.getBoundingClientRect().top - viewport.getBoundingClientRect().top - viewport.clientHeight / 2;
     }
   }, [visible, currentPage, pageSize, virtual]);
@@ -301,13 +308,15 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
             <Button size="sm" variant="secondary" disabled={busy || loading || view === 'error'}
               onClick={() => simulate(ready ? 'empty' : 'ready')}>{view === 'empty' ? '恢复示例数据' : '模拟空数据'}</Button>
             <Button size="sm" variant="secondary" disabled={busy || !ready} onClick={() => simulate('error')}>模拟加载失败</Button>
+            <Button size="sm" variant="secondary" disabled={busy || !ready} onClick={() => simulate('forbidden')}>模拟无权限</Button>
           </div>
         </div>
       </header>
-      <ModelOverview matches={searched} visible={visible} status={status} onStatus={updateStatus} view={view}/>
+      {!denied && <ModelOverview matches={searched} visible={visible} status={status} onStatus={updateStatus} view={view}/>}
       <FilterBar className="model-admin-filters" aria-label="模型筛选" filters={activeFilters}
         labels={filterLabels} onClear={clearFilters} actions={<>
           <Switch label="紧凑视图" checked={compact} onChange={event => setCompact(event.currentTarget.checked)} />
+          {!virtual && <Switch label="窄屏卡片" checked={autoCards} onChange={e => setAutoCards(e.currentTarget.checked)}/>}
           <Switch label="显示用途列" checked={!hiddenColumns.has('family')} onChange={event => {
             const next = new Set(hiddenColumns);
             if (event.currentTarget.checked) next.delete('family');
@@ -326,17 +335,28 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
         <Segmented label="模型状态" options={statusFilters} value={status} onValueChange={updateStatus} />
         <DateRangePicker label="部署时间" value={deployment} timeZone={timeZone} onValueChange={updateDeployment}/>
       </FilterBar>
-      <BulkActions selectedCount={selected.size} hiddenCount={hidden} busy={busy}
+      {!denied && <BulkActions selectedCount={selected.size} hiddenCount={hidden} busy={busy}
         onClear={() => setSelected(new Set())} clearLabel="清空选择"
         selectionLabel={(count, offPage) => `已选 ${count} 项${offPage ? `，其中 ${offPage} 项${virtual ? '不在筛选结果中' : '不在本页'}` : ''}`}
-        actions={<Button size="sm" loading={busy} disabled={!ready} onClick={() => { void disable([...selected]); }}>批量停用</Button>} />
-      {result && <aside className="model-admin-result" aria-label="批量操作结果">
+        actions={<Button size="sm" loading={busy} disabled={!ready} onClick={() => { void disable([...selected]); }}>批量停用</Button>} />}
+      {!denied && result && <aside className="model-admin-result" aria-label="批量操作结果">
         <p role="status">本次提交：{display(result.submitted)}。{result.succeeded.length > 0 && `已停用：${display(result.succeeded)}。`}</p>
         {result.failed.length > 0 && <><p role="alert">停用失败：{display(result.failed)}。模拟服务超时。</p>
           <Button size="sm" variant="secondary" disabled={busy || !ready} onClick={() => { void disable(result.failed, true); }}>仅重试失败项</Button></>}
       </aside>}
-      {notice && <div className="model-admin-notice" role="status">{notice}</div>}
+      {!denied && notice && <div className="model-admin-notice" role="status">{notice}</div>}
       <DataTable ref={tableRegion} caption="模型服务" columns={columns} {...tableProps} rows={ready ? rows : []} getRowId={model => model.id} sort={sort}
+        responsive={autoCards ? 'cards' : 'scroll'} sortLabel="排序"
+        onRowClick={cards ? row => {
+          const region = tableRegion.current;
+          if (!region) return;
+          const focused = document.activeElement;
+          openPanel({ mode: 'details', id: row.id,
+            trigger: focused instanceof HTMLButtonElement && region.contains(focused) ? focused : region });
+        } : undefined}
+        rowActionLabel={row => '查看 ' + row.name}
+        cardActions={row => <Button size="sm" variant="secondary" disabled={busy}
+          aria-label={'编辑模型 ' + row.name} onClick={event => openPanel({ mode: 'edit', id: row.id, trigger: event.currentTarget })}>编辑</Button>}
         onFocus={event => {
           // Keep the scroll window in view when starting a draft below the overview.
           if (event.target.matches('.rw-cell-input')) event.currentTarget.scrollIntoView({ block: 'nearest' });
@@ -366,10 +386,19 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
         selection={{ pinned: 'left', ids: selected, onChange: setSelected, rowLabel: row => `选择 ${row.name}`,
           pageLabel: virtual ? '全选筛选结果中的运行模型' : '全选当前页', isRowSelectable: row => row.online }}
         loading={loading} skeletonRows={virtual ? 15 : pageSize}
-        stateLabels={{ loading: '正在加载模型…', clearFilters: '清除筛选条件', retry: '重新加载' }}
+        stateLabels={{ loading: '正在加载模型…', clearFilters: '清除筛选条件', retry: denied ? '恢复模拟权限' : '重新加载' }}
+        stateDescriptions={{
+          empty: '载入本地示例，体验模型筛选、编辑和对话。',
+          'no-match': '请修改搜索词、状态或部署时间，也可以清除所有筛选条件。',
+          error: '模拟请求失败，重新加载会保留当前筛选和选择。',
+          forbidden: '当前模拟账户没有模型读取权限。恢复权限后可继续浏览。',
+        }}
+        emptyAction={<Button size="sm" onClick={() => { tableRegion.current?.focus(); simulate('ready'); }}>载入示例模型</Button>}
         empty="暂无模型服务。" filtered={ready && models.length > 0 && activeFilters.length > 0}
         noMatch="没有匹配的模型。" onClearFilters={clearFilters}
-        error={view === 'error' && '暂时无法读取模型列表。'} onRetry={() => simulate('loading')} />
+        errorVariant={denied ? 'forbidden' : 'error'}
+        error={denied ? '无权查看模型服务。' : view === 'error' && '暂时无法读取模型列表。'}
+        onRetry={() => simulate(denied ? 'ready' : 'loading')} />
       {ready && virtual && rows.length > 0 && <div className="model-admin-window">
         <span>共 {rows.length.toLocaleString('zh-CN')} 条　<span ref={range} /></span>
         <div>
@@ -381,9 +410,10 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
         total={ready ? visible.length : 0} pageSize={pageSize} pageSizeOptions={large ? undefined : [5, 10, 12, 20, 50, 100]}
         showQuickJumper onPageChange={setPage} disabled={busy || !ready}
         onPageSizeChange={(size, targetPage) => { setPageSize(size); setPage(targetPage); }}/>}
-      <p className="model-admin-kicker">双击单元格或点击铅笔编辑，回车或失焦保存，Esc 取消。刷新后恢复演示数据。<br />
+      {cards ? <p className="model-admin-kicker">点击卡片或用键盘选择「查看」打开详情。关闭「窄屏卡片」可返回表格。</p>
+      : <p className="model-admin-kicker">双击单元格或点击铅笔编辑，回车或失焦保存，Esc 取消。刷新后恢复演示数据。<br />
         拖动表头换序，拖动分隔线调宽，双击分隔线恢复列宽。点击行首三角查看服务配置。
-        {storageError ? <span role="status">浏览器存储不可用，列配置仅在当前页面生效。</span> : '列配置自动保存在此浏览器。'}</p>
+        {storageError ? <span role="status">浏览器存储不可用，列配置仅在当前页面生效。</span> : '列配置自动保存在此浏览器。'}</p>}
     </main>
     <Drawer.Root open={open} onOpenChange={(next, details) => {
       if (!next && submitting.current) { details.cancel(); return; }

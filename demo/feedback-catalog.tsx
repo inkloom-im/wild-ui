@@ -43,10 +43,10 @@ export const feedbackCatalog: readonly Spec[] = [
   },
   {
     id:'empty', name:'Empty', title:'空状态', category:'展示',
-    summary:'解释为什么列表为空，以及接下来可以做什么。空状态不是加载或出错的替代品。',
-    keyboard:'Tab 可访问下一步按钮；图标不参与播报。',
+    summary:'解释暂无数据、筛选无匹配、读取失败或无权限的原因，提供一个可用的后续操作。',
+    keyboard:'Tab 可访问下一步按钮。状态标题由辅助技术播报，图标仅作装饰。',
     controls:[], preview:()=> <EmptyExample/>,
-    api:[['title / description','string / ReactNode','解释空的原因，可说明下一步。'],['icon','ReactNode','可选装饰图标，不承担信息。'],['actions','ReactNode','创建、重置筛选等业务动作由应用持有。']],
+    api:[['variant','empty | no-match | error | forbidden','提供线框图标和状态播报。省略时保留原有展示。'],['title / description','string / ReactNode','解释空的原因，可说明下一步。'],['icon','ReactNode','可覆盖默认图标，传 null 隐藏。'],['actions','ReactNode','创建、重置筛选等业务动作由应用持有。']],
     code:()=>'<Empty title="还没有封面模板" description="创建后即可复用尺寸和排版。" />',
   },
   {
