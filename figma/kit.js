@@ -44,6 +44,14 @@ export async function createKit(api, tokens) {
     ['Chat / Composer','Ask Atlas…','#e7e1d3','#191816',96],
     ['Editor / Tab','app.ts     ×','#faf7f0','#191816',44],
     ['Metrics / Value','Health     99.8%','#faf7f0','#191816',72],
+    ['Filters / Group','AND     Calls > 1,000','#e7e1d3','#191816',48],
+    ['Filters / Summary','Last 7 days    ×','#faf7f0','#191816',40],
+    ['MatrixGrid / Conflict','Updated remotely','#faf7f0','#a52c1e',64],
+    ['Chat / Usage','268 tokens    340 ms','#e7e1d3','#191816',44],
+    ['Run / Approval','Approve change?',theme.brand,textColor,56],
+    ['Run / Timeline','03    Completed','#faf7f0','#136244',52],
+    ['Editor / History','V3     Review changes','#faf7f0','#191816',48],
+    ['Metrics / Alert','Threshold exceeded','#faf7f0','#a52c1e',56],
   ]) {
     const component = api.createComponent();
     component.name = 'Wild UI / '+name;
@@ -51,7 +59,7 @@ export async function createKit(api, tokens) {
     component.x = center.x-120;
     component.y = y;
     component.cornerRadius = theme.radius;
-    const key=['Button / Primary','Tab / Active','Mobile / Action','Button / Compact','Button / Spacious','SplitButton'].includes(name)?'brand':
+    const key=['Button / Primary','Tab / Active','Mobile / Action','Button / Compact','Button / Spacious','SplitButton','Run / Approval'].includes(name)?'brand':
       fill==='#faf7f0'?'paper':fill==='#e7e1d3'?'surface':null;
     const [face]=paint(theme[key]??fill);
     component.fills = bindings.has(key) && api.variables.setBoundVariableForPaint ?

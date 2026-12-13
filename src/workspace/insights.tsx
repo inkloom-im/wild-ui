@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
+import {peaks} from '../production/query.js';
 import {Button} from '../button.js';
 import {DockLayout} from '../suite/dock.js';
 import {useLocale} from '../locale.js';
@@ -22,11 +23,12 @@ export function sampled<T>(data:T[],limit=360){
   return count===data.length?data:Array.from({length:count},(_,i)=>data[Math.round(i*(data.length-1)/(count-1))]);
 }
 /** Interactive, theme-aware charts with a tabular equivalent. Calendar dates are interpreted in UTC. */
-export function InsightChart({data,kind,label,selected,onSelect,tooltip}:{data:Metric[];kind:InsightKind;label:string;selected?:string;
+export function InsightChart({data,kind,label,selected,onSelect,tooltip,threshold,onBrush}:{threshold?:number;onBrush?:(start:Metric,end:Metric)=>void;data:Metric[];kind:InsightKind;label:string;selected?:string;
   onSelect?:(d:Metric)=>void;tooltip?:(d:Metric)=>ReactNode}){
   const en=useLocale()==='en-US',[table,show]=useState(false),[hover,hint]=useState<string>();
+  const brush=useRef<number|undefined>(undefined);
   const [limit,grow]=useState(48);
-  const rows=useMemo(()=>kind==='calendar'?data.slice(0,366):sampled(data,kind==='network'?80:kind==='funnel'?24:360),[data,kind]);
+  const rows=useMemo(()=>kind==='calendar'?data.slice(0,366):kind==='axes'?peaks(data,360,d=>d.value):sampled(data,kind==='network'?80:kind==='funnel'?24:360),[data,kind]);
   useEffect(()=>{
     if(limit>=rows.length)return;
     const id=requestAnimationFrame(()=>grow(n=>n+48));return()=>cancelAnimationFrame(id);
@@ -68,7 +70,16 @@ export function InsightChart({data,kind,label,selected,onSelect,tooltip}:{data:M
     {!active?<p>{en?'No data':'暂无数据'}</p>:table?<div className="rw-pro-preview"><table>
       <thead><tr><th>{label}</th><th>Y1</th><th>Y2</th></tr></thead><tbody>{data.map(d=><tr key={d.id}><th scope="row"><Button variant="quiet" size="sm" onClick={()=>pick(d)}>{d.label}</Button></th><td>{d.value}</td><td>{d.secondary??'—'}</td></tr>)}</tbody>
     </table></div>:<>
-      <svg viewBox="0 0 600 310" role="img" aria-label={label+' · '+active.label+' '+active.value}>
+      <svg onPointerDown={e=>{
+          if(kind!=='axes'||!onBrush||!e.isPrimary||e.button!==0)return;
+          brush.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);
+        }} onPointerCancel={()=>{brush.current=undefined;}} onPointerUp={e=>{
+          const start=brush.current;brush.current=undefined;
+          if(!onBrush||start===undefined||Math.abs(start-e.clientX)<8||!rows.length)return;
+          const box=e.currentTarget.getBoundingClientRect();
+          const point=(x:number)=>rows[Math.min(rows.length-1,Math.max(0,Math.floor(((x-box.left)*600/box.width-32)/w)))];
+          onBrush(point(Math.min(start,e.clientX)),point(Math.max(start,e.clientX)));
+        }} viewBox="0 0 600 310" role="img" aria-label={label+' · '+active.label+' '+active.value}>
         {kind==='network'&&points.flatMap((d,i)=>d.links?.map((id,k)=>{
           const to=indices.get(id);if(to===undefined)return null;
           return <line key={i+'-'+k} x1={pos(i)[0]} y1={pos(i)[1]} x2={pos(to)[0]} y2={pos(to)[1]} stroke="var(--rw-outline)"/>;
@@ -78,9 +89,11 @@ export function InsightChart({data,kind,label,selected,onSelect,tooltip}:{data:M
             pathLength={100} strokeDasharray={filled?Math.max(0,Math.min(100,active.value))+' 100':undefined} stroke={filled?accent:'var(--rw-recessed)'}/>)}
           <text x="300" y="222" fontSize="52" fill={ink} textAnchor="middle">{active.value}%</text>
         </g>:points.map((d,i)=><g key={d.id} onMouseEnter={()=>hint(d.id)} onMouseLeave={()=>hint(undefined)} onClick={()=>pick(d)}
-          fill={d.value<0?line:accent} stroke={d.id===selected?ink:'none'} strokeWidth={3}><title>{d.label+' '+d.value}</title>{shape(d,i)}</g>)}
+          fill={kind==='axes'&&threshold!==undefined&&d.value>threshold?'var(--rw-danger)':d.value<0?line:accent} stroke={d.id===selected?ink:'none'} strokeWidth={3}><title>{d.label+' '+d.value}</title>{shape(d,i)}</g>)}
         {kind==='axes'&&<g pointerEvents="none"><path d="M30 30v244 M570 30v244 M30 152h540" stroke={ink}/>
           <text x="6" y="20" fill={ink}>{max}</text><text x="594" y="20" textAnchor="end" fill={line}>{other}</text>
+          {threshold!==undefined&&Number.isFinite(threshold)&&Math.abs(threshold)<=max&&
+            <line x1={30} x2={570} y1={152-threshold/max*120} y2={152-threshold/max*120} stroke={ink} strokeDasharray="5 4" strokeWidth="2"/>}
           <polyline fill="none" strokeWidth="3" stroke={line} points={points.map((d,i)=>[32+(i+.4)*w,152-(d.secondary??0)/other*120].join(',')).join(' ')}/></g>}
       </svg>
       <div className="rw-pro-row"><select aria-label={label} className="rw-input" value={active.id} onChange={e=>{const d=data.find(x=>x.id===e.target.value);if(d){hint(d.id);onSelect?.(d);}}}>

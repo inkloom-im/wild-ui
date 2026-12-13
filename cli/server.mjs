@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline';
 import { readFileSync } from 'node:fs';
 
 const { version, entries } = JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'));
+import {releaseChanges} from './changes.mjs';
 import {analyze} from './audit.mjs';
 import { recommend } from './workspaces.mjs';
 const recipes = {
@@ -22,7 +23,9 @@ const tools = [
 
 tools.push({name:'validate_props',description:'Check public prop names, required keys, enum values and deprecated APIs. Use TypeScript for full validation.',
   inputSchema:{type:'object',properties:{name:{type:'string'},props:{type:'object'}},required:['name','props'],additionalProperties:false}});
+tools.push({name:'release_changes',description:'List public contract changes and type signatures to review',inputSchema:{type:'object',properties:{},additionalProperties:false}});
 function call({ name, arguments: args } = {}) {
+  if(name==='release_changes')return releaseChanges();
   if(name==='audit_source'&&typeof args?.source==='string'&&args.source.length<=200000)return {issues:analyze(args.source)};
   if((name==='generate_page'||name==='recommend_components')&&typeof args?.query==='string'){
     const {key,components,code,types}=recommend(args.query);

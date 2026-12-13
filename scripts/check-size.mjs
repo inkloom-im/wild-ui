@@ -4,8 +4,9 @@ import { gzipSync } from 'node:zlib';
 const dist = readdirSync('dist', { recursive: true }).sort();
 const layered = 'styles.layered.css';
 const groups = [
-  ['core js',dist.filter(name=>name.endsWith('.js')&&!/^(advanced|pro|suite|workspace)[/\\]/.test(name)),96000],
-  ['pro js',dist.filter(name=>name.startsWith('pro') && name.endsWith('.js') && /[/\\]/.test(name)),13500],
+  ['core js',dist.filter(name=>name.endsWith('.js')&&!/^(advanced|pro|suite|workspace|production)[/\\]/.test(name)),96000],
+  ['production js',dist.filter(name=>/^production[/\\]/.test(name)&&name.endsWith('.js')),16000],
+  ['pro js',dist.filter(name=>/^pro[/\\]/.test(name) && name.endsWith('.js') && /[/\\]/.test(name)),13500],
   ['workspace js',dist.filter(name=>/^workspace[/\\]/.test(name)&&name.endsWith('.js')),36000],
   ['suite js',dist.filter(name=>/^suite[/\\]/.test(name)&&name.endsWith('.js')),42500],
   ['advanced js',dist.filter(name=>/^advanced[/\\]/.test(name)&&name.endsWith('.js')),16000],

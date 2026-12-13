@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {Input} from '../input.js';
 import {Button} from '../button.js';
 import {Textarea} from '../textarea.js';
@@ -129,15 +129,20 @@ function safeDraft(fields:DesignerField[],value:DesignerValues){
   return result;
 }
 /** Configurable two-column form with cancellable child lookups and opt-in, field-filtered drafts. */
-export function ConfigForm({fields,initial={},draftKey,loadOptions,onSubmit,access,validate,layout,stepped=false}:{
+export type FieldRenderer=(context:{field:DesignerField;value:string;disabled:boolean;invalid:boolean;change:(value:string)=>void})=>ReactNode;
+/** Configurable form with custom fields, versioned drafts and cancellable validation. */
+export function ConfigForm({renderers,migrateDraft,validateChange,fields,initial={},draftKey,loadOptions,onSubmit,access,validate,layout,stepped=false}:{
+  renderers?:Record<string,FieldRenderer>;
+  migrateDraft?:(oldSchema:string,values:unknown)=>DesignerValues;
+  validateChange?:(values:DesignerValues,signal:AbortSignal)=>Promise<{key:string;message:string}|undefined>;
   fields:DesignerField[];initial?:DesignerValues;draftKey?:string;loadOptions?:Loader;layout?:'sections'|'steps'|'tabs';stepped?:boolean;
   validate?:(values:Submitted,signal:AbortSignal)=>Promise<{key:string;message:string}|undefined>;
   access?:(key:string)=>'hidden'|'read'|'edit';onSubmit:(value:Submitted)=>void|Promise<void>
 }){
   checked(fields);
-  return <Editor key={draftKey??''} {...{fields,initial,draftKey,loadOptions,onSubmit,access,validate,layout,stepped}}/>;
+  return <Editor key={draftKey??''} {...{renderers,migrateDraft,validateChange,fields,initial,draftKey,loadOptions,onSubmit,access,validate,layout,stepped}}/>;
 }
-function Editor({fields,initial={},draftKey,loadOptions,onSubmit,access,validate,layout,stepped}:Parameters<typeof ConfigForm>[0]){
+function Editor({renderers,migrateDraft,validateChange,fields,initial={},draftKey,loadOptions,onSubmit,access,validate,layout,stepped}:Parameters<typeof ConfigForm>[0]){
   const en=useLocale()==='en-US';
   const [values,set]=useState(initial),[dirty,flag]=useState(false),[step,go]=useState(0),[busy,lock]=useState(false);
   const [note,say]=useState(''),[conflict,warn]=useState(false),[error,mark]=useState('');
@@ -163,6 +168,10 @@ function Editor({fields,initial={},draftKey,loadOptions,onSubmit,access,validate
       const data=JSON.parse(localStorage.getItem(draftKey)??'null');
       if(data?.signature===signature)set({...initial,...safeDraft(allowed,data.values)});
       else if(!data)set(initial);
+      else if(migrateDraft&&typeof data.signature==='string'){
+        set({...initial,...safeDraft(allowed,migrateDraft(data.signature,data.values))});
+        say(en?'Draft migrated':'草稿已迁移');
+      }
       else say(en?'Draft version mismatch':'草稿版本不同');
       flag(false);warn(false);go(0);
     }catch{say(en?'Draft unavailable':'草稿不可用');}
@@ -180,6 +189,29 @@ function Editor({fields,initial={},draftKey,loadOptions,onSubmit,access,validate
     },350);
     return()=>clearTimeout(timer);
   },[dirty,draft,conflict,draftKey,busy]);
+  const validator=useRef(validateChange);
+  validator.current=validateChange;
+  const [hint,advise]=useState('');
+  useEffect(()=>{
+    advise('');
+    if(!dirty||busy||!validator.current)return;
+    const c=new AbortController();
+    const timer=setTimeout(async()=>{
+      try{
+        const issue=await validator.current?.(result,c.signal);
+        if(!c.signal.aborted)advise(issue?.message??'');
+      }catch{if(!c.signal.aborted)advise(en?'Validation unavailable':'校验暂不可用');}
+    },300);
+    return()=>{clearTimeout(timer);c.abort();};
+  },[dirty,busy,values,signature,!!validateChange,en]);
+  const form=useRef<HTMLFormElement>(null);
+  useEffect(()=>{
+    if(!error)return;
+    const el=Array.from(form.current?.querySelectorAll<HTMLElement>('[data-wild-field]')??[]).find(n=>n.dataset.wildField===error);
+    const panel=el?.closest('details');
+    if(panel)panel.open=true;
+    el?.querySelector<HTMLElement>('input,textarea,select,button,[tabindex]')?.focus();
+  },[error,note,busy]);
   function update(key:string,value:Value){
     const next={...values,[key]:value},invalid=new Set([key]);
     for(const f of fields)if(f.depends&&invalid.has(f.depends)){delete next[f.key];invalid.add(f.key);}
@@ -214,7 +246,8 @@ function Editor({fields,initial={},draftKey,loadOptions,onSubmit,access,validate
       if(draftKey)try{localStorage.removeItem(draftKey);}catch{say(en?'Submitted, draft retained':'已提交，草稿保留');}
     }catch{if(!controller.signal.aborted)say(en?'Submit failed':'提交失败，请重试');}finally{if(check.current===controller)lock(false);}
   }
-  return <form noValidate className="rw-pro-stack" onSubmit={e=>{e.preventDefault();void submit();}}>
+  return <form noValidate ref={form} className="rw-pro-stack" onSubmit={e=>{e.preventDefault();void submit();}}>
+    {hint&&<output>{hint}</output>}
     {conflict&&<div role="alert">{en?'Draft changed elsewhere':'其他窗口修改了草稿'}
       <Button onClick={restore}>{en?'Reload':'读取新草稿'}</Button><Button variant="outline" onClick={()=>{warn(false);flag(true);}}>{en?'Keep mine':'保留当前'}</Button></div>}
     {layout==='tabs'&&<div className="rw-pro-row">{sections.map((s,i)=><Button key={s} disabled={busy} variant="outline" aria-pressed={i===current} onClick={()=>go(i)}>{s}</Button>)}</div>}
@@ -223,9 +256,10 @@ function Editor({fields,initial={},draftKey,loadOptions,onSubmit,access,validate
       <div className="rw-form-layout">{visible.filter(f=>(f.section||'·')===section).map(f=>{
         const v=result[f.key],disabled=busy||!!f.readOnly||!!f.computed||!!f.formula||access?.(f.key)==='read';
         const change=(value:Value)=>update(f.key,value);
-        return <div key={f.key} style={{gridColumn:f.span===2?'1/-1':undefined}}>
+        const render=renderers&&Object.hasOwn(renderers,f.key)?renderers[f.key]:undefined;
+        return <div key={f.key} data-wild-field={f.key} style={{gridColumn:f.span===2?'1/-1':undefined}}>
           <span>{f.title}{f.required?' *':''}</span>
-          {f.format==='list'?<fieldset disabled={disabled}><FormList label={f.title} items={Array.isArray(v)?v:[]} create={()=>({id:crypto.randomUUID(),value:''})}
+          {render&&typeof v==='string'?render({field:f,value:v,disabled,invalid:f.key===error,change:next=>{if(!disabled)change(next);}}):f.format==='list'?<fieldset disabled={disabled}><FormList label={f.title} items={Array.isArray(v)?v:[]} create={()=>({id:crypto.randomUUID(),value:''})}
             identify={x=>x.id} onChange={change} render={(x,set,i)=><div className="rw-pro-row"><Input aria-label={f.title+(i+1)} value={x.value} onChange={e=>set({...x,value:e.target.value})}/>
               {f.itemFields?.map(p=><Input key={p.key} aria-label={p.title+(i+1)} placeholder={p.title} value={x.extras?.[p.key]??''}
                 onChange={e=>set({...x,extras:{...x.extras,[p.key]:e.target.value}})}/>)}</div>}/></fieldset>:

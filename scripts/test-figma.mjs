@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
-test('built plugin exchanges optional colors and generates twelve editable components', async () => {
+test('built plugin exchanges optional colors and generates 32 editable components', async () => {
   const groups = [], vars = [], messages = [], components = [];
   const figma = {
     showUI() {},
@@ -40,7 +40,9 @@ test('built plugin exchanges optional colors and generates twelve editable compo
   await figma.ui.onmessage({kit:true});
   assert.equal(messages[1].error,undefined);
   assert.equal(JSON.parse(messages[1].json).radius.value,'9px');
-  assert.equal(components.length,24);
+  assert.equal(components.length,32);
+  assert.equal(components[28].fills[0].binding,'brand');
+  assert.equal(components[31].name,'Wild UI / Metrics / Alert');
   assert.equal(components[17].fills[0].binding,'brand');
   assert.equal(components[23].name,'Wild UI / Metrics / Value');
   assert.equal(components[7].name,'Wild UI / Tab / Active');

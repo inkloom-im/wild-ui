@@ -15,7 +15,7 @@ export interface MatrixColumn<T>{
 }
 export interface MatrixProps<T extends Row>{
   label:string;rows:T[];columns:readonly MatrixColumn<T>[];onChange:(rows:T[])=>void;
-  rowHeight?:(row:T)=>number;frozenRows?:number;frozenColumns?:number;
+  autoHeight?:boolean;rowHeight?:(row:T)=>number;frozenRows?:number;frozenColumns?:number;
   editable?:(row:T,column:MatrixColumn<T>)=>boolean;
   commit?:(changes:readonly {before:T;after:T}[],signal:AbortSignal)=>Promise<void>;
   onDelete?:(ids:string[])=>void;onMove?:(ids:string[],target:string)=>void;
@@ -44,7 +44,7 @@ export function flatten<T extends Row>(rows:T[],closed:Set<string>){
 }
 type Pos=[number,number];
 /** Two-axis virtual tree grid. Commit rejects roll back a batch and preserve the edit for retry. */
-export function MatrixGrid<T extends Row>({label,rows,columns,onChange,commit,rowHeight,editable,
+export function MatrixGrid<T extends Row>({label,rows,columns,onChange,commit,autoHeight,rowHeight,editable,
   summarize,activeId,onPick,frozenRows=0,frozenColumns=0,onDelete,onMove,onExport}:MatrixProps<T>){
   const en=useLocale()==='en-US';
   const {ref,x,y,w,h}=useViewport();
@@ -62,10 +62,34 @@ export function MatrixGrid<T extends Row>({label,rows,columns,onChange,commit,ro
     const cmp=new Intl.Collator(undefined,{numeric:true});
     return flatten(col?[...list].sort((a,b)=>(sort.asc?1:-1)*cmp.compare(String(col.read(a)),String(col.read(b)))):list,closed);
   },[rows,columns,sort,closed,search]);
-  const a=useMemo(()=>axis(data.length,i=>Math.min(320,Math.max(44,rowHeight?.(data[i].row)??48))),[data,rowHeight]);
+  const measured=useRef(new Map<string,number>());
+  const [revision,bump]=useState(0);
+  useEffect(()=>{measured.current.clear();if(autoHeight)bump(v=>v+1);},[columns,w,autoHeight,rows]);
+  const a=useMemo(()=>axis(data.length,i=>Math.min(320,Math.max(44,
+    autoHeight?measured.current.get(data[i].row.id)??rowHeight?.(data[i].row)??48:rowHeight?.(data[i].row)??48))),[data,rowHeight,autoHeight,revision]);
   const b=useMemo(()=>axis(columns.length,i=>Math.min(600,Math.max(100,columns[i].width??148))),[columns]);
   const nr=Math.max(0,Math.min(frozenRows,Math.floor(h/90),data.length)),nc=Math.max(0,Math.min(frozenColumns,Math.floor(w/220),columns.length));
   const vertical=a.visible(y,h,nr),horizontal=b.visible(x,w,nc);
+  useEffect(()=>{
+    const el=ref.current;
+    if(!autoHeight||!el||typeof ResizeObserver==='undefined')return;
+    const observer=new ResizeObserver(()=>{
+      let dirty=false,shift=0;
+      for(const i of vertical){
+        const cells=el.querySelectorAll<HTMLElement>('[data-xy^="'+i+'-"] .rw-auto-cell');
+        if(!cells.length)continue;
+        const id=data[i].row.id,old=a.offsets[i+1]-a.offsets[i];
+        const next=Math.min(320,Math.max(old,...Array.from(cells,n=>n.scrollHeight+12)));
+        if(next>old){
+          measured.current.set(id,next);dirty=true;
+          if(i>=nr&&a.offsets[i+1]<=el.scrollTop)shift+=next-old;
+        }
+      }
+      if(dirty){el.scrollTop+=shift;bump(v=>v+1);}
+    });
+    el.querySelectorAll('.rw-auto-cell').forEach(cell=>observer.observe(cell));
+    return()=>observer.disconnect();
+  },[a,autoHeight,vertical.join(','),horizontal.join(','),nr,edit]);
   useEffect(()=>{
     if(!activeId)return;
     const i=data.findIndex(x=>x.row.id===activeId);
@@ -175,6 +199,16 @@ export function MatrixGrid<T extends Row>({label,rows,columns,onChange,commit,ro
                   if(e.nativeEvent.isComposing||e.target instanceof HTMLButtonElement)return;
                   if(e.key==='Escape'){open(undefined);e.currentTarget.focus();}
                   if(e.key==='Enter'){e.preventDefault();if(editing)write([[draft]]);else start(i,j);}
+                  if(!editing&&(e.key==='Home'||e.key==='End')){
+                    e.preventDefault();
+                    const k=e.ctrlKey?(e.key==='End'?data.length-1:0):i,l=e.key==='End'?columns.length-1:0;
+                    pick(k,l,e.shiftKey);
+                    const root=ref.current!;
+                    root.scrollLeft=l?b.total:0;
+                    if(e.ctrlKey)root.scrollTop=k?a.total:0;
+                    requestAnimationFrame(()=>root.querySelector<HTMLElement>('[data-xy="'+k+'-'+l+'"]')?.focus({preventScroll:true}));
+                    return;
+                  }
                   if(editing||!e.key.startsWith('Arrow'))return;
                   e.preventDefault();
                   const k=i+Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'),l=j+Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
@@ -188,7 +222,7 @@ export function MatrixGrid<T extends Row>({label,rows,columns,onChange,commit,ro
                 {!j&&branch&&<Button size="sm" variant="quiet" aria-expanded={!closed.has(row.id)} onClick={e=>{
                   e.stopPropagation();const next=new Set(closed);if(next.has(row.id))next.delete(row.id);else next.add(row.id);collapse(next);reset();
                 }}>{closed.has(row.id)?'+':'−'}</Button>}
-                {editing?(col.editor?.(row,draft,type)??<Input autoFocus aria-label={col.label} value={draft} onChange={e=>type(e.target.value)}/>):String(col.read(row)??'—')}
+                {editing?(col.editor?.(row,draft,type)??<Input autoFocus aria-label={col.label} value={draft} onChange={e=>type(e.target.value)}/>):autoHeight?<span className="rw-auto-cell">{String(col.read(row)??'—')}</span>:String(col.read(row)??'—')}
               </div>;
             })}
           </div>;

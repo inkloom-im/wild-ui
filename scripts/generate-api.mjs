@@ -1,3 +1,4 @@
+import {changes} from '../cli/changes.mjs';
 import {glossary} from './glossary.mjs';
 import {gzipSync,strToU8} from 'fflate';
 const weights=new Map();
@@ -187,7 +188,8 @@ for (const symbol of exported) {
 }
 entries.sort((a,b) => a.name < b.name ? -1 : 1);
 if (!entries.length || entries.some(e => e.source.startsWith('..'))) throw Error('Invalid public surface');
-const previous=JSON.parse(readFileSync('public/api-1.1.0.json','utf8')).entries;
+const baseline=JSON.parse(readFileSync('public/api-1.2.0.json','utf8'));
+const previous=baseline.entries;
 for(const old of previous){
   const next=entries.find(x=>x.name===old.name);
   if(!next||next.kind!==old.kind||old.members.some(m=>!next.members.includes(m)))throw Error('Public API regression: '+old.name);
@@ -199,8 +201,11 @@ for(const x of entries){
 const llms = ['# Wild UI '+version, '', '> React 18/19 · ESM. Import wild-ui/styles.css once. Place Theme inside LocaleProvider.',
   '', '## Public API', ...entries.map(e => '- ['+e.name+'](https://ui.inkloom.im/#/patterns/api/'+e.name+') · '+
     (e.props.filter(p => p.required).map(p => p.name).join(', ') || e.kind))].join('\n')+'\n';
+const diff=changes(baseline,{version,entries});
+if(diff.removed.length||diff.breaking.length)throw Error('Check public contract '+JSON.stringify(diff));
 for (const dir of ['dist','public']) {
   mkdirSync(dir,{recursive:true});
+  writeFileSync(dir+'/changes.json',JSON.stringify(diff,null,2)+'\n');
   writeFileSync(dir+'/api.json',JSON.stringify({ version, entries }));
   writeFileSync(dir+'/llms.txt',llms);
 }

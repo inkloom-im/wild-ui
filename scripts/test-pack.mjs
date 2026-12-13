@@ -116,6 +116,9 @@ try {
     if (major === 19) installArgs.push('tailwindcss@4.3.3', '@tailwindcss/vite@4.3.3');
     run(pm, installArgs, app);
     verifyPackedStyles(app);
+    const production=await import(pathToFileURL(join(app,'node_modules/wild-ui/dist/production/index.js')));
+    assert.equal(typeof production.StructuredQueryBuilder,'function');
+    assert.equal(typeof production.advance,'function');
     if (major === 19) await verifyTailwindBuild(app);
     const cli = join(app, 'node_modules/wild-ui/cli/wild-ui.mjs');
     run(cli, ['add', 'Button', 'Tree', 'ServerDataTable', 'GenerativeUI', 'AppLayout'], app);

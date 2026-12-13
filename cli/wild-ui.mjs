@@ -7,7 +7,10 @@ const [action, ...args] = process.argv.slice(2);
 const names = JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'))
   .entries.filter(e=>e.kind==='Component').map(e=>e.name);
 if (!action || action === '--help') {
-  console.log('wild-ui create|init project-name [admin|board|chat|router|next|admin-workspace|ai-workspace|editor-workspace] | upgrade [--write] | theme [palette|#rrggbb] | search query | examples Button | audit | doctor | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+  console.log('wild-ui create|init project-name [admin|board|chat|router|next|admin-workspace|ai-workspace|editor-workspace] | changes | upgrade [--write] | theme [palette|#rrggbb] | search query | examples Button | audit | doctor | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+ } else if (action === 'changes') {
+  const {releaseChanges}=await import('./changes.mjs');
+  console.log(JSON.stringify(releaseChanges(),null,2));
  } else if (action === 'upgrade') {
   if(args.length>1||args.length&&!['--write','--dry-run'].includes(args[0]))throw Error('upgrade [--write]');
   if(!lstatSync('package.json').isFile())throw Error('Expected a regular manifest');

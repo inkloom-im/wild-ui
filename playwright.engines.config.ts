@@ -1,8 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
+  outputDir:'test-results/engines',
   testDir: './test/browser',
-  testMatch: ['**/applications.spec.ts', '**/release.spec.ts', '**/studio.spec.ts', '**/next.spec.ts', '**/system.spec.ts', '**/experience.spec.ts'],
+  testMatch: ['**/applications.spec.ts', '**/release.spec.ts', '**/studio.spec.ts', '**/next.spec.ts', '**/system.spec.ts', '**/experience.spec.ts','**/production13.spec.ts'],
   globalSetup: './test/visual/start.mjs',
   use: { baseURL: process.env.WILD_VISUAL_URL || 'http://127.0.0.1:4179', trace: 'retain-on-failure' },
   projects: [

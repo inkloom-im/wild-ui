@@ -20,7 +20,7 @@ const background='var(--rw-paper) var(--rw-unknown)';`).map(x=>x.issue);
 });
 test('current API retains old entries and full component translations',()=>{
   const api=JSON.parse(readFileSync('dist/api.json','utf8'));
-  assert.equal(api.entries.filter(x=>x.delta!=='added').length,231);
+  assert.equal(api.entries.filter(x=>x.delta!=='added').length,270);
   assert.ok(api.entries.every(x=>x.gzip>0&&x.zh&&x.en));
 });
 for(const [query,type] of [['admin','Model'],['AI','ChatRecord'],['editor','SourceFile']]){
@@ -30,3 +30,13 @@ for(const [query,type] of [['admin','Model'],['AI','ChatRecord'],['editor','Sour
     assert.match(result.code,/export default function App/);
   });
 }
+
+import {changes} from '../cli/changes.mjs';
+test('CLI exposes API additions and flags new required fields',()=>{
+  const result=JSON.parse(cli('changes'));
+  assert.ok(result.added.includes('MatrixGrid.autoHeight'));
+  assert.deepEqual(result.breaking,[]);
+  const component={name:'Form',members:[],props:[]};
+  const next={...component,props:[{name:'value',required:true}]};
+  assert.deepEqual(changes({entries:[component]},{entries:[next]}).breaking,['Form.value']);
+});

@@ -1,3 +1,7 @@
+# Wild UI 1.3
+
+原有根入口和 CSS 导入保留。生产应用能力通过 `wild-ui/production` 单独导入。先阅读 [适配器契约和迁移说明](docs/production-13.md)，再运行 `wild-ui changes` 审查类型变化。保留已有 QueryBuilder 数据结构，新 StructuredQueryBuilder 使用独立的 Group 结构。应用必须显式提供支持幂等重放的后端才能启用流式续传。
+
 # Wild UI 1.2
 
 ## 从 1.1.0 升级
