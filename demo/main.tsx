@@ -8,6 +8,7 @@ const Reference = lazy(() => import('./reference'));
 const Studio = lazy(() => import('./studio'));
 const Business = lazy(() => import('./business'));
 const AiLab = lazy(() => import('./ai-lab'));
+const Release = lazy(()=>import('./release'));
 const Playground = lazy(() => import('./playground'));
 const SystemDemo = lazy(() => import('./system-demo'));
 const NavigationPattern = lazy(() => import('./command-catalog').then(module => ({ default: module.NavigationPattern })));
@@ -56,7 +57,7 @@ function Entry() {
   if (route === '#/patterns/api' || route.startsWith('#/patterns/api/')) {
     return <Suspense fallback={<p role="status">正在加载 API…</p>}><Reference name={route.split('/')[3]}/></Suspense>;
   }
-  const Lab = route === '#/patterns/studio' ? Studio : route === '#/patterns/business' ? Business : route === '#/patterns/ai-lab' ? AiLab :
+  const Lab = route === '#/patterns/v1' ? Release : route === '#/patterns/studio' ? Studio : route === '#/patterns/business' ? Business : route === '#/patterns/ai-lab' ? AiLab :
     route === '#/patterns/playground' ? Playground : null;
   if (Lab) return <Suspense fallback={<p role="status">正在加载示例…</p>}><Lab/></Suspense>;
   if (route === '#/patterns/navigation') return <Suspense fallback={<SearchLoading/>}><SearchRoute><NavigationPattern /></SearchRoute></Suspense>;

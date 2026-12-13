@@ -14,6 +14,9 @@ export async function createKit(api, tokens) {
   };
   const paint = hex => [{ type:'SOLID',color:color(hex) }];
   const textColor = themeStyle(theme)['--rw-action-ink'] === '#fff' ? '#ffffff' : '#000000';
+  const group=(await api.variables.getLocalVariableCollectionsAsync()).find(g=>g.name==='Wild UI');
+  const bindings=new Map((await api.variables.getLocalVariablesAsync())
+    .filter(v=>v.variableCollectionId===group?.id).map(v=>[v.name,v]));
   const components = [];
   let y = center.y;
   for (const [name,text,fill,ink,height] of [
@@ -22,6 +25,10 @@ export async function createKit(api, tokens) {
     ['Input','Search models','#e7e1d3','#191816',44],
     ['Badge','Online','#136244','#ffffff',32],
     ['Card','Model directory','#faf7f0','#191816',96],
+    ['Alert / Error','Check your input','#faf7f0','#a52c1e',56],
+    ['Button / Disabled','Unavailable','#e7e1d3','#625b50',44],
+    ['Tab / Active','Overview',theme.brand,textColor,40],
+    ['Table / Heading','Model · Region · Requests','#e7e1d3','#191816',40],
   ]) {
     const component = api.createComponent();
     component.name = 'Wild UI / '+name;
@@ -29,7 +36,14 @@ export async function createKit(api, tokens) {
     component.x = center.x-120;
     component.y = y;
     component.cornerRadius = theme.radius;
-    component.fills = paint(fill);
+    const [face]=paint(fill);
+    const brand=name==='Button / Primary'||name==='Tab / Active';
+    component.fills = brand && bindings.has('brand') && api.variables.setBoundVariableForPaint ?
+      [api.variables.setBoundVariableForPaint(face,'color',bindings.get('brand'))] : [face];
+    if(bindings.has('radius') && component.setBoundVariable){
+      for(const corner of ['topLeftRadius','topRightRadius','bottomLeftRadius','bottomRightRadius'])
+        component.setBoundVariable(corner,bindings.get('radius'));
+    }
     component.strokes = paint('#191816');
     component.effects = theme.shadow ? [{ type:'DROP_SHADOW', blendMode:'NORMAL', visible:true,
       color:{ ...color('#191816'), a:1 }, offset:{x:theme.shadow,y:theme.shadow},radius:0 }] : [];

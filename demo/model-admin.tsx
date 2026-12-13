@@ -301,7 +301,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
         <a className="rw-pressable" href="#/patterns/model-admin/pagination" aria-current={large ? 'page' : undefined}>分页 · 10,000 条</a>
         <a className="rw-pressable" href="#/patterns/model-admin/virtual" aria-current={virtual ? 'page' : undefined}>虚拟滚动 · 10,000 条</a>
       </nav>
-      <header><p className="model-admin-kicker">WORKING PATTERN / DATA ADMIN</p>
+      <header><p className="model-admin-kicker">WORKING PATTERN / DATA ADMIN · <a className="rw-pressable" href="#/patterns/v1">高级编辑与分步注册</a></p>
         <div className="model-admin-title">
           <h1>模型服务管理台</h1>
           <Button size="sm" aria-haspopup="dialog" disabled={!ready || busy || !chatModel}

@@ -1,5 +1,9 @@
 # Wild UI
 
+[1.0 体验台](https://ui.inkloom.im/#/patterns/v1) · [升级指南](./MIGRATION.md)
+
+用 `pnpm add wild-ui@1.0.0` 安装正式版。组件可从包根导入，也可按模块导入，例如 `wild-ui/components/button`。默认使用 `wild-ui/styles.css`。只使用原有组件时可以改为 `wild-ui/base.css`，在加载新模块时再引入 `wild-ui/advanced.css`。
+
 [shadcn/ui 能力对照与补齐顺序](docs/shadcn-coverage.md)
 
 纸感底色、陶瓷般的按压反馈。一套面向 React 工具站、内容站和轻量后台的 UI 组件库。无需 Tailwind，支持浅色 / 暗色，以及「克制 / 标准 / 狂野」三档视觉强度。
@@ -64,7 +68,7 @@ pnpm pack
 把生成的压缩包带到使用方项目根目录，按实际版本号安装。例如：
 
 ```sh
-pnpm add ./wild-ui-0.2.0-rc.3.tgz
+pnpm add ./wild-ui-1.0.0.tgz
 ```
 
 支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。
@@ -202,13 +206,13 @@ Use `DataTable` with typed columns, `getRowId`, and the current page of rows. So
 
 ### 设计变量
 
-写入变量后点击「生成组件」，即可在画布添加主按钮、描边按钮、输入框、徽标和卡片。重复操作会新增一组。生成结果使用当次变量值，修改变量后需重新生成。构建会用模拟 Figma API 验证往返和组件创建。
+写入变量后点击「生成组件」，即可在画布添加主按钮、描边按钮、输入框、徽标和卡片。重复操作会新增一组。新增错误提示、禁用按钮、选中标签和表头。支持变量绑定的编辑器会同步品牌填色和圆角，字体、投影和文字对比度调整后请重新生成。构建会用模拟 Figma API 验证往返和组件创建。
 
 执行 `pnpm run build:figma` 后，将 figma/dist 下的 code.js 和 ui.html 用于自己的 Figma 开发插件，保留该插件的 manifest 和 ID。入口分别指向这两个文件。插件不联网。把主题编辑器下载的 JSON 粘贴到插件内，点击写入变量。读取时将输出保存为 JSON 后导入主题编辑器。只读写 Wild UI 变量集合的默认模式。brand 使用不透明 RGB，radius 为 0 到 24 的整数像素，shadow 为 0 到 10 的整数像素，font 为 system、mono 或 serif。遇到别名和冲突类型会停止。
 
 ### 工程工具
 
-用 `pnpm exec wild-ui init my-app admin` 创建新的 Vite 项目，可将 admin 换为 board 或 chat。生成的 main.jsx 可独立复制。命令不会覆盖现有目录或自动安装依赖。进入项目后执行 `pnpm install` 和 `pnpm dev`。未发布的候选版本请先将生成的 package.json 中 wild-ui 依赖改为本地压缩包路径，例如 `file:../wild-ui-0.2.0-rc.3.tgz`。
+用 `pnpm exec wild-ui init my-app admin` 创建新的 Vite 项目，可将 admin 换为 board、chat、router 或 next。生成的 main.jsx 可独立复制。命令不会覆盖现有目录或自动安装依赖。进入项目后执行 `pnpm install` 和 `pnpm dev`。本地开发版本请先将生成的 package.json 中 wild-ui 依赖改为本地压缩包路径，例如 `file:../wild-ui-1.0.0.tgz`。
 
 `pnpm run docs:api` 用 TypeScript 生成 dist 和 public 下的 api.json、llms.txt。构建或启动文档时会自动执行。接口示例可能引用示例页的局部变量，原生可选属性仅列常用项。Playground 的自由输入限于界面列出的组件、带引号的字面属性和静态嵌套，不执行 JavaScript。
 
@@ -224,6 +228,6 @@ Use `DataTable` with typed columns, `getRowId`, and the current page of rows. So
 
 - 安装包含这些改动的组件包后，用 `pnpm exec wild-ui list` 查看组件名，`pnpm exec wild-ui add Button SchemaForm` 在 src/ui 下生成按需导出入口。需在应用入口导入一次 wild-ui/styles.css。迁移范围见 [更新记录](CHANGELOG.md)。
 - `pnpm run check` 包含库构建、测试、Figma 插件与站点构建。size 检查将 dist 中 JS 和 CSS 分别拼接后 gzip，预算分别为 96,000 和 36,000 字节。按需引入由 test:pack 独立验证。
-- 在已构建站点后运行 `pnpm run test:visual`。十张 Windows Chrome 基线覆盖表格、窄屏卡片、模型分组、表单、看板浏览与编辑、明暗主题设置和提示。可用 PLAYWRIGHT_CHROMIUM_EXECUTABLE 指定浏览器。新增系统或调整设计时，审阅差异后使用 `--update-snapshots` 生成对应平台基线。
+- 在已构建站点后运行 `pnpm run test:visual`。十二张 Windows Chrome 基线覆盖表格、窄屏卡片、模型分组、表单、看板浏览与编辑、明暗主题设置和提示。可用 PLAYWRIGHT_CHROMIUM_EXECUTABLE 指定浏览器。新增系统或调整设计时，审阅差异后使用 `--update-snapshots` 生成对应平台基线。
 - npm 上传和验收分开执行。若上传成功但 verify 暂未找到新版本，检查 npm 待审批版本、next 和下载地址，等镜像缓存更新后只重跑 verify。latest 改变或产物哈希不符时应先调查，避免重复上传。
-- 新 RC 版本和代码提交后，运行 `pnpm run release:prepare` 预览。加 `--write` 更新发布工作流中的候选提交和版本。审阅差异合入 main 后，手动触发原有工作流，自动构建、校验、发布到 next 并核对 npm 产物。准备脚本不会发布包。
+- 新版本和代码提交后，运行 `pnpm run release:prepare` 预览。加 `--write` 更新发布工作流中已审查的提交和版本。审阅差异合入 main 后，手动触发原有工作流，自动构建、校验、RC 发布到 next，正式版发布到 latest，最后核对 npm 产物。准备脚本不会发布包。

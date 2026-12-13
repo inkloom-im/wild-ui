@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
-test('built plugin exchanges four variables and generates five editable components', async () => {
+test('built plugin exchanges four variables and generates nine editable components', async () => {
   const groups = [], vars = [], messages = [], components = [];
   const figma = {
     showUI() {},
@@ -12,6 +12,7 @@ test('built plugin exchanges four variables and generates five editable componen
     variables: {
       getLocalVariableCollectionsAsync: async () => groups,
       getLocalVariablesAsync: async () => vars,
+      setBoundVariableForPaint: (paint,property,v)=>({...paint,binding:v.name}),
       createVariableCollection(name) {
         groups.push({ name, id:'collection', defaultModeId:'main' });
         return groups[0];
@@ -25,7 +26,7 @@ test('built plugin exchanges four variables and generates five editable componen
     },
     async loadFontAsync({family}) { if (family !== 'Inter') throw Error('Missing font'); },
     createComponent() {
-      return { resize(w,h) { this.size = [w,h]; }, appendChild(text) { this.label = text; } };
+      return { setBoundVariable(k,v){this[k]=v.name;},resize(w,h) { this.size = [w,h]; }, appendChild(text) { this.label = text; } };
     },
     createText: () => ({height:16}),
   };
@@ -39,9 +40,13 @@ test('built plugin exchanges four variables and generates five editable componen
   await figma.ui.onmessage({kit:true});
   assert.equal(messages[1].error,undefined);
   assert.equal(JSON.parse(messages[1].json).radius.value,'9px');
-  assert.equal(components.length,5);
+  assert.equal(components.length,9);
+  assert.equal(components[7].name,'Wild UI / Tab / Active');
   assert.equal(components[0].label.fontName.family,'Inter');
   assert.equal(components[0].label.fills[0].color.r,0);
   assert.equal(components[0].cornerRadius,9);
+  assert.equal(components[0].topLeftRadius,'radius');
+  assert.equal(components[0].fills[0].binding,'brand');
+  assert.equal(components[1].fills[0].binding,undefined);
   assert.equal(components[4].name,'Wild UI / Card');
 });

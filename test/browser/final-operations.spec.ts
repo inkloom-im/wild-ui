@@ -20,10 +20,14 @@ test('Chart retains labeled data when switching periods on mobile',async({page})
   await page.setViewportSize({width:320,height:780});await page.goto('/#/components/chart');
   const bar = page.getByRole('listitem').filter({hasText:'生成预览'}).locator('.rw-chart-fill');
   const wide = (await bar.boundingBox())!.width;
+  // A busy CI worker can finish the transition before the next Playwright round trip.
+  await bar.evaluate(node=>node.addEventListener('transitionrun',()=>{
+    node.setAttribute('data-transition-observed','true');
+  },{once:true}));
   await page.getByRole('button',{name:'看本周'}).press('Enter');
   const data=page.getByRole('list',{name:'本周各步骤耗时'});
   await expect(data.getByRole('listitem').filter({hasText:'生成预览'})).toContainText('33 秒');
-  expect(await bar.evaluate(node => node.getAnimations().some(animation => animation instanceof CSSTransition))).toBe(true);
+  await expect(bar).toHaveAttribute('data-transition-observed','true');
   await expect.poll(async () => (await bar.boundingBox())!.width / wide).toBeCloseTo(33 / 48, 1);
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.getByRole('button',{name:'看上周'}).press('Enter');

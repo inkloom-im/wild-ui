@@ -12,3 +12,5 @@ Import wild-ui/styles.css once. Place Theme inside LocaleProvider. Prefer native
 Use SchemaForm for validated JSON fields. Use ServerDataTable for remote results. Use DataTablePro for grouped reporting. Pass structured output to GenerativeUI only after validation. Keep provider keys and authorization on the server.
 
 Run the consuming project's type checks and tests. Check narrow screens, keyboard navigation, empty, loading and retry states. Report any provider or deployment setup that has not been verified.
+
+Use get_recipe with management, agents or workspace for coordinated examples. Pass stable row IDs. Make editor callbacks immutable, exclude secrets from serialized drafts, and define a resume adapter only for services with a real continuation cursor. Keep write authority outside the run viewer. Use the provider's actual accounting data for billing.

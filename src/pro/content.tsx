@@ -61,6 +61,16 @@ function FilePreview({ item }: { item: ManagedFile }) {
   </div>;
 }
 
+function folderTree(folders:readonly string[], choose:(path:string)=>void, active:string, prefix=''):React.ReactNode{
+  const names=new Set(folders.filter(x=>x.startsWith(prefix)).map(x=>x.slice(prefix.length).split('/')[0]).filter(Boolean));
+  return <ul>{[...names].map(name=>{
+    const path=prefix+name;
+    const branch=folders.some(x=>x.startsWith(path+'/'));
+    const button=folders.includes(path)?<Button size="sm" variant="quiet" aria-pressed={active===path}
+      onClick={()=>choose(path)}>{branch?path:name}</Button>:null;
+    return <li key={name}>{branch?<details open><summary>{name}</summary>{button}{folderTree(folders,choose,active,path+'/')}</details>:button}</li>;
+  })}</ul>;
+}
 export function FileManager({ folders, files, onChange }: {
   folders: readonly string[]; files: readonly ManagedFile[]; onChange: (next: ManagedFile[]) => void;
 }) {
@@ -72,7 +82,7 @@ export function FileManager({ folders, files, onChange }: {
   const current = items.find(f => f.id === id);
   return <div className="rw-pro-stack">
     <div className="rw-pro-row rw-file-tools">
-      {folders.map(name => <Button key={name} size="sm" aria-pressed={folder === name}
+      {folders.some(f=>f.includes('/')) ? folderTree(folders,name=>{ open(name); select([]); view(''); },folder) : folders.map(name => <Button key={name} size="sm" aria-pressed={folder === name}
         variant={folder === name ? 'primary' : 'secondary'} onClick={() => { open(name); select([]); view(''); }}>{name}</Button>)}
       <FilePicker label={en ? 'Add local files' : '添加本地文件'} multiple onSelect={picked => {
         const added = picked.map(file => ({ file, name: file.name, folder, id: crypto.randomUUID() }));

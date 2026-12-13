@@ -49,3 +49,12 @@ for (const dark of [false,true]) {
     await expect(page.locator('.rw-alert')).toHaveScreenshot(dark ? 'alert-dark.png' : 'alert-light.png');
   });
 }
+
+for(const dark of [false,true])test('release controls '+dark,async({page})=>{
+  await page.goto('/#/patterns/v1');
+  await page.getByRole('navigation',{name:'模型运营'}).getByText('视觉对照').click();
+  const panel=page.getByRole('region',{name:'视觉对照',exact:true});
+  if(dark)await panel.getByText('明暗主题').click();
+  await page.mouse.move(0,0);
+  await expect(panel).toHaveScreenshot(dark?'release-dark.png':'release-light.png');
+});

@@ -35,6 +35,8 @@ export interface AIChatProps {
   /** Set a distinct React key for each session. Interrupted replies reopen as stopped. */
   initialSession?: ChatSession;
   onSessionChange?: (session: ChatSession) => void;
+  /** Limit mounted turns without trimming the archive or changing outbound context. */
+  visibleTurns?: number;
   contextWindow?: number;
   countTokens?: (text: string) => number;
   header?: ReactNode;
@@ -150,12 +152,15 @@ export function AssistantTurn({ label, markdown, parts, status, onRegenerate, br
 }
 
 export function AIChat({ stream, assistant, label, empty, suggestions, composer, tasks, header, onOpenCode,
-  contextWindow, countTokens = estimateTokens, initialSession, onSessionChange }: AIChatProps) {
+  visibleTurns, contextWindow, countTokens = estimateTokens, initialSession, onSessionChange }: AIChatProps) {
   const en = useLocale() === 'en-US';
   if (assistant === undefined) assistant = en ? "Assistant" : '助手';
   if (label === undefined) label = en ? "AI chat" : 'AI 对话';
   const [draft, setDraft] = useState<ComposerDraft>(initialSession?.draft ?? { text: '' });
   const [turns, setTurns] = useState<Turn[]>(() => restoreTurns(initialSession?.turns ?? []));
+  const pageSize=visibleTurns && Number.isSafeInteger(visibleTurns) && visibleTurns>0 ? visibleTurns : 0;
+  const [expanded,show]=useState(0);
+  const first=pageSize ? Math.max(0,turns.length-pageSize-expanded) : 0;
   const [includeHistory, setIncludeHistory] = useState(initialSession?.includeHistory ?? true);
   const listener = useRef(onSessionChange);
   useSessionEffect(() => { listener.current = onSessionChange; }, [onSessionChange]);
@@ -246,10 +251,14 @@ export function AIChat({ stream, assistant, label, empty, suggestions, composer,
       {over && <small role="status">{en ? "Context limit exceeded. Shorten the message or remove references." : "已超出上下文容量，请缩短输入或减少引用。"}</small>}
     </div>} busy={busy} disabled={waiting} value={draft} onChange={setDraft}
       onSend={prompt => void generate(prompt)} onStop={stop}/>}>
-    {turns.length ? turns.map((turn, i) => {
+    {turns.length ? turns.slice(first).map((turn, offset) => {
+      const i=first+offset;
       const answer = turn.answers[turn.selected];
       const latest = i === turns.length - 1;
       return <div className="rw-chat-turn" key={i}>
+        {first>0 && offset===0 && <Button size="sm" variant="outline" onClick={()=>show(n=>n+pageSize)}>
+          {en?'Earlier messages':'查看更早的消息'} · {first}
+        </Button>}
         <Message role="user">
           {turn.prompt.references?.map(ref => <details key={ref.id} className="rw-sent-item">
             <summary className="rw-disclosure">@{ref.label}</summary><pre>{ref.content}</pre>

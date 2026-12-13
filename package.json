@@ -1,6 +1,6 @@
 {
   "name": "wild-ui",
-  "version": "0.2.0-rc.3",
+  "version": "1.0.0",
   "description": "Tactile Editorial React primitives and CSS design tokens",
   "type": "module",
   "packageManager": "pnpm@10.30.1",
@@ -14,6 +14,7 @@
     "cli",
     "skills",
     "CHANGELOG.md",
+    "MIGRATION.md",
     "dist",
     "README.md",
     "LICENSE",
@@ -28,6 +29,9 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./advanced.css": "./dist/advanced.css",
+    "./base.css": "./dist/base.css",
+    "./components/*": { "types": "./dist/*.d.ts", "import": "./dist/*.js" },
     "./tokens.css": "./dist/tokens.css"
   },
   "scripts": {
@@ -47,6 +51,8 @@
     "test:engines": "playwright test --config playwright.engines.config.ts",
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:browser": "playwright test",
+    "test:adoption": "node scripts/test-adoption.mjs",
+    "test:soak": "node scripts/test-soak.mjs",
     "test:pack": "node scripts/test-pack.mjs"
   },
   "peerDependencies": {

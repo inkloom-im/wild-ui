@@ -97,8 +97,11 @@ test('budget uses Wild stepper keys and leaves space around form and dialog cont
   const input = page.getByRole('textbox', { name: 'Configuration name' });
   const trigger = page.getByRole('button', { name: 'Open second confirmation' });
   await expect(input).toBeFocused();
-  const [inputBox, triggerBox] = await Promise.all([input.boundingBox(), trigger.boundingBox()]);
-  expect(triggerBox!.y - (inputBox!.y + inputBox!.height)).toBeGreaterThanOrEqual(10);
+  // Measure the settled dialog, after the entry transform has finished.
+  await expect.poll(async () => {
+    const [inputBox, triggerBox] = await Promise.all([input.boundingBox(), trigger.boundingBox()]);
+    return triggerBox!.y - (inputBox!.y + inputBox!.height);
+  }).toBeGreaterThanOrEqual(10);
 });
 
 for (const width of [1100, 390]) {

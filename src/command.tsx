@@ -19,6 +19,7 @@ export interface CommandProps {
   searchLabel?: string;
   emptyLabel?: string;
   shortcut?: boolean;
+  shortcutKey?: string;
 }
 
 function matches(item: CommandItem, query: string) {
@@ -26,11 +27,12 @@ function matches(item: CommandItem, query: string) {
   return query.trim().toLowerCase().split(/\s+/u).every(token => text.includes(token));
 }
 
-export function Command({label,items,onSelect,triggerLabel,searchLabel,emptyLabel,shortcut=false}: CommandProps) {
+export function Command({label,items,onSelect,triggerLabel,searchLabel,emptyLabel,shortcut=false,shortcutKey='k'}: CommandProps) {
   const en = useLocale() === 'en-US';
   if (triggerLabel === undefined) triggerLabel = en ? "Open command menu" : '打开命令面板';
   if (searchLabel === undefined) searchLabel = en ? "Search commands" : '搜索命令';
   if (emptyLabel === undefined) emptyLabel = en ? "No matching commands" : '没有匹配的命令';
+  const hotkey = /^[a-z0-9]$/i.test(shortcutKey) ? shortcutKey.toUpperCase() : 'K';
   const [open,setOpen] = useState(false);
   const [query,setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -40,18 +42,18 @@ export function Command({label,items,onSelect,triggerLabel,searchLabel,emptyLabe
     if (!shortcut) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
-          !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+          !(event.ctrlKey || event.metaKey) || event.key.toUpperCase() !== hotkey) return;
       event.preventDefault();
       event.stopPropagation();
       setOpen(true);
     };
     window.addEventListener('keydown',onKey,true);
     return () => window.removeEventListener('keydown',onKey,true);
-  },[shortcut]);
+  },[shortcut,hotkey]);
 
   return <Dialog.Root open={open} onOpenChange={changeOpen}>
-    <Dialog.Trigger aria-keyshortcuts={shortcut ? 'Control+K Meta+K' : undefined}>{triggerLabel}
-      {shortcut && <kbd className="rw-command-key" aria-hidden="true">Ctrl / ⌘ K</kbd>}
+    <Dialog.Trigger aria-keyshortcuts={shortcut ? 'Control+'+hotkey+' Meta+'+hotkey : undefined}>{triggerLabel}
+      {shortcut && <kbd className="rw-command-key" aria-hidden="true">Ctrl / ⌘ {hotkey}</kbd>}
     </Dialog.Trigger>
     <Dialog.Content className="rw-command" initialFocus={input}>
       <div className="rw-command-header">

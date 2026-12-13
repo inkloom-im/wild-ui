@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./advanced.css";
 
 [data-rw-theme] {
   background: var(--rw-canvas); color: var(--rw-ink); font-family: var(--rw-font);
@@ -2414,3 +2415,12 @@ fieldset.rw-pro-stack, .rw-kanban > section, .rw-pro-preview {
   .rw-pro-stack fieldset { padding: .5rem; }
   .rw-pro-stack .rw-button { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
 }
+
+[data-rw-theme] ::selection { background:var(--rw-action-face); color:var(--rw-action-ink); }
+[data-rw-theme] :where(.rw-edit-grid,.rw-widget,.rw-pro-preview,.rw-pro-scroll,.rw-table-scroll,textarea) {
+  scrollbar-color:var(--rw-outline) var(--rw-paper);
+}
+[data-rw-theme] :where(.rw-pro-stack,.rw-pro-pair,.rw-agent-flow) :where([draggable=true]) { cursor:grab; }
+[data-rw-theme] :where(.rw-pro-stack,.rw-pro-pair,.rw-agent-flow) :where([draggable=true]):active { cursor:grabbing; }
+.rw-file-tools ul { list-style:none; margin:0; padding-inline-start:.8rem; border-inline-start:1px solid var(--rw-grid); }
+.rw-file-tools summary { cursor:pointer; padding:.35rem; color:var(--rw-focus); }

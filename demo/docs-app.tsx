@@ -155,6 +155,7 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
         <a className="rw-pressable" href="#/patterns/navigation"><span><strong>导航工作台</strong><small>可折叠侧栏、移动抽屉与键盘命令</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/ai-workbench"><span><strong>AI 对话工作台</strong><small>引用稿件、对话生成与逐块采纳</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/records"><span><strong>预设工作台</strong><small>创建、确认删除和反馈</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/v1"><span><strong>1.0 体验台</strong><small>批量编辑、模型注册、任务回放与实时指标</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/model-admin"><span><strong>模型服务管理台</strong><small>筛选、跨页选择、批量操作与局部失败重试</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/task-queue"><span><strong>后台任务队列</strong><small>提交、进度、重试和详情</small></span><span aria-hidden="true">↗</span></a>
       </div>

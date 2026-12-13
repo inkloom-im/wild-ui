@@ -2,7 +2,13 @@ import { createInterface } from 'node:readline';
 import { readFileSync } from 'node:fs';
 
 const { version, entries } = JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'));
+const recipes = {
+  management: ['QueryBuilder','ServerDataTable','DataGrid','StepForm'],
+  agents: ['AgentGraph','ToolInspector','RunHistory','ModelComparison'],
+  workspace: ['AppLayout','SplitWorkspace','DashboardPro','AnalyticsChart'],
+};
 const tools = [
+  ['get_recipe','Composition examples: management, agents or workspace','name'],
   ['search_components','Search public Wild UI components and helpers','query'],
   ['get_component','Read the props, types and example for an exact export','name'],
 ].map(([name, description, key]) => ({ name, description, inputSchema: {
@@ -10,9 +16,11 @@ const tools = [
 } }));
 
 function call({ name, arguments: args } = {}) {
+  if (name === 'get_recipe' && typeof args?.name==='string' && Object.hasOwn(recipes,args.name))
+    return recipes[args.name].map(name=>entries.find(e=>e.name===name)).map(({name,usage,example})=>({name,usage,example}));
   if (name === 'search_components' && typeof args?.query === 'string') {
     const q = args.query.toLowerCase();
-    return entries.filter(e => (e.name+' '+e.kind+' '+e.description).toLowerCase().includes(q))
+    return entries.filter(e => (e.name+' '+e.kind+' '+e.description+' '+e.props.map(p=>p.name).join(' ')).toLowerCase().includes(q))
       .map(e => ({ name:e.name,kind:e.kind }));
   }
   if (name === 'get_component' && typeof args?.name === 'string')

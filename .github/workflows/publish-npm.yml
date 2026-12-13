@@ -1,4 +1,4 @@
-name: Publish Wild UI candidate
+name: Publish Wild UI
 on:
   workflow_dispatch:
 
@@ -17,6 +17,7 @@ jobs:
     outputs:
       checksum: ${{ steps.pack.outputs.checksum }}
       stable: ${{ steps.pack.outputs.stable }}
+      channel: ${{ steps.pack.outputs.channel }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,7 +30,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
-      - name: Pack the reviewed candidate
+      - name: Pack the reviewed version
         id: pack
         shell: bash
         run: |
@@ -37,6 +38,11 @@ jobs:
           stable=$(npm view wild-ui dist-tags.latest --registry=https://registry.npmjs.org --prefer-online)
           [[ "$stable" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "stable=$stable" >> "$GITHUB_OUTPUT"
+          channel=$(node -e 'const v=require("./package.json").version; console.log(v.includes("-rc.")?"next":"latest")')
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          if [[ "$channel" = latest ]]; then
+            node -e 'const v=require("./package.json").version; const old=process.argv[1]; if (!/^\d+\.\d+\.\d+$/.test(v)||v.localeCompare(old,"en",{numeric:true})<=0)process.exit(1)' "$stable"
+          fi
           mkdir -p "${{ runner.temp }}/wild-ui-release"
           pnpm pack --pack-destination "${{ runner.temp }}/wild-ui-release"
           cd "${{ runner.temp }}/wild-ui-release"
@@ -63,16 +69,20 @@ jobs:
         with:
           name: wild-ui-npm-candidate
       - run: npm install --global npm@11.21.3 --ignore-scripts
-      - name: Verify and publish to next
+      - name: Verify and publish package
         shell: bash
         env:
           EXPECTED_SHA: ${{ needs.build.outputs.checksum }}
+          CHANNEL: ${{ needs.build.outputs.channel }}
+          STABLE: ${{ needs.build.outputs.stable }}
         run: |
+          [[ "$CHANNEL" = latest || "$CHANNEL" = next ]]
+          [[ "$(npm view wild-ui dist-tags.latest --registry=https://registry.npmjs.org --prefer-online)" = "$STABLE" ]]
           [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{64}$ ]]
           echo "$EXPECTED_SHA  wild-ui-0.2.0-rc.3.tgz" | sha256sum --check
           status=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/wild-ui/0.2.0-rc.3?preflight=$GITHUB_RUN_ID")
           test "$status" = 404
-          npm publish ./wild-ui-0.2.0-rc.3.tgz --tag next --ignore-scripts --registry https://registry.npmjs.org
+          npm publish ./wild-ui-0.2.0-rc.3.tgz --tag "$CHANNEL" --ignore-scripts --registry https://registry.npmjs.org
 
   verify:
     needs: [build, publish]

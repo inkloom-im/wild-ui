@@ -1,12 +1,21 @@
 #!/usr/bin/env node
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as components from '../dist/index.js';
+
 
 const [action, ...args] = process.argv.slice(2);
-const names = Object.keys(components).filter(name => /^[A-Z]/.test(name));
+const names = JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'))
+  .entries.filter(e=>e.kind==='Component').map(e=>e.name);
 if (!action || action === '--help') {
-  console.log('wild-ui init project-name [admin|board|chat] | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+  console.log('wild-ui init project-name [admin|board|chat|router|next] | doctor | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+} else if (action === 'doctor') {
+  const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+  const app=existsSync('package.json')?JSON.parse(readFileSync('package.json','utf8')):{};
+  const deps={...app.devDependencies,...app.dependencies};
+  const installed=deps['wild-ui'];
+  console.log(JSON.stringify({ version:pkg.version, declared:installed??null, react:deps.react??null,
+    reviewUpgrade:!installed||installed!==pkg.version, components:names.length,
+    migration:'wild-ui migrate Button Card --dry-run',styles:'wild-ui/styles.css' },null,2));
 } else if (action === 'init') {
   const { init } = await import('./init.mjs');
   init(args);

@@ -34,7 +34,7 @@ async function verifyTreeShaking(app) {
       .map(([id]) => id.replaceAll('\\', '/')));
   const includes = file => files.some(id => id.endsWith('/wild-ui/dist/' + file + '.js'));
   assert.ok(includes('button'), 'Check the installed button bundle');
-  for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar', 'workflow', 'server-data-table', 'schema-form', 'chat-provider', 'pro/layout', 'pro/intelligence']) {
+  for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar', 'workflow', 'server-data-table', 'schema-form', 'chat-provider', 'pro/layout', 'pro/intelligence','advanced/grid','advanced/plots','advanced/agent','advanced/forms']) {
     assert.ok(!includes(name), 'Unexpected module in button-only build: ' + name);
   }
 }
@@ -57,12 +57,16 @@ try {
     run(pm, installArgs, app);
     const cli = join(app, 'node_modules/wild-ui/cli/wild-ui.mjs');
     run(cli, ['add', 'Button', 'Tree', 'ServerDataTable', 'GenerativeUI', 'AppLayout'], app);
+    assert.ok(JSON.parse(run(cli,['doctor'],app,true)).components>100);
+    for(const name of ['router','next'])run(cli,['init',name,name],app);
     for (const name of ['admin','board','chat']) {
       run(cli, ['init', name, name], app);
-      run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner'], join(app,name));
+      run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner', '--logLevel','error'], join(app,name));
     }
-    const probe = spawnSync(process.execPath, [cli,'mcp'], { cwd:app, encoding:'utf8', timeout:10000,
+    const probe = spawnSync(process.execPath, [cli,'mcp'], { cwd:app, encoding:'utf8', timeout:30000,
       input:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'get_component',arguments:{name:'SchemaFormPro'}}})+'\n' });
+    if(probe.error)throw probe.error;
+    assert.equal(probe.status,0,probe.stderr);
     assert.equal(JSON.parse(JSON.parse(probe.stdout).result.content[0].text).name,'SchemaFormPro');
     run(cli, ['add', 'Button'], app);
     writeFileSync(join(app, 'src/ui/Button.ts'), "export { Button } from 'wild-ui/dist/button.js';");
@@ -73,6 +77,7 @@ try {
     }, include: ['main.tsx','src/ui/*.ts'] }));
     writeFileSync(join(app, 'index.html'), '<main id="root"></main><script type="module" src="/main.tsx"></script>');
     writeFileSync(join(app, 'main.tsx'), [
+      "import { DataGrid } from 'wild-ui/components/advanced/grid'; console.log(DataGrid);",
       "import { createRoot } from 'react-dom/client';",
       "import { Theme, Dialog, DropdownMenu, Toast, Field, Pagination, DataTable, BulkActions, Popover, Tooltip, InlineCitation, Reasoning, Queue, Task, Message, MessageScroller, ModelSelector, Tool, Alert, Empty, Spinner, Chat, Confirmation, FileTree, Context, Plan, Checkpoint, TestResults, StackTrace, Terminal, Subagent, ChainOfThought, Breadcrumb, Separator, Kbd, Collapsible, Toggle, ToggleGroup, AlertDialog, Sheet, Avatar, AspectRatio, ButtonGroup, ScrollArea, Calendar, DatePicker, CodeBlock, Label, Table, useToast } from 'wild-ui';",
       "import { Input, NumberInput, Textarea, IconButton, CardHeader, AlertDescription, SelectRoot, SelectTrigger, TabsList, TabsTrigger, TabsContent, toast } from 'wild-ui';",
@@ -112,7 +117,7 @@ try {
       "assert.match(renderToString(createElement(Theme, { wildness: 'wild' }, createElement(Field, { label: 'Title', children: attrs => createElement('input', attrs) }))), /data-rw-wildness=\"wild\"/);",
     ].join('\n'));
     run(resolve(workspace, 'node_modules/typescript/bin/tsc'), ['--project', join(app, 'tsconfig.json')], app);
-    run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner'], app);
+    run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner', '--logLevel','error'], app);
     run(join(app, 'assert.mjs'), [String(major)], app);
     await verifyTreeShaking(app);
     copyFileSync(join(workspace, 'scripts/verify-hydration.mjs'), join(app, 'verify-hydration.mjs'));

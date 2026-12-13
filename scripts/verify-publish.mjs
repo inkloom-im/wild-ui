@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = 'https://registry.npmjs.org';
 export async function verify({ version, sha, stable, request = fetch, attempts = 40, wait = sleep }) {
-  if (!/^\d+\.\d+\.\d+-rc\.\d+$/.test(version) || !/^[a-f0-9]{64}$/.test(sha) || !stable)
+  if (!/^\d+\.\d+\.\d+(-rc\.\d+)?$/.test(version) || !/^[a-f0-9]{64}$/.test(sha) || !stable)
     throw Error('Missing or invalid release parameters');
   const tar = '/wild-ui/-/wild-ui-' + version + '.tgz';
   let failure;
@@ -18,8 +18,10 @@ export async function verify({ version, sha, stable, request = fetch, attempts =
     };
     try {
       const tags = await (await get('/-/package/wild-ui/dist-tags')).json();
-      if (tags.latest !== stable) throw Error('Unexpected latest ' + tags.latest);
-      if (tags.next !== version) throw Error('Waiting for next, currently ' + tags.next);
+      const channel = version.includes('-rc.') ? 'next' : 'latest';
+      if (tags.latest !== stable && !(channel === 'latest' && tags.latest === version))
+        throw Error('Unexpected latest ' + tags.latest);
+      if (tags[channel] !== version) throw Error('Waiting for ' + channel + ', currently ' + tags[channel]);
       const meta = await (await get('/wild-ui/' + version)).json();
       if (meta.name !== 'wild-ui' || meta.version !== version || meta.dist?.tarball !== root + tar)
         throw Error('Unexpected package metadata');

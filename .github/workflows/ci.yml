@@ -22,8 +22,42 @@ jobs:
       - run: pnpm run check
       - run: pnpm pack --dry-run
       - if: matrix.node == 24
+        run: pnpm run test:pack
+      - if: matrix.node == 24
         run: pnpm exec playwright install --with-deps chromium firefox webkit
       - if: matrix.node == 24
         run: pnpm run test:browser
       - if: matrix.node == 24
         run: pnpm run test:engines --project=Firefox --project=WebKit
+
+  visual:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build:demo
+      - run: pnpm run test:visual --update-snapshots=all
+      - run: cp -r test/visual/components.spec.ts-snapshots "$RUNNER_TEMP/baseline"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:demo
+      - run: cp "$RUNNER_TEMP"/baseline/*-linux.png test/visual/components.spec.ts-snapshots/
+      - run: pnpm run test:visual --update-snapshots=none
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: test-results/
+          retention-days: 7

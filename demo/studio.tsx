@@ -86,7 +86,7 @@ function Files() {
   }, [files]);
   return <Card className="rw-pro-stack"><h2>文档与素材</h2>
     <small>文件只在当前页面使用，不会上传。添加图片后，点击编辑器中的文件名插入。</small>
-    <FileManager folders={['待整理','项目资料','归档']} files={files} onChange={change}/>
+    <FileManager folders={['待整理','项目资料','项目资料/测试','归档']} files={files} onChange={change}/>
     <RichTextEditor value={value} onChange={edit} images={images} label="交付说明"/>
   </Card>;
 }

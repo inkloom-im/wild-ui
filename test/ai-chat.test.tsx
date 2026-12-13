@@ -149,3 +149,16 @@ it('recovers from stream errors and aborts a retry on unmount', async () => {
   unmount();
   expect(aborted).toHaveBeenCalledOnce();
 });
+
+it('windows long archives and reveals earlier turns without changing the latest actions',async()=>{
+  const turns=Array.from({length:60},(_,i)=>({selected:0,prompt:{text:'prompt-'+i},
+    answers:[{parts:[{type:'text' as const,id:'a',markdown:'answer-'+i}]}]}));
+  const {container}=render(<AIChat visibleTurns={10} stream={async function*(){yield 'ok';}}
+    initialSession={{draft:{text:''},turns}}/>);
+  expect(container.querySelectorAll('.rw-chat-turn')).toHaveLength(10);
+  expect(screen.queryByText('prompt-49')).toBeNull();
+  await userEvent.click(screen.getByRole('button',{name:/查看更早的消息|Earlier messages/}));
+  expect(container.querySelectorAll('.rw-chat-turn')).toHaveLength(20);
+  expect(screen.getByText('prompt-49')).toBeTruthy();
+  expect(screen.getByText('answer-59')).toBeTruthy();
+});

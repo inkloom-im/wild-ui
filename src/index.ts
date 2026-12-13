@@ -130,3 +130,9 @@ export * from './pro/layout.js';
 export * from './pro/query.js';
 export * from './pro/form.js';
 export * from './pro/conversations.js';
+
+export * from './advanced/forms.js';
+export * from './advanced/grid.js';
+export * from './advanced/workspace.js';
+export * from './advanced/agent.js';
+export * from './advanced/plots.js';
