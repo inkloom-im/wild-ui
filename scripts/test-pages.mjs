@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import {chromium} from '@playwright/test';
 
 const root=resolve(process.argv[2]??'..');
+const migrated=!!process.argv[2];
 const rex=resolve(root,'rex-ai-tools/frontend/app'),huabu=resolve(root,'huabu/web/src');
 const about=readFileSync(resolve(root,'rex-hugo/content/about/index.en.md'),'utf8');
 const title=JSON.parse(about.match(/^title: (".*")/m)[1]);
@@ -47,10 +48,12 @@ async function compile(source,ssr){
     resolve:{dedupe:['react','react-dom'],alias:[
       {find:'consumer-table',replacement:resolve(rex,'components/admin/primitives/AdminDataTable.tsx')},
       {find:'~/lib/cn',replacement:resolve(rex,'lib/cn.ts')},
-      {find:'~/components/ui/table',replacement:'virtual:table'},
+      ...migrated?[]:[{find:'~/components/ui/table',replacement:'virtual:table'}],
       {find:'consumer-image',replacement:resolve(huabu,'components/image-settings-panel.tsx')},
       {find:'@',replacement:huabu},
       {find:'consumer-approval',replacement:resolve(root,'aios-pro/apps/console/src/web/features/agent/approval-panel.tsx')},
+      {find:'wild-ui/styles.layered.css',replacement:resolve('dist/styles.layered.css')},
+      ...(migrated?['clsx','tailwind-merge','antd'].map(pkg=>({find:pkg,replacement:resolve(pkg==='antd'?'../huabu/web/node_modules':'../rex-ai-tools/frontend/node_modules',pkg)})):[]),
       {find:'wild-ui',replacement:resolve('dist/index.js')}
     ]},
     plugins:[{name:'pilot',resolveId(id){if(id.startsWith('virtual:'))return id;},load(id){
@@ -93,11 +96,18 @@ try{
       await p.locator('#locale').click({timeout:5000});
       await p.locator('[lang="en-US"]').first().waitFor({timeout:5000});
       if(name==='admin'){
+        if(migrated)await p.locator('[data-rw-density=compact] .rw-static-table').getByText('Cedar').waitFor({timeout:5000});
         await p.getByRole('link',{name:'Models'}).click();
         assert.ok(p.url().endsWith('#models'));
         await p.getByText('Filter',{exact:true}).click();
-        await p.getByLabel('Name',{exact:true}).fill('Atlas');await p.keyboard.press('Escape');
+        await p.getByRole('textbox',{name:'Name',exact:true}).fill('Atlas');await p.keyboard.press('Escape');
       }
+      if(migrated&&name==='aios'){
+        const card=p.locator('article.approval-card.rw-card');
+        await card.locator('button.approval-button--reject').click({timeout:4000});
+        assert.equal(await card.locator('button:disabled').count(),2);
+      }
+      if(migrated&&name==='huabu')assert.ok(await p.locator('input.rw-input[type=number],button[aria-pressed]').count());
       assert.deepEqual(await p.evaluate(()=>window.errors),[]);
     }
     assert.deepEqual(errors,[]);

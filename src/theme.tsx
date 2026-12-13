@@ -3,9 +3,15 @@ import { useLocale } from './locale.js';
 import { createContext, useContext, useState, type ComponentPropsWithoutRef, type CSSProperties } from 'react';
 import { OverlayHost } from './overlay-host.js';
 
-export type Density = 'comfortable' | 'compact';
+export type Density = 'comfortable' | 'compact' | 'spacious';
 const DensityContext = createContext<Density>('comfortable');
-export function useDensity() { return useContext(DensityContext); }
+/** Pass true to distinguish spacious layouts. The default preserves the original two-value contract. */
+export function useDensity(includeSpacious:true):Density;
+export function useDensity():Exclude<Density,'spacious'>;
+export function useDensity(includeSpacious=false) {
+  const density=useContext(DensityContext);
+  return density==='spacious'&&!includeSpacious?'comfortable':density;
+}
 
 export type Wildness = 'restrained' | 'standard' | 'wild';
 export type ColorScheme = 'light' | 'dark';
@@ -19,7 +25,7 @@ export interface ThemeProps extends Omit<ComponentPropsWithoutRef<'div'>, 'style
 
 export function Theme({ scheme = 'light', wildness = 'standard', density, children, ...props }: ThemeProps) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const inherited = useDensity();
+  const inherited = useDensity(true);
   const resolved = density ?? inherited;
   const locale = useLocale();
   return <div lang={locale} {...props} data-rw-density={resolved} data-rw-theme={scheme} data-rw-wildness={wildness}>

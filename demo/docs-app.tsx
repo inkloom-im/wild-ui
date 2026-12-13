@@ -127,8 +127,9 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
     {!query && <section className="docs-intro docs-cover" aria-labelledby="docs-cover-title">
       <div className="docs-cover-lead">
         <h1 id="docs-cover-title">触觉组件<br />参考手册<span>。</span></h1>
-        <p>直接试用按钮、输入框和工作台。用上方的视觉强度切换比较手感。</p>
+        <p>从一枚按钮到智能工作空间。试用十万行表格、可视化工作流和多文件编辑器。</p>
         <div className="docs-cover-actions">
+          <a className="rw-pressable" data-variant="secondary" href="#/patterns/1.2">1.2 · 智能工作空间 ↗</a>
           <a className="rw-pressable" data-variant="primary" href={componentUrl('button')}>试用 Button ↗</a>
           <a className="rw-pressable" data-variant="secondary" href="#/examples">浏览四个场景 ↗</a>
           <a className="rw-pressable docs-cover-link" href="#/patterns/records">试用预设工作台 ↗</a>
@@ -155,6 +156,7 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
         <a className="rw-pressable" href="#/patterns/navigation"><span><strong>导航工作台</strong><small>可折叠侧栏、移动抽屉与键盘命令</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/ai-workbench"><span><strong>AI 对话工作台</strong><small>引用稿件、对话生成与逐块采纳</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/records"><span><strong>预设工作台</strong><small>创建、确认删除和反馈</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/1.2"><span><strong>1.2 智能工作空间</strong><small>模型服务、表单、对话、工作流、编辑器和数据看板</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/1.1"><span><strong>1.1 应用工作台</strong><small>虚拟编辑、交互设计器、智能助手与移动端</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/v1"><span><strong>1.0 体验台</strong><small>批量编辑、模型注册、任务回放与实时指标</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/model-admin"><span><strong>模型服务管理台</strong><small>筛选、跨页选择、批量操作与局部失败重试</small></span><span aria-hidden="true">↗</span></a>
@@ -180,6 +182,14 @@ export function DocsApp() {
   const main = useRef<HTMLElement>(null);
   const spec = catalog.find(item => componentUrl(item.id) === route);
   const results = searchCatalog(query);
+  const [api,loadApi]=useState<{name:string;zh:string;en:string}[]>([]);
+  useEffect(()=>{
+    if(!query||api.length)return;
+    const c=new AbortController();
+    fetch('./api.json',{signal:c.signal}).then(r=>r.json()).then(x=>loadApi(x.entries)).catch(()=>{});
+    return()=>c.abort();
+  },[!!query]);
+  const globalMatches=query.trim()?api.filter(x=>[x.name,x.zh,x.en].join(' ').toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>Number(b.name.toLowerCase()===query.toLowerCase())-Number(a.name.toLowerCase()===query.toLowerCase())):[];
   const notFound = route.startsWith('#/components/') && !spec;
   useEffect(() => {
     const onRoute = () => { setRoute(window.location.hash); setNavOpen(false); window.scrollTo(0, 0); if (document.activeElement !== search.current) main.current?.focus({ preventScroll: true }); };
@@ -203,9 +213,12 @@ export function DocsApp() {
           <TextField ref={search} type="search" label="搜索组件" placeholder="按钮 / Button" value={query} enterKeyHint="search" onChange={e => setQuery(e.currentTarget.value)} onKeyDown={e => {
             if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
             e.preventDefault();
-            if (results[0] && query.trim()) { window.location.hash = componentUrl(results[0].id); setQuery(''); main.current?.focus({ preventScroll: true }); }
+            if (!results[0]&&globalMatches.length){window.location.hash='#/patterns/api/'+globalMatches[0].name;setQuery('');}
+            else if (results[0] && query.trim()) { window.location.hash = componentUrl(results[0].id); setQuery(''); main.current?.focus({ preventScroll: true }); }
           }} />
           <kbd aria-hidden="true">⌘ / Ctrl K</kbd>
+          {!!globalMatches.length&&<div className="docs-global"><strong>API · {globalMatches.length}</strong>
+            {globalMatches.slice(0,8).map(x=><a key={x.name} href={'#/patterns/api/'+x.name} onClick={()=>setQuery('')}>{x.name} · {x.zh}</a>)}</div>}
           <span className="rw-sr-only" role="status">{results.length} 项匹配</span>
         </form>
         <button type="button" className="docs-nav-toggle rw-pressable" aria-controls="component-nav" aria-expanded={navOpen || Boolean(query)} onClick={() => { if (query) setQuery(''); else setNavOpen(!navOpen); }}>{navOpen || query ? '收起' : '展开'}组件目录</button>

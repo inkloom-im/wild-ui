@@ -151,3 +151,36 @@ export {DockLayout,WorkspaceNav,ArtifactFiles,type DockItem,type DeskPage} from 
 export {InteractivePlot,type MetricSpec,type MetricRow,type MetricProps} from './suite/plot.js';
 
 export * from './suite/mobile.js';
+
+
+
+
+export {TimePicker,DateTimePicker,TreeSelect,MultiSelect,ColorPicker,InputActions,TagInput,Tour,Watermark,QRCode,SplitButton,type TreeChoice} from './workspace/controls.js';
+
+export {MatrixGrid,type MatrixColumn,type MatrixProps} from './workspace/matrix.js';
+
+export {VirtualThread} from './workspace/windows.js';
+
+export {workbook} from './workspace/xlsx.js';
+
+export {FormStudio} from './workspace/form-studio.js';
+
+export {formTypes,type Formula} from './workspace/rules.js';
+
+export {ChatSearch,MessageActions,MessageThread,BranchTree,ContextInspector,MemoryPanel,PromptStudio,ModelRouter,TokenBudget,ChatExport,MultimodalComposer} from './workspace/conversation.js';
+
+export {RichMarkdown,ArtifactPreview} from './workspace/format.js';
+
+export {indexedChatStorage} from './workspace/archive.js';
+
+export {agentTemplate} from './workspace/flow.js';
+
+export {CodeEditor,type CodeProps} from './workspace/code-editor.js';
+
+export {WritingStudio,type WritingProps} from './workspace/writing.js';
+
+export {CommandPalette,EditorWorkspace,type SourceFile} from './workspace/desk.js';
+
+export {InsightChart,DashboardStudio,type Metric,type InsightKind} from './workspace/insights.js';
+
+export {LongPressMenu,KeyboardViewport} from './workspace/touch.js';

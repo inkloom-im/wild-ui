@@ -1,3 +1,14 @@
+import {glossary} from './glossary.mjs';
+import {gzipSync,strToU8} from 'fflate';
+const weights=new Map();
+function moduleStats(file){
+  if(weights.has(file.fileName))return weights.get(file.fileName);
+  const text=file.getFullText();
+  const {outputText}=ts.transpileModule(text,{fileName:file.fileName,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}});
+  const deps=Array.from(new Set([...outputText.matchAll(/(?:from\s+|import\()['"]([^'"]+)['"]/g)].map(m=>m[1])));
+  const stats={gzip:gzipSync(strToU8(outputText.replaceAll('\r\n','\n')),{mtime:0}).length,deps};
+  weights.set(file.fileName,stats);return stats;
+}
 import ts from 'typescript';
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { relative } from 'node:path';
@@ -11,6 +22,60 @@ const checker = program.getTypeChecker();
 const file = program.getSourceFile('src/index.ts');
 const exported = checker.getExportsOfModule(checker.getSymbolAtLocation(file));
 const snippets = {
+  LongPressMenu:"<LongPressMenu label=\"Options\" items={[{id:\"a\",label:\"Atlas\"}]} onSelect={()=>{}}/>",
+  KeyboardViewport:"<KeyboardViewport>Atlas</KeyboardViewport>",
+
+  InsightChart:"<InsightChart label=\"Latency\" kind=\"gauge\" data={[{id:\"a\",label:\"Atlas\",value:84}]}/>",
+  DashboardStudio:"<DashboardStudio label=\"Traffic\" data={[{id:\"a\",label:\"Atlas\",value:84}]}/>",
+
+  CommandPalette:"<CommandPalette label=\"Commands\" items={[{id:\"a\",label:\"Atlas\"}]} onSelect={()=>{}}/>",
+  EditorWorkspace:"<EditorWorkspace initial={[{id:\"a\",name:\"a.ts\",folder:\"src\",text:\"\"}]} onSave={async()=>{}}/>",
+
+  WritingStudio:"<WritingStudio label=\"Draft\" value=\"Atlas\" onChange={()=>{}}/>",
+
+  CodeEditor:"<CodeEditor label=\"Draft\" value=\"Atlas\" onChange={()=>{}}/>",
+
+
+  agentTemplate:"agentTemplate('coding')",
+
+  indexedChatStorage:"const storage = indexedChatStorage('account-id')",
+  RichMarkdown:"<RichMarkdown source=\"**Hello**\"/>",
+  ArtifactPreview:"<ArtifactPreview title=\"Preview\" source=\"# Hello\"/>",
+
+  ChatSearch:"<ChatSearch records={[]} onSelect={()=>{}}/>",
+  MessageActions:"<MessageActions text=\"Demo\"/>",
+  MessageThread:"<MessageThread items={[\"Draft\"]} onReply={()=>{}}/>",
+  BranchTree:"<BranchTree entries={[]} onSelect={()=>{}}/>",
+  ContextInspector:"<ContextInspector sources={[{label:\"Instructions\",tokens:42,included:true}]}/>",
+  MemoryPanel:"<MemoryPanel items={[\"Use English\"]} onChange={()=>{}}/>",
+  PromptStudio:"<PromptStudio initial=\"Hi {{name}}\" onApply={()=>{}}/>",
+  ModelRouter:"<ModelRouter models={[{id:\"a\",label:\"Atlas\",policy:\"Local\"}]} value=\"a\" onChange={()=>{}}/>",
+  TokenBudget:"<TokenBudget tokens={42} limit={200}/>",
+  ChatExport:"<ChatExport records={[]}/>",
+  MultimodalComposer:"<MultimodalComposer onSend={async()=>{}}/>",
+
+
+  formTypes:"formTypes([{key:'name',title:'Model',format:'text'}])",
+  FormStudio:"<FormStudio initial={[{key:\"name\",title:\"Model\",format:\"text\"}]} onSubmit={()=>{}}/>",
+
+
+  workbook:"await workbook([{name:'Data',rows:[['Model','Limit'],['Atlas',120]]}])",
+  VirtualThread:"<VirtualThread label=\"Demo\" messages={[{id:\"a\"}]} render={r=>r.id}/>",
+
+  MatrixGrid:"<MatrixGrid rows={[{id:\"1\"}]} columns={[{key:\"id\",label:\"ID\",read:r=>r.id}]} label=\"Demo\" onChange={()=>{}}/>",
+
+  TimePicker:"<TimePicker label=\"Demo\" value=\"12:30\" onChange={()=>{}}/>",
+  DateTimePicker:"<DateTimePicker label=\"Demo\" value=\"2026-12-13T12:30\" onChange={()=>{}}/>",
+  TreeSelect:"<TreeSelect label=\"Demo\" items={[{id:\"1\",label:\"Atlas\"}]} value=\"\" onChange={()=>{}}/>",
+  MultiSelect:"<MultiSelect label=\"Demo\" items={[{id:\"1\",label:\"Atlas\"}]} value={[]} onChange={()=>{}}/>",
+  ColorPicker:"<ColorPicker label=\"Demo\" value=\"#af3422\" onChange={()=>{}}/>",
+  InputActions:"<InputActions label=\"Demo\" password value=\"Atlas\" onChange={()=>{}}/>",
+  TagInput:"<TagInput label=\"Demo\" value={[\"Atlas\"]} onChange={()=>{}}/>",
+  Tour:"<Tour open={false} steps={[{title:\"Demo\",body:\"Intro\"}]} onOpenChange={()=>{}}/>",
+  Watermark:"<Watermark text=\"Preview\"><Card>Example</Card></Watermark>",
+  QRCode:"<QRCode label=\"Demo\" value=\"Wild UI\"/>",
+  SplitButton:"<SplitButton label=\"Save\" items={[{id:\"1\",label:\"Copy\"}]} onClick={()=>{}} onSelect={()=>{}}/>",
+
   flowLayers:"flowLayers([{id:'a',title:'Start',kind:'step',x:0,y:0,after:[],input:''}])",
   InteractivePlot:'<InteractivePlot label="Usage" spec={spec}/>',
   formSchema:"formSchema([{key:'name',title:'Model',format:'text'}])",
@@ -113,13 +178,24 @@ for (const symbol of exported) {
   if (!example) throw Error('Provide an example for ' + name);
   const description = descriptions[name] || summaries.get(name) || doc(resolved);
   if (!description) throw Error('Provide a description for ' + name);
-  entries.push({ name, kind, description, members, props,
+  const [zh,en]=glossary[name]??[];
+  if(!zh||!en)throw Error('Provide translated summaries for '+name);
+  entries.push({ name, kind, description, members, props,zh,en,...moduleStats(origin.getSourceFile()),
     signature: signature ? clean(checker.signatureToString(signature)) : members.join(', '),
     source: relative('.',origin.getSourceFile().fileName).replaceAll('\\','/'),
     usage: 'import { '+name+' } from "wild-ui";', example });
 }
 entries.sort((a,b) => a.name < b.name ? -1 : 1);
 if (!entries.length || entries.some(e => e.source.startsWith('..'))) throw Error('Invalid public surface');
+const previous=JSON.parse(readFileSync('public/api-1.1.0.json','utf8')).entries;
+for(const old of previous){
+  const next=entries.find(x=>x.name===old.name);
+  if(!next||next.kind!==old.kind||old.members.some(m=>!next.members.includes(m)))throw Error('Public API regression: '+old.name);
+}
+for(const x of entries){
+  const old=previous.find(e=>e.name===x.name);
+  x.delta=!old?'added':old.signature!==x.signature||JSON.stringify(old.props)!==JSON.stringify(x.props)?'changed':'same';
+}
 const llms = ['# Wild UI '+version, '', '> React 18/19 · ESM. Import wild-ui/styles.css once. Place Theme inside LocaleProvider.',
   '', '## Public API', ...entries.map(e => '- ['+e.name+'](https://ui.inkloom.im/#/patterns/api/'+e.name+') · '+
     (e.props.filter(p => p.required).map(p => p.name).join(', ') || e.kind))].join('\n')+'\n';

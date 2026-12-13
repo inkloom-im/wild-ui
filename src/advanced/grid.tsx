@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useMemo, useState, type ReactNode } from 'react';
+import { MatrixGrid,type MatrixProps } from '../workspace/matrix.js';
 import { WindowGrid, type WindowOptions } from '../suite/window-grid.js';
 import { Button } from '../button.js';
 import { Input } from '../input.js';
@@ -19,6 +20,7 @@ type Column<T> = {
 type Sort = { key: string; desc: boolean };
 export type GridView = { sorts: Sort[]; groups: string[]; hidden: string[]; search: string };
 export interface DataGridProps<T extends Row> extends WindowOptions<T> {
+  matrix?:false;
   label: string; rows: T[]; columns: readonly Column<T>[];
   onChange: (rows: T[]) => void;
   summary?: (rows: T[]) => ReactNode;
@@ -68,7 +70,8 @@ function hierarchy<T extends Row>(rows: T[], groups: string[], collapsed: Set<st
 }
 
 /** Editable tree grid for local data. Select ranges with Shift, paste TSV and undo atomic edits. */
-export function DataGrid<T extends Row>(props:DataGridProps<T>){
+export function DataGrid<T extends Row>(props:DataGridProps<T>|(MatrixProps<T>&{matrix:true})){
+  if(props.matrix)return <MatrixGrid {...props}/>;
   return props.virtualized ? <WindowGrid key={props.storageKey} {...props}/> : <LocalGrid {...props}/>;
 }
 function LocalGrid<T extends Row>({label, rows, columns, onChange, storageKey, summary}: DataGridProps<T>) {

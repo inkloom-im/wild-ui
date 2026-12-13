@@ -156,3 +156,11 @@
   --rw-frame: #83796a;
   --rw-key-rim: #0a0908;
 }
+
+[data-rw-theme][data-rw-density=spacious] {
+  --rw-control-height: 52px;
+  --rw-control-padding: .8rem;
+  --rw-button-padding: .8rem 1.3rem;
+  --rw-card-padding: clamp(1rem, 4vw, 2rem);
+  --rw-stack-gap: 1.1rem;
+}

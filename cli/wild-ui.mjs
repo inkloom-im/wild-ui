@@ -7,7 +7,7 @@ const [action, ...args] = process.argv.slice(2);
 const names = JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'))
   .entries.filter(e=>e.kind==='Component').map(e=>e.name);
 if (!action || action === '--help') {
-  console.log('wild-ui init project-name [admin|board|chat|router|next|admin-workspace|ai-workspace|editor-workspace] | upgrade [--write] | theme [palette|#rrggbb] | doctor | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+  console.log('wild-ui create|init project-name [admin|board|chat|router|next|admin-workspace|ai-workspace|editor-workspace] | upgrade [--write] | theme [palette|#rrggbb] | search query | examples Button | audit | doctor | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
  } else if (action === 'upgrade') {
   if(args.length>1||args.length&&!['--write','--dry-run'].includes(args[0]))throw Error('upgrade [--write]');
   if(!lstatSync('package.json').isFile())throw Error('Expected a regular manifest');
@@ -38,7 +38,16 @@ if (!action || action === '--help') {
   console.log(JSON.stringify({ version:pkg.version, declared:installed??null, react:deps.react??null,
     reviewUpgrade:!installed||installed!==pkg.version, components:names.length,
     migration:'wild-ui migrate Button Card --dry-run',styles:'wild-ui/styles.css' },null,2));
-} else if (action === 'init') {
+} else if (action==='audit'){
+  const {audit}=await import('./audit.mjs');
+  console.log(JSON.stringify(audit(),null,2));
+} else if (action==='examples'||action==='search'){
+  const q=args.join(' ').toLowerCase().trim();
+  const {entries}=JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'));
+  const results=entries.filter(x=>action==='examples'?x.name.toLowerCase()===q:[x.name,x.zh,x.en,x.description].join(' ').toLowerCase().includes(q));
+  if(!results.length)throw Error('No matching public export');
+  for(const item of results)console.log(action==='examples'?item.usage+'\n'+item.example.code:item.name+' · '+item.zh+' / '+item.en);
+} else if (action === 'init'||action==='create') {
   const { init } = await import('./init.mjs');
   init(args);
 } else if (action === 'mcp') {

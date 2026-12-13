@@ -32,6 +32,18 @@ export async function createKit(api, tokens) {
     ['Mobile / Action','Create',theme.brand,textColor,52],
     ['Agent / Node','Review request','#faf7f0','#191816',72],
     ['Workspace / Panel','Documents','#e7e1d3','#191816',88],
+    ['Button / Compact','Save',theme.brand,textColor,36],
+    ['Button / Spacious','Send',theme.brand,textColor,52],
+    ['TagInput','Atlas  ×','#e7e1d3','#191816',44],
+    ['TreeSelect','Models  ›  Atlas','#faf7f0','#191816',44],
+    ['DateTimePicker','2026-12-13    09:30','#e7e1d3','#191816',44],
+    ['SplitButton','Run                     ▾',theme.brand,textColor,44],
+    ['MatrixGrid / Header','Model         ↑       Quota','#e7e1d3','#191816',70],
+    ['MatrixGrid / Cell','Atlas                        64','#faf7f0','#191816',48],
+    ['Chat / Message','Ready for review','#faf7f0','#191816',88],
+    ['Chat / Composer','Ask Atlas…','#e7e1d3','#191816',96],
+    ['Editor / Tab','app.ts     ×','#faf7f0','#191816',44],
+    ['Metrics / Value','Health     99.8%','#faf7f0','#191816',72],
   ]) {
     const component = api.createComponent();
     component.name = 'Wild UI / '+name;
@@ -39,7 +51,7 @@ export async function createKit(api, tokens) {
     component.x = center.x-120;
     component.y = y;
     component.cornerRadius = theme.radius;
-    const key=['Button / Primary','Tab / Active','Mobile / Action'].includes(name)?'brand':
+    const key=['Button / Primary','Tab / Active','Mobile / Action','Button / Compact','Button / Spacious','SplitButton'].includes(name)?'brand':
       fill==='#faf7f0'?'paper':fill==='#e7e1d3'?'surface':null;
     const [face]=paint(theme[key]??fill);
     component.fills = bindings.has(key) && api.variables.setBoundVariableForPaint ?

@@ -11,7 +11,7 @@ import {DiffView} from '../diff-view.js';
 
 export interface ThreadHeader{id:string;name:string;group:string;pinned?:boolean}
 /** Search grouped conversations, pin and rename with host-owned storage. */
-export function ConversationSidebar({items,current,select,onChange}:{items:ThreadHeader[];current:string;
+export function ConversationSidebar({items,current,select,onChange,placeholder}:{items:ThreadHeader[];current:string;placeholder?:string;
   select:(id:string)=>void;onChange:(items:ThreadHeader[])=>void}){
   const en=useLocale()==='en-US';
   const [q,find]=useState(''),[editing,open]=useState('');
@@ -19,7 +19,7 @@ export function ConversationSidebar({items,current,select,onChange}:{items:Threa
   const groups=[...new Set(visible.filter(x=>!x.pinned).map(x=>x.group))];
   function update(item:ThreadHeader,next:Partial<ThreadHeader>){onChange(items.map(x=>x.id===item.id?{...x,...next}:x));}
   return <nav className="rw-pro-stack" aria-label={en?'Conversations':'会话'}>
-    <Input aria-label={en?'Find a chat':'搜索会话'} type="search" value={q} onChange={e=>find(e.target.value)}/>
+    <Input aria-label={en?'Find a chat':'搜索会话'} type="search" placeholder={placeholder} value={q} onChange={e=>find(e.target.value)}/>
     {[null,...groups].map(group=>{
       const list=visible.filter(x=>group===null?x.pinned:!x.pinned&&x.group===group);
       if(!list.length)return null;
@@ -120,9 +120,9 @@ export function UsagePanel({tokens,firstMs,elapsedMs,cost}:{tokens:number;firstM
   return <small>≈ {tokens} tokens · {en?'First token':'首字'} {firstMs??'—'} ms · {elapsedMs} ms{cost?' · '+cost:''}</small>;
 }
 
-export type ChatEntry={id:string;parent?:string;question:string;reply:string;status:'running'|'done'|'stopped'|'failed';elapsed:number;first?:number};
+export type ChatEntry={starred?:boolean;comments?:string[];id:string;parent?:string;question:string;reply:string;status:'running'|'done'|'stopped'|'failed';elapsed:number;first?:number};
 export type ChatRecord=ThreadHeader&{entries:ChatEntry[];head?:string};
-export interface ChatStorage{read:()=>Promise<ChatRecord[]>;write:(items:ChatRecord[])=>Promise<void>}
+export interface ChatStorage{read:()=>Promise<ChatRecord[]>;write:(items:ChatRecord[],force?:boolean)=>Promise<void>;subscribe?:(notify:()=>void)=>()=>void}
 /** Render a navigable ancestry tree without discarding sibling responses. */
 export function BranchNavigator({entries,current,onSelect}:{entries:ChatEntry[];current?:string;onSelect:(id:string)=>void}){
   const en=useLocale()==='en-US';
@@ -175,13 +175,20 @@ function ScrollHistory({path,edit,busy,cost}:{path:ChatEntry[];edit:(e:ChatEntry
     {end&&<Button variant="outline" onClick={()=>end+20>=path.length?recent():show(end+20)}>{en?'Later':'较新消息'}</Button>}
   </div>{!tail&&<Button variant="outline" onClick={recent}>{en?'Jump to latest':'回到最新'}</Button>}</>;
 }
+import {ChatSearch,ChatExport,BranchTree,MessageActions,MessageThread} from '../workspace/conversation.js';
+import {RichMarkdown} from '../workspace/format.js';
+import {VirtualThread} from '../workspace/windows.js';
 export type WorkspaceStream=(args:{thread:string;messages:AIChatMessage[];signal:AbortSignal;prefix:string})=>AsyncIterable<string>;
 /** Concurrent text sessions with branch editing, optional incremental resume and ordered storage writes. */
-export function ChatWorkspace({initial,storage,stream,resume,capacity=4096,cost,tools}:{
+export function ChatWorkspace({initial,storage,stream,resume,capacity=4096,cost,tools,enhanced=false,onShare}:{
+  enhanced?:boolean;onShare?:(text:string)=>void;
   initial:ChatRecord[];storage?:ChatStorage;stream:WorkspaceStream;resume?:WorkspaceStream;capacity?:number;
   cost?:(e:ChatEntry)=>string;tools?:(insert:(text:string)=>void)=>ReactNode
 }){
   const en=useLocale()==='en-US';
+  const [conflict,warn]=useState(false),[revision,refresh]=useState(0);
+  const [batch,check]=useState<string[]>([]),[confirm,ask]=useState(false);
+  const clean=useRef(initial);
   const [records,set]=useState(initial),[active,select]=useState(initial[0]?.id);
   const [drafts,write]=useState<Record<string,string>>({}),[editing,edit]=useState<ChatEntry>();
   const [policy,choose]=useState<'recent'|'full'|'none'>('recent');
@@ -194,21 +201,25 @@ export function ChatWorkspace({initial,storage,stream,resume,capacity=4096,cost,
   const used=messagesFor(path,draft,capacity,policy).used;
   useEffect(()=>{
     let alive=true;
+    const unsubscribe=storage?.subscribe?.(()=>{if(alive)warn(true);});
     if(storage){
+      warn(false);
       enable(false);
       storage.read().then(data=>{
         if(!alive)return;
-        if(data.length){set(data.map(d=>({...d,entries:d.entries.map(e=>e.status==='running'?{...e,status:'stopped'}:e)})));select(data[0].id);}
+        const fresh=data.length?data.map(d=>({...d,entries:d.entries.map(e=>e.status==='running'?{...e,status:'stopped' as const}:e)})):initial;
+        clean.current=fresh;set(fresh);select(fresh[0]?.id);edit(undefined);check([]);
         enable(true);
       }).catch(()=>{if(alive)say(en?'Storage unavailable':'存储读取失败');});
     }
-    return()=>{alive=false;runs.current.forEach(c=>c.abort());runs.current.clear();};
-  },[storage]);
+    else enable(true);
+    return()=>{alive=false;unsubscribe?.();runs.current.forEach(c=>c.abort());runs.current.clear();};
+  },[storage,revision]);
   useEffect(()=>{
-    if(!storage||!ready)return;
-    const id=setTimeout(()=>{queue.current=queue.current.then(()=>storage.write(records)).catch(()=>say(en?'Storage write failed':'保存失败'));},300);
+    if(!storage||!ready||conflict||records===clean.current)return;
+    const id=setTimeout(()=>{queue.current=queue.current.then(()=>storage.write(records)).catch(()=>{warn(true);say(en?'Storage write failed':'保存失败');});},300);
     return()=>clearTimeout(id);
-  },[records,storage,ready]);
+  },[records,storage,ready,conflict]);
   function insert(text:string){write(old=>({...old,[current.id]:text}));}
   async function send(question:string,parent?:string,previous?:ChatEntry){
     if(!current||!question.trim()||busy||!ready)return;
@@ -246,19 +257,57 @@ export function ChatWorkspace({initial,storage,stream,resume,capacity=4096,cost,
     c.abort();runs.current.delete(current.id);
     set(all=>all.map(r=>r.id!==current.id?r:{...r,entries:r.entries.map(e=>e.status==='running'?{...e,status:'stopped'}:e)}));
   }
+  function jump(thread:string,id:string){
+    if(runs.current.has(thread))return;
+    edit(undefined);select(thread);set(old=>old.map(r=>r.id===thread?{...r,head:id}:r));
+  }
+  function updateEntry(id:string,change:Partial<ChatEntry>){
+    set(old=>old.map(r=>r.id===current?.id?{...r,entries:r.entries.map(e=>e.id===id?{...e,...change}:e)}:r));
+  }
   return <div className="rw-chat-desk">
     <div className="rw-pro-stack"><Button disabled={!ready} onClick={()=>{
       const id=crypto.randomUUID();set(old=>[...old,{id,name:'Chat '+(old.length+1),group:en?'Local':'本机',entries:[]}]);select(id);edit(undefined);
     }}>{en?'New chat':'新会话'}</Button>
-    <ConversationSidebar items={records} current={current?.id??''} select={id=>{select(id);edit(undefined);}}
+    {storage&&(!ready||conflict)&&<div className="rw-pro-stack">
+      {conflict&&<span role="alert">{en?'Storage changed. Review before replacing.':'存储发生变化，覆盖前请核对。'}</span>}
+      <Button disabled={!!runs.current.size} onClick={()=>refresh(revision+1)}>{en?'Reload saved':'重新读取'}</Button>
+      {conflict&&<Button variant="outline" disabled={!!runs.current.size} onClick={async()=>{
+        try{await queue.current;await storage.write(records,true);clean.current=records;warn(false);say('');}
+        catch{say(en?'Write failed':'保存失败');}
+      }}>{en?'Replace saved with local':'用本地版本覆盖'}</Button>}
+    </div>}
+    {enhanced&&<><ChatSearch records={records} onSelect={jump}/>
+      <details><summary>{en?'Manage archive':'管理会话'}</summary>
+        {records.map(r=><label key={r.id}><input type="checkbox" className="rw-check-box" checked={batch.includes(r.id)}
+          onChange={e=>{ask(false);check(e.target.checked?[...batch,r.id]:batch.filter(k=>k!==r.id));}}/>{r.name}</label>)}
+        <ChatExport records={batch.length?records.filter(r=>batch.includes(r.id)):records} onImport={items=>{
+          const imported=items.map(x=>({...x,id:crypto.randomUUID()}));set(old=>[...old,...imported]);if(imported[0])select(imported[0].id);
+        }}/>
+        <Button variant="outline" disabled={!batch.length||!!runs.current.size} onClick={()=>{
+          if(!confirm){ask(true);return;}
+          const next=records.filter(r=>!batch.includes(r.id));set(next);select(next[0]?.id);edit(undefined);check([]);ask(false);
+        }}>{confirm?(en?'Confirm delete':'确认删除'):(en?'Delete selected':'删除所选')}</Button>
+      </details></>}
+    <ConversationSidebar placeholder={enhanced?(en?'Filter by title':'按会话名称筛选'):undefined} items={records} current={current?.id??''} select={id=>{select(id);edit(undefined);}}
       onChange={list=>set(old=>old.map((r,i)=>({...r,pinned:list[i].pinned,name:list[i].name})))}/></div>
     {current&&<div className="rw-pro-stack" key={current.id}>
+      {enhanced?<><details><summary>{en?'All branches':'所有分支'} · {current.entries.length}</summary>
+        <BranchTree entries={current.entries} current={current.head} onSelect={id=>jump(current.id,id)}/></details>
+        <VirtualThread messages={path} label={en?'Messages':'消息记录'} height={480} render={e=><>
+          <strong>{e.question}</strong>
+          <RichMarkdown source={e.reply} streaming={e.status==='running'}/>
+          <UsagePanel tokens={estimateTokens(e.reply)} firstMs={e.first} elapsedMs={e.elapsed} cost={cost?.(e)}/>
+          {e.status!=='running'&&<><MessageActions text={e.reply} onShare={onShare} starred={!!e.starred}
+            onEdit={busy?undefined:()=>edit(e)} onStar={starred=>updateEntry(e.id,{starred})} onQuote={insert}/>
+            <MessageThread items={e.comments??[]} onReply={text=>updateEntry(e.id,{comments:[...e.comments??[],text]})}/></>}
+        </>}/>
+      </>:<>
       <BranchNavigator entries={current.entries} current={current.head} onSelect={id=>{if(!busy){edit(undefined);set(records.map(r=>r===current?{...r,head:id}:r));}}}/>
-      <ScrollHistory key={current.head} path={path} edit={edit} busy={busy} cost={cost}/>
+      <ScrollHistory key={current.head} path={path} edit={edit} busy={busy} cost={cost}/></>}
       {editing?<MessageEditor key={editing.id} value={editing.question} onCancel={()=>edit(undefined)} onSave={q=>void send(q,editing.parent)}/>:<>
         <ContextWindow used={used} capacity={capacity} policy={policy} onChange={choose}/>
         {tools?.(insert)}
-        <Textarea autoSize maxRows={7} aria-label={en?'Chat draft':'会话草稿'} value={draft} onChange={e=>insert(e.target.value)}/>
+        <Textarea autoSize maxRows={7} placeholder={enhanced?(en?'Message the model…':'输入消息…'):undefined} aria-label={en?'Chat draft':'会话草稿'} value={draft} onChange={e=>insert(e.target.value)}/>
         <div className="rw-pro-row">
           {busy?<Button onClick={stop}>{en?'Stop':'停止'}</Button>:<Button disabled={!ready||!draft.trim()||used>capacity}
             onClick={()=>void send(draft,current.head)}>{en?'Send':'发送'}</Button>}

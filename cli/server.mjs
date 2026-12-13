@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline';
 import { readFileSync } from 'node:fs';
 
 const { version, entries } = JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'));
+import {analyze} from './audit.mjs';
 import { recommend } from './workspaces.mjs';
 const recipes = {
   management: ['QueryBuilder','ServerDataTable','DataGrid','StepForm'],
@@ -9,6 +10,7 @@ const recipes = {
   workspace: ['AppLayout','SplitWorkspace','DashboardPro','AnalyticsChart'],
 };
 const tools = [
+  ['audit_source','Review supplied TSX or CSS text for migrations, props and design tokens without opening any file','source'],
   ['recommend_components','Choose components for a page requirement','query'],
   ['generate_page','Return local JSX for an admin, editor or AI workspace','query'],
   ['get_recipe','Composition examples: management, agents or workspace','name'],
@@ -21,9 +23,10 @@ const tools = [
 tools.push({name:'validate_props',description:'Check public prop names, required keys, enum values and deprecated APIs. Use TypeScript for full validation.',
   inputSchema:{type:'object',properties:{name:{type:'string'},props:{type:'object'}},required:['name','props'],additionalProperties:false}});
 function call({ name, arguments: args } = {}) {
+  if(name==='audit_source'&&typeof args?.source==='string'&&args.source.length<=200000)return {issues:analyze(args.source)};
   if((name==='generate_page'||name==='recommend_components')&&typeof args?.query==='string'){
-    const {key,components,code}=recommend(args.query);
-    return name==='generate_page'?{key,components,code}:{key,components};
+    const {key,components,code,types}=recommend(args.query);
+    return name==='generate_page'?{key,components,code,types}:{key,components};
   }
   if(name==='validate_props'&&typeof args?.name==='string'&&args.props&&typeof args.props==='object'){
     const e=entries.find(e=>e.name===args.name&&e.kind==='Component');
@@ -42,7 +45,7 @@ function call({ name, arguments: args } = {}) {
     return recipes[args.name].map(name=>entries.find(e=>e.name===name)).map(({name,usage,example})=>({name,usage,example}));
   if (name === 'search_components' && typeof args?.query === 'string') {
     const q = args.query.toLowerCase();
-    return entries.filter(e => (e.name+' '+e.kind+' '+e.description+' '+e.props.map(p=>p.name).join(' ')).toLowerCase().includes(q))
+    return entries.filter(e => (e.name+' '+e.kind+' '+e.zh+' '+e.en+' '+e.description+' '+e.props.map(p=>p.name).join(' ')).toLowerCase().includes(q))
       .map(e => ({ name:e.name,kind:e.kind }));
   }
   if (name === 'get_component' && typeof args?.name === 'string')

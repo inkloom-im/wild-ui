@@ -1,3 +1,39 @@
+# Wild UI 1.2
+
+## 从 1.1.0 升级
+
+运行 `npx wild-ui@1.2.0 upgrade --dry-run` 核对版本，改动清单后用项目自己的包管理器刷新锁文件。保留 1.1.0 的全部 231 个运行时导出。检查业务代码中针对 Density 的穷尽分支，新增 `spacious`。无参 `useDensity()` 继续返回 compact 或 comfortable，使用 `useDensity(true)` 读取三种密度。旧的 DataGrid、ChatWorkspace 和 AgentStudio 路径仍是默认设置。
+
+### 表格与表单
+
+- 只有显式启用 `DataGrid matrix` 或 `MatrixGrid` 才切换为双轴窗口。列提供 read，能写的列另给纯函数 edit。行高由 rowHeight 计算，范围 44–320 px。冻结区按视口裁剪。按主键保持唯一且无环的父子关系。选区最多写入一万行。服务端提交须按版本校验并原子拒绝过期批次，冲突后先比较再重试。删除和移动由宿主确认与授权。
+- 表单表达式只能引用已在前面注册的字段。条件依赖、计算与联动不能执行任意脚本。生成的 TSX 仍需宿主提供 onSubmit，可传入 loadOptions 和 validate。自定义字段规则放在 JSON Schema 的 x-wild 扩展中，使用 `formSchema(schema)` 恢复。
+- RHF 可以通过 Controller 的 render 把 field 传给 Input 或 Textarea，把 field.ref 传至原生控件。使用 Zod 的 safeParseAsync 将 issues[0].path.join('.') 和 message 映射到 ConfigForm.validate 的 key 和 message。服务端保留独立校验。
+
+### 对话、工作流和文档
+
+- `ChatWorkspace enhanced` 启用新交互。传入 `indexedChatStorage(accountScope)` 时必须隔离用户和项目。数据库保存在浏览器，换账号时卸载旧会话。不同标签页写入时检查修订号，覆盖前要向用户展示冲突。不要把访问密钥、隐私信息或内部推理写入示例。
+- 同源服务器适配器分别处理 /api/chat/completions 与 /api/messages 的 SSE。用户主动切换到代理模式后才发送。流中断时，只有后端支持按前缀续写才提供 resume。应用负责转写、媒体上传、费用、真实模型和会话删除。
+- `AgentStudio advanced` 支持 {{0}} 引用第一个上游输出，{{iteration}} 表示当前迭代。图最多 100 个节点，单节点最多循环 20 次。断点暂停整个执行层，调试仅运行所选节点，缺失输入取空串。审批回调需交由服务端记账，执行器须响应 AbortSignal。仅为幂等操作开启重试。不要自动信任外部传入的流程配置。
+- 代码编辑器按需加载 CodeMirror，默认 Tab 缩进，Esc 后按 Tab 可离开。写作工具接收 Markdown 字符串，上传回调应返回可信图片地址。编辑器的保存逻辑由宿主提供，布局存储只包含文件标识和面板状态。ArtifactPreview 的 HTML 使用受限 iframe，禁止脚本和第三方请求。
+- 使用根样式或 layered 入口时已包含新样式。按层拆入时顺序为 base、advanced、suite。CodeMirror、KaTeX、Mermaid、二维码模块增加了安装依赖，实际传输按页面使用而定，参考页中的 gzip 只统计单个转译后的源码模块。
+
+### 迁移对照
+
+| 来源 | 迁移方式 | 验收重点 |
+| --- | --- | --- |
+| shadcn/ui | 先用 `audit` 检查显式导入，逐个将 Button、Input、Card 切至根导出，保留上层业务适配器 | 路由按钮用 asChild，最终只有一个 a。Card.render 传入 li 时保留列表结构 |
+| Radix UI | Dialog.Root、Trigger、Content、Title、Description、Close 逐一替换，嵌套弹窗用 finalFocus 指向正确触发器 | 关闭拦截、焦点恢复、Esc、键盘顺序及本地化 |
+| Ant Design | Button 的 type 改为 variant，htmlType 改为 type，icon 改为子元素。先局部替换并保留既有 ConfigProvider | 禁用、焦点、弹层容器和受控状态 |
+| Tailwind CSS | 先导入 wild-ui/styles.layered.css，再导入应用 utilities。不要重复加载完整样式 | 预设层级、暗色模式和作用域 |
+| Next.js | 根布局导入一次样式，交互入口使用 use client，浏览器存储放到挂载后读取 | 首屏 SSR、流式水合与客户端导航 |
+| React Router | 在根路由加载样式，Link 放在 Button asChild 内，表单提交按钮显式设置 type | 真实链接、刷新、键盘和回退 |
+| React 18 / 19 | 只保留一份 React，匹配 react-dom 与类型包 | 用实际 tarball 跑类型检查和消费者构建 |
+
+### 回退
+
+先关闭新增可选属性，再还原依赖、样式入口和锁文件。保留新版本的本机草稿供用户导出，避免旧版本误写新版键。试点应用各自回退自己的迁移提交，组件库发布不触发业务部署。
+
 # Wild UI 1.1
 
 ## 从 1.0.0 升级

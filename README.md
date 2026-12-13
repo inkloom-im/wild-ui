@@ -1,8 +1,31 @@
 # Wild UI
 
-[1.1 应用工作台](https://ui.inkloom.im/#/patterns/1.1) · [组件示例与参数](https://ui.inkloom.im/#/patterns/api) · [1.0 体验台](https://ui.inkloom.im/#/patterns/v1) · [升级指南](./MIGRATION.md)
+## 1.2 智能工作空间
 
-用 `pnpm add wild-ui@1.1.0` 安装正式版。组件可从包根导入，也可按模块导入，例如 `wild-ui/components/button`。默认使用 `wild-ui/styles.css`。只使用原有组件时可以改为 `wild-ui/base.css`，在加载新模块时再引入 `wild-ui/advanced.css`。
+本地运行 `pnpm dev` 后打开 `/#/patterns/1.2`。演示的文件、模型、服务端执行和审批均默认留在浏览器内。协议选择为 OpenAI 或 Anthropic 时，发送消息会请求同源代理，需由应用配置鉴权与模型映射。
+
+| 入口 | 可以试什么 |
+| --- | --- |
+| 模型服务 | 十万行、一百列。跳至末单元格、双击修改、按 Shift 框选、粘贴表格、模拟提交冲突、导出选区 |
+| 表单设计 | 拖入字段、修改嵌套路径和联动规则、恢复历史、导出 Schema、类型与 TSX |
+| 智能对话、长对话 | 在会话内搜索、收藏和回复，查看公式和图，试用本机同步和五千轮历史 |
+| 工作流 | 用输出端连接输入端，Shift 拖动框选，调试节点，在 coding 模板中人工批准或拒绝 |
+| 编辑器、写作 | 移动文件和分栏，查找替换、查看 Diff，使用 @、/ 和选区工具 |
+| 看板、触控 | 选择图形或表格记录，切换图表、下钻和返回。长按卡片可打开操作面板 |
+| 设计系统 | 调整三种密度、字体、主题和颜色。组件参考页支持中英文、实时组合、版本切换与模块体积对照 |
+
+```sh
+npx wild-ui@1.2.0 create dashboard admin-workspace
+npx wild-ui@1.2.0 search 对话
+npx wild-ui@1.2.0 examples MatrixGrid
+npx wild-ui@1.2.0 audit
+```
+
+`audit` 只读扫描当前项目，跳过符号链接、隐藏目录和大型文件。结果是启发式提示，需要由 TypeScript 和项目测试确认。Markdown 数学、图表和编辑器在使用时才请求各自的运行时代码，需让构建器保留动态导入。
+
+[1.2 智能工作空间](https://ui.inkloom.im/#/patterns/1.2) · [1.1 应用工作台](https://ui.inkloom.im/#/patterns/1.1) · [组件示例与参数](https://ui.inkloom.im/#/patterns/api) · [1.0 体验台](https://ui.inkloom.im/#/patterns/v1) · [升级指南](./MIGRATION.md)
+
+用 `pnpm add wild-ui@1.2.0` 安装正式版。组件可从包根导入，也可按模块导入，例如 `wild-ui/components/button`。默认使用 `wild-ui/styles.css`。只使用原有组件时可以改为 `wild-ui/base.css`，在加载新模块时再引入 `wild-ui/advanced.css`。
 
 ### 应用工作台 · 1.1
 

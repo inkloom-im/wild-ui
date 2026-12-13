@@ -162,7 +162,7 @@ const Table = forwardRef(function DataTable<T>({
   onClearFilters, onRetry, errorVariant = 'error', stateLabels, stateDescriptions, emptyAction,
   virtualized, onVirtualRangeChange, className, ...props
 }: DataTableProps<T>, ref: Ref<HTMLDivElement>) {
-  const inherited = useDensity();
+  const inherited = useDensity(true);
   const density = overrideDensity ?? inherited;
   const zh = useLocale() === 'zh-CN';
   sortLabel ??= zh ? '排序方式' : 'Sort by';

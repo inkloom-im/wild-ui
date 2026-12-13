@@ -8,6 +8,7 @@ const Reference = lazy(() => import('./reference'));
 const Studio = lazy(() => import('./studio'));
 const Business = lazy(() => import('./business'));
 const AiLab = lazy(() => import('./ai-lab'));
+const Workbench12=lazy(()=>import('./workbench12'));
 const Workbench11=lazy(()=>import('./workbench11'));
 const Release = lazy(()=>import('./release'));
 const Playground = lazy(() => import('./playground'));
@@ -58,7 +59,7 @@ function Entry() {
   if (route === '#/patterns/api' || route.startsWith('#/patterns/api/')) {
     return <Suspense fallback={<p role="status">正在加载 API…</p>}><Reference name={route.split('/')[3]}/></Suspense>;
   }
-  const Lab = route === '#/patterns/1.1' ? Workbench11 : route === '#/patterns/v1' ? Release : route === '#/patterns/studio' ? Studio : route === '#/patterns/business' ? Business : route === '#/patterns/ai-lab' ? AiLab :
+  const Lab = route === '#/patterns/1.2' ? Workbench12 : route === '#/patterns/1.1' ? Workbench11 : route === '#/patterns/v1' ? Release : route === '#/patterns/studio' ? Studio : route === '#/patterns/business' ? Business : route === '#/patterns/ai-lab' ? AiLab :
     route === '#/patterns/playground' ? Playground : null;
   if (Lab) return <Suspense fallback={<p role="status">正在加载示例…</p>}><Lab/></Suspense>;
   if (route === '#/patterns/navigation') return <Suspense fallback={<SearchLoading/>}><SearchRoute><NavigationPattern /></SearchRoute></Suspense>;

@@ -33,3 +33,16 @@
 - `pnpm run test:browser` 运行 Chromium 全量测试。用 `pnpm run test:engines` 对三内核执行关键流程。窄屏 axe 匹配 WCAG 2.0 至 2.2 的 A 与 AA 自动规则，仍需人工读屏、触摸和真实设备验证。
 - `pnpm run test:visual` 以固定视口和减少动态效果模式比对截图。仓库保存 Windows 基线，PR 使用同一 Linux 环境从基准分支生成参考图。不要自动覆盖失败的参考图。
 - `pnpm run test:soak` 覆盖原有 DataTable。默认 30 分钟的 `pnpm run test:endurance` 反复跳转十万行尾部、编辑撤销、滚动并切换千轮对话。每轮检查消息与 DOM 窗口上限，强制回收后检查堆增长。结果只代表该浏览器、数据与场景。
+
+## 1.2 页面试点
+
+四个项目各使用独立的本地迁移分支 `codex/wild-ui-1-2-pilot`。应用发布、数据库与真实外部调用保持独立。项目回退只需还原对应依赖、锁文件及页面变更。
+
+| 项目 | 本轮页面模块 | 验证范围 |
+| --- | --- | --- |
+| Rex AI Tools | 管理表格、审计筛选、详情弹窗和清空提示、模型使用列表 | TSX、后台表格 SSR 与水合、路由和弹窗操作 |
+| AIOS Pro | 用户消息、执行事件和审批面板 | TSX、真实审批组件禁用重复操作，使用本机回调 |
+| Huabu | 图片属性面板、画布工具栏、资产操作 | TSX、与 Ant Design 共存、属性面板 SSR 与水合 |
+| Rex Hugo | 正文样式、引用块、关于页标识 | 独立 Hugo 静态构建，检查中英文内容和样式资源 |
+
+可复现步骤和仍需设备参与的部分见 [工作空间验收](./workspace-validation.md)。接入对照、宿主权限和回退步骤见 [升级指南](../MIGRATION.md)。

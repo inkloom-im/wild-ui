@@ -5,6 +5,12 @@ description: Build React forms, tables, dashboards and AI workspaces with the in
 
 # Wild UI
 
+## Wild UI 1.2 for Codex and Claude Code
+
+Read the installed version before suggesting an API. Use `wild-ui search` and `wild-ui examples` locally. Run `wild-ui audit` from the consuming project and confirm hints with its type checker. Send only user-authorized snippets to the local MCP audit_source tool. Prefer the generate_page response's types and code fields as starting points.
+
+Use MatrixGrid for variable-height trees and a host transaction for edits. Pass enhanced to ChatWorkspace or advanced to AgentStudio only when needed. Isolate indexedChatStorage by account. Keep provider credentials, approvals, tool execution and billing in the host. For interactive Next.js modules add a client boundary. Load one style entry and verify keyboard, touch, focus return, contrast and reduced motion.
+
 Read the installed package version and its dist/api.json before writing component code. When the Wild UI MCP server is configured, search with search_components and inspect get_component for each selected export. Match the installed API, including required props and compound members. Demo snippets can depend on local state and imports.
 
 Import wild-ui/styles.css once. Place Theme inside LocaleProvider. Prefer native controls for keyboard input and real links for navigation. Use stable row IDs, pass AbortSignal to loaders, and keep draft storage opt-in for sensitive data.

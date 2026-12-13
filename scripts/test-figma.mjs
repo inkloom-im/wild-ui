@@ -40,7 +40,9 @@ test('built plugin exchanges optional colors and generates twelve editable compo
   await figma.ui.onmessage({kit:true});
   assert.equal(messages[1].error,undefined);
   assert.equal(JSON.parse(messages[1].json).radius.value,'9px');
-  assert.equal(components.length,12);
+  assert.equal(components.length,24);
+  assert.equal(components[17].fills[0].binding,'brand');
+  assert.equal(components[23].name,'Wild UI / Metrics / Value');
   assert.equal(components[7].name,'Wild UI / Tab / Active');
   assert.equal(components[0].label.fontName.family,'Inter');
   assert.equal(components[0].label.fills[0].color.r,0);

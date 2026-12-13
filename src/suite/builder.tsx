@@ -8,12 +8,14 @@ import {FormList} from '../advanced/forms.js';
 
 const formats=['text','phone','money','percent','ip','number','select','date','list'] as const;
 type Format=typeof formats[number];
+import {calculate,verifyRule,type Formula} from '../workspace/rules.js';
 export interface DesignerField{
+  source?:string;formula?:Formula;match?:string;itemFields?:{key:string;title:string}[];
   key:string;title:string;format:Format;section?:string;span?:1|2;required?:boolean;
   options?:string[];depends?:string;equals?:string;computed?:[string,string];
   readOnly?:boolean;private?:boolean;
 }
-type Item={id:string;value:string};
+type Item={id:string;value:string;extras?:Record<string,string>};
 type Value=string|Item[];
 export type DesignerValues=Record<string,Value>;
 const numeric=(f:Format)=>['money','percent','number'].includes(f);
@@ -34,13 +36,14 @@ function checked(input:DesignerField[]){
   const seen=new Set<string>();
   for(const f of input){
     if(!isKey(f?.key)||seen.has(f.key)||!formats.includes(f.format)||typeof f.title!=='string'||!f.title.trim()||
+       (f.source!==undefined&&(f.format!=='select'||typeof f.source!=='string'||!/^[a-z][\w-]{0,63}$/i.test(f.source)))||
        (f.options!==undefined&&(!Array.isArray(f.options)||!f.options.every(x=>typeof x==='string')))||
        (f.depends!==undefined&&!seen.has(f.depends))||(f.computed!==undefined&&(!Array.isArray(f.computed)||f.computed.length!==2||
          !f.computed.every(k=>seen.has(k))))||(f.section!==undefined&&typeof f.section!=='string')||
        (f.span!==undefined&&![1,2].includes(f.span))||[f.required,f.readOnly,f.private].some(x=>x!==undefined&&typeof x!=='boolean'))throw Error('Invalid field '+f?.key);
     if([...seen].some(k=>f.key.startsWith(k+'.')||k.startsWith(f.key+'.'))||
        f.equals!==undefined&&typeof f.equals!=='string')throw Error('Invalid path');
-    seen.add(f.key);
+    verifyRule(f,seen);seen.add(f.key);
   }
   return input;
 }
@@ -72,7 +75,7 @@ export function formSchema(input:unknown):DesignerField[]|Record<string,unknown>
       }
       if(f.required)current.required.push(name);
       current.properties[name]={title:f.title,type:numeric(f.format)?'number':f.format==='list'?'array':'string',
-        ...(f.format==='list'?{items:{type:'object',properties:{id:{type:'string'},value:{type:'string'}}}}:{}),
+        ...(f.format==='list'?{items:{type:'object',properties:{id:{type:'string'},value:{type:'string'},...(f.itemFields?.length?{extras:{type:'object',properties:Object.fromEntries(f.itemFields.map(p=>[p.key,{title:p.title,type:'string'}]))}}:{})}}}:{}),
         ...(f.format==='date'?{format:'date'}:{}),...(f.options?.length?{enum:f.options}:{}),readOnly:!!f.readOnly,'x-wild':f};
     }
     return {...root};
@@ -117,35 +120,40 @@ function Options({field,parent,value,choose,load,disabled}:{field:DesignerField;
 function safeDraft(fields:DesignerField[],value:DesignerValues){
   const result:DesignerValues={};
   for(const f of fields){
-    if(f.private||f.readOnly||f.computed)continue;
+    if(f.private||f.readOnly||f.computed||f.formula)continue;
     const x=value?.[f.key];
     if(f.format==='list'){
-      if(Array.isArray(x)&&x.every(v=>typeof v?.id==='string'&&typeof v.value==='string'))result[f.key]=x.map(({id,value})=>({id,value}));
+      if(Array.isArray(x)&&x.every(v=>typeof v?.id==='string'&&typeof v.value==='string'))result[f.key]=x.map(({id,value,extras})=>({id,value,...(f.itemFields?.length?{extras:Object.fromEntries(f.itemFields.map(p=>[p.key,typeof extras?.[p.key]==='string'?extras[p.key]:'']))}:{})}));
     }else if(typeof x==='string')result[f.key]=x;
   }
   return result;
 }
 /** Configurable two-column form with cancellable child lookups and opt-in, field-filtered drafts. */
-export function ConfigForm({fields,initial={},draftKey,loadOptions,onSubmit,access,stepped=false}:{
-  fields:DesignerField[];initial?:DesignerValues;draftKey?:string;loadOptions?:Loader;stepped?:boolean;
+export function ConfigForm({fields,initial={},draftKey,loadOptions,onSubmit,access,validate,layout,stepped=false}:{
+  fields:DesignerField[];initial?:DesignerValues;draftKey?:string;loadOptions?:Loader;layout?:'sections'|'steps'|'tabs';stepped?:boolean;
+  validate?:(values:Submitted,signal:AbortSignal)=>Promise<{key:string;message:string}|undefined>;
   access?:(key:string)=>'hidden'|'read'|'edit';onSubmit:(value:Submitted)=>void|Promise<void>
 }){
   checked(fields);
-  return <Editor key={draftKey??''} {...{fields,initial,draftKey,loadOptions,onSubmit,access,stepped}}/>;
+  return <Editor key={draftKey??''} {...{fields,initial,draftKey,loadOptions,onSubmit,access,validate,layout,stepped}}/>;
 }
-function Editor({fields,initial={},draftKey,loadOptions,onSubmit,access,stepped}:Parameters<typeof ConfigForm>[0]){
+function Editor({fields,initial={},draftKey,loadOptions,onSubmit,access,validate,layout,stepped}:Parameters<typeof ConfigForm>[0]){
   const en=useLocale()==='en-US';
   const [values,set]=useState(initial),[dirty,flag]=useState(false),[step,go]=useState(0),[busy,lock]=useState(false);
   const [note,say]=useState(''),[conflict,warn]=useState(false),[error,mark]=useState('');
+  const check=useRef<AbortController|null>(null);
   const signature=JSON.stringify(fields);
+  useEffect(()=>()=>{check.current?.abort();lock(false);},[signature]);
   const allowed=fields.filter(f=>!access||access(f.key)==='edit');
   const visible:DesignerField[]=[],result:DesignerValues={};
   for(const f of fields){
     if(access?.(f.key)==='hidden'||(f.depends&&(!result[f.depends]||(f.equals!==undefined&&result[f.depends]!==f.equals))))continue;
     visible.push(f);
-    result[f.key]=f.computed?String(Number(result[f.computed[0]]||0)*Number(result[f.computed[1]]||0)):values[f.key]??(f.format==='list'?[]:'');
+    const rule=f.formula;
+    result[f.key]=rule?String(calculate(rule.op,Number(result[rule.left]),Number(result[rule.right]))??''):f.computed?String(Number(result[f.computed[0]]||0)*Number(result[f.computed[1]]||0)):values[f.key]??(f.format==='list'?[]:'');
   }
   const sections=[...new Set(visible.map(f=>f.section||'·'))];
+  stepped=layout?layout==='steps':stepped;
   const current=Math.max(0,Math.min(step,sections.length-1));
   const eligible=visible.filter(f=>allowed.includes(f));
   const draft=JSON.stringify({signature,values:safeDraft(eligible,result)});
@@ -184,37 +192,43 @@ function Editor({fields,initial={},draftKey,loadOptions,onSubmit,access,stepped}
       if(!last&&sections[current]!==(f.section||'·'))continue;
       const v=result[f.key];
       if(f.readOnly||!allowed.includes(f))continue;
-      if((f.required&&(!v.length||(typeof v==='string'&&!v.trim())))||
+      if((f.match!==undefined&&v!==result[f.match])||(f.formula&&v==='')||(f.required&&(!v.length||(typeof v==='string'&&!v.trim())))||
          (typeof v==='string'&&(!validateEntry(f.format,v)||!!(v&&f.options?.length&&!f.options.includes(v))))){
         go(sections.indexOf(f.section||'·'));mark(f.key);say(f.title+(en?' · Invalid':' · 请检查输入'));return;
       }
     }
     if(!last){go(current+1);return;}
-    lock(true);
+    const controller=new AbortController();check.current=controller;lock(true);
     try{
       for(const f of eligible){
         if(loadOptions&&f.format==='select'&&!f.options?.length&&result[f.key]){
-          const list=await loadOptions(f,String(result[f.depends??'']??''),new AbortController().signal);
+          const list=await loadOptions(f,String(result[f.depends??'']??''),controller.signal);controller.signal.throwIfAborted();
           if(!list.includes(String(result[f.key]))){go(sections.indexOf(f.section||'·'));mark(f.key);say(f.title+(en?' · Choose again':' · 请重新选择'));return;}
         }
       }
-      await onSubmit(nested(eligible.filter(f=>!f.readOnly).map(f=>[f.key,numeric(f.format)&&result[f.key]!==''?Number(result[f.key]):result[f.key]])));
+      const submitted=nested(eligible.filter(f=>!f.readOnly).map(f=>[f.key,numeric(f.format)&&result[f.key]!==''?Number(result[f.key]):result[f.key]]));
+      const issue=await validate?.(submitted,controller.signal);controller.signal.throwIfAborted();
+      if(issue){const f=visible.find(f=>f.key===issue.key);if(f)go(sections.indexOf(f.section||'·'));mark(issue.key);say(issue.message);return;}
+      await onSubmit(submitted);controller.signal.throwIfAborted();
       flag(false);say(en?'Submitted':'已提交');
       if(draftKey)try{localStorage.removeItem(draftKey);}catch{say(en?'Submitted, draft retained':'已提交，草稿保留');}
-    }catch{say(en?'Submit failed':'提交失败，请重试');}finally{lock(false);}
+    }catch{if(!controller.signal.aborted)say(en?'Submit failed':'提交失败，请重试');}finally{if(check.current===controller)lock(false);}
   }
   return <form noValidate className="rw-pro-stack" onSubmit={e=>{e.preventDefault();void submit();}}>
     {conflict&&<div role="alert">{en?'Draft changed elsewhere':'其他窗口修改了草稿'}
       <Button onClick={restore}>{en?'Reload':'读取新草稿'}</Button><Button variant="outline" onClick={()=>{warn(false);flag(true);}}>{en?'Keep mine':'保留当前'}</Button></div>}
-    {sections.map((section,i)=>stepped&&i!==current?null:<details key={section} open className="rw-suite-panel">
+    {layout==='tabs'&&<div className="rw-pro-row">{sections.map((s,i)=><Button key={s} disabled={busy} variant="outline" aria-pressed={i===current} onClick={()=>go(i)}>{s}</Button>)}</div>}
+    {sections.map((section,i)=>(stepped||layout==='tabs')&&i!==current?null:<details key={section} open className="rw-suite-panel">
       <summary>{i+1} · {section}</summary>
       <div className="rw-form-layout">{visible.filter(f=>(f.section||'·')===section).map(f=>{
-        const v=result[f.key],disabled=busy||!!f.readOnly||!!f.computed||access?.(f.key)==='read';
+        const v=result[f.key],disabled=busy||!!f.readOnly||!!f.computed||!!f.formula||access?.(f.key)==='read';
         const change=(value:Value)=>update(f.key,value);
         return <div key={f.key} style={{gridColumn:f.span===2?'1/-1':undefined}}>
           <span>{f.title}{f.required?' *':''}</span>
           {f.format==='list'?<fieldset disabled={disabled}><FormList label={f.title} items={Array.isArray(v)?v:[]} create={()=>({id:crypto.randomUUID(),value:''})}
-            identify={x=>x.id} onChange={change} render={(x,set,i)=><Input aria-label={f.title+(i+1)} value={x.value} onChange={e=>set({...x,value:e.target.value})}/>}/></fieldset>:
+            identify={x=>x.id} onChange={change} render={(x,set,i)=><div className="rw-pro-row"><Input aria-label={f.title+(i+1)} value={x.value} onChange={e=>set({...x,value:e.target.value})}/>
+              {f.itemFields?.map(p=><Input key={p.key} aria-label={p.title+(i+1)} placeholder={p.title} value={x.extras?.[p.key]??''}
+                onChange={e=>set({...x,extras:{...x.extras,[p.key]:e.target.value}})}/>)}</div>}/></fieldset>:
           f.format==='select'?<Options field={f} value={String(v)} parent={String(result[f.depends??'']??'')} load={loadOptions} choose={change} disabled={disabled}/>:
           <Input aria-label={f.title} aria-required={f.required} invalid={error===f.key} readOnly={disabled} type={f.private?'password':f.format==='date'?'date':f.format==='phone'?'tel':'text'}
             inputMode={numeric(f.format)?'decimal':undefined} value={String(v)} onChange={e=>change(e.target.value)}/>}
@@ -246,7 +260,7 @@ export function FormDesigner({fields,onChange}:{fields:DesignerField[];onChange:
       return <div key={f.key} className="rw-pro-row" draggable onDragStart={e=>{drag.current=i;e.dataTransfer.setData('text/plain',f.key);}}
         onDragEnd={()=>drag.current=-1} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();move(drag.current,i);}}>
         <Input aria-label={'Label '+f.key} value={f.title} onChange={e=>set({title:e.target.value})}/>
-        <select className="rw-input" aria-label={'Format '+f.key} value={f.format} onChange={e=>set({format:e.target.value as Format,options:undefined,computed:undefined})}>
+        <select className="rw-input" aria-label={'Format '+f.key} value={f.format} onChange={e=>set({format:e.target.value as Format,options:undefined,computed:undefined,formula:undefined,itemFields:undefined})}>
           {formats.map(k=><option key={k}>{k}</option>)}
         </select>
         <Input aria-label={'Section '+f.key} value={f.section??''} onChange={e=>set({section:e.target.value})}/>
