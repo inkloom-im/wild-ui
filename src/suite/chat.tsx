@@ -25,11 +25,11 @@ export function ConversationSidebar({items,current,select,onChange,placeholder}:
       if(!list.length)return null;
       return <section key={group===null?'p':'g'+group}>
         <strong>{group??(en?'Pinned':'已置顶')}</strong>
-        {list.map(x=><div key={x.id} className="rw-pro-row">
+        {list.map(x=><div key={x.id} className="rw-pro-row rw-chat-compact-actions">
           {editing===x.id?<Input aria-label={en?'Chat name':'会话名称'} autoFocus defaultValue={x.name}
             onKeyDown={e=>{if(e.nativeEvent.isComposing)return;if(e.key==='Escape')open('');if(e.key==='Enter')e.currentTarget.blur();}}
             onBlur={e=>{if(e.target.value.trim())update(x,{name:e.target.value.trim()});open('');}}/>:
-            <Button variant={current===x.id?'secondary':'quiet'} size="sm" aria-pressed={current===x.id} onClick={()=>select(x.id)}>{x.name}</Button>}
+            <Button variant="quiet" size="sm" aria-pressed={current===x.id} onClick={()=>select(x.id)}>{x.name}</Button>}
           <Button size="sm" variant="quiet" aria-pressed={!!x.pinned} onClick={()=>update(x,{pinned:!x.pinned})}>{en?'Pin':'置顶'}</Button>
           <Button size="sm" variant="quiet" onClick={()=>open(x.id)}>{en?'Rename':'改名'}</Button>
         </div>)}
@@ -280,13 +280,14 @@ export function ChatWorkspace({initial,storage,stream,resume,capacity=4096,cost,
       <details><summary>{en?'Manage archive':'管理会话'}</summary>
         {records.map(r=><label key={r.id}><input type="checkbox" className="rw-check-box" checked={batch.includes(r.id)}
           onChange={e=>{ask(false);check(e.target.checked?[...batch,r.id]:batch.filter(k=>k!==r.id));}}/>{r.name}</label>)}
+        <div className="rw-pro-row rw-chat-archive-actions">
         <ChatExport records={batch.length?records.filter(r=>batch.includes(r.id)):records} onImport={items=>{
           const imported=items.map(x=>({...x,id:crypto.randomUUID()}));set(old=>[...old,...imported]);if(imported[0])select(imported[0].id);
         }}/>
-        <Button variant="outline" disabled={!batch.length||!!runs.current.size} onClick={()=>{
+        <Button variant="quiet" size="sm" disabled={!batch.length||!!runs.current.size} onClick={()=>{
           if(!confirm){ask(true);return;}
           const next=records.filter(r=>!batch.includes(r.id));set(next);select(next[0]?.id);edit(undefined);check([]);ask(false);
-        }}>{confirm?(en?'Confirm delete':'确认删除'):(en?'Delete selected':'删除所选')}</Button>
+        }}>{confirm?(en?'Confirm delete':'确认删除'):(en?'Delete selected':'删除所选')}</Button></div>
       </details></>}
     <ConversationSidebar placeholder={enhanced?(en?'Filter by title':'按会话名称筛选'):undefined} items={records} current={current?.id??''} select={id=>{select(id);edit(undefined);}}
       onChange={list=>set(old=>old.map((r,i)=>({...r,pinned:list[i].pinned,name:list[i].name})))}/></div>

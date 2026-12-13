@@ -9,17 +9,21 @@ import {useLocale} from '../locale.js';
 
 const kinds=['text','date','select','phone','ip','number','money','percent','list'] as const;
 type Layout='sections'|'tabs'|'steps';
+const layouts: Record<Layout,readonly [string,string]>={
+  sections:['分区','Sections'],tabs:['标签页','Tabs'],steps:['步骤','Steps'],
+};
 /** Drag fields from a palette, configure safe rules, version the schema and preview the live form. */
 export function FormStudio({initial,loadOptions,onSubmit,validate,onChange}:{initial:DesignerField[];onChange?:(fields:DesignerField[])=>void}&
   Pick<ComponentProps<typeof ConfigForm>,'loadOptions'|'validate'|'onSubmit'>){
   const en=useLocale()==='en-US';
-  const [fields,set]=useState(initial),[index,pick]=useState(0),[versions,record]=useState([initial]);
+  const [fields,set]=useState(initial),[index,pick]=useState(0),[versions,record]=useState([{id:1,fields:initial}]);
+  const [activeVersion,selectVersion]=useState<number|null>(1);
   const [text,write]=useState(''),[note,say]=useState(''),[layout,mode]=useState<Layout>('sections');
   const drag=useRef<number|DesignerField['format']|null>(null);
   const field=fields[index],previous=fields.slice(0,index);
-  function update(next:DesignerField[],i=index){
+  function update(next:DesignerField[],i=index,version:number|null=null){
     try{formSchema(next);}catch{say(en?'Check paths and earlier dependencies':'请检查路径、重名或前置依赖');return;}
-    set(next);pick(Math.max(0,Math.min(i,next.length-1)));say('');onChange?.(next);
+    set(next);selectVersion(version);pick(Math.max(0,Math.min(i,next.length-1)));say('');onChange?.(next);
   }
   function patch(change:Partial<DesignerField>){update(fields.map(f=>f===field?{...f,...change}:f));}
   function insert(kind:DesignerField['format'],at=fields.length,clone?:DesignerField){
@@ -39,10 +43,22 @@ export function FormStudio({initial,loadOptions,onSubmit,validate,onChange}:{ini
   }
   const keys=previous.map(x=>x.key),numbers=previous.filter(x=>['number','money','percent'].includes(x.format)).map(x=>x.key);
   const rule=field?.formula;
+  function saveVersion(){
+    const id=(versions.at(-1)?.id??0)+1;
+    record([...versions.slice(-19),{id,fields}]);selectVersion(id);
+  }
   return <div className="rw-pro-stack">
-    <div className="rw-pro-row">{options(en?'Layout':'布局',layout,['sections','tabs','steps'],s=>mode(s as Layout),false)}
-      <Button variant="outline" onClick={()=>record([...versions.slice(-19),fields])}>{en?'Save version':'保存版本'}</Button>
-      {versions.map((v,i)=><Button key={i} size="sm" variant="quiet" aria-pressed={fields===v} onClick={()=>update(v,0)}>v{i+1}</Button>)}
+    <div className="rw-pro-row rw-form-studio-toolbar">
+      <label className="rw-form-studio-layout">{en?'Layout':'布局'}
+        <select className="rw-input" value={layout} onChange={e=>mode(e.target.value as Layout)}>
+          {(Object.keys(layouts) as Layout[]).map(key=><option key={key} value={key}>{layouts[key][en?1:0]}</option>)}
+        </select>
+      </label>
+      <Button variant="outline" onClick={saveVersion}>{en?'Save version':'保存版本'}</Button>
+      <div className="rw-form-studio-versions" role="group" aria-label={en?'Version history':'历史版本'}>
+        {versions.map(v=><button type="button" key={v.id} className="rw-form-studio-version"
+          aria-pressed={activeVersion===v.id} onClick={()=>update(v.fields,0,v.id)}>v{v.id}</button>)}
+      </div>
     </div>
     <div className="rw-designer">
       <aside className="rw-pro-stack"><strong>{en?'Palette':'字段库'}</strong>{kinds.map(k=><Button key={k} variant="outline" size="sm" draggable

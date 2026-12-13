@@ -161,8 +161,8 @@ test('documentation actions share ceramic depth and do not move with reduced mot
   await expect(primary).toHaveCSS('color', 'rgb(255, 249, 241)');
   const key = page.getByRole('button', { name: '试按键帽' });
   await key.hover();
-  await expect(key).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1.5)');
-  await expect(key).toHaveCSS('box-shadow', /0px 6px 0px/);
+  await expect(key).toHaveCSS('transform', 'none');
+  await expect(key).toHaveCSS('box-shadow', /0px 4px 0px/);
   await page.mouse.down();
   await expect(key).toHaveCSS('transform', 'matrix(0.972, 0, 0, 0.972, 0, 4)');
   // Capture the release before a slow round trip can outlast the CSS transition.
@@ -179,7 +179,7 @@ test('documentation actions share ceramic depth and do not move with reduced mot
     return sample;
   });
   await page.mouse.up();
-  expect(await release.evaluate(sample => sample.y)).toBeLessThan(-1.5);
+  expect(await release.evaluate(sample => sample.y)).toBeLessThan(0);
   await release.dispose();
   await expect(page.getByText('已试按 1 次')).toBeVisible();
   // Inspect the animation in the same click dispatch, after React has handled the key.

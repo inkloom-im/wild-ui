@@ -73,6 +73,33 @@ for(const [kind,pattern] of [['TypeScript','export type Submission'],['JSON Sche
     await open(p,3);await button(p,kind).click();await expect(p.getByLabel('Schema / TSX')).toHaveValue(new RegExp(pattern));
   });
 }
+test('form studio version history is distinct and tracks one active snapshot',async({page:p})=>{
+  await p.setViewportSize({width:390,height:844});
+  const panel=await open(p,3);
+  const layout=panel.getByRole('combobox',{name:'布局',exact:true});
+  await expect(layout.locator('option')).toHaveText(['分区','标签页','步骤']);
+  await layout.selectOption({label:'标签页'});
+  await expect(layout).toHaveValue('tabs');
+  const history=panel.getByRole('group',{name:'历史版本'});
+  const v1=history.getByRole('button',{name:'v1',exact:true});
+  await expect(v1).toHaveAttribute('aria-pressed','true');
+  await expect(v1).toHaveCSS('box-shadow','none');
+  await expect(panel.getByRole('button',{name:'保存版本'})).toHaveClass(/rw-button/);
+  await panel.getByRole('button',{name:'保存版本'}).click();
+  const v2=history.getByRole('button',{name:'v2',exact:true});
+  await expect(v1).toHaveAttribute('aria-pressed','false');
+  await expect(v2).toHaveAttribute('aria-pressed','true');
+  await expect(history.locator('[aria-pressed=true]')).toHaveCount(1);
+  await v1.press('Enter');
+  await expect(v1).toBeFocused();
+  await expect(v1).toHaveAttribute('aria-pressed','true');
+  await expect(v2).toHaveAttribute('aria-pressed','false');
+  await panel.getByRole('button',{name:'+ text',exact:true}).click();
+  await expect(history.locator('[aria-pressed=true]')).toHaveCount(0);
+  const box=await history.boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+});
+
 test('restore previous fields',async({page:p})=>{
   await open(p,3);const fields=p.locator('.rw-designer .rw-form-layout button');
   await button(p,'+ text').click();await expect(fields).toHaveCount(6);await button(p,'v1').click();await expect(fields).toHaveCount(5);
@@ -82,6 +109,34 @@ test('chat math, diagram and syntax highlighting',async({page:p})=>{
   await expect(p.locator('.rw-rich-md img')).toHaveAttribute('src',/^data:image/);
   await expect(p.locator('.rw-syntax-key').first()).toHaveText('const');
 });
+test('chat archive and message actions share key depth and distinguish selection',async({page:p})=>{
+  await p.setViewportSize({width:1180,height:900});
+  const panel=await open(p,4);
+  await panel.getByText('管理会话',{exact:true}).click();
+  const key=(name:string)=>panel.getByRole('button',{name,exact:true}).first();
+  const names=['MD','JSON','HTML','导入 JSON','删除所选','巡检报告','置顶','改名','复制','编辑','收藏','分享','引用回复'];
+  const surfaces:string[][]=[];
+  for(const name of names){
+    const b=key(name);
+    await expect(b).toBeVisible();
+    await expect(b).toHaveAttribute('data-variant','quiet');
+    await expect(b).toHaveAttribute('data-size','sm');
+    surfaces.push(await b.evaluate(el=>{
+      const css=getComputedStyle(el);
+      return [css.boxShadow,css.borderTopWidth,css.minBlockSize];
+    }));
+  }
+  expect(surfaces.every(x=>x.join('|')===surfaces[0].join('|'))).toBe(true);
+  await expect(key('巡检报告')).toHaveAttribute('aria-pressed','true');
+  expect(await key('巡检报告').evaluate(el=>getComputedStyle(el).backgroundColor))
+    .not.toBe(await key('改名').evaluate(el=>getComputedStyle(el).backgroundColor));
+  await expect(key('删除所选')).toBeDisabled();
+  await expect(key('删除所选')).toHaveCSS('opacity','0.63');
+  await panel.getByRole('checkbox',{name:'巡检报告',exact:true}).check();
+  await expect(key('删除所选')).toBeEnabled();
+  await expect(key('删除所选')).toHaveCSS('opacity','1');
+});
+
 test('chat annotations persist after IndexedDB reload',async({page:p})=>{
   await open(p,4);await button(p,'同步本机标签页').click();await button(p,'收藏').click();
   await expect(button(p,'收藏')).toHaveAttribute('aria-pressed','true');
@@ -164,4 +219,21 @@ test('concurrent tabs require a choice before replacing saved chat',async({page,
   await expect(second.getByText(/存储发生变化/)).toBeVisible();
   await button(second,'重新读取').click();await expect(button(second,'收藏')).toHaveAttribute('aria-pressed','true');
   await second.close();
+});
+
+test('form designer controls align within each wrapped row in both viewport sizes',async({page:p})=>{
+  for(const width of [390,1180]){
+    await p.setViewportSize({width,height:900});
+    const panel=await open(p,3);
+    await p.mouse.move(0,0);
+    const keys=['必填','整行','上移','复制','移除'].map(name=>panel.getByRole('button',{name,exact:true}));
+    const rects=await Promise.all(keys.map(key=>key.boundingBox()));
+    expect(rects.every(Boolean)).toBe(true);
+    expect(new Set(rects.map(r=>r!.height)).size).toBe(1);
+    const shadows=await Promise.all(keys.map(key=>key.evaluate(el=>getComputedStyle(el).boxShadow)));
+    expect(new Set(shadows).size).toBe(1);
+    expect(rects[0]!.y).toBe(rects[1]!.y);
+    await expect(keys[2]).toBeDisabled();
+    await expect(keys[2]).toHaveCSS('opacity','0.63');
+  }
 });

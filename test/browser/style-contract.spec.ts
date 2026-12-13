@@ -10,8 +10,7 @@ async function flatActions(container: Locator) {
     // Open disclosures settle into the panel. File rows and embedded controls share a frame.
     if (node.matches('.rw-file-tree-row:not([aria-pressed=true]),.rw-reasoning-trigger,.ai-review-reference *,.rw-range-trigger,[aria-expanded=true]:not([aria-pressed])')) return false;
     const shadow = getComputedStyle(node).boxShadow;
-    const disabled = node.matches(':disabled,[aria-disabled=true]');
-    return disabled ? !/ 0px 2px 0px 0px(?:,|$)/.test(shadow) : !/ 0px [1-9]\d*px 0px 0px(?:,|$)/.test(shadow);
+    return !/ 0px [1-9]\d*px 0px 0px(?:,|$)/.test(shadow);
   }).map(node => node.outerHTML.slice(0,130)));
 }
 
@@ -34,7 +33,7 @@ test('selected actions retain their external rim after release and re-selection'
   }
 });
 
-test('Wild disabled and loading variants keep a shallow rim even when selected',async({page})=>{
+test('Wild disabled and loading variants retain the same geometry when selected',async({page})=>{
   await page.goto('/#/components/button');
   await page.locator('.docs-preview').first().waitFor();
   const states=await page.evaluate(()=>{
@@ -53,7 +52,7 @@ test('Wild disabled and loading variants keep a shallow rim even when selected',
         else key.disabled=true;
         if(state==='loading')key.setAttribute('aria-busy','true');
         host.append(key);
-        if(!/ 0px 2px 0px 0px(?:,|$)/.test(getComputedStyle(key).boxShadow))failures.push(variant+' '+state);
+        if(!/ 0px 4px 0px 0px(?:,|$)/.test(getComputedStyle(key).boxShadow))failures.push(variant+' '+state);
       }
     }
     host.remove();
@@ -122,5 +121,41 @@ test('business, theme and AI examples use the same control styles', async ({ pag
     if (name === 'business') await page.getByText('Atlas-00001').waitFor();
     if (name === 'ai-lab') await page.getByLabel('使用同源模型服务').check();
     expect.soft(await unstyled(page.locator('body')),name).toEqual([]);
+  }
+});
+
+test('mixed action toolbars align menu, command and disabled keys in all densities',async({page})=>{
+  await page.goto('/#/components/button');
+  await page.locator('.docs-preview').first().waitFor();
+  const result=await page.evaluate(()=>{
+    return ['light','dark'].flatMap(theme=>['compact','comfortable','spacious'].map(density=>{
+      const host=document.createElement('div');
+      host.dataset.rwTheme=theme; host.dataset.rwWildness='wild';host.dataset.rwDensity=density;
+      const toolbar=document.createElement('div');
+      toolbar.className='rw-pro-row';
+      host.append(toolbar);document.body.append(host);
+      const buttons=['outline','quiet','secondary','danger'].map((variant,i)=>{
+        const button=document.createElement('button');
+        button.className='rw-button';button.dataset.variant=variant;button.dataset.size=i===0?'md':'sm';
+        button.textContent='Key '+i;
+        if(i===1)button.setAttribute('aria-haspopup','menu');
+        if(i===2)button.setAttribute('aria-pressed','true');
+        if(i===3)button.disabled=true;
+        toolbar.append(button);return button;
+      });
+      const rects=buttons.map(b=>b.getBoundingClientRect());
+      const styles=buttons.map(b=>getComputedStyle(b));
+      const measure={theme,density,tops:rects.map(x=>x.top),heights:rects.map(x=>x.height),
+        borders:styles.map(x=>x.borderTopWidth),shadows:styles.map(x=>x.boxShadow),disabled:styles[3].opacity};
+      host.remove();return measure;
+    }));
+  });
+  for(const row of result){
+    expect(new Set(row.tops).size,row.density).toBe(1);
+    expect(new Set(row.heights).size,row.density).toBe(1);
+    expect(new Set(row.borders).size,row.density).toBe(1);
+    expect(new Set(row.shadows).size,row.density).toBe(1);
+    expect(row.shadows[0]).toMatch(/0px 4px 0px/);
+    expect(row.disabled).toBe('0.63');
   }
 });

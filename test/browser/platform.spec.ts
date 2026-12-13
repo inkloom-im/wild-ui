@@ -5,21 +5,21 @@ const editor=(p:Page)=>p.getByRole('textbox',{name:'协作草稿'});
 async function open(p:Page){
   await p.goto('/#/patterns/2.0');await expect(editor(p)).toBeVisible();
 }
-test('selected workspace keys stay raised until contact, disabled Save keeps a short rim',async({page:p})=>{
+test('selected workspace keys stay raised until contact, disabled Save keeps the same rim',async({page:p})=>{
   await p.setViewportSize({width:834,height:807});
   await p.emulateMedia({reducedMotion:'no-preference',forcedColors:'none'});
   await open(p);
   const rim=/ 0px 4px 0px 0px(?:,|$)/;
-  const shortRim=/ 0px 2px 0px 0px(?:,|$)/;
   const sync=button(p,'自动同步'),save=button(p,'保存文本');
   await expect(sync).toHaveAttribute('aria-pressed','true');
   for(const label of ['协作文本','搭建工作台','设计参数','重新读取','自动同步']){
     await expect(button(p,label)).toHaveCSS('box-shadow',rim);
   }
   await expect(save).toBeDisabled();
-  await expect(save).toHaveCSS('box-shadow',shortRim);
+  await expect(save).toHaveCSS('box-shadow',rim);
   await sync.hover();
-  await expect(sync).toHaveCSS('box-shadow',/ 0px 6px 0px 0px/);
+  await expect(sync).toHaveCSS('box-shadow',rim);
+  await expect(sync).toHaveCSS('transform','none');
   await p.mouse.down();
   await expect(sync).toHaveCSS('transform',/matrix\(.*?, 0, 4\)/);
   await expect(sync).not.toHaveCSS('box-shadow',rim);
@@ -32,7 +32,7 @@ test('selected workspace keys stay raised until contact, disabled Save keeps a s
   await expect(save).toHaveCSS('box-shadow',rim);
   await save.click();
   await expect(save).toBeDisabled();
-  await expect(save).toHaveCSS('box-shadow',shortRim);
+  await expect(save).toHaveCSS('box-shadow',rim);
   await p.getByRole('switch',{name:'深色'}).press('Space');
   await button(p,'设计参数').click();
   await p.getByRole('slider',{name:/面板投影/}).press('Home');

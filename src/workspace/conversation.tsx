@@ -28,7 +28,7 @@ export function ChatSearch({records,onSelect}:Records&{onSelect:Select}){
 export function MessageActions({text,starred,onStar,onQuote,onShare,onEdit}:{text:string;starred?:boolean;
   onStar?:(next:boolean)=>void;onQuote?:(text:string)=>void;onShare?:(text:string)=>void;onEdit?:()=>void}){
   const en=useLocale()==='en-US',[note,say]=useState('');
-  return <div className="rw-pro-row"><Button variant="quiet" size="sm" onClick={async()=>{
+  return <div className="rw-pro-row rw-chat-compact-actions"><Button variant="quiet" size="sm" onClick={async()=>{
     try{await navigator.clipboard.writeText(text);say(en?'Copied':'已复制');}catch{say(en?'Copy manually':'请手动复制');}
   }}>{en?'Copy':'复制'}</Button>
     {onEdit&&<Button size="sm" variant="quiet" onClick={onEdit}>{en?'Edit':'编辑'}</Button>}
@@ -120,11 +120,13 @@ export function TokenBudget({tokens,limit,cost,budget}:{tokens:number;limit:numb
 /** Explicit local export. JSON retains the conversation tree. */
 export function ChatExport({records,onImport}:Records&{onImport?:(items:ChatRecord[])=>void}){
   const [failed,fail]=useState(false),en=useLocale()==='en-US';
-  return <div className="rw-pro-row">{(['md','json','html'] as const).map(ext=><Button key={ext} size="sm" variant="outline" onClick={()=>{
+  return <div className="rw-pro-row">{(['md','json','html'] as const).map(ext=><Button key={ext} size="sm" variant="quiet" onClick={()=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize(records,ext)],{type:'application/octet-stream'}));
     a.download='conversations.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }}>{ext.toUpperCase()}</Button>)}
-    {onImport&&<FilePicker label={en?'Import JSON':'导入 JSON'} accept=".json" onSelect={async files=>{
+    {onImport&&<FilePicker accept=".json" renderTrigger={({open,disabled})=>
+      <Button variant="quiet" size="sm" disabled={disabled} onClick={open}><span aria-hidden="true">+</span>{en?'Import JSON':'导入 JSON'}</Button>
+    } onSelect={async files=>{
       try{if(files[0].size>12*1024*1024)throw Error();const items=parseArchive(JSON.parse(await files[0].text()));onImport(items);fail(false);}
       catch{fail(true);}
     }}/>}
