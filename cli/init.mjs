@@ -2,7 +2,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+import {workspaces} from './workspaces.mjs';
 const templates = {
+  ...workspaces,
   router: 'import { BrowserRouter, Routes, Route, Link } from "react-router";\nimport { Button } from "wild-ui";\nfunction Page(){return <BrowserRouter><Routes><Route path="/" element={<Button asChild><Link to="/settings">Settings</Link></Button>}/><Route path="/settings" element={<Link to="/">Home</Link>}/></Routes></BrowserRouter>;}',
   next: 'import { Button, Theme } from "wild-ui";\nexport default function Page(){return <Theme><Button onClick={()=>window.alert("Ready")}>Continue</Button></Theme>;}',
 
@@ -10,9 +12,9 @@ const templates = {
   board: 'import { Kanban } from "wild-ui";\nfunction Page() { const [tasks,set] = React.useState([{id:"1",title:"Review",status:"Todo"}]); return <Kanban columns={["Todo","Done"]} tasks={tasks} onChange={set}/>; }',
   chat: 'import { AIChat } from "wild-ui";\nfunction Page() { return <AIChat stream={async function* () { yield "Local example"; }}/>; }',
 };
-export function init([dir, template = 'admin', ...extra]) {
+export function init([dir = 'wild-app', template = 'admin', ...extra]) {
   if (!/^[a-z][a-z0-9-]{0,79}$/.test(dir ?? '') || !Object.hasOwn(templates,template) || extra.length)
-    throw Error('Usage: wild-ui init project-name [admin|board|chat|router|next]');
+    throw Error('Usage: wild-ui init project-name [admin|board|chat|router|next|admin-workspace|ai-workspace|editor-workspace]');
   if (existsSync(dir)) throw Error('Choose a new directory');
   const files = {
     'package.json':JSON.stringify({ name:dir,private:true,type:'module',scripts:{dev:'vite',build:'vite build'},

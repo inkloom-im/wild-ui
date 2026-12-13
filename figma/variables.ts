@@ -19,7 +19,9 @@ interface VariableAPI {
 }
 
 const group = 'Wild UI';
+const extra = ['secondaryAccent','frame','canvas','paper','surface'] as const;
 const kinds: Record<string, Kind> = { brand: 'COLOR', radius: 'FLOAT', shadow: 'FLOAT', font: 'STRING' };
+for(const key of extra) kinds[key]='COLOR';
 
 export async function syncVariables(api: VariableAPI, json?: string) {
   const config = json === undefined ? undefined : importTokens(JSON.parse(json));
@@ -40,16 +42,25 @@ export async function syncVariables(api: VariableAPI, json?: string) {
     const [r,g,b] = config.brand.slice(1).match(/../g)!.map(channel => parseInt(channel,16)/255);
     const values: Record<string, Value> = { ...config, brand: { r,g,b } };
     for (const [key, kind] of Object.entries(kinds)) {
+      if(values[key]===undefined)continue;
+      if(kind==='COLOR'&&typeof values[key]==='string'){
+        const [r,g,b]=(values[key] as string).slice(1).match(/../g)!.map(c=>parseInt(c,16)/255);
+        values[key]={r,g,b};
+      }
       const variable = variables.get(key) ?? api.createVariable(key, collection, kind);
       variable.setValueForMode(mode, values[key]);
     }
     return exportTokens(config);
   }
   const read = (key: string) => variables.get(key)?.valuesByMode[mode];
-  const color = read('brand') as RGB;
+  const hex=(key:string)=>{
+  const color = read(key) as RGB;
   if (!color || (color.a !== undefined && color.a !== 1)) throw Error('品牌色必须是不透明色');
-  const brand = '#' + [color.r,color.g,color.b].map(c => Math.round(c*255).toString(16).padStart(2,'0')).join('');
+  return '#' + [color.r,color.g,color.b].map(c => Math.round(c*255).toString(16).padStart(2,'0')).join('');
+  };
+  const brand=hex('brand');
   return exportTokens(importTokens({
+    ...Object.fromEntries(extra.filter(k=>read(k)!==undefined).map(k=>[k,{value:hex(k)}])),
     brand: { value: brand }, radius: { value: read('radius') + 'px' },
     shadow: { value: read('shadow') + 'px' }, font: { value: read('font') },
   }));

@@ -47,13 +47,14 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run build:demo
       - run: pnpm run test:visual --update-snapshots=all
-      - run: cp -r test/visual/components.spec.ts-snapshots "$RUNNER_TEMP/baseline"
+      - run: mkdir -p "$RUNNER_TEMP/baseline"
+      - run: cp -r test/visual/*.spec.ts-snapshots "$RUNNER_TEMP/baseline/"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build:demo
-      - run: cp "$RUNNER_TEMP"/baseline/*-linux.png test/visual/components.spec.ts-snapshots/
+      - run: cp -r "$RUNNER_TEMP"/baseline/* test/visual/
       - run: pnpm run test:visual --update-snapshots=none
       - if: failure()
         uses: actions/upload-artifact@v4

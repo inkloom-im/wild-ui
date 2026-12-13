@@ -29,6 +29,9 @@ export async function createKit(api, tokens) {
     ['Button / Disabled','Unavailable','#e7e1d3','#625b50',44],
     ['Tab / Active','Overview',theme.brand,textColor,40],
     ['Table / Heading','Model · Region · Requests','#e7e1d3','#191816',40],
+    ['Mobile / Action','Create',theme.brand,textColor,52],
+    ['Agent / Node','Review request','#faf7f0','#191816',72],
+    ['Workspace / Panel','Documents','#e7e1d3','#191816',88],
   ]) {
     const component = api.createComponent();
     component.name = 'Wild UI / '+name;
@@ -36,10 +39,11 @@ export async function createKit(api, tokens) {
     component.x = center.x-120;
     component.y = y;
     component.cornerRadius = theme.radius;
-    const [face]=paint(fill);
-    const brand=name==='Button / Primary'||name==='Tab / Active';
-    component.fills = brand && bindings.has('brand') && api.variables.setBoundVariableForPaint ?
-      [api.variables.setBoundVariableForPaint(face,'color',bindings.get('brand'))] : [face];
+    const key=['Button / Primary','Tab / Active','Mobile / Action'].includes(name)?'brand':
+      fill==='#faf7f0'?'paper':fill==='#e7e1d3'?'surface':null;
+    const [face]=paint(theme[key]??fill);
+    component.fills = bindings.has(key) && api.variables.setBoundVariableForPaint ?
+      [api.variables.setBoundVariableForPaint(face,'color',bindings.get(key))] : [face];
     if(bindings.has('radius') && component.setBoundVariable){
       for(const corner of ['topLeftRadius','topRightRadius','bottomLeftRadius','bottomRightRadius'])
         component.setBoundVariable(corner,bindings.get('radius'));

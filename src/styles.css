@@ -1,5 +1,6 @@
 @import "./tokens.css";
 @import "./advanced.css";
+@import "./suite.css";
 
 [data-rw-theme] {
   background: var(--rw-canvas); color: var(--rw-ink); font-family: var(--rw-font);

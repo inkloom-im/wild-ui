@@ -136,3 +136,18 @@ export * from './advanced/grid.js';
 export * from './advanced/workspace.js';
 export * from './advanced/agent.js';
 export * from './advanced/plots.js';
+
+export {DesignProvider,WildIcon,AnimatedNumber,contrastRatio,type PaletteName} from './suite/design.js';
+export { ImportPreview } from './suite/import.js';
+export type { WindowQuery,WindowOptions } from './suite/window-grid.js';
+
+export { ConversationSidebar, MessageEditor, AttachmentPreview, VoiceComposer, ContextWindow, UsagePanel,
+  BranchNavigator, ChatWorkspace, ComparisonReader, type ChatEntry, type ChatRecord, type ChatStorage,
+  type ThreadHeader, type WorkspaceStream } from './suite/chat.js';
+export { ConfigForm, FormDesigner, formSchema, type DesignerField, type DesignerValues } from './suite/builder.js';
+
+export {AgentStudio,flowLayers,type FlowNode,type FlowResult} from './suite/studio.js';
+export {DockLayout,WorkspaceNav,ArtifactFiles,type DockItem,type DeskPage} from './suite/dock.js';
+export {InteractivePlot,type MetricSpec,type MetricRow,type MetricProps} from './suite/plot.js';
+
+export * from './suite/mobile.js';

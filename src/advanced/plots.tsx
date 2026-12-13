@@ -1,4 +1,5 @@
 'use client';
+import { InteractivePlot,type MetricProps } from '../suite/plot.js';
 import { useRef, useState, type ReactNode } from 'react';
 import { Button } from '../button.js';
 import { useLocale } from '../locale.js';
@@ -12,11 +13,16 @@ function polar(i:number,n:number,r:number){
   return [210+Math.sin(a)*r,116-Math.cos(a)*r];
 }
 /** Interactive SVG charts. Values are nonnegative; gauge uses the first visible point. */
-export function AnalyticsChart({kind,data,label,onSelect,selected,tooltip,legend,max,exportable}:{
+export type AnalyticsChartProps={
   kind:PlotKind; data:readonly PlotPoint[]; label:string; selected?:string;
   onSelect?:(point:PlotPoint)=>void; tooltip?:(point:PlotPoint)=>ReactNode;legend?:(point:PlotPoint)=>ReactNode;
   max?:number;exportable?:boolean;
-}){
+};
+/** Explore a basic series or a shared interactive metric specification. */
+export function AnalyticsChart(props:AnalyticsChartProps|MetricProps){
+  return 'spec' in props?<InteractivePlot {...props}/>:<BasicPlot {...props}/>;
+}
+function BasicPlot({kind,data,label,onSelect,selected,tooltip,legend,max,exportable}:AnalyticsChartProps){
   const en=useLocale()==='en-US', svg=useRef<SVGSVGElement>(null);
   const [hover,set]=useState<string>();
   const points=data.filter(p=>Number.isFinite(p.value)&&p.value>=0&&Number.isFinite(p.x??0)&&Number.isFinite(p.secondary??0));

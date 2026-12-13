@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
-test('built plugin exchanges four variables and generates nine editable components', async () => {
+test('built plugin exchanges optional colors and generates twelve editable components', async () => {
   const groups = [], vars = [], messages = [], components = [];
   const figma = {
     showUI() {},
@@ -32,15 +32,15 @@ test('built plugin exchanges four variables and generates nine editable componen
   };
   runInNewContext(readFileSync('figma/dist/code.js','utf8'), { figma, __html__:'' });
   await figma.ui.onmessage({ write:true, json:JSON.stringify({
-    brand:{value:'#ffffff'},radius:{value:'6px'},shadow:{value:'2px'},font:{value:'mono'},
+    brand:{value:'#ffffff'},radius:{value:'6px'},shadow:{value:'2px'},font:{value:'mono'},paper:{value:'#faf0ed'},
   }) });
   assert.equal(messages[0].error,undefined);
-  assert.equal(vars.length,4);
+  assert.equal(vars.length,5);
   vars.find(v => v.name === 'radius').setValueForMode('main',9);
   await figma.ui.onmessage({kit:true});
   assert.equal(messages[1].error,undefined);
   assert.equal(JSON.parse(messages[1].json).radius.value,'9px');
-  assert.equal(components.length,9);
+  assert.equal(components.length,12);
   assert.equal(components[7].name,'Wild UI / Tab / Active');
   assert.equal(components[0].label.fontName.family,'Inter');
   assert.equal(components[0].label.fills[0].color.r,0);
@@ -48,5 +48,7 @@ test('built plugin exchanges four variables and generates nine editable componen
   assert.equal(components[0].topLeftRadius,'radius');
   assert.equal(components[0].fills[0].binding,'brand');
   assert.equal(components[1].fills[0].binding,undefined);
+  assert.equal(components[4].fills[0].binding,'paper');
+  assert.equal(JSON.parse(messages[1].json).paper.value,'#faf0ed');
   assert.equal(components[4].name,'Wild UI / Card');
 });

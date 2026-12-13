@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useMemo, useState, type ReactNode } from 'react';
+import { WindowGrid, type WindowOptions } from '../suite/window-grid.js';
 import { Button } from '../button.js';
 import { Input } from '../input.js';
 import { useLocale } from '../locale.js';
@@ -9,12 +10,15 @@ type Point = [number, number];
 type Column<T> = {
   key: keyof T & string; label: string;
   edit?: (row: T, text: string) => T;
+  kind?: 'number'|'date'|'boolean'|'text'|'enum';
+  options?: readonly string[];
+  width?: number;
   merge?: boolean;
   span?: (row: T) => number;
 };
 type Sort = { key: string; desc: boolean };
 export type GridView = { sorts: Sort[]; groups: string[]; hidden: string[]; search: string };
-export interface DataGridProps<T extends Row> {
+export interface DataGridProps<T extends Row> extends WindowOptions<T> {
   label: string; rows: T[]; columns: readonly Column<T>[];
   onChange: (rows: T[]) => void;
   summary?: (rows: T[]) => ReactNode;
@@ -64,7 +68,10 @@ function hierarchy<T extends Row>(rows: T[], groups: string[], collapsed: Set<st
 }
 
 /** Editable tree grid for local data. Select ranges with Shift, paste TSV and undo atomic edits. */
-export function DataGrid<T extends Row>({label, rows, columns, onChange, storageKey, summary}: DataGridProps<T>) {
+export function DataGrid<T extends Row>(props:DataGridProps<T>){
+  return props.virtualized ? <WindowGrid key={props.storageKey} {...props}/> : <LocalGrid {...props}/>;
+}
+function LocalGrid<T extends Row>({label, rows, columns, onChange, storageKey, summary}: DataGridProps<T>) {
   const en = useLocale() === 'en-US';
   const [view, setView] = useState(empty);
   const [closed, close] = useState(new Set<string>());

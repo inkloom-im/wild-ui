@@ -2,12 +2,15 @@ import { createInterface } from 'node:readline';
 import { readFileSync } from 'node:fs';
 
 const { version, entries } = JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'));
+import { recommend } from './workspaces.mjs';
 const recipes = {
   management: ['QueryBuilder','ServerDataTable','DataGrid','StepForm'],
   agents: ['AgentGraph','ToolInspector','RunHistory','ModelComparison'],
   workspace: ['AppLayout','SplitWorkspace','DashboardPro','AnalyticsChart'],
 };
 const tools = [
+  ['recommend_components','Choose components for a page requirement','query'],
+  ['generate_page','Return local JSX for an admin, editor or AI workspace','query'],
   ['get_recipe','Composition examples: management, agents or workspace','name'],
   ['search_components','Search public Wild UI components and helpers','query'],
   ['get_component','Read the props, types and example for an exact export','name'],
@@ -15,7 +18,26 @@ const tools = [
   type:'object', properties:{ [key]: { type:'string' } }, required:[key], additionalProperties:false,
 } }));
 
+tools.push({name:'validate_props',description:'Check public prop names, required keys, enum values and deprecated APIs. Use TypeScript for full validation.',
+  inputSchema:{type:'object',properties:{name:{type:'string'},props:{type:'object'}},required:['name','props'],additionalProperties:false}});
 function call({ name, arguments: args } = {}) {
+  if((name==='generate_page'||name==='recommend_components')&&typeof args?.query==='string'){
+    const {key,components,code}=recommend(args.query);
+    return name==='generate_page'?{key,components,code}:{key,components};
+  }
+  if(name==='validate_props'&&typeof args?.name==='string'&&args.props&&typeof args.props==='object'){
+    const e=entries.find(e=>e.name===args.name&&e.kind==='Component');
+    if(!e)return {issues:['Unknown or removed component']};
+    const issues=[];
+    for(const k of Object.keys(args.props)){
+      const prop=e.props.find(p=>p.name===k);
+      if(!prop&&!/^(data-|aria-|id$|key$|ref$|style$|className$|title$)/.test(k))issues.push('Undocumented: '+k);
+      if(prop?.deprecated)issues.push('Deprecated: '+k+' '+prop.deprecated);
+      if(prop&&/^"[^"]+"( \| "[^"]+")*( \| undefined)?$/.test(prop.type)&&!prop.type.split(' | ').includes(JSON.stringify(args.props[k])))issues.push('Invalid value: '+k);
+    }
+    for(const p of e.props)if(p.required&&!p.name.includes('.')&&!Object.hasOwn(args.props,p.name))issues.push('Required: '+p.name);
+    return {issues};
+  }
   if (name === 'get_recipe' && typeof args?.name==='string' && Object.hasOwn(recipes,args.name))
     return recipes[args.name].map(name=>entries.find(e=>e.name===name)).map(({name,usage,example})=>({name,usage,example}));
   if (name === 'search_components' && typeof args?.query === 'string') {

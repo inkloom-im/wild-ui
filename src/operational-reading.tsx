@@ -3,6 +3,7 @@ import { useLocale } from './locale.js';
 import {useId,type CSSProperties,type ReactNode} from 'react';
 import {Button} from './button.js';
 import {Marker} from './content-primitives.js';
+import {InteractivePlot,type MetricProps} from './suite/plot.js';
 import {SeriesPlot, type SeriesPlotProps} from './series-plot.js';
 
 export interface BubbleProps {
@@ -38,7 +39,7 @@ interface BarChartProps {
   /** A shared upper bound for comparing views. Larger readings expand the scale. */
   max?:number;
 }
-export type ChartProps = BarChartProps | SeriesPlotProps;
+export type ChartProps = BarChartProps | SeriesPlotProps | MetricProps;
 
 function ReadingTrack({start=0,length,state}: {start?:number;length:number;state?:TraceSpan['status']}) {
   return <span aria-hidden="true" className="rw-chart-track" data-state={state}>
@@ -55,6 +56,7 @@ function ReadingAxis({limit,format}: {limit:number;format:(value:number)=>string
 export function Chart(props:ChartProps){
   const en = useLocale() === 'en-US';
   const title=useId();
+  if('spec' in props) return <InteractivePlot {...props}/>;
   if('series' in props) return <SeriesPlot {...props}/>;
   const {label,data,unit='',empty=(en ? "No data" : '暂无数据'),formatValue=value=>String(value),max}=props;
   const valid=data.filter(row=>Number.isFinite(row.value)&&row.value>=0);

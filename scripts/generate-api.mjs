@@ -11,6 +11,16 @@ const checker = program.getTypeChecker();
 const file = program.getSourceFile('src/index.ts');
 const exported = checker.getExportsOfModule(checker.getSymbolAtLocation(file));
 const snippets = {
+  flowLayers:"flowLayers([{id:'a',title:'Start',kind:'step',x:0,y:0,after:[],input:''}])",
+  InteractivePlot:'<InteractivePlot label="Usage" spec={spec}/>',
+  formSchema:"formSchema([{key:'name',title:'Model',format:'text'}])",
+  ConversationSidebar:'<ConversationSidebar items={rows} current={id} select={select} onChange={setRows}/>',
+  MessageEditor:'<MessageEditor value={prompt} onSave={fork} onCancel={close}/>',
+  ContextWindow:'<ContextWindow used={300} capacity={4096} policy={policy} onChange={setPolicy}/>',
+  UsagePanel:'<UsagePanel tokens={300} elapsedMs={690} firstMs={83}/>',
+  BranchNavigator:'<BranchNavigator entries={entries} current={current} onSelect={select}/>',
+  ComparisonReader:'<ComparisonReader results={answers}/>',
+  contrastRatio:"contrastRatio('#af3422','#ffffff')",
   Button: '<Button variant="outline" onClick={() => console.log("save")}>保存</Button>',
   Input: '<Input aria-label="模型名称" placeholder="Atlas" />',
   Select: '<Select label="区域"><option value="east">华东</option><option value="south">华南</option></Select>',
@@ -40,7 +50,7 @@ const rank = (code) => {
   // Prefer the enclosing component over a trigger or a context-dependent leaf.
   return (part ? 10000 : 0) + (code.includes('{...props}') ? 5000 : 0) + code.length;
 };
-for (const name of readdirSync('demo').filter(f => f.endsWith('.tsx')).sort()) {
+for (const name of readdirSync('demo').filter(f => f!=='api-examples.tsx'&&f.endsWith('.tsx')).sort()) {
   const path = 'demo/'+name;
   const source = ts.createSourceFile(path,readFileSync(path,'utf8'),ts.ScriptTarget.Latest,true);
   function visit(node) {
@@ -80,12 +90,17 @@ for (const symbol of exported) {
   const describe = (sig,prefix) => {
     const param = sig?.getParameters()[0];
     if (!param || !/^[A-Z]/.test(name)) return;
-    for (const prop of checker.getTypeOfSymbolAtLocation(param,origin).getProperties()) {
-      const required = !(prop.flags & ts.SymbolFlags.Optional);
+    const input=checker.getTypeOfSymbolAtLocation(param,origin);
+    const variants=input.isUnion()?input.types:[input];
+    const seen=new Set();
+    for (const prop of variants.flatMap(t=>t.getProperties())) {
+      if(seen.has(prop.name))continue;
+      seen.add(prop.name);
+      const required = variants.every(t=>t.getProperty(prop.name)&&!(t.getProperty(prop.name).flags & ts.SymbolFlags.Optional));
       if (!required && !prop.declarations?.some(d => !d.getSourceFile().fileName.includes('node_modules')) &&
           !['children','disabled','value','placeholder','type','defaultValue','onChange','onClick','render','className','open','onOpenChange'].includes(prop.name)) continue;
       const value = checker.getTypeOfSymbolAtLocation(prop,origin);
-      props.push({ name: prefix+prop.name, type: clean(checker.typeToString(value,origin,ts.TypeFormatFlags.NoTruncation)), required, description: doc(prop) });
+      props.push({ name: prefix+prop.name, type: clean(checker.typeToString(value,origin,ts.TypeFormatFlags.NoTruncation)), required, description: doc(prop), deprecated:prop.getJsDocTags().some(t=>t.name==="deprecated")||undefined });
     }
   };
   describe(signature,'');

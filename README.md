@@ -1,8 +1,39 @@
 # Wild UI
 
-[1.0 体验台](https://ui.inkloom.im/#/patterns/v1) · [升级指南](./MIGRATION.md)
+[1.1 应用工作台](https://ui.inkloom.im/#/patterns/1.1) · [组件示例与参数](https://ui.inkloom.im/#/patterns/api) · [1.0 体验台](https://ui.inkloom.im/#/patterns/v1) · [升级指南](./MIGRATION.md)
 
-用 `pnpm add wild-ui@1.0.0` 安装正式版。组件可从包根导入，也可按模块导入，例如 `wild-ui/components/button`。默认使用 `wild-ui/styles.css`。只使用原有组件时可以改为 `wild-ui/base.css`，在加载新模块时再引入 `wild-ui/advanced.css`。
+用 `pnpm add wild-ui@1.1.0` 安装正式版。组件可从包根导入，也可按模块导入，例如 `wild-ui/components/button`。默认使用 `wild-ui/styles.css`。只使用原有组件时可以改为 `wild-ui/base.css`，在加载新模块时再引入 `wild-ui/advanced.css`。
+
+### 应用工作台 · 1.1
+
+- 在 `#/patterns/1.1` 打开十万行模拟额度表。双击或 Enter 编辑，Shift + 方向键框选，Ctrl/Cmd + Z 撤销。勾选保存失败可测试回滚。切换演示页会重建模拟数据。
+- 表单设计支持按步骤注册供应商，字段按依赖顺序排列。导出时保留 `x-wild` 扩展。动态选项由宿主传入 `loadOptions`，本地草稿仅供非敏感内容使用。
+- 并行会话、千轮历史、Agent Studio 均在本地模拟。示例不发起真实模型、计费、审批或转写请求。录音需主动授权，音频仅在选择转写时交给宿主适配器。
+- 工作空间可以调整面板、保存布局和比较文件版本。联动图表支持拖选缩放和 SVG、PNG、CSV 导出。移动端可试用滑动操作、图片缩放、上拉分页和定时选择。
+- 按需加载应用套件时，依次导入 `wild-ui/base.css`、`wild-ui/advanced.css` 和 `wild-ui/suite.css`。使用完整入口或分层入口的项目无需额外加载。
+- 执行 `pnpm exec wild-ui init my-app ai-workspace` 可生成应用。另有 `editor-workspace` 和 `admin-workspace`。运行 `wild-ui theme forest` 可将设计变量 JSON 输出到标准输出，对比度报告单独写入标准错误。Figma 插件识别五项可选色值，可生成 12 个可编辑组件。
+- 在 `#/patterns/api/Button` 搜索、收藏、切换语言和密度、调整参数或复制完整的 TSX 示例。每个组件的交互示例与源码来自同一份经类型检查的模板。受控属性由宿主保存，复杂数据和回调请在复制后接入。
+
+### Application guide
+
+Install `wild-ui@1.1.0` with React 18.2 or 19. Import `wild-ui/styles.css` once. Wrap your application in `LocaleProvider locale="en-US"` and `DesignProvider mode="system"`. Keep a stable row ID, replace arrays immutably and reject failed grid commits. Use per-account storage keys. Authorize actions and validate submitted data on your server. Page examples use local demo data and callbacks.
+
+```tsx
+import { ChatWorkspace, createChatStream, DesignProvider, LocaleProvider } from 'wild-ui';
+import 'wild-ui/styles.css';
+
+const openAI = createChatStream({ protocol: 'openai', endpoint: '/api/chat/completions', model: 'your-model' });
+const anthropic = createChatStream({ protocol: 'anthropic', endpoint: '/api/messages', model: 'your-model' });
+export default function App() {
+  return <LocaleProvider locale="en-US"><DesignProvider mode="system">
+    <ChatWorkspace initial={[{ id: 'review', group: 'Team', name: 'Review', entries: [] }]}
+      stream={({ messages, signal, thread }) =>
+        (thread === 'review' ? anthropic : openAI)({ messages, signal, attempt: 1 })} />
+  </DesignProvider></LocaleProvider>;
+}
+```
+
+Keep credentials in the same-origin proxy. Provide `resume` only if your service can continue from the provided prefix and yield the remaining text. Token estimates and elapsed times in the UI are informational. Billing belongs to your service.
 
 [shadcn/ui 能力对照与补齐顺序](docs/shadcn-coverage.md)
 
@@ -68,7 +99,7 @@ pnpm pack
 把生成的压缩包带到使用方项目根目录，按实际版本号安装。例如：
 
 ```sh
-pnpm add ./wild-ui-1.0.0.tgz
+pnpm add ./wild-ui-1.1.0.tgz
 ```
 
 支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。
@@ -237,7 +268,7 @@ Use `DataTable` with typed columns, `getRowId`, and the current page of rows. So
 
 ### 工程工具
 
-用 `pnpm exec wild-ui init my-app admin` 创建新的 Vite 项目，可将 admin 换为 board、chat、router 或 next。生成的 main.jsx 可独立复制。命令不会覆盖现有目录或自动安装依赖。进入项目后执行 `pnpm install` 和 `pnpm dev`。本地开发版本请先将生成的 package.json 中 wild-ui 依赖改为本地压缩包路径，例如 `file:../wild-ui-1.0.0.tgz`。
+用 `pnpm exec wild-ui init my-app admin` 创建新的 Vite 项目，可将 admin 换为 board、chat、router 或 next。生成的 main.jsx 可独立复制。命令不会覆盖现有目录或自动安装依赖。进入项目后执行 `pnpm install` 和 `pnpm dev`。本地开发版本请先将生成的 package.json 中 wild-ui 依赖改为本地压缩包路径，例如 `file:../wild-ui-1.1.0.tgz`。
 
 `pnpm run docs:api` 用 TypeScript 生成 dist 和 public 下的 api.json、llms.txt。构建或启动文档时会自动执行。接口示例可能引用示例页的局部变量，原生可选属性仅列常用项。Playground 的自由输入限于界面列出的组件、带引号的字面属性和静态嵌套，不执行 JavaScript。
 

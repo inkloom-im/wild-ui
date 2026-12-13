@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../button.js';
 import { Tool, type ToolProps } from '../tool.js';
+import { ComparisonReader } from '../suite/chat.js';
 import { AICanvas } from '../pro/intelligence.js';
 import { Input } from '../input.js';
 import { Textarea } from '../textarea.js';
@@ -68,14 +69,23 @@ export function ContextManager({items,selected,budget,onChange}:{items:readonly 
 }
 
 /** Text templates with named {{variables}} and local revision history. */
-export function PromptLibrary({initial,onApply}:{initial:readonly string[];onApply:(text:string)=>void}){
+export function PromptLibrary({initial,onApply,categories}:{initial:readonly string[];categories?:readonly string[];onApply:(text:string)=>void}){
   const en=useLocale()==='en-US';
   const [versions,save]=useState([...initial]), [text,edit]=useState(initial[0]??'');
   const [values,set]=useState<Record<string,string>>({});
+  const [stars,star]=useState<number[]>([]),[category,pick]=useState('');
   const names=[...new Set([...text.matchAll(/\{\{([\w.-]+)\}\}/g)].map(x=>x[1]))];
   const value=(name:string)=>Object.hasOwn(values,name)?values[name]:'';
   return <div className="rw-pro-stack">
-    <div className="rw-pro-row">{versions.map((s,i)=><Button key={i} size="sm" variant="secondary"
+    {categories&&<div className="rw-pro-row">
+      <select className="rw-input" aria-label={en?'Categories':'模板分类'} value={category} onChange={e=>pick(e.target.value)}>
+        <option value="">{en?'All':'全部'}</option><option value="*">{en?'Favorites':'收藏'}</option>
+        {[...new Set(categories)].map(x=><option key={x}>{x}</option>)}
+      </select>
+      <Button variant="outline" disabled={!versions.includes(text)} aria-pressed={stars.includes(versions.indexOf(text))}
+        onClick={()=>{const i=versions.indexOf(text);star(stars.includes(i)?stars.filter(n=>n!==i):[...stars,i]);}}>{en?'Favorite':'收藏模板'}</Button>
+    </div>}
+    <div className="rw-pro-row">{versions.map((s,i)=>category&&(category==='*'?!stars.includes(i):category!==categories?.[i])?null:<Button key={i} size="sm" variant="secondary"
       aria-pressed={text===s} onClick={()=>edit(s)}>v{i+1}</Button>)}</div>
     <Textarea aria-label={en?'Template':'提示模板'} value={text} onChange={e=>edit(e.target.value)}/>
     {names.map(k=><label key={k}>{k}<Input value={value(k)} onChange={e=>set({...values,[k]:e.target.value})}/></label>)}
@@ -112,8 +122,8 @@ export function ArtifactWorkspace({initial}:{initial:{markdown:string;code:strin
 
 type Answer={ text:string; state:'running'|'complete'|'stopped'|'error'; ms:number };
 /** Parallel generation. A resume callback must continue after the supplied prefix, never replay it. */
-export function ModelComparison({models,prompt,stream,resume}:{
-  models:readonly string[];prompt:string;
+export function ModelComparison({models,prompt,stream,resume,inspect=false}:{
+  models:readonly string[];prompt:string;inspect?:boolean;
   stream:(model:string,prompt:string,signal:AbortSignal)=>AsyncIterable<string>;
   resume?:(model:string,prompt:string,prefix:string,signal:AbortSignal)=>AsyncIterable<string>
 }){
@@ -160,5 +170,6 @@ export function ModelComparison({models,prompt,stream,resume}:{
           </div>}</>}
       </section>;
     })}</div>
+    {inspect&&answers.size>1&&<ComparisonReader results={models.map(model=>({model,text:answers.get(model)?.text??''}))}/>}
   </div>;
 }

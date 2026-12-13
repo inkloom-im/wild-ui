@@ -1,6 +1,6 @@
 {
   "name": "wild-ui",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Tactile Editorial React primitives and CSS design tokens",
   "type": "module",
   "packageManager": "pnpm@10.30.1",
@@ -9,7 +9,9 @@
     "type": "git",
     "url": "git+https://github.com/inkloom-im/wild-ui.git"
   },
-  "bin": { "wild-ui": "./cli/wild-ui.mjs" },
+  "bin": {
+    "wild-ui": "./cli/wild-ui.mjs"
+  },
   "files": [
     "cli",
     "skills",
@@ -29,9 +31,13 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./suite.css": "./dist/suite.css",
     "./advanced.css": "./dist/advanced.css",
     "./base.css": "./dist/base.css",
-    "./components/*": { "types": "./dist/*.d.ts", "import": "./dist/*.js" },
+    "./components/*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    },
     "./styles.layered.css": "./dist/styles.layered.css",
     "./tokens.css": "./dist/tokens.css"
   },
@@ -53,6 +59,8 @@
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:browser": "playwright test",
     "test:adoption": "node scripts/test-adoption.mjs",
+    "test:pages": "node scripts/test-pages.mjs",
+    "test:endurance": "node scripts/test-endurance.mjs",
     "test:soak": "node scripts/test-soak.mjs",
     "test:pack": "node scripts/test-pack.mjs"
   },
@@ -80,6 +88,7 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
+    "fflate": "0.8.4",
     "marked": "16.4.2"
   },
   "pnpm": {

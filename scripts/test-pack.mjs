@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import assert from 'node:assert/strict';
 
@@ -93,7 +93,7 @@ async function verifyTreeShaking(app) {
       .map(([id]) => id.replaceAll('\\', '/')));
   const includes = file => files.some(id => id.endsWith('/wild-ui/dist/' + file + '.js'));
   assert.ok(includes('button'), 'Check the installed button bundle');
-  for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar', 'workflow', 'server-data-table', 'schema-form', 'chat-provider', 'pro/layout', 'pro/intelligence','advanced/grid','advanced/plots','advanced/agent','advanced/forms']) {
+  for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar', 'workflow', 'server-data-table', 'schema-form', 'chat-provider', 'pro/layout', 'pro/intelligence','advanced/grid','advanced/plots','advanced/agent','advanced/forms','suite/plot','suite/studio','suite/builder','suite/mobile','suite/window-grid','suite/dock','suite/chat']) {
     assert.ok(!includes(name), 'Unexpected module in button-only build: ' + name);
   }
 }
@@ -121,15 +121,29 @@ try {
     run(cli, ['add', 'Button', 'Tree', 'ServerDataTable', 'GenerativeUI', 'AppLayout'], app);
     assert.ok(JSON.parse(run(cli,['doctor'],app,true)).components>100);
     for(const name of ['router','next'])run(cli,['init',name,name],app);
-    for (const name of ['admin','board','chat']) {
+    assert.equal(JSON.parse(run(cli,['theme','forest'],app,true)).brand.value,'#20644b');
+    const manifest=join(app,'admin','package.json');
+    for (const name of ['admin','board','chat','admin-workspace','ai-workspace','editor-workspace']) {
       run(cli, ['init', name, name], app);
       run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner', '--logLevel','error'], join(app,name));
     }
+    const before=readFileSync(manifest,'utf8');
+    assert.equal(JSON.parse(run(cli,['upgrade','--dry-run'],join(app,'admin'),true)).write,false);
+    assert.equal(readFileSync(manifest,'utf8'),before);
     const probe = spawnSync(process.execPath, [cli,'mcp'], { cwd:app, encoding:'utf8', timeout:30000,
       input:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'get_component',arguments:{name:'SchemaFormPro'}}})+'\n' });
     if(probe.error)throw probe.error;
     assert.equal(probe.status,0,probe.stderr);
     assert.equal(JSON.parse(JSON.parse(probe.stdout).result.content[0].text).name,'SchemaFormPro');
+    const {respond}=await import(pathToFileURL(join(app,'node_modules/wild-ui/cli/server.mjs')).href);
+    const invoke=(name,args)=>JSON.parse(respond({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}}).result.content[0].text);
+    assert.deepEqual(invoke('validate_props',{name:'Button',props:{variant:'wrong',obsolete:true}}).issues,['Invalid value: variant','Undocumented: obsolete']);
+    assert.ok(invoke('recommend_components',{query:'AI processing'}).components.includes('ChatWorkspace'));
+    assert.match(invoke('generate_page',{query:'文件编辑'}).code,/ArtifactFiles/);
+    writeFileSync(manifest,before.replace(/"wild-ui": "[0-9.]+"/,'"wild-ui": "^1.0.0"'));
+    const changed=JSON.parse(run(cli,['upgrade','--write'],join(app,'admin'),true));
+    assert.equal(changed.after,'^'+JSON.parse(before).dependencies['wild-ui']);
+    assert.equal(JSON.parse(readFileSync(manifest,'utf8')).dependencies['wild-ui'],changed.after);
     run(cli, ['add', 'Button'], app);
     writeFileSync(join(app, 'src/ui/Button.ts'), "export { Button } from 'wild-ui/dist/button.js';");
     run(cli, ['migrate', 'Button'], app);

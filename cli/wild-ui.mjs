@@ -7,7 +7,29 @@ const [action, ...args] = process.argv.slice(2);
 const names = JSON.parse(readFileSync(new URL('../dist/api.json',import.meta.url),'utf8'))
   .entries.filter(e=>e.kind==='Component').map(e=>e.name);
 if (!action || action === '--help') {
-  console.log('wild-ui init project-name [admin|board|chat|router|next] | doctor | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+  console.log('wild-ui init project-name [admin|board|chat|router|next|admin-workspace|ai-workspace|editor-workspace] | upgrade [--write] | theme [palette|#rrggbb] | doctor | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+ } else if (action === 'upgrade') {
+  if(args.length>1||args.length&&!['--write','--dry-run'].includes(args[0]))throw Error('upgrade [--write]');
+  if(!lstatSync('package.json').isFile())throw Error('Expected a regular manifest');
+  const pkg=JSON.parse(readFileSync('package.json','utf8'));
+  const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+  const locations=['dependencies','devDependencies'].filter(k=>pkg[k]?.['wild-ui']);
+  const deps=pkg[locations[0]],before=deps?.['wild-ui'];
+  if(locations.length!==1||!/^([~^]?)(\d+)\.(\d+)\.(\d+)$/.test(before))throw Error('Expected one simple wild-ui version');
+  const parts=before.replace(/^[~^]/,'').split('.').map(Number),target=version.split('.').map(Number);
+  const diff=parts.findIndex((n,i)=>n!==target[i]);
+  if(diff!==-1&&parts[diff]>target[diff])throw Error('Refusing a downgrade');
+  deps['wild-ui']=before.replace(/[0-9].*/,version);
+  const write=args.includes('--write');
+  if(write&&diff!==-1)writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n');
+  console.log(JSON.stringify({write,before,after:deps['wild-ui'],next:'Review MIGRATION.md and install with your package manager'}));
+} else if (action === 'theme') {
+  const {presets,contrastRatio}=await import('../dist/suite/design.js');
+  const {exportTokens}=await import('../dist/theme-config.js');
+  const key=args[0]??'original',brand=Object.hasOwn(presets,key)?presets[key]:key;
+  if(args.length>1||!/^#[0-9a-f]{6}$/i.test(brand))throw Error('Expected palette or #rrggbb');
+  console.error('Contrast on white',contrastRatio(brand,'#ffffff').toFixed(2),'on black',contrastRatio(brand,'#000000').toFixed(2));
+  console.log(JSON.stringify(exportTokens({brand,font:key==='mono'?'mono':'system',radius:4,shadow:3}),null,2));
 } else if (action === 'doctor') {
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   const app=existsSync('package.json')?JSON.parse(readFileSync('package.json','utf8')):{};
