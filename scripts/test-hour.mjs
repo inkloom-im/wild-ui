@@ -1,18 +1,27 @@
 import {preview} from 'vite';
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
-const host=await preview({build:{outDir:process.env.WILD_BUILD||'site-dist'},preview:{host:'127.0.0.1',port:4195,strictPort:true}});
+const host=await preview({build:{outDir:process.env.WILD_BUILD||'site-dist'},preview:{host:'127.0.0.1',port:Number(process.env.WILD_SOAK_PORT??4195),strictPort:true}});
 let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
-  const page=await browser.newPage(),cdp=await page.context().newCDPSession(page),errors=[];
+  const context=await browser.newContext();
+  const page=await context.newPage(),cdp=await page.context().newCDPSession(page),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:4195/#/patterns/1.2');
+  const origin='http://127.0.0.1:'+host.httpServer.address().port;
+  await page.goto(origin+'/#/patterns/1.2');
   const nav=page.getByRole('navigation',{name:'应用'}),grid=page.locator('.rw-matrix');
   await grid.waitFor();
   const start=Date.now(),seconds=Number(process.env.WILD_SECONDS??3600);
   assert.ok(Number.isFinite(seconds)&&seconds>0);
   let rounds=0,base=0,max=0,peak=0,threads=0;
+  const peer=await page.context().newPage(),second=await page.context().newPage();
+  for(const tab of [peer,second]){
+    tab.on('pageerror',e=>errors.push(e.message));
+    await tab.goto(origin+'/#/patterns/2.0');
+    await tab.getByRole('textbox',{name:'协作草稿'}).waitFor();
+    if(tab===peer)await tab.getByRole('button',{name:'自动同步'}).click();
+  }
   do{
     await grid.evaluate(el=>el.scrollTo(el.scrollWidth,el.scrollHeight));
     const cell=grid.locator('[data-xy="99999-99"]');
@@ -34,6 +43,12 @@ try{
     threads=Math.max(threads,await page.locator('.rw-thread-window article').count());
     assert.ok(threads<=32);
     await nav.getByText('模型服务',{exact:true}).click();await grid.waitFor();
+    if(rounds%10===0){
+      const note='revision '+rounds;
+      await peer.getByRole('textbox',{name:'协作草稿'}).fill(note);
+      await peer.getByRole('button',{name:'保存文本'}).click();
+      await second.waitForFunction(text=>document.querySelector('textarea[aria-label="协作草稿"]')?.value===text,note,{timeout:6000});
+    }
     await cdp.send('HeapProfiler.collectGarbage');
     const heap=Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize/1048576*10)/10;
     rounds++;

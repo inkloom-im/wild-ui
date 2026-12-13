@@ -1,3 +1,9 @@
+# Wild UI 2.0 候选版
+
+已有应用可保留 `wild-ui` 根入口和任一现有样式入口。需要显式标记旧导入时可使用 `wild-ui/v1`，该别名与根入口引用同一模块。旧版 Theme、DesignProvider 和 LocaleProvider 仍有效。仅在需要协作或布局搭建的页面引入 `wild-ui/platform`，用 WildProvider 统一管理上下文。
+
+不依赖 React 的数据、协作与配置逻辑可以直接从 `wild-ui/core` 引入。工作空间持久化使用独立命名空间，旧草稿不会被转换。注册插件前先校验数据版本与可迁移范围，详见 [平台契约](docs/platform.md)。回退时关闭新入口并恢复之前的锁文件与主题组合。候选分支未发布到 npm，验收时使用本地 tarball。
+
 # Wild UI 1.3
 
 原有根入口和 CSS 导入保留。生产应用能力通过 `wild-ui/production` 单独导入。先阅读 [适配器契约和迁移说明](docs/production-13.md)，再运行 `wild-ui changes` 审查类型变化。保留已有 QueryBuilder 数据结构，新 StructuredQueryBuilder 使用独立的 Group 结构。应用必须显式提供支持幂等重放的后端才能启用流式续传。

@@ -36,6 +36,7 @@ for(const width of [320,390,550,1280]){
     await p.setViewportSize({width,height:800});
     await p.goto('/#/patterns/1.3/models');
     const trigger=width<700?p.getByRole('button',{name:'打开详情'}).first():p.getByRole('button',{name:'编辑模型'});
+    await expect(trigger).toBeEnabled();
     await trigger.press('Enter');
     const dialog=p.getByRole('dialog');
     await expect(dialog).toBeVisible();

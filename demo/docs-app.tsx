@@ -129,6 +129,7 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
         <h1 id="docs-cover-title">触觉组件<br />参考手册<span>。</span></h1>
         <p>从一枚按钮到智能工作空间。试用十万行表格、可视化工作流和多文件编辑器。</p>
         <div className="docs-cover-actions">
+          <a className="rw-pressable" data-variant="secondary" href="#/patterns/2.0">2.0 · 共享工作空间 ↗</a>
           <a className="rw-pressable" data-variant="secondary" href="#/patterns/1.2">1.2 · 智能工作空间 ↗</a>
           <a className="rw-pressable" data-variant="primary" href={componentUrl('button')}>试用 Button ↗</a>
           <a className="rw-pressable" data-variant="secondary" href="#/examples">浏览四个场景 ↗</a>

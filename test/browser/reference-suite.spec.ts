@@ -34,6 +34,6 @@ test('version selector swaps public contracts and returns to the current example
   await expect(p.getByRole('navigation',{name:'公开 API'}).getByRole('link')).toHaveCount(231);
   await p.getByLabel('文档版本').selectOption('1.2.0');
   await expect(p.getByRole('navigation',{name:'公开 API'}).getByRole('link')).toHaveCount(270);
-  await p.getByLabel('文档版本').selectOption('1.3.0');
+  await p.getByLabel('文档版本').selectOption('2.0.0');
   await expect(p.locator('[data-example="Button"]')).toBeVisible();
 });

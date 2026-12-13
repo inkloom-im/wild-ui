@@ -116,6 +116,20 @@ try {
     if (major === 19) installArgs.push('tailwindcss@4.3.3', '@tailwindcss/vite@4.3.3');
     run(pm, installArgs, app);
     verifyPackedStyles(app);
+    const verify=join(app,'wild-entries.mjs');
+    writeFileSync(verify,[
+      'import {createRegistry} from "wild-ui/core";',
+      'import {WildProvider} from "wild-ui/platform";',
+      'import {messageJournal} from "wild-ui/production";',
+      'import {Button} from "wild-ui";',
+      'import {Button as Previous} from "wild-ui/v1";',
+      'if(Previous!==Button||![createRegistry,WildProvider,messageJournal].every(f=>typeof f==="function"))throw Error("Invalid subpaths");'
+    ].join('\n'));
+    run(verify,[],app);
+    const core=await import(pathToFileURL(join(app,'node_modules/wild-ui/dist/platform/core.js')));
+    assert.equal(core.createSystem().density,'comfortable');
+    const platform=await import(pathToFileURL(join(app,'node_modules/wild-ui/dist/platform/react.js')));
+    assert.equal(typeof platform.StudioBuilder,'function');
     const production=await import(pathToFileURL(join(app,'node_modules/wild-ui/dist/production/index.js')));
     assert.equal(typeof production.StructuredQueryBuilder,'function');
     assert.equal(typeof production.advance,'function');

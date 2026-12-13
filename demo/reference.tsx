@@ -13,8 +13,8 @@ export default function Reference({ name }: { name?: string }) {
   const [entries, load] = useState<Entry[]>([]);
   const [en,english]=useState(false),[only,toggle]=useState(false);
   const [stars,save]=useState<string[]>(()=>{try{const items=JSON.parse(localStorage.getItem('wild:stars')??'[]');return Array.isArray(items)?items:[];}catch{return [];}});
-  const [version,switchVersion]=useState('1.3.0');
-  const archive=version!=='1.3.0';
+  const [version,switchVersion]=useState('2.0.0');
+  const archive=version!=='2.0.0';
   const [failed, fail] = useState(false);
   const [q, filter] = useState('');
   useEffect(() => {
@@ -32,9 +32,9 @@ export default function Reference({ name }: { name?: string }) {
     <div className="rw-pro-row">
       <Button size="sm" variant="outline" onClick={()=>english(!en)}>{en?'中文':'English'}</Button>
       <Button size="sm" variant="outline" aria-pressed={only} onClick={()=>toggle(!only)}>{en?'Favorites':'只看收藏'}</Button>
-      <a href="https://github.com/inkloom-im/wild-ui/blob/v1.3.0/CHANGELOG.md">1.3.0 · {en?'Changes':'更新记录'}</a>
+      <a href="https://github.com/inkloom-im/wild-ui/blob/codex/wild-ui-2-0/CHANGELOG.md">2.0.0 RC · {en?'Changes':'更新记录'}</a>
       <label>{en?'API version':'文档版本'} <select className="rw-input" value={version} onChange={e=>{switchVersion(e.target.value);filter('');toggle(false);}}>
-        <option>1.3.0</option><option>1.2.0</option><option>1.1.0</option><option>1.0.0</option>
+        <option>2.0.0</option><option>1.2.0</option><option>1.1.0</option><option>1.0.0</option>
       </select></label>
     </div>
     <div className="lab-reference">
@@ -51,7 +51,7 @@ export default function Reference({ name }: { name?: string }) {
           save(next);try{localStorage.setItem('wild:stars',JSON.stringify(next));}catch{/* session only */}
         }}>{en?'Favorite':'收藏'}</Button></div>
         {selected.zh&&<p>{en?selected.en:selected.zh}</p>}
-        {selected.gzip&&<details><summary>{en?'Module size & direct imports':'模块体积与直接依赖'} · {selected.gzip} B gzip · 1.1 → 1.2 {selected.delta}</summary>
+        {selected.gzip&&<details><summary>{en?'Module size & direct imports':'模块体积与直接依赖'} · {selected.gzip} B gzip · 1.2 → 2.0 {selected.delta}</summary>
           <p>{en?'One transpiled module, excluding imported files.':'按单个转译后模块统计，不含依赖。'}</p>
           <code>{selected.deps?.join(' · ')}</code></details>}
         {archive?<p>{en?'Archived API · read-only':'历史版本 · 只读'} · wild-ui@{version}</p>:
