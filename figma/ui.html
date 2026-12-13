@@ -8,7 +8,7 @@ button { cursor: pointer; box-shadow: 2px 2px #191816; margin-right: 8px }
 </style>
 <label>粘贴主题 JSON 或读取当前文件的变量。写入将更新 Wild UI 集合默认模式下的四个同名变量。
 <textarea spellcheck="false"></textarea></label>
-<button id="read">读取变量</button><button id="write">写入变量</button>
+<button id="read">读取变量</button><button id="write">写入变量</button><button id="kit">生成组件</button>
 <p role="status"></p>
 <script>
   const text = document.querySelector('textarea');
@@ -16,7 +16,7 @@ button { cursor: pointer; box-shadow: 2px 2px #191816; margin-right: 8px }
   const lock = value => document.querySelectorAll('button').forEach(b => b.disabled = value);
   for (const button of document.querySelectorAll('button')) button.onclick = () => {
     lock(true);
-    parent.postMessage({ pluginMessage: { write: button.id === 'write', json: text.value } }, '*');
+    parent.postMessage({ pluginMessage: { write: button.id === 'write', kit: button.id === 'kit', json: text.value } }, '*');
   };
   onmessage = event => {
     const result = event.data.pluginMessage;

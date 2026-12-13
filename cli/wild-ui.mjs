@@ -6,7 +6,13 @@ import * as components from '../dist/index.js';
 const [action, ...args] = process.argv.slice(2);
 const names = Object.keys(components).filter(name => /^[A-Z]/.test(name));
 if (!action || action === '--help') {
-  console.log('wild-ui list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+  console.log('wild-ui init project-name [admin|board|chat] | mcp | list | add Button Card [--dry-run] | migrate Button Card [--dry-run]');
+} else if (action === 'init') {
+  const { init } = await import('./init.mjs');
+  init(args);
+} else if (action === 'mcp') {
+  const { startServer } = await import('./server.mjs');
+  startServer();
 } else if (action === 'list') {
   console.log(names.join('\n'));
 } else {

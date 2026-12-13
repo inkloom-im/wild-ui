@@ -34,7 +34,7 @@ async function verifyTreeShaking(app) {
       .map(([id]) => id.replaceAll('\\', '/')));
   const includes = file => files.some(id => id.endsWith('/wild-ui/dist/' + file + '.js'));
   assert.ok(includes('button'), 'Check the installed button bundle');
-  for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar', 'workflow', 'server-data-table', 'schema-form', 'chat-provider']) {
+  for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar', 'workflow', 'server-data-table', 'schema-form', 'chat-provider', 'pro/layout', 'pro/intelligence']) {
     assert.ok(!includes(name), 'Unexpected module in button-only build: ' + name);
   }
 }
@@ -56,7 +56,14 @@ try {
       : ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major];
     run(pm, installArgs, app);
     const cli = join(app, 'node_modules/wild-ui/cli/wild-ui.mjs');
-    run(cli, ['add', 'Button', 'Tree', 'ServerDataTable'], app);
+    run(cli, ['add', 'Button', 'Tree', 'ServerDataTable', 'GenerativeUI', 'AppLayout'], app);
+    for (const name of ['admin','board','chat']) {
+      run(cli, ['init', name, name], app);
+      run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner'], join(app,name));
+    }
+    const probe = spawnSync(process.execPath, [cli,'mcp'], { cwd:app, encoding:'utf8', timeout:10000,
+      input:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'get_component',arguments:{name:'SchemaFormPro'}}})+'\n' });
+    assert.equal(JSON.parse(JSON.parse(probe.stdout).result.content[0].text).name,'SchemaFormPro');
     run(cli, ['add', 'Button'], app);
     writeFileSync(join(app, 'src/ui/Button.ts'), "export { Button } from 'wild-ui/dist/button.js';");
     run(cli, ['migrate', 'Button'], app);

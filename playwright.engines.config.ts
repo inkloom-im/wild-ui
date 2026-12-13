@@ -1,0 +1,13 @@
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './test/browser',
+  testMatch: ['**/studio.spec.ts', '**/next.spec.ts', '**/system.spec.ts'],
+  globalSetup: './test/visual/start.mjs',
+  use: { baseURL: process.env.WILD_VISUAL_URL || 'http://127.0.0.1:4179', trace: 'retain-on-failure' },
+  projects: [
+    { name: 'Chrome', use: { browserName: 'chromium', launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } } },
+    { name: 'Firefox', use: { browserName: 'firefox' } },
+    { name: 'WebKit', use: { browserName: 'webkit' } },
+  ],
+});

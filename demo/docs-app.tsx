@@ -35,7 +35,25 @@ function PreviewControl({ control, state, update }: {
   return <Checkbox label={label} checked={state[control]} onChange={e => update({ [control]: e.currentTarget.checked })} />;
 }
 
-function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorScheme; wildness: Wildness }) {
+export function PlaygroundCatalog({ dark, compact }: { dark: boolean; compact: boolean }) {
+  const [id, select] = useState('button');
+  const spec = catalog.find(entry => entry.id === id) ?? catalog[0];
+  return <div className="rw-pro-stack">
+    <label>交互示例 · {catalog.length}
+      <select className="rw-input" value={spec.id} onChange={e => select(e.target.value)}>
+        {catalog.map(item => <option key={item.id} value={item.id}>{item.name} · {item.title}</option>)}
+      </select>
+    </label>
+    <a href={'#/patterns/api/'+spec.name}>查阅 {spec.name} 的类型和参数 ↗</a>
+    <Theme scheme={dark ? 'dark' : 'light'} wildness="wild" density={compact ? 'compact' : 'comfortable'} className="rw-pro-stack">
+      <Suspense fallback={<p role="status">正在加载预览…</p>}>
+        <ComponentPage key={spec.id} spec={spec} scheme={dark ? 'dark' : 'light'} wildness="wild" embedded compact={compact}/>
+      </Suspense>
+    </Theme>
+  </div>;
+}
+
+function ComponentPage({ spec, scheme, wildness, embedded, compact }: { spec: Spec; scheme: ColorScheme; wildness: Wildness; embedded?: boolean; compact?: boolean }) {
   const [state, setState] = useState(defaults);
   const [event, setEvent] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
@@ -49,7 +67,7 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
     ...(spec.setup ? [spec.setup(state), ''] : []),
     'export default function Example() {',
     '  return (',
-    '    <Theme scheme="' + scheme + '" wildness="' + wildness + '">',
+    '    <Theme scheme="' + scheme + '" wildness="' + wildness + '"' + (compact ? ' density="compact"' : '') + '>',
     body,
     '    </Theme>',
     '  );',
@@ -59,7 +77,7 @@ function ComponentPage({ spec, scheme, wildness }: { spec: Spec; scheme: ColorSc
   return <>
     <div className="docs-intro docs-component-heading">
       <p className="docs-kicker">{spec.category} / 组件目录</p>
-      <h1>{spec.name}<span> / {spec.title}</span></h1>
+      {embedded ? <h2>{spec.name} / {spec.title}</h2> : <h1>{spec.name}<span> / {spec.title}</span></h1>}
       <p>{spec.summary}</p>
     </div>
     <section className="docs-panel" aria-label="交互预览" data-component={spec.id}>
@@ -128,6 +146,8 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
     {!query && <section aria-labelledby="patterns-heading" className="docs-index">
       <div className="docs-index-title"><h2 id="patterns-heading">业务场景</h2></div>
       <div className="docs-tiles docs-patterns">
+        <a className="rw-pressable" href="#/patterns/api"><span><strong>API 索引</strong><small>检索所有公开组件、参数、类型与用法</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/studio"><span><strong>服务运营工作台</strong><small>分组表格、动态表单、任务看板与智能分析</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/business"><span><strong>业务组件</strong><small>服务端表格、部署步骤与仪表盘</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/ai-lab"><span><strong>模型对比</strong><small>模板、语音与并行执行</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/playground"><span><strong>Playground</strong><small>编辑 JSX 和 JSON，实时预览</small></span><span aria-hidden="true">↗</span></a>

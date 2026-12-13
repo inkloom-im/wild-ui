@@ -55,7 +55,10 @@ test('code chat persists replies, pasted attachments and draft after reload', as
   await message.evaluate(el => {
     const data = new DataTransfer();
     data.setData('text/plain', 'long'.repeat(200));
-    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    // Firefox ignores clipboardData on a synthetic ClipboardEvent.
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event,'clipboardData',{ value: data });
+    el.dispatchEvent(event);
   });
   await expect(page.getByText('粘贴文本-1.txt')).toBeVisible();
   await page.reload();
@@ -116,6 +119,11 @@ test('voice input produces a WAV attachment from a synthetic track without micro
     } } });
   });
   await page.goto('/#/patterns/ai-lab');
+  if (!await page.evaluate(() => typeof AudioContext !== 'undefined' && typeof MediaRecorder !== 'undefined')) {
+    await expect(page.getByText(/不支持录音/)).toBeVisible();
+    await expect(page.getByLabel(/图片或文本/)).toBeEnabled();
+    return;
+  }
   await page.getByRole('button', { name: /录音 ·/ }).click();
   const stop = page.getByRole('button', { name: '结束录音' });
   await expect(stop).toBeEnabled();
@@ -129,10 +137,12 @@ test('voice input produces a WAV attachment from a synthetic track without micro
 
 test('drag handles reorder dashboard and tree siblings independently', async ({ page }) => {
   await page.goto('/#/patterns/business');
+  // The server table above the drag targets changes height when its first page arrives.
+  await expect(page.getByText('Atlas-00001')).toBeVisible();
   const rows = page.locator('.rw-tree-row');
-  await rows.first().dragTo(rows.nth(1));
+  await rows.first().dragTo(rows.nth(1), { steps: 8 });
   await expect(rows.first()).toContainText('多模态');
   const handles = page.locator('.rw-dashboard [draggable=true]');
-  await handles.first().dragTo(handles.nth(1));
+  await handles.first().locator('strong').dragTo(handles.nth(1), { steps: 8 });
   await expect(handles.first()).toContainText('响应');
 });

@@ -64,7 +64,7 @@ pnpm pack
 把生成的压缩包带到使用方项目根目录，按实际版本号安装。例如：
 
 ```sh
-pnpm add ./wild-ui-0.2.0-rc.2.tgz
+pnpm add ./wild-ui-0.2.0-rc.3.tgz
 ```
 
 支持 React / React DOM 18.2+（18.x）或 19.x。包提供 ESM、TypeScript 类型和独立样式入口。
@@ -113,8 +113,9 @@ export function ReportSettings() {
 
 ```sh
 pnpm run check                   # 类型、单测、组件库与静态文档构建
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm run test:browser            # 键盘、窄屏、主题和交互回归
+pnpm run test:engines            # 三个引擎的业务场景子集，WebKit 不等同于真机 Safari
 pnpm run test:pack               # React 18 / 19 独立消费者的包验证，不发布
 ```
 
@@ -165,9 +166,25 @@ Use `DataTable` with typed columns, `getRowId`, and the current page of rows. So
 | --- | --- |
 | `#/patterns/system` | 展开「定制主题」，调整品牌色、圆角、阴影和字体。通过 JSON 交换四个变量，或复制下方的 Theme 配置。 |
 | `#/patterns/business` | 查询一万条模拟数据、排序、分页、配置授权、模拟部署。拖动树节点和仪表盘标题排序，也可使用箭头按钮。 |
-| `#/patterns/playground` | 编辑受限 JSX 或 SchemaForm JSON，即时查看组件和提交结果。 |
+| `#/patterns/studio` | 分组汇总、批量改状态、注册模型、调节看板、整理本地资料、试用智能分析。 |
+| `#/patterns/api` | 按名称搜索公开导出，查看参数、必填项、类型、示例和源码位置。 |
+| `#/patterns/playground` | 在组件目录调参数并复制示例，或编辑受限 JSX、SchemaForm 和 AI JSON。支持暗色和紧凑模式。 |
 | `#/patterns/ai-workbench/code` | 切换会话，粘贴长文本，再刷新页面验证恢复。 |
 | `#/patterns/ai-lab` | 选择或收藏模板，填入变量，附加一张图片、一份文本文件或一段录音，对比两个模型的流式结果。 |
+
+### 运营工作台
+
+用 `AppLayout` 的 pages 指定页面 ID、标题和内容。切换页面会保留已打开页面的状态，关闭会卸载对应页。菜单可折叠，窄屏自动单列。示例数据只在本机使用。
+
+| 页面 | 接入与试用 |
+| --- | --- |
+| 模型管理 | 选中 Atlas 后批量暂停。用 `DataTablePro` 的 groupBy 合并分组列、summary 计算小计和总计、bulkEditor 处理选中的可见行。用 `QueryBuilder` 组合全部或任意条件，每个 storageKey 可保存一份查询。读入外部查询时先调用 validQuery。 |
+| 注册服务 | 输入 Atlas 触发异步重名校验。勾选预算、添加别名后刷新，再打开此页恢复草稿。`SchemaFormPro` 的 validate 返回字段错误映射，成功提交后清除草稿。draftKey、storageKey 和归档 scope 应按账号和数据集区分。 |
+| 任务看板 | 拖动标题或点箭头排序，用整行按钮和高度滑块调整 `DashboardPro` 并刷新查看布局。拖动 `Kanban` 卡片或用下拉框变更状态。任务数据由宿主保存。 |
+| 文档素材 | `FileManager` 支持按文件夹预览和批量移动，文本预览读取前 64 KiB。`RichTextEditor` 通过 Markdown 工具栏插入标题、强调、代码块和图片，图片引用对应 images 数组下标。宿主需要保持索引稳定，负责文件存储。 |
+| 智能分析 | 展开 `AgentWorkflow` 节点查看输入输出，点 `CitationReader` 的来源定位原文。在 `AICanvas` 修改文稿和代码，用 `AIFeedback` 纠错或重新生成。`TokenAnalytics` 按每百万 Token 单价估算费用，输出速度按秒计算。这里使用模拟记录和单价。 |
+
+模型返回的结构化数组可交给 `GenerativeUI`。仅渲染 text、metric 和 chart 数据，最多 30 块、每张图最多 100 个点。不会执行模型给出的 HTML、脚本或事件。
 
 ### 数据组件
 
@@ -177,15 +194,36 @@ Use `DataTable` with typed columns, `getRowId`, and the current page of rows. So
 
 ### 模型服务
 
+代码助手中的「跨标签页归档」需手动点「本机归档」。`ConversationArchive` 将含消息、附件和草稿的快照存入同源 IndexedDB，通过 BroadcastChannel 和窗口聚焦刷新列表。可搜索、删除、打开副本。该功能没有云端同步，请勿保存敏感内容。
+
+`createChatStream({ model, protocol: 'anthropic', retries: 2, timeoutMs: 90000 })` 对接同源 `/api/messages` 文本流。默认协议为 OpenAI 兼容格式。超时覆盖请求、等待和读取，默认不重试。仅收到 HTTP 429、502、503 或 504 且尚未开始输出时可重试，最多三次。中途断流请使用重新生成。
+
 模型对比默认离线。真实模式由宿主提供同源 `POST /api/chat/completions`，返回 `text/event-stream`。服务端负责认证、模型白名单、限额和上游密钥，前端只传模型标识、消息和附件。只有明确开启同源服务并点击发送，才会把内容发给两个模型。请确认模型支持相应的图片或 WAV 格式。录音需要浏览器授权，最长 30 秒。可直接将 `createChatStream({ model, endpoint })` 传给 AIChat 的 stream。
 
 ### 设计变量
+
+写入变量后点击「生成组件」，即可在画布添加主按钮、描边按钮、输入框、徽标和卡片。重复操作会新增一组。生成结果使用当次变量值，修改变量后需重新生成。构建会用模拟 Figma API 验证往返和组件创建。
 
 执行 `pnpm run build:figma` 后，将 figma/dist 下的 code.js 和 ui.html 用于自己的 Figma 开发插件，保留该插件的 manifest 和 ID。入口分别指向这两个文件。插件不联网。把主题编辑器下载的 JSON 粘贴到插件内，点击写入变量。读取时将输出保存为 JSON 后导入主题编辑器。只读写 Wild UI 变量集合的默认模式。brand 使用不透明 RGB，radius 为 0 到 24 的整数像素，shadow 为 0 到 10 的整数像素，font 为 system、mono 或 serif。遇到别名和冲突类型会停止。
 
 ### 工程工具
 
+用 `pnpm exec wild-ui init my-app admin` 创建新的 Vite 项目，可将 admin 换为 board 或 chat。生成的 main.jsx 可独立复制。命令不会覆盖现有目录或自动安装依赖。进入项目后执行 `pnpm install` 和 `pnpm dev`。未发布的候选版本请先将生成的 package.json 中 wild-ui 依赖改为本地压缩包路径，例如 `file:../wild-ui-0.2.0-rc.3.tgz`。
+
+`pnpm run docs:api` 用 TypeScript 生成 dist 和 public 下的 api.json、llms.txt。构建或启动文档时会自动执行。接口示例可能引用示例页的局部变量，原生可选属性仅列常用项。Playground 的自由输入限于界面列出的组件、带引号的字面属性和静态嵌套，不执行 JavaScript。
+
+包内含 `skills/wild-ui/SKILL.md`。在支持 stdio 的 MCP 客户端中将路径改为已安装包的绝对路径，即可通过 `search_components` 和 `get_component` 只读检索本地版本。
+
+```json
+{
+  "mcpServers": {
+    "wild-ui": { "command": "node", "args": ["/project/node_modules/wild-ui/cli/wild-ui.mjs", "mcp"] }
+  }
+}
+```
+
 - 安装包含这些改动的组件包后，用 `pnpm exec wild-ui list` 查看组件名，`pnpm exec wild-ui add Button SchemaForm` 在 src/ui 下生成按需导出入口。需在应用入口导入一次 wild-ui/styles.css。迁移范围见 [更新记录](CHANGELOG.md)。
 - `pnpm run check` 包含库构建、测试、Figma 插件与站点构建。size 检查将 dist 中 JS 和 CSS 分别拼接后 gzip，预算分别为 96,000 和 36,000 字节。按需引入由 test:pack 独立验证。
-- 在已构建站点后运行 `pnpm run test:visual`。当前两张基线在 Windows Chrome 下生成，可用 PLAYWRIGHT_CHROMIUM_EXECUTABLE 指定浏览器。新增系统或调整设计时，审阅差异后使用 `--update-snapshots` 生成对应平台基线。
+- 在已构建站点后运行 `pnpm run test:visual`。七张 Windows Chrome 基线覆盖表格、窄屏卡片、模型分组、表单、看板和明暗提示。可用 PLAYWRIGHT_CHROMIUM_EXECUTABLE 指定浏览器。新增系统或调整设计时，审阅差异后使用 `--update-snapshots` 生成对应平台基线。
+- npm 上传和验收分开执行。若上传成功但 verify 暂未找到新版本，检查 npm 待审批版本、next 和下载地址，等镜像缓存更新后只重跑 verify。latest 改变或产物哈希不符时应先调查，避免重复上传。
 - 新 RC 版本和代码提交后，运行 `pnpm run release:prepare` 预览。加 `--write` 更新发布工作流中的候选提交和版本。审阅差异合入 main 后，手动触发原有工作流，自动构建、校验、发布到 next 并核对 npm 产物。准备脚本不会发布包。

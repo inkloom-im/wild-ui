@@ -8,3 +8,6 @@ coverage/
 test-results/
 playwright-report/
 .wrangler/
+
+/public/api.json
+/public/llms.txt

@@ -65,6 +65,7 @@ interface Answer { id: string; title: string; state: ToolState; content: string 
 export default function AiLab() {
   const [prompt, edit] = useState('如何排查模型响应变慢？');
   const [models, rename] = useState(['Atlas','Birch']);
+  const [protocols, setProtocols] = useState<('openai' | 'anthropic')[]>(['openai','openai']);
   const [live, connect] = useState(false);
   const [file, change] = useState<LabFile>();
   const [pending, setPending] = useState(false);
@@ -91,7 +92,7 @@ export default function AiLab() {
         if (!signal.aborted) update(old => old.map((a,i) => i === index ? { ...a, state, content: a.content + delta } : a));
       }
       try {
-        const stream = live ? createChatStream({ model, media: file?.media ? [file.media] : [] })(request)
+        const stream = live ? createChatStream({ model, protocol: protocols[index], retries: 2, media: file?.media ? [file.media] : [] })(request)
           : simulate(index, prompt, file);
         for await (const chunk of stream) {
           if (signal.aborted) return;
@@ -106,12 +107,18 @@ export default function AiLab() {
       <div className="lab-actions"><a href="#/patterns/ai-workbench/code">代码助手与会话历史 ↗</a>
         <label><input type="checkbox" checked={live} disabled={busy} onChange={e => connect(e.target.checked)}/>使用同源模型服务</label>
       </div>
-      <small>{live ? '点击发送后，提问和附件将分别交给两个模型。请先配置 /api/chat/completions 并填写模型 ID。'
+      <small>{live ? '点击发送后，提问和附件将分别交给两个模型。请先配置对应的同源代理并填写模型 ID。'
         : '默认使用两组本地模拟回答，提问和附件不会上传。'}</small>
       <Templates apply={edit}/>
       <div className="lab-pair">{models.map((model,i) => <label key={i}>模型 {i+1}
         <input className="rw-input" value={model} disabled={busy}
           onChange={e => rename(models.map((m,j) => i === j ? e.target.value : m))}/></label>)}</div>
+      {live && <div className="lab-pair">{protocols.map((current,i) => <label key={i}>协议 {i+1}
+        <select className="rw-input" value={current} disabled={busy} onChange={e =>
+          setProtocols(protocols.map((p,j) => j === i ? e.target.value as typeof current : p))}>
+          <option value="openai">OpenAI · /api/chat/completions</option>
+          <option value="anthropic">Anthropic · /api/messages · 仅文本</option>
+        </select></label>)}</div>}
       <label>共同提问<textarea rows={3} className="rw-input" value={prompt} onChange={e => edit(e.target.value)}/></label>
       <MediaInput {...{ file, change, pending, setPending }}/>
       <Button disabled={busy || pending || !prompt.trim() || models.some(m => !m.trim()) || models[0] === models[1]}

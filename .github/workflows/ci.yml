@@ -22,6 +22,8 @@ jobs:
       - run: pnpm run check
       - run: pnpm pack --dry-run
       - if: matrix.node == 24
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
       - if: matrix.node == 24
         run: pnpm run test:browser
+      - if: matrix.node == 24
+        run: pnpm run test:engines --project=Firefox --project=WebKit

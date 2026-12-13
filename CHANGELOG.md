@@ -1,5 +1,13 @@
 # 更新记录
 
+## 0.2.0-rc.3 · 未发布
+
+- 将 npm 发布和验收拆为两个作业，核对发布前后的稳定标签、候选版本和压缩包，允许独立重试验收。
+- 扩展 Windows 视觉基线、三引擎业务场景和窄屏无障碍检查。文档按需加载，体积检查覆盖嵌套目录。
+- 新增 AppLayout、DataTablePro、SchemaFormPro、QueryBuilder、DashboardPro、Kanban、FileManager 和 RichTextEditor，入口为「运营工作台」。
+- 新增 Anthropic 文本流、超时与重试、本机会话归档、AI 画布、任务记录、引用高亮、用量估算、反馈和结构化输出。
+- 扩展 Playground，生成公开 API 索引和 llms.txt。支持三个 Vite 起步模板、只读 MCP、Wild UI Skill 及 Figma 组件生成。
+
 ## 0.2.0-rc.2 · 2026-12-13
 
 - 新增 ServerDataTable、SchemaForm、Tree、Cascader、Transfer、Steps、Timeline、Dashboard 和 AgentPanel。

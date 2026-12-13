@@ -5,7 +5,7 @@
 .wild-lab .system-example { align-content: start; }
 .wild-lab .system-search select { width: auto; }
 .wild-lab :is(input, audio, img, .rw-input) { min-width: 0; max-width: 100%; }
-.wild-lab label { display: grid; gap: .4rem; font-size: .9rem; min-width: 0; }
+.wild-lab label:not(.rw-label) { display: grid; gap: .4rem; font-size: .9rem; min-width: 0; }
 .wild-lab label:has(> [type=checkbox]) { display: flex; align-items: center; }
 .lab-actions { display: flex; align-items: center; gap: .65rem 1rem; flex-wrap: wrap; }
 .lab-actions > select { width: auto; }
@@ -13,3 +13,17 @@
 .wild-lab output { display: block; margin-top: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .wild-lab .lab-editor { background: var(--rw-strong); color: var(--rw-surface); font: .88rem/1.7 var(--rw-mono); resize: vertical; }
 @media(max-width: 44rem) { .lab-pair { grid-template-columns: minmax(0,1fr); } }
+
+.lab-reference { display: grid; grid-template-columns: 15rem minmax(0,1fr); gap: 1rem; align-items: start; }
+.lab-reference aside { position: sticky; top: .5rem; background: var(--rw-paper); }
+.lab-reference nav { display: grid; max-height: 72vh; overflow-y: auto; }
+.lab-reference nav a { padding: .45rem; text-decoration: none; }
+.lab-reference nav a[aria-current] { background: var(--rw-action-face); color: var(--rw-action-ink); }
+.lab-reference .rw-card { overflow-wrap: anywhere; }
+.lab-reference .rw-code-block { margin: 0; }
+.lab-reference td { white-space: normal; min-width: 6rem; }
+@media(max-width: 44rem) {
+  .lab-reference { grid-template-columns: minmax(0,1fr); }
+  .lab-reference aside { position: static; }
+  .lab-reference nav { max-height: 10rem; }
+}

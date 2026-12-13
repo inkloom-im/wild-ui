@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useLocale } from './locale.js';
 import { Button } from './button.js';
 
@@ -55,7 +55,7 @@ export function Dashboard({ items, onChange }: {
   items: readonly DashboardItem[]; onChange: (items: DashboardItem[]) => void;
 }) {
   const en = useLocale() === 'en-US';
-  const [source, setSource] = useState<string>();
+  const source = useRef<string | undefined>(undefined);
   function move(from: number, to: number) {
     if (!items[from] || !items[to] || from === to) return;
     const next = [...items];
@@ -64,13 +64,13 @@ export function Dashboard({ items, onChange }: {
   }
   return <div className="rw-dashboard">{items.map((item, i) =>
     <section key={item.id} data-wide={item.wide || undefined} aria-label={item.title}
-      onDragOver={e => { if (source) e.preventDefault(); }} onDrop={e => {
+      onDragOver={e => { if (source.current !== undefined) e.preventDefault(); }} onDrop={e => {
         e.preventDefault();
-        move(items.findIndex(widget => widget.id === source), i);
-        setSource(undefined);
+        move(items.findIndex(widget => widget.id === source.current), i);
+        source.current = undefined;
       }}>
-      <div draggable onDragStart={e => { e.dataTransfer.setData('text/plain',item.title); setSource(item.id); }}
-        onDragEnd={() => setSource(undefined)}>
+      <div draggable onDragStart={e => { e.dataTransfer.setData('text/plain',item.title); source.current = item.id; }}
+        onDragEnd={() => { source.current = undefined; }}>
         <strong>⠿ {item.title}</strong>
         <Button size="sm" variant="quiet" aria-label={(en ? 'Move earlier ' : '前移') + item.title}
           disabled={!i} onClick={() => move(i,i-1)}>←</Button>

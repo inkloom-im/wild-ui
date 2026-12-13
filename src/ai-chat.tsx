@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale } from './locale.js';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { Context } from './context.js';
 import { Chat } from './chat-shell.js';
@@ -10,6 +10,8 @@ import { Composer, type ComposerOptions, type ComposerDraft } from './composer.j
 import { Message, type MessageState } from './message.js';
 import { StreamingMarkdown } from './streaming-markdown.js';
 import { PartView, type ChatTasks, type MessagePart, type ReviewCache } from './message-parts.js';
+
+const useSessionEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export interface AIChatMessage extends Pick<ComposerDraft, 'references' | 'attachments'> {
   role: 'user' | 'assistant';
@@ -156,8 +158,8 @@ export function AIChat({ stream, assistant, label, empty, suggestions, composer,
   const [turns, setTurns] = useState<Turn[]>(() => restoreTurns(initialSession?.turns ?? []));
   const [includeHistory, setIncludeHistory] = useState(initialSession?.includeHistory ?? true);
   const listener = useRef(onSessionChange);
-  useEffect(() => { listener.current = onSessionChange; }, [onSessionChange]);
-  useEffect(() => { listener.current?.({ draft, turns, includeHistory }); }, [draft, turns, includeHistory]);
+  useSessionEffect(() => { listener.current = onSessionChange; }, [onSessionChange]);
+  useSessionEffect(() => { listener.current?.({ draft, turns, includeHistory }); }, [draft, turns, includeHistory]);
   const capacity = contextWindow && contextWindow > 0 ? contextWindow : undefined;
   const historyTokens = useMemo(() => capacity && includeHistory
     ? historyMessages(turns).reduce((total, message) => total + countMessage(message, countTokens), 0) : 0,

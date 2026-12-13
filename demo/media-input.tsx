@@ -32,6 +32,8 @@ async function wav(blob: Blob) {
 export function MediaInput({ file, change, pending, setPending }: {
   file?: LabFile; change: (file?: LabFile) => void; pending: boolean; setPending: (pending: boolean) => void;
 }) {
+  const supported = typeof AudioContext !== 'undefined' && typeof MediaRecorder !== 'undefined'
+    && typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
   const [error, report] = useState('');
   const [recording, setRecording] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -92,10 +94,10 @@ export function MediaInput({ file, change, pending, setPending }: {
           } catch { report('请选择 2 MB 以内的 PNG、JPEG、WebP 或文本文件。'); }
           finally { setPending(false); }
         }}/></label>
-      <Button variant="secondary" disabled={pending && !recording} onClick={() => {
+      {supported ? <Button variant="secondary" disabled={pending && !recording} onClick={() => {
         if (!recording) void record();
         else if (recorder.current?.state === 'recording') recorder.current.stop();
-      }}>{recording ? '结束录音' : '录音 · 最长 30 秒'}</Button>
+      }}>{recording ? '结束录音' : '录音 · 最长 30 秒'}</Button> : <small>此浏览器环境不支持录音，可添加图片或文本。</small>}
     </div>
     {file && <div className="lab-actions">
       {file.media?.type === 'image' && <img width="80" src={file.media.url} alt={file.name}/>}

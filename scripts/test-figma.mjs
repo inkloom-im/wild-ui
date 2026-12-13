@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { test } from 'node:test';
+
+test('built plugin exchanges four variables and generates five editable components', async () => {
+  const groups = [], vars = [], messages = [], components = [];
+  const figma = {
+    showUI() {},
+    ui: { postMessage: data => messages.push(data) },
+    viewport: { center: {x:0,y:0}, scrollAndZoomIntoView(nodes) { components.push(...nodes); } },
+    variables: {
+      getLocalVariableCollectionsAsync: async () => groups,
+      getLocalVariablesAsync: async () => vars,
+      createVariableCollection(name) {
+        groups.push({ name, id:'collection', defaultModeId:'main' });
+        return groups[0];
+      },
+      createVariable(name, collection, resolvedType) {
+        const v = { name, variableCollectionId:collection.id, resolvedType, valuesByMode:{},
+          setValueForMode(mode,value) { this.valuesByMode[mode] = value; } };
+        vars.push(v);
+        return v;
+      },
+    },
+    async loadFontAsync({family}) { if (family !== 'Inter') throw Error('Missing font'); },
+    createComponent() {
+      return { resize(w,h) { this.size = [w,h]; }, appendChild(text) { this.label = text; } };
+    },
+    createText: () => ({height:16}),
+  };
+  runInNewContext(readFileSync('figma/dist/code.js','utf8'), { figma, __html__:'' });
+  await figma.ui.onmessage({ write:true, json:JSON.stringify({
+    brand:{value:'#ffffff'},radius:{value:'6px'},shadow:{value:'2px'},font:{value:'mono'},
+  }) });
+  assert.equal(messages[0].error,undefined);
+  assert.equal(vars.length,4);
+  vars.find(v => v.name === 'radius').setValueForMode('main',9);
+  await figma.ui.onmessage({kit:true});
+  assert.equal(messages[1].error,undefined);
+  assert.equal(JSON.parse(messages[1].json).radius.value,'9px');
+  assert.equal(components.length,5);
+  assert.equal(components[0].label.fontName.family,'Inter');
+  assert.equal(components[0].label.fills[0].color.r,0);
+  assert.equal(components[0].cornerRadius,9);
+  assert.equal(components[4].name,'Wild UI / Card');
+});

@@ -20,6 +20,8 @@ export interface SchemaFormProps {
   fields: readonly SchemaField[];
   initialValues?: SchemaValues;
   submitLabel?: string;
+  onSubmittingChange?: (pending: boolean) => void;
+  onValuesChange?: (values: SchemaValues) => void;
   onSubmit: (values: SchemaValues) => void | FormErrors | Promise<void | FormErrors>;
 }
 
@@ -43,7 +45,7 @@ export function parseFields(value: unknown): SchemaField[] {
   return value;
 }
 
-export function SchemaForm({ fields, initialValues = {}, onSubmit, submitLabel }: SchemaFormProps) {
+export function SchemaForm({ fields, initialValues = {}, onSubmit, onValuesChange, onSubmittingChange, submitLabel }: SchemaFormProps) {
   const [values, setValues] = useState(initialValues);
   const en = useLocale() === 'en-US';
   const output: SchemaValues = {};
@@ -53,13 +55,17 @@ export function SchemaForm({ fields, initialValues = {}, onSubmit, submitLabel }
     output[name] = type === 'number' && value !== '' ? Number(value) : value;
     return true;
   });
-  return <Form onSubmit={() => onSubmit(output)}
+  return <Form onSubmittingChange={onSubmittingChange} onSubmit={() => onSubmit(output)}
     actions={({ submitting }) => <Button type="submit">{submitting ? (en ? 'Saving…' : '保存中…') :
       submitLabel ?? (en ? 'Save' : '保存')}</Button>}>
     {visible.map(({ name, label, hint, required, type, min, max, options }) =>
       <Form.Field key={name} name={name} label={label} required={required} hint={hint}>
         {control => {
-          const update = (value: string | boolean) => setValues({ ...values, [name]: value });
+          const update = (value: string | boolean) => {
+            const next = { ...values, [name]: value };
+            setValues(next);
+            onValuesChange?.(next);
+          };
           const props = { ...control, className: 'rw-input', value: String(values[name] ?? ''),
             onChange: (e: { currentTarget: { value: string } }) => update(e.currentTarget.value) };
           if (type === 'select') return <select {...props}><option value="">{en ? 'Choose…' : '请选择'}</option>

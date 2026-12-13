@@ -24,6 +24,9 @@ function validPart(part: MessagePart) {
     default: return false;
   }
 }
+export function validConversation(input: unknown): input is Conversation {
+  try { return validSession(input as Conversation); } catch { return false; }
+}
 function validSession({ id, name, session }: Conversation) {
   return text(id) && /^[1-9]\d{0,9}$/.test(id) && (name === undefined || text(name)) &&
     (session === undefined || (validDraft(session.draft) && Array.isArray(session.turns) &&
@@ -66,7 +69,10 @@ export function useArchive(sessions: Conversation[], active: string) {
       }
     }
     flush.current = save;
-    const timer = setTimeout(save, 180);
+    // WebKit may snapshot sessionStorage before pagehide during a reload.
+    const streaming = sessions.find(item => item.id === active)?.session?.turns.at(-1)?.answers.at(-1)?.status === 'streaming';
+    const timer = streaming ? setTimeout(save, 180) : undefined;
+    if (!streaming) save();
     window.addEventListener('pagehide', save);
     return () => { clearTimeout(timer); window.removeEventListener('pagehide', save); };
   }, [sessions, active]);

@@ -122,3 +122,11 @@ export * from './workflow.js';
 
 export * from './chat-provider.js';
 export * from './agent-panel.js';
+
+export * from './pro/content.js';
+export * from './pro/intelligence.js';
+export * from './pro/table.js';
+export * from './pro/layout.js';
+export * from './pro/query.js';
+export * from './pro/form.js';
+export * from './pro/conversations.js';

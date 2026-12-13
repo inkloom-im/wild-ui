@@ -1,4 +1,5 @@
-import { readArchive, useArchive, type Conversation } from './session-store';
+import { ConversationArchive } from '../src';
+import { readArchive, useArchive, validConversation, type Conversation } from './session-store';
 import { useRef, useState } from 'react';
 import { AIChat, ConversationHistory, type MessagePart, Button, Checkpoint, CodeBlock, Confirmation, DiffView, Empty, type AIChatRequest, type CodeSnippet, type DiffReview } from '../src';
 
@@ -103,7 +104,16 @@ export function CodeWorkbench() {
         onSelect={setActive} onCreate={create} onDelete={remove} onRename={(id, name) => update(id, { name })}
         description="记录、草稿和附件原文保存在本标签页，刷新后恢复。切换会话会停止生成，画布仅在本页共享。"/></header>
       <div className="ai-session-title"><strong>{describe(selected).title}</strong><small role="status">{failed ? '无法保存，仅保留在内存' : '本地模拟 · 标签页内保存'}</small></div>
-      <AIChat key={active} contextWindow={4096} initialSession={selected.session}
+      <AIChat header={<details className="rw-pro-archive"><summary>跨标签页归档</summary>
+        <small>手动保存对话、草稿和附件原文到本机，打开时会创建副本。</small>
+        <ConversationArchive scope="code-demo" validate={validConversation}
+          snapshot={() => ({ title: describe(selected).title, content: selected, search: describe(selected).searchText })}
+          onOpen={item => {
+            const id = String(nextId.current++);
+            setSessions(old => [{ ...item, id }, ...old]);
+            setActive(id);
+          }}/>
+      </details>} key={active} contextWindow={4096} initialSession={selected.session}
         onSessionChange={session => update(active, { session })} label="代码对话记录" assistant="代码助手" stream={respond} onOpenCode={open}
         suggestions={['生成请求量格式化函数', '生成延迟格式化函数', '生成 JSON 配置', '生成 Markdown 说明', '生成代码预览']}
         empty={<><strong>从一段代码开始</strong><p>选择示例，或粘贴长代码作为附件。打开画布后可以编辑、对比并恢复历史版本。</p></>}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Card, Cascader, Chart, Dashboard, Input, SchemaForm, ServerDataTable, StatCard,
   Steps, Timeline, Transfer, Tree, type DashboardItem, type Branch, type SchemaField, type SchemaValues,
   type TableQuery, type TablePage } from '../src';
@@ -24,6 +24,12 @@ const groups: Branch[] = [
 
 function Directory() {
   const [q, search] = useState('');
+  const [filter, apply] = useState('');
+  useEffect(() => {
+    if (!q) { apply(''); return; }
+    const timer = setTimeout(() => apply(q), 250);
+    return () => clearTimeout(timer);
+  }, [q]);
   const [region, setRegion] = useState('');
   const [local, setLocal] = useState(false);
   const [reload, refresh] = useState(0);
@@ -50,7 +56,7 @@ function Directory() {
     </div>
     <small>{local ? '静态站点 · 本地模拟分页' : 'HTTP 分页 · 模拟数据'} · 点击列名排序，切换条件会取消前一次请求</small>
     <ServerDataTable<DirectoryRow> caption="模型请求明细" load={load} refreshKey={reload}
-      filters={{ q, region }} responsive="cards" initialPageSize={10} pageSizeOptions={[10,20,50,100]}
+      filters={{ q: filter, region }} responsive="cards" initialPageSize={10} pageSizeOptions={[10,20,50,100]}
       onClearFilters={() => { search(''); setRegion(''); }} getRowId={row => row.id} columns={[
         { id: 'model', header: '模型', rowHeader: true, sortable: true, cell: r => r.model },
         { id: 'region', header: '区域', cell: r => r.region },

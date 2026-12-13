@@ -2,7 +2,7 @@ import { build } from 'vite';
 import { copyFile } from 'node:fs/promises';
 
 await build({
-  configFile: false,
+  configFile: false, publicDir: false,
   build: {
     target: 'es2018',
     outDir: 'figma/dist',
