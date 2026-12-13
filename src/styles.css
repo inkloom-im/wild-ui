@@ -37,7 +37,7 @@
 }
 /* Everyday Wild action keys share one physical profile; inset navigation and icon controls keep theirs. */
 :is(
-  .rw-button:where([data-variant]:not([data-variant="ghost"],[data-variant="link"],[data-size^="icon"],.rw-tab,.rw-file-tree-row,.rw-reasoning-trigger,.rw-range-trigger)),
+  .rw-button:where([data-variant]:not([data-variant="ghost"],[data-variant="link"],[data-size^="icon"],.rw-tab,.rw-file-tree-row,.rw-accordion-trigger,.rw-sources-trigger,.rw-reasoning-trigger,.rw-range-trigger)),
   .rw-pressable:where([data-variant="primary"], [data-variant="secondary"])
 ) {
   --rw-control-shadow: var(--rw-action-key-shadow);
@@ -51,7 +51,7 @@
   --rw-control-return-curve: var(--rw-key-return-curve);
   --rw-control-hover: var(--rw-key-hover);
 }
-.rw-button:where([data-variant]:not([data-variant="ghost"],[data-variant="link"],[data-size^="icon"],.rw-tab,.rw-file-tree-row,.rw-reasoning-trigger,.rw-range-trigger)) {
+.rw-button:where([data-variant]:not([data-variant="ghost"],[data-variant="link"],[data-size^="icon"],.rw-tab,.rw-file-tree-row,.rw-accordion-trigger,.rw-sources-trigger,.rw-reasoning-trigger,.rw-range-trigger)) {
   --rw-control-hover-shadow: var(--rw-control-shadow);
   --rw-control-hover: none;
 }

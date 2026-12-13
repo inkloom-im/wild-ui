@@ -106,6 +106,10 @@ test('the cited file rebounds above the editor, with citation and send in the to
   const send = page.getByRole('button', { name: '发送', exact: true });
   await expect(prompt).toBeFocused();
   await expect(page.locator('.ai-review-composer .rw-input-group')).toHaveCSS('outline-offset', '-2px');
+  // Focus is restored before the keycap's keyboard press animation finishes.
+  // Measure settled toolbar geometry, not one key in mid-travel.
+  await expect.poll(() => cite.evaluate(node => node.getAnimations()
+    .some(animation => animation.id === 'rw-keyboard-press' && animation.playState === 'running'))).toBe(false);
   const [chip, field, citeButton, sendButton] = await Promise.all([remove, prompt, cite, send].map(control => control.boundingBox()));
   expect(chip!.y + chip!.height).toBeLessThanOrEqual(field!.y);
   expect(citeButton!.y).toBeGreaterThan(field!.y + field!.height);
