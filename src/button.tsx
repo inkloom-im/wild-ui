@@ -37,6 +37,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   asChild, render, className, children, onClick, onClickCapture, ...props
 }, ref) {
   const unavailable = Boolean(disabled || loading);
+  const blocked = unavailable || props['aria-disabled'] === true || props['aria-disabled'] === 'true';
   const child = asChild && isValidElement(children) ? children as ReactElement<{ children?: ReactNode }> : undefined;
   const custom = render ?? child;
   const content = child ? child.props.children : children;
@@ -48,23 +49,22 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ...props, children: child ? undefined : <>{busy}{content}</>,
       className: classes('rw-button', className), 'data-variant': variant, 'data-size': size,
       'aria-busy': loading || undefined,
-      onClick: (event: MouseEvent<HTMLButtonElement>) => {
-        if (event.detail === 0 && !unavailable && props['aria-disabled'] !== true && props['aria-disabled'] !== 'true') {
-          pressWithKeyboard(event.currentTarget);
+      onClickCapture: (event: MouseEvent<HTMLButtonElement>) => {
+        // Keep aria-disabled controls focusable without activating their action or link.
+        if (blocked) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
         }
+        onClickCapture?.(event);
+      },
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        if (event.detail === 0 && !blocked) pressWithKeyboard(event.currentTarget);
         onClick?.(event);
       },
       ...(custom ? {
         'aria-disabled': unavailable || props['aria-disabled'],
-        onClickCapture: (event: MouseEvent<HTMLButtonElement>) => {
-          if (unavailable) {
-            event.preventDefault();
-            event.stopPropagation();
-            return;
-          }
-          onClickCapture?.(event);
-        },
-      } : { type, disabled: unavailable, onClickCapture }),
+      } : { type, disabled: unavailable }),
     },
   });
 });

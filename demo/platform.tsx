@@ -30,14 +30,14 @@ function SharedPlan({author}:{author:string}){
   return <section className="rw-pro-stack">
     <div className="rw-pro-row">
       <h2>{plan.title}</h2><output>V{session.base.version} · {session.dirty?'草稿':'已同步'}</output>
-      <Button variant="outline" aria-pressed={preview} onClick={()=>toggle(!preview)}>{preview?'继续编辑':'预览布局'}</Button>
+      <Button variant="secondary" aria-pressed={preview} onClick={()=>toggle(!preview)}>{preview?'继续编辑':'预览布局'}</Button>
       <Button disabled={saving||!session.dirty||!!session.conflict} onClick={save}>保存布局</Button>
     </div>
     {error&&<p role="alert">保存或同步失败。<Button onClick={refresh}>重新读取</Button></p>}
     {session.conflict&&<div className="rw-pro-stack"><DiffView kind="code" before={JSON.stringify(plan,null,2)} after={JSON.stringify(session.conflict.value,null,2)}/>
-      <div className="rw-pro-row"><Button onClick={()=>resolve('remote')}>使用新布局</Button><Button variant="outline" onClick={()=>resolve('local')}>保留当前草稿</Button></div></div>}
+      <div className="rw-pro-row"><Button onClick={()=>resolve('remote')}>使用新布局</Button><Button variant="secondary" onClick={()=>resolve('local')}>保留当前草稿</Button></div></div>}
     {preview?<BlueprintView registry={registry} value={plan}/>:<>
-      <div className="rw-pro-row">{templates.map(t=><Button key={t.title} size="sm" variant="outline" onClick={()=>change(t)}>套用{t.title}</Button>)}</div>
+      <div className="rw-pro-row">{templates.map(t=><Button key={t.title} size="sm" variant="secondary" onClick={()=>change(t)}>套用{t.title}</Button>)}</div>
       <StudioBuilder registry={registry} value={plan} onChange={change}/>
     </>}
   </section>;
@@ -48,7 +48,7 @@ export default function Platform(){
   const [tab,pick]=useState('shared'),[dark,night]=useState(false),[compact,dense]=useState(false);
   const [brand,paint]=useState('#ad3924'),[shadow,depth]=useState(3);
   const channel=useMemo(()=>browserChannel('demo','prompt-2',author,'服务周报\n\n本周用量\n\n风险与建议',validText),[author]);
-  const config:Partial<SystemConfig>={mode:dark?'dark':'light',density:compact?'compact':'comfortable',
+  const config:Partial<SystemConfig>={wildness:'wild',mode:dark?'dark':'light',density:compact?'compact':'comfortable',
     light:{brand,radius:4,shadow,font:'system'},dark:{brand,radius:4,shadow,font:'system'}};
   return <WildProvider system={config} className="wild-platform">
     <main><nav><a href="#/">← 组件文档</a><a href="#/patterns/1.3">生产应用实验室</a>
@@ -59,9 +59,9 @@ export default function Platform(){
       <div className="rw-pro-row"><strong>{author}</strong>
         <Switch label="深色" checked={dark} onChange={()=>night(!dark)}/>
         <Switch label="紧凑" checked={compact} onChange={()=>dense(!compact)}/>
-        <Button variant="outline" aria-pressed={tab==='shared'} onClick={()=>pick('shared')}>协作文本</Button>
-        <Button variant="outline" aria-pressed={tab==='builder'} onClick={()=>pick('builder')}>搭建工作台</Button>
-        <Button variant="outline" aria-pressed={tab==='system'} onClick={()=>pick('system')}>设计参数</Button>
+        <Button variant="secondary" aria-pressed={tab==='shared'} onClick={()=>pick('shared')}>协作文本</Button>
+        <Button variant="secondary" aria-pressed={tab==='builder'} onClick={()=>pick('builder')}>搭建工作台</Button>
+        <Button variant="secondary" aria-pressed={tab==='system'} onClick={()=>pick('system')}>设计参数</Button>
       </div>
       <div className="rw-v2-block" hidden={tab!=='shared'}><h2>共同编辑</h2>
         <p>停笔后自动同步。重叠的修改会保留两份，请先对比再保存。请勿输入个人信息或密钥。</p>
@@ -70,7 +70,7 @@ export default function Platform(){
       <div hidden={tab!=='system'} className="rw-v2-stage"><div className="rw-v2-grid">
         <section className="rw-v2-block rw-pro-stack"><h2>品牌与触感</h2>
           <ColorPicker label="品牌色" value={brand} onChange={paint} presets={['#ad3924','#216443','#155079']}/>
-          <Slider label={'投影 '+shadow+' px'} min={0} max={10} value={shadow} onChange={e=>depth(+e.target.value)}/>
+          <Slider label={'面板投影 '+shadow+' px'} min={0} max={10} value={shadow} onChange={e=>depth(+e.target.value)}/>
           <Button onClick={()=>{paint('#ad3924');depth(3);}}>恢复默认</Button>
         </section>
         <section className="rw-v2-block"><h2>嵌套主题</h2>

@@ -17,8 +17,8 @@
 .wild-scene .rw-pro-stack > .rw-pro-row > .rw-input{flex:1 1 8rem}
 @container(max-width:34rem){
  .wild-scene .rw-pro-pair{grid-template-columns:minmax(0,1fr)}
- .wild-scene .rw-query .rw-pro-row{display:grid;grid-template-columns:minmax(0,1fr)}
- .wild-scene .rw-query .rw-input{width:100%;min-width:0}
+ .wild-scene .rw-query .rw-pro-row > select.rw-input{flex-basis:42%}
+ .wild-scene .rw-query .rw-pro-row > input.rw-input{flex-basis:65%}
  .wild-scene .rw-query{padding:.4rem}
 }
 

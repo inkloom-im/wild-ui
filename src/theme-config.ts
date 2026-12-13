@@ -23,7 +23,8 @@ export function themeStyle(config: ThemeConfig): WildThemeStyle {
   const ink = .2126*r + .7152*g + .0722*b > .179 ? '#000' : '#fff';
   const depth = shadow ? shadow + 'px ' + shadow + 'px 0 var(--rw-frame)' : 'none';
   const style: WildThemeStyle = { '--rw-accent': brand, '--rw-action-face': brand, '--rw-on-accent': ink, '--rw-action-ink': ink,
-    '--rw-radius': radius + 'px', '--rw-panel-edge': depth, '--rw-action-key-shadow': depth,
+    // Panel offsets must not replace the vertical key rim supplied by Wild.
+    '--rw-radius': radius + 'px', '--rw-panel-edge': depth,
     '--rw-shadow': depth, '--rw-font': families[font] };
   for (const field of colorFields) {
     const color = config[field];

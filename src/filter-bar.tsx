@@ -59,7 +59,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
           <ul role="list" aria-label={labels?.active ?? defaultLabels.active} className="rw-filter-bar-chips">
             {filters.map(({ key, label, valueLabel, onRemove }) => (
               <li key={key}>
-                <button type="button" className="rw-filter-bar-chip" aria-label={removeLabel(label, valueLabel)}
+                <button type="button" className="rw-filter-bar-chip rw-pressable" aria-label={removeLabel(label, valueLabel)}
                   onClick={event => {
                     const item = event.currentTarget.closest('li');
                     const neighbor = item?.nextElementSibling ?? item?.previousElementSibling;

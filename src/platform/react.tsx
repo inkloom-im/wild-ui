@@ -59,8 +59,8 @@ export function SharedEditor({label,channel}:{label:string;channel:Channel<strin
   return <section className="rw-pro-stack" aria-label={label}>
     {error&&<p role="alert">{en?'Sync failed. Your edits remain local.':'同步失败，编辑保留在当前窗口。'}</p>}
     <div className="rw-pro-row">
-      <Button variant="outline" onClick={refresh} disabled={saving}>{en?'Reload':'重新读取'}</Button>
-      <Button variant="outline" aria-pressed={live} onClick={()=>sync(!live)}>{en?'Auto sync':'自动同步'}</Button>
+      <Button variant="secondary" onClick={refresh} disabled={saving}>{en?'Reload':'重新读取'}</Button>
+      <Button variant="secondary" aria-pressed={live} onClick={()=>sync(!live)}>{en?'Auto sync':'自动同步'}</Button>
       <Button disabled={!session?.dirty||saving||!!session.conflict} onClick={save}>{en?'Save':'保存文本'}</Button>
     </div>
     {session&&<>
@@ -70,7 +70,7 @@ export function SharedEditor({label,channel}:{label:string;channel:Channel<strin
       {session.conflict&&<div role="alert" className="rw-pro-stack">
         <strong>{en?'Overlapping edits':'同一段发生冲突'}</strong>
         <DiffView kind="text" before={session.draft} after={session.conflict.value}/>
-        <div className="rw-pro-row">{(['remote','local'] as const).map(choice=><Button key={choice} variant="outline" onClick={()=>{
+        <div className="rw-pro-row">{(['remote','local'] as const).map(choice=><Button key={choice} variant="secondary" onClick={()=>{
           if(choice==='local')sync(false);
           resolve(choice);input.current?.focus();
         }}>{choice==='remote'?(en?'Read remote':'采用远端'):(en?'Keep draft':'保留草稿')}</Button>)}</div>
@@ -87,7 +87,7 @@ class PluginBoundary extends Component<{children:ReactNode;label:string;retry:st
   }
   render(){
     return this.state.failed?<div role="alert">{this.props.label}
-      <Button variant="outline" onClick={()=>this.setState({failed:false})}>{this.props.retry}</Button>
+      <Button variant="secondary" onClick={()=>this.setState({failed:false})}>{this.props.retry}</Button>
     </div>:this.props.children;
   }
 }
@@ -118,7 +118,7 @@ export function StudioBuilder({registry,value,onChange}:{registry:Registry;value
   return <div className="rw-pro-stack">
     <label htmlFor={titleId}>{en?'Workspace title':'工作空间标题'}</label>
     <Input id={titleId} value={plan.title} maxLength={120} onChange={e=>onChange({...plan,title:e.target.value})}/>
-    <div className="rw-pro-row">{registry.definitions.map(spec=><Button variant="outline" size="sm" key={spec.kind}
+    <div className="rw-pro-row">{registry.definitions.map(spec=><Button variant="secondary" size="sm" key={spec.kind}
       disabled={plan.blocks.length>=48} onClick={()=>add(spec.kind)}>+ {spec.label}</Button>)}</div>
     <div className="rw-v2-builder">
       <div className="rw-pro-stack">
@@ -127,14 +127,14 @@ export function StudioBuilder({registry,value,onChange}:{registry:Registry;value
             e.preventDefault();const from=plan.blocks.findIndex(x=>x.id===drag.current);drag.current=null;
             if(from>=0)onChange(reorder(plan,from,i));
           }}>
-          <Button size="sm" variant="outline" aria-pressed={b.id===active.id} onClick={()=>select(b.id)}>{i+1} · {b.title}</Button>
+          <Button size="sm" variant="secondary" aria-pressed={b.id===active.id} onClick={()=>select(b.id)}>{i+1} · {b.title}</Button>
         </div>)}
         {active&&<>
           <Input aria-label={en?'Block title':'区块标题'} value={active.title} maxLength={120} onChange={e=>patch({title:e.target.value})}/>
           <div className="rw-pro-row">
-            <Button size="sm" variant="outline" disabled={!index} onClick={()=>{select(active.id);onChange(reorder(plan,index,index-1));}}>{en?'Up':'上移'}</Button>
-            <Button size="sm" variant="outline" disabled={index===plan.blocks.length-1} onClick={()=>{select(active.id);onChange(reorder(plan,index,index+1));}}>{en?'Down':'下移'}</Button>
-            <Button size="sm" variant="outline" aria-pressed={active.span===2} onClick={()=>patch({span:active.span===2?1:2})}>{en?'Wide':'通栏'}</Button>
+            <Button size="sm" variant="secondary" disabled={!index} onClick={()=>{select(active.id);onChange(reorder(plan,index,index-1));}}>{en?'Up':'上移'}</Button>
+            <Button size="sm" variant="secondary" disabled={index===plan.blocks.length-1} onClick={()=>{select(active.id);onChange(reorder(plan,index,index+1));}}>{en?'Down':'下移'}</Button>
+            <Button size="sm" variant="secondary" aria-pressed={active.span===2} onClick={()=>patch({span:active.span===2?1:2})}>{en?'Wide':'通栏'}</Button>
             <Button size="sm" variant="quiet" onClick={()=>onChange({...plan,blocks:plan.blocks.filter(b=>b.id!==active.id)})}>{en?'Remove':'移除'}</Button>
           </div>
           {registry.lookup(active.kind).fields.map(f=>{
@@ -150,7 +150,7 @@ export function StudioBuilder({registry,value,onChange}:{registry:Registry;value
     <details><summary>{en?'Import and export':'导入与导出'}</summary>
       <Textarea rows={8} maxLength={500000} aria-label="JSON" value={source} onChange={e=>edit(e.target.value)}/>
       <div className="rw-pro-row">
-        <Button variant="outline" onClick={()=>{edit(JSON.stringify(plan,null,2));fail(false);}}>{en?'Export JSON':'导出 JSON'}</Button>
+        <Button variant="secondary" onClick={()=>{edit(JSON.stringify(plan,null,2));fail(false);}}>{en?'Export JSON':'导出 JSON'}</Button>
         <Button onClick={()=>{try{const next=registry.parse(JSON.parse(source));onChange(next);fail(false);}catch{fail(true);}}}>{en?'Import JSON':'导入 JSON'}</Button>
       </div>
       {error&&<p role="alert">{en?'Invalid blueprint':'格式、版本或区块不受支持'}</p>}

@@ -47,6 +47,6 @@ export function StatCard({ label, value, trend, change, comparison, loading, onC
     </>}
   </>;
   return onClick
-    ? <button type="button" className="rw-stat-card" onClick={onClick} aria-pressed={pressed} aria-busy={loading} disabled={loading}>{content}</button>
+    ? <button type="button" className="rw-stat-card rw-pressable" onClick={onClick} aria-pressed={pressed} aria-busy={loading} disabled={loading}>{content}</button>
     : <div className="rw-stat-card" aria-busy={loading}>{content}</div>;
 }

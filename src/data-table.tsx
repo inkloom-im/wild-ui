@@ -299,7 +299,7 @@ const Table = forwardRef(function DataTable<T>({
     )}</dl>;
   }
   function rowAction(row: T) {
-    return onRowClick && <Button variant="ghost" size="xs" disabled={busy || failed} onClick={() => onRowClick(row)}>
+    return onRowClick && <Button variant="quiet" size="xs" disabled={busy || failed} onClick={() => onRowClick(row)}>
       {rowActionLabel?.(row) ?? (zh ? '打开详情' : 'Open details')}
     </Button>;
   }

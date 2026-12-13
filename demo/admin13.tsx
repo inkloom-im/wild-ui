@@ -99,17 +99,17 @@ export function Admin13(){
     <StructuredQueryBuilder fields={fields} value={pending} onChange={filter}/>
     <SavedViews storageKey="wild:models:filters" value={pending} validate={valid} onApply={filter}/>
     <div className="rw-pro-row"><Button disabled={busy||dirty} onClick={()=>apply(pending)}>应用筛选</Button>
-      <Button variant="outline" disabled={busy||dirty} onClick={()=>apply({join:'and',items:[]})}>清除筛选</Button>
-      <Button variant="outline" disabled={busy||dirty} onClick={()=>{source.invalidate();void load();}}>刷新</Button>
-      <Button variant="outline" disabled={busy||dirty} onClick={()=>void load('999901',false)}>末 100 条</Button>
-      <Button variant="outline" disabled={busy} onClick={async()=>{
+      <Button variant="secondary" disabled={busy||dirty} onClick={()=>apply({join:'and',items:[]})}>清除筛选</Button>
+      <Button variant="secondary" disabled={busy||dirty} onClick={()=>{source.invalidate();void load();}}>刷新</Button>
+      <Button variant="secondary" disabled={busy||dirty} onClick={()=>void load('999901',false)}>末 100 条</Button>
+      <Button variant="secondary" disabled={busy} onClick={async()=>{
         try{downloadCsv(await client.current!<string>({op:'export',query,fields},ctl.current.signal),'models.csv');}
         catch{say('导出失败');}
       }}>导出前 2 万条</Button>
     </div>
     <div className="rw-pro-row">
-      <Button variant="outline" disabled={busy||!timeline.current.canUndo||!!errors.length} onClick={()=>show(timeline.current.undo())}>撤销</Button>
-      <Button variant="outline" disabled={busy||!timeline.current.canRedo||!!errors.length} onClick={()=>show(timeline.current.redo())}>重做</Button>
+      <Button variant="secondary" disabled={busy||!timeline.current.canUndo||!!errors.length} onClick={()=>show(timeline.current.undo())}>撤销</Button>
+      <Button variant="secondary" disabled={busy||!timeline.current.canRedo||!!errors.length} onClick={()=>show(timeline.current.redo())}>重做</Button>
       <Switch label="模拟首行冲突" checked={conflict} onChange={e=>simulate(e.target.checked)}/>
       <Button disabled={busy||!dirty||errors.some(e=>e.remote)} onClick={save}>{errors.length?'重试':'保存'} {changes.length} 项</Button>
       <output>{note}</output>
@@ -134,7 +134,7 @@ export function Admin13(){
       <MatrixGrid label="模型目录" autoHeight frozenColumns={1} rows={rows} columns={columns} onChange={edit} editable={()=>!busy&&!errors.length} activeId={active} onPick={row=>{focus(undefined);pick(row);}}/>}
     </div>
     <div className="rw-pro-row"><strong>已载入 {rows.length} 行</strong>
-      <Button variant="outline" disabled={!next||busy||dirty} onClick={()=>void load(next)}>加载下一页</Button>
+      <Button variant="secondary" disabled={!next||busy||dirty} onClick={()=>void load(next)}>加载下一页</Button>
       <Dialog.Root open={editing} onOpenChange={dialog}><Dialog.Trigger disabled={!rows.length||busy||!!errors.length}>编辑模型</Dialog.Trigger><Dialog.Content mobileLayout="bottom">
         <Dialog.Title>模型参数</Dialog.Title><Dialog.Description>提交后在表格确认更改。</Dialog.Description>
         {rows.length>0&&<ModelForm row={rows.find(r=>r.id===selected?.id)??rows[0]} change={row=>edit(rows.map(r=>r.id===row.id?row:r))}/>}

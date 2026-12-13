@@ -1,5 +1,86 @@
 import { expect, test, type Locator } from '@playwright/test';
 
+async function flatActions(container: Locator) {
+  return container.locator([
+    '.rw-button:is([data-variant=outline],[data-variant=secondary],[data-variant=primary],[data-variant=quiet],[data-variant=danger])',
+    'button.rw-stat-card', '.rw-number-step', '.rw-tab[aria-selected=true]', '.rw-filter-bar-chip', '.rw-cell-pencil', '.model-tools summary',
+  ].join(',')).evaluateAll(nodes => nodes.filter(node => {
+    if (!node.getClientRects().length) return false;
+    if (node.closest('[data-rw-wildness]')?.getAttribute('data-rw-wildness') !== 'wild') return false;
+    // Open disclosures settle into the panel. File rows and embedded controls share a frame.
+    if (node.matches('.rw-file-tree-row:not([aria-pressed=true]),.rw-reasoning-trigger,.ai-review-reference *,.rw-range-trigger,[aria-expanded=true]:not([aria-pressed])')) return false;
+    const shadow = getComputedStyle(node).boxShadow;
+    const disabled = node.matches(':disabled,[aria-disabled=true]');
+    return disabled ? !/ 0px 2px 0px 0px(?:,|$)/.test(shadow) : !/ 0px [1-9]\d*px 0px 0px(?:,|$)/.test(shadow);
+  }).map(node => node.outerHTML.slice(0,130)));
+}
+
+test('selected actions retain their external rim after release and re-selection', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'none'});
+  for (const [route, selector, label] of [
+    ['toggle-group','.rw-toggle-group','斜体'], ['sheet','.rw-button-group','左侧'],
+    ['diff-view','.rw-diff-bar','行内'], ['test-results','.rw-test-results-totals','只看失败'],
+    ['date-range-picker','.rw-range-presets','近 1 小时'],
+  ]) {
+    await page.goto('/#/components/'+route);
+    if (route==='date-range-picker') await page.locator('.rw-range-trigger').first().click();
+    const group=page.locator(selector).first();
+    const key=group.getByRole('button',{name:label,exact:true});
+    const before=await key.evaluate(el=>getComputedStyle(el).boxShadow);
+    await key.click();
+    await expect(key).toHaveAttribute('aria-pressed','true');
+    await expect(key).toHaveCSS('box-shadow',before);
+    expect.soft(await flatActions(group),route).toEqual([]);
+  }
+});
+
+test('Wild disabled and loading variants keep a shallow rim even when selected',async({page})=>{
+  await page.goto('/#/components/button');
+  await page.locator('.docs-preview').first().waitFor();
+  const states=await page.evaluate(()=>{
+    const host=document.createElement('div');
+    host.dataset.rwTheme='dark';
+    host.dataset.rwWildness='wild';
+    document.body.append(host);
+    const failures:string[]=[];
+    for(const variant of ['primary','secondary','outline','quiet','danger']){
+      for(const state of ['disabled','aria-disabled','loading']){
+        const key=document.createElement('button');
+        key.className='rw-button';
+        key.dataset.variant=variant;
+        key.setAttribute('aria-pressed','true');
+        if(state==='aria-disabled')key.setAttribute('aria-disabled','true');
+        else key.disabled=true;
+        if(state==='loading')key.setAttribute('aria-busy','true');
+        host.append(key);
+        if(!/ 0px 2px 0px 0px(?:,|$)/.test(getComputedStyle(key).boxShadow))failures.push(variant+' '+state);
+      }
+    }
+    host.remove();
+    return failures;
+  });
+  expect(states).toEqual([]);
+});
+
+test('Wild action keys keep depth in compact layouts and nested workspaces',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'none'});
+  for(const [route,selector] of [
+    ['1.1','.rw-window-grid'],['1.2','.rw-matrix'],['1.3/models','.rw-query'],
+    ['model-admin/pagination','.rw-pagination'],['2.0','.wild-platform'],
+  ]){
+    await page.goto('/#/patterns/'+route);
+    await expect(page.locator(selector).first()).toBeVisible();
+    await expect(page.locator(selector).first().locator('button').first()).toBeAttached();
+    expect.soft(await flatActions(page.locator('body')),route).toEqual([]);
+  }
+  await expect(page.locator('.wild-platform')).toHaveAttribute('data-rw-wildness','wild');
+  await page.getByRole('button',{name:'搭建工作台'}).click();
+  await page.getByRole('switch',{name:'深色'}).press('Space');
+  await page.getByRole('switch',{name:'紧凑'}).press('Space');
+  await expect(page.locator('.rw-v2-builder')).toBeVisible();
+  expect(await flatActions(page.locator('.wild-platform'))).toEqual([]);
+});
+
 // Check the rendered control, including inputs that are supplied by a render prop.
 // Native controls behind a themed face and platform pickers are intentional.
 async function unstyled(container: Locator) {
@@ -28,6 +109,7 @@ test('catalog previews keep browser-default controls behind themed faces', async
     const panel = page.locator('[data-component="'+id+'"] .docs-preview');
     await expect(panel).toBeVisible();
     expect.soft(await unstyled(panel),id).toEqual([]);
+    expect.soft(await flatActions(panel),id).toEqual([]);
   }
 });
 

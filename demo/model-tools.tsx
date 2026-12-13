@@ -47,7 +47,7 @@ export function ModelTools({ current, apply, changeFilter, columns, page, visibl
   }
   return <div className="model-tools">
     <details>
-      <summary className="rw-disclosure">高级筛选{current.advanced.rules.length ? ' · ' + current.advanced.rules.length : ''}</summary>
+      <summary className="rw-disclosure rw-pressable">高级筛选{current.advanced.rules.length ? ' · ' + current.advanced.rules.length : ''}</summary>
       <AdvancedFilter fields={filters} value={draft} onChange={setDraft}/>
       <div className="rw-tool-row">
         <Button size="sm" disabled={!validFilter(filters, draft)} onClick={() => changeFilter(draft)}>应用条件</Button>
@@ -55,12 +55,12 @@ export function ModelTools({ current, apply, changeFilter, columns, page, visibl
       </div>
     </details>
     <details>
-      <summary className="rw-disclosure">保存视图</summary>
+      <summary className="rw-disclosure rw-pressable">保存视图</summary>
       <p>在本机保存已应用的筛选、排序、列配置和密度。</p>
       <SavedViews storageKey="wild-ui:model-admin:views:1" validate={isView} value={current} onApply={apply}/>
     </details>
     <details>
-      <summary className="rw-disclosure">导出 CSV</summary>
+      <summary className="rw-disclosure rw-pressable">导出 CSV</summary>
       <p>仅导出可见数据列，选中行包含其他页和筛选外的记录。</p>
       <div className="rw-tool-row">
         {page && <Button size="sm" variant="secondary" disabled={!page.length} onClick={() => exportRows(page, 'page')}>当前页 ({page.length})</Button>}

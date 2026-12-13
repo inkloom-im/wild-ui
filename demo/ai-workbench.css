@@ -267,6 +267,7 @@
   font-size: 1rem;
 }
 .ai-review-reference .rw-button:hover { background: var(--rw-recessed); }
+.ai-review-reference:has(.rw-button:active) { box-shadow: var(--rw-well-shadow); background: var(--rw-recessed); }
 @media (pointer: coarse) {
   .ai-review-reference .rw-button { min-block-size: 32px; min-inline-size: 32px; }
 }
@@ -318,8 +319,8 @@
 .ai-review-change :is(del, ins) { white-space: pre-wrap; }
 .ai-review-plus ins { text-decoration: none; }
 .ai-review-change-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .45rem; margin-inline-start: auto; padding-block-end: 3px; }
-.ai-review-change-actions .rw-button[aria-pressed="true"] { background: var(--rw-recessed); color: var(--rw-ink); box-shadow: var(--ai-review-well); }
-.ai-review-accept-all[aria-disabled="true"] { background: var(--rw-recessed); color: var(--rw-muted); box-shadow: var(--ai-review-well); cursor: default; text-decoration: none; }
+.ai-review-change-actions .rw-button[aria-pressed="true"] { background: var(--rw-recessed); color: var(--rw-ink); border-color: var(--rw-focus); }
+.ai-review-accept-all[aria-disabled="true"] { background: var(--rw-recessed); color: var(--rw-muted); text-decoration: none; }
 .ai-review-result { padding: .65rem .75rem; border: 1px solid var(--ai-review-rule); border-radius: var(--rw-radius); background: var(--rw-recessed); box-shadow: var(--ai-review-well); }
 .ai-review-result p { margin-block-start: .38rem; font-size: .82rem; overflow-wrap: anywhere; }
 .ai-review-document-text {

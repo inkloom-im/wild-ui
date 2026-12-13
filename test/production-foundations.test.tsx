@@ -8,6 +8,23 @@ import { Alert, AlertDescription, Button, Card, CardContent, CardTitle, DataTabl
 
 afterEach(cleanup);
 describe('production foundations', () => {
+  it('keeps aria-disabled keys focusable and suppresses activation until re-enabled', () => {
+    const action = vi.fn();
+    const view = (blocked: boolean) => <>
+      <Button aria-pressed aria-disabled={blocked} variant="quiet" onClick={action}>Filter</Button>
+      <Button asChild aria-disabled={blocked ? 'true' : 'false'}><a href="#details" onClick={action}>Details</a></Button>
+    </>;
+    const {rerender} = render(view(true));
+    const key = screen.getByRole('button');
+    key.focus();
+    expect(document.activeElement).toBe(key);
+    expect(fireEvent.click(key)).toBe(false);
+    expect(fireEvent.click(screen.getByRole('link'))).toBe(false);
+    expect(action).not.toHaveBeenCalled();
+    rerender(view(false));
+    fireEvent.click(key);
+    expect(action).toHaveBeenCalledTimes(1);
+  });
   it('forwards refs to unwrapped controls and preserves native form values and limits', () => {
     const input = createRef<HTMLInputElement>();
     const textarea = createRef<HTMLTextAreaElement>();

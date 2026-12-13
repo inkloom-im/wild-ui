@@ -39,7 +39,7 @@ export function Alert({
       {children && <div className="rw-alert-body">{children}</div>}
     </div>
     {actions && <AlertAction>{actions}</AlertAction>}
-    {(closeLabel || onDismiss) && <IconButton variant="ghost" size="icon-sm" aria-label={closeLabel ?? localized.dismiss}
+    {(closeLabel || onDismiss) && <IconButton variant="quiet" size="icon-sm" aria-label={closeLabel ?? localized.dismiss}
       onClick={() => { setDismissed(true); onDismiss?.(); }}><span aria-hidden="true">×</span></IconButton>}
   </div>;
 }

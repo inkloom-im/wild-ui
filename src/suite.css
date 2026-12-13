@@ -150,8 +150,7 @@
 
 .rw-matrix [role=columnheader]{justify-content:center}
 .rw-matrix [role=columnheader] small{font-weight:600;color:var(--rw-muted)}
-.rw-matrix [role=columnheader] .rw-button{box-shadow:none;border-color:transparent;background:transparent;color:var(--rw-ink)}
-.rw-matrix [role=columnheader] .rw-button:hover{background:var(--rw-surface)}
+.rw-matrix [role=columnheader] .rw-button{min-block-size:32px;max-inline-size:100%;padding:.2rem .5rem;border:1px solid var(--rw-outline)}
 
 .rw-pro-row.rw-input-actions>.rw-input{flex:1 1 5rem;min-width:4rem;width:8rem}
 .rw-file-desk aside details .rw-pro-row{margin-top:6px}

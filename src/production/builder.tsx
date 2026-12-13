@@ -2,32 +2,42 @@
 import {Button} from '../button.js';
 import {Input} from '../input.js';
 import {useLocale} from '../locale.js';
+import {Segmented} from '../selection.js';
+import {WildIcon} from '../suite/design.js';
 import {operators,type Group,type Field} from './query.js';
 
 export interface QueryProps {fields:readonly Field[];value:Group;onChange:(value:Group)=>void}
-export function FilterGroup({fields,value,onChange,level=0}:{level?:number}&QueryProps){
+export function FilterGroup({fields,value,onChange,level=0,onRemove}:{level?:number;onRemove?:()=>void}&QueryProps){
   const en=useLocale()==='en-US';
   const items=value.items;
   const update=(next:Group['items'])=>onChange({...value,items:next});
   const words=en?['Equals','Contains','Above','Below','At least','At most']:['等于','包含','大于','小于','不小于','不大于'];
   return <fieldset className="rw-query rw-pro-stack"><legend>{en?'Filters':'条件组'} {level+1}</legend>
-    <div className="rw-pro-row">
-      <Button size="sm" variant="outline" aria-pressed={value.join==='and'} onClick={()=>onChange({...value,join:value.join==='and'?'or':'and'})}>{value.join==='and'?'AND':'OR'}</Button>
-      <Button size="sm" disabled={!fields.length} onClick={()=>update([...items,{field:fields[0].key,op:'eq',value:''}])}>{en?'Add rule':'添加条件'}</Button>
-      {level<4&&<Button size="sm" variant="outline" onClick={()=>update([...items,{join:'and',items:[]}])}>{en?'Add group':'添加分组'}</Button>}
+    <div className="rw-pro-row rw-query-toolbar">
+      <Segmented label={en?'Match conditions':'条件关系'} options={[{value:'and',label:'AND'},{value:'or',label:'OR'}]}
+        value={value.join} onValueChange={join=>onChange({...value,join:join==='or'?'or':'and'})}/>
+      <div className="rw-pro-row rw-query-actions">
+        <Button size="sm" variant="secondary" disabled={!fields.length} onClick={()=>update([...items,{field:fields[0].key,op:'eq',value:''}])}>
+          <WildIcon name="add" size={16}/>{en?'Add rule':'添加条件'}</Button>
+        {level<4&&<Button size="sm" variant="secondary" onClick={()=>update([...items,{join:'and',items:[]}])}>
+          <WildIcon name="add" size={16}/>{en?'Add group':'添加分组'}</Button>}
+      </div>
+      {onRemove&&<Button size="icon-sm" variant="quiet" className="rw-query-remove" onClick={onRemove}
+        aria-label={en?'Remove group':'移除分组'} title={en?'Remove group':'移除分组'}><WildIcon name="trash"/></Button>}
     </div>
     {items.map((item,i)=>{
       const patch=(v:typeof item)=>update(items.map((x,j)=>j===i?v:x));
+      const remove=()=>update(items.filter((_,j)=>j!==i));
+      if('items' in item)return <FilterGroup key={i} fields={fields} value={item} onChange={patch} level={level+1} onRemove={remove}/>;
       return <div key={i} className="rw-pro-row">
-        {'items' in item?<FilterGroup fields={fields} value={item} onChange={patch} level={level+1}/>:<>
           <select className="rw-input" aria-label={en?'Field':'字段'} value={item.field} onChange={e=>patch({...item,field:e.target.value,value:''})}>
             {fields.map(f=><option key={f.key} value={f.key}>{f.label}</option>)}</select>
           <select className="rw-input" aria-label={en?'Operator':'运算符'} value={item.op} onChange={e=>patch({...item,op:operators[e.target.selectedIndex]})}>
             {operators.map((op,j)=><option key={op} value={op}>{words[j]}</option>)}</select>
           <Input aria-label={en?'Value':'条件值'} type={fields.find(f=>f.key===item.field)?.type??'text'} maxLength={256}
             value={item.value} onChange={e=>patch({...item,value:e.target.value})}/>
-        </>}
-        <Button size="sm" variant="quiet" onClick={()=>update(items.filter((_,j)=>j!==i))}>{en?'Remove':'移除'}</Button>
+        <Button size="icon-sm" variant="quiet" className="rw-query-remove" onClick={remove}
+          aria-label={en?'Remove rule':'移除条件'} title={en?'Remove rule':'移除条件'}><WildIcon name="close"/></Button>
       </div>;
     })}
   </fieldset>;
