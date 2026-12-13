@@ -1,11 +1,20 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-// Count the shared base only once. Advanced modules are optional for direct imports.
-for (const [extension, budget, group] of [['js', 96000, 'core'], ['js', 13500, 'pro'], ['js', 16000, 'advanced'], ['css', 36000, 'all']]) {
-  const files = readdirSync('dist',{ recursive: true }).filter(name => name !== 'base.css' && name.endsWith('.' + extension) && (group==='all'|| (group==='core' ? !/^(advanced|pro)[/\\]/.test(name) : name.startsWith(group)))).sort();
-  if (!files.length) throw Error('Build the library first');
+const dist = readdirSync('dist', { recursive: true }).sort();
+const layered = 'styles.layered.css';
+const groups = [
+  ['core js',dist.filter(name=>name.endsWith('.js')&&!/^(advanced|pro)[/\\]/.test(name)),96000],
+  ['pro js',dist.filter(name=>name.startsWith('pro') && name.endsWith('.js') && /[/\\]/.test(name)),13500],
+  ['advanced js',dist.filter(name=>/^advanced[/\\]/.test(name)&&name.endsWith('.js')),16000],
+  // A consumer loads either legacy CSS or the opt-in layered entry, never both.
+  ['legacy css', dist.filter(name => name.endsWith('.css') && name !== layered && name !== 'base.css'), 36000],
+  ['layered css', dist.filter(name => name === layered), 36000],
+];
+
+for (const [label, files, budget] of groups) {
+  if (!files.length) throw Error('Missing ' + label + ' output; build the library first');
   const bytes = gzipSync(Buffer.concat(files.map(name => readFileSync('dist/' + name)))).length;
-  console.log(group + ' ' + extension + ' gzip ' + bytes + ' / ' + budget + ' bytes');
+  console.log(label + ' gzip ' + bytes + ' / ' + budget + ' bytes');
   if (bytes > budget) process.exitCode = 1;
 }

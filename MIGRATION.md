@@ -14,7 +14,7 @@ export function ModelsLink() {
 }
 ```
 
-使用新组件时加上 `import 'wild-ui/advanced.css'`，或全程只用 `wild-ui/styles.css`。新组件可按 `wild-ui/components/advanced/grid`、`forms`、`agent`、`plots` 和 `workspace` 的模块路径导入。新入口为 ESM。Next.js 的交互组件放在客户端边界内。
+使用新组件时加上 `import 'wild-ui/advanced.css'`，或全程只用 `wild-ui/styles.css`。新组件可按 `wild-ui/components/advanced/grid`、`forms`、`agent`、`plots` 和 `workspace` 的模块路径导入。Tailwind v4 应用也可单独引入 wild-ui/styles.layered.css，并在 utilities 前声明 wild-ui 层，不再同时加载其他样式入口。新入口为 ESM。Next.js 的交互组件放在客户端边界内。
 
 ## 在真实项目中替换
 
@@ -58,4 +58,4 @@ export function Editor({ save }: { save: (v: z.infer<typeof model>) => Promise<v
 
 运行 `pnpm check`、`pnpm test:pack`、`pnpm test:browser`、`pnpm test:engines` 和 `pnpm test:visual`。Windows 截图基线使用 Chrome，PR 使用同一 Linux 环境比较基线和当前分支。执行 `pnpm test:soak` 会在本机预览构建结果，进行十批图表切换和共 1200 次长距离滚动。自动化无障碍扫描不等同于完整的 WCAG 人工认证。
 
-应用回退时恢复此前的依赖和锁文件。若只需回到最近的候选版可锁定 `wild-ui@0.2.0-rc.3`，旧稳定版为 `0.1.0`。移除新增的引用后再回退。发布维护者若需回退 latest，先核对 npm 上旧包的完整性和当前标签，确认影响范围后再移动标签，保留已经发布的版本并用补丁版修复。上传成功但验证超时时只重跑验证。
+应用回退时恢复此前的依赖和锁文件。若只需回到最近的候选版可锁定 `wild-ui@0.2.0-rc.4`，旧稳定版为 `0.1.0`。移除新增的引用后再回退。发布维护者若需回退 latest，先核对 npm 上旧包的完整性和当前标签，确认影响范围后再移动标签，保留已经发布的版本并用补丁版修复。上传成功但验证超时时只重跑验证。

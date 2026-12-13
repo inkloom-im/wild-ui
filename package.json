@@ -32,6 +32,7 @@
     "./advanced.css": "./dist/advanced.css",
     "./base.css": "./dist/base.css",
     "./components/*": { "types": "./dist/*.d.ts", "import": "./dist/*.js" },
+    "./styles.layered.css": "./dist/styles.layered.css",
     "./tokens.css": "./dist/tokens.css"
   },
   "scripts": {
