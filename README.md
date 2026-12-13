@@ -180,7 +180,7 @@ Use `DataTable` with typed columns, `getRowId`, and the current page of rows. So
 | --- | --- |
 | 模型管理 | 选中 Atlas 后批量暂停。用 `DataTablePro` 的 groupBy 合并分组列、summary 计算小计和总计、bulkEditor 处理选中的可见行。用 `QueryBuilder` 组合全部或任意条件，每个 storageKey 可保存一份查询。读入外部查询时先调用 validQuery。 |
 | 注册服务 | 输入 Atlas 触发异步重名校验。勾选预算、添加别名后刷新，再打开此页恢复草稿。`SchemaFormPro` 的 validate 返回字段错误映射，成功提交后清除草稿。draftKey、storageKey 和归档 scope 应按账号和数据集区分。 |
-| 任务看板 | 拖动标题或点箭头排序，用整行按钮和高度滑块调整 `DashboardPro` 并刷新查看布局。拖动 `Kanban` 卡片或用下拉框变更状态。任务数据由宿主保存。 |
+| 任务看板 | 点击「编辑布局」调整 `DashboardPro`。拖动标题或点箭头排序，用整行按钮调整宽度，滑块移至最左端恢复自适应高度。布局自动保存，点「完成」收起控件。拖动 `Kanban` 卡片或用下拉框变更状态。任务数据由宿主保存。 |
 | 文档素材 | `FileManager` 支持按文件夹预览和批量移动，文本预览读取前 64 KiB。`RichTextEditor` 通过 Markdown 工具栏插入标题、强调、代码块和图片，图片引用对应 images 数组下标。宿主需要保持索引稳定，负责文件存储。 |
 | 智能分析 | 展开 `AgentWorkflow` 节点查看输入输出，点 `CitationReader` 的来源定位原文。在 `AICanvas` 修改文稿和代码，用 `AIFeedback` 纠错或重新生成。`TokenAnalytics` 按每百万 Token 单价估算费用，输出速度按秒计算。这里使用模拟记录和单价。 |
 
@@ -224,6 +224,6 @@ Use `DataTable` with typed columns, `getRowId`, and the current page of rows. So
 
 - 安装包含这些改动的组件包后，用 `pnpm exec wild-ui list` 查看组件名，`pnpm exec wild-ui add Button SchemaForm` 在 src/ui 下生成按需导出入口。需在应用入口导入一次 wild-ui/styles.css。迁移范围见 [更新记录](CHANGELOG.md)。
 - `pnpm run check` 包含库构建、测试、Figma 插件与站点构建。size 检查将 dist 中 JS 和 CSS 分别拼接后 gzip，预算分别为 96,000 和 36,000 字节。按需引入由 test:pack 独立验证。
-- 在已构建站点后运行 `pnpm run test:visual`。七张 Windows Chrome 基线覆盖表格、窄屏卡片、模型分组、表单、看板和明暗提示。可用 PLAYWRIGHT_CHROMIUM_EXECUTABLE 指定浏览器。新增系统或调整设计时，审阅差异后使用 `--update-snapshots` 生成对应平台基线。
+- 在已构建站点后运行 `pnpm run test:visual`。十张 Windows Chrome 基线覆盖表格、窄屏卡片、模型分组、表单、看板浏览与编辑、明暗主题设置和提示。可用 PLAYWRIGHT_CHROMIUM_EXECUTABLE 指定浏览器。新增系统或调整设计时，审阅差异后使用 `--update-snapshots` 生成对应平台基线。
 - npm 上传和验收分开执行。若上传成功但 verify 暂未找到新版本，检查 npm 待审批版本、next 和下载地址，等镜像缓存更新后只重跑 verify。latest 改变或产物哈希不符时应先调查，避免重复上传。
 - 新 RC 版本和代码提交后，运行 `pnpm run release:prepare` 预览。加 `--write` 更新发布工作流中的候选提交和版本。审阅差异合入 main 后，手动触发原有工作流，自动构建、校验、发布到 next 并核对 npm 产物。准备脚本不会发布包。

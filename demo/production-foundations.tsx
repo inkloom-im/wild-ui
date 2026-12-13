@@ -84,7 +84,7 @@ export function ProductionFoundations() {
           <Button variant="link" onClick={() => { const section = document.getElementById("production-foundations-api") as HTMLDetailsElement | null; if (section) { section.open = true; section.querySelector("summary")?.focus(); } }}>API &amp; examples</Button>
         </CardFooter>
       </Card>
-      <label>Inventory layout <select value={responsive} onChange={event => setResponsive(event.currentTarget.value as typeof responsive)}>
+      <label>Inventory layout <select className="rw-input" value={responsive} onChange={event => setResponsive(event.currentTarget.value as typeof responsive)}>
         <option value="cards">Cards</option><option value="collapse">Collapse</option><option value="scroll">Scroll</option>
       </select></label>
       <DataTable responsive={responsive} caption="Model inventory" rows={sort.direction === 'ascending' ? models : [...models].reverse()}
@@ -92,7 +92,7 @@ export function ProductionFoundations() {
         selection={{ ids, onChange: setIds, rowLabel: row => 'Select ' + row.label }}
         onRowClick={row => toast.info(row.label, { id: row.value })}
         rowActionLabel={row => 'View ' + row.label} />
-      <details id="production-foundations-api"><summary>API and copyable examples</summary><pre style={{ overflow: 'auto' }}>{snippets}</pre></details>
+      <details id="production-foundations-api"><summary className="rw-disclosure">API and copyable examples</summary><pre style={{ overflow: 'auto' }}>{snippets}</pre></details>
     </section>
     <Toast.Viewport />
   </Toast.GlobalProvider>;

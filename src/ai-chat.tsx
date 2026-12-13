@@ -241,7 +241,7 @@ export function AIChat({ stream, assistant, label, empty, suggestions, composer,
         ...(draft.attachments ?? []).map(f => ({ id: 'file-' + f.id, label: f.name, tokens: countTokens(f.content) })),
       ]} actions={!!(draft.attachments?.length || draft.references?.length) &&
         <Button size="sm" variant="secondary" onClick={() => setDraft({ text: draft.text })}>{en ? "Clear references and attachments" : "清除引用和附件"}</Button>}/>
-      {turns.length > 0 && <label><input type="checkbox" checked={includeHistory} disabled={busy}
+      {turns.length > 0 && <label className="rw-choice"><input type="checkbox" className="rw-check-box" checked={includeHistory} disabled={busy}
         onChange={e => setIncludeHistory(e.target.checked)}/>{en ? "Include history" : "携带历史"}</label>}
       {over && <small role="status">{en ? "Context limit exceeded. Shorten the message or remove references." : "已超出上下文容量，请缩短输入或减少引用。"}</small>}
     </div>} busy={busy} disabled={waiting} value={draft} onChange={setDraft}
@@ -252,10 +252,10 @@ export function AIChat({ stream, assistant, label, empty, suggestions, composer,
       return <div className="rw-chat-turn" key={i}>
         <Message role="user">
           {turn.prompt.references?.map(ref => <details key={ref.id} className="rw-sent-item">
-            <summary>@{ref.label}</summary><pre>{ref.content}</pre>
+            <summary className="rw-disclosure">@{ref.label}</summary><pre>{ref.content}</pre>
           </details>)}
           {turn.prompt.attachments?.map(file => <details key={file.id} className="rw-sent-item">
-            <summary>{file.name}</summary><pre>{file.content}</pre>
+            <summary className="rw-disclosure">{file.name}</summary><pre>{file.content}</pre>
           </details>)}
           {turn.prompt.text}
         </Message>

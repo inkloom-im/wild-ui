@@ -49,7 +49,8 @@ try {
   }
   assert.equal(region.querySelector('li')?.textContent, 'Atlas');
   assert.equal(container.querySelector('[name=model]').value,'Local draft');
-  assert.equal(container.querySelector('[type=range]').value,'320');
+  assert.equal(container.querySelector('.rw-widget').style.height,'320px');
+  assert.equal(container.querySelector('[type=range]'),null);
   assert.equal(container.querySelector('button a'), null);
   container.querySelector('a').dispatchEvent(new window.MouseEvent('click', { detail: 1, bubbles: true }));
   assert.ok(clicked);

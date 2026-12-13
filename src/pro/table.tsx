@@ -48,7 +48,7 @@ export function DataTablePro<T>({ caption, rows, columns, groupBy, groupLabel, g
             const id = getRowId(row);
             return <tr key={id}>
               {!i && <th scope="rowgroup" rowSpan={items.length}>{group}</th>}
-              {bulkEditor && <td><input type="checkbox" aria-label={(en ? 'Select ' : '选择 ') + id}
+              {bulkEditor && <td><input type="checkbox" className="rw-check-box" aria-label={(en ? 'Select ' : '选择 ') + id}
                 checked={ids.has(id)} onChange={e => {
                   const next = new Set(ids);
                   if (e.target.checked) next.add(id); else next.delete(id);

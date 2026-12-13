@@ -177,8 +177,8 @@
 .model-checkpoints > .rw-button { justify-self: end; }
 .model-test-history { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .78rem; color: var(--rw-muted); }
 .model-test-history select {
-  min-height: 30px; font: inherit; color: var(--rw-ink); background: var(--rw-paper);
-  border: 1px solid var(--rw-outline); border-radius: var(--rw-radius); padding-inline: .3rem;
+  inline-size: auto; max-inline-size: 100%; min-block-size: 32px; font: inherit;
+  padding-block: .25rem; padding-inline-start: .55rem;
 }
 
 .docs-production-card { display: grid; gap: 1rem; }

@@ -1,6 +1,17 @@
 import { expect, test } from '@playwright/test';
 
 for (const dark of [false, true]) {
+  test('theme controls ' + (dark ? 'dark' : 'light'), async ({ page }) => {
+    await page.goto('/#/patterns/system');
+    await page.getByText('定制主题').click();
+    if (dark) {
+      await page.locator('.rw-switch-track').click();
+      await expect(page.getByRole('switch')).toBeChecked();
+    }
+    await page.mouse.move(0,0);
+    await expect(page.locator('.system-theme')).toHaveScreenshot(dark ? 'theme-dark.png' : 'theme-light.png');
+  });
+
   test('directory ' + (dark ? 'narrow dark' : 'wide light'), async ({ page }) => {
     await page.goto('/#/patterns/system');
     if (dark) {
@@ -21,6 +32,12 @@ for (const name of ['模型管理','注册服务','任务看板'] as const) {
     await page.mouse.move(0,0);
     const panel = page.getByRole('region',{name,exact:true});
     await expect(panel).toHaveScreenshot(({ 模型管理:'grouped', 注册服务:'schema', 任务看板:'board' })[name]+'.png');
+    if (name === '任务看板') {
+      await panel.getByRole('button',{name:'编辑布局'}).click();
+      await panel.getByRole('slider',{name:'进展高度'}).press('ArrowRight');
+      await page.mouse.move(0,0);
+      await expect(panel).toHaveScreenshot('board-edit.png');
+    }
   });
 }
 

@@ -28,7 +28,7 @@ export const descriptions = {
   CitationReader: '选择来源后聚焦并高亮原文中的第一处引文，外部链接仅接受 HTTP 或 HTTPS。',
   ConversationHistory: '显示和搜索会话列表。由宿主响应新建、切换、重命名和删除操作。',
   Dashboard: '拖动标题或用箭头调整顺序。onChange 返回包含整行宽度设置的新列表。',
-  DashboardPro: '给每个卡片稳定 ID。顺序、宽度和高度保存在指定 storageKey 下，可重置。',
+  DashboardPro: '默认随内容调节高度。点编辑布局可排序、调宽和调高，滑到最左端恢复自适应。布局自动保存在 storageKey 下。',
   DataTableColumnSettings: '通过 hiddenColumnIds 控制隐藏列，变更后将新列表传回表格。',
   FileManager: '在本地文件夹之间批量移动文件，预览图片或文本。由宿主持有 File 对象。',
   FormField: '按 name 关联校验错误，把渲染函数收到的属性传给实际输入控件。',

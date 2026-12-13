@@ -21,7 +21,7 @@ function Inventory() {
   const [notice, report] = useState('');
   return <Card className="rw-pro-stack">
     <h2>分区服务</h2>
-    <details><summary>组合查询</summary>
+    <details><summary className="rw-disclosure">组合查询</summary>
       <QueryBuilder fields={fields} value={query} onChange={filter} storageKey="wild:studio:query"/>
     </details>
     <DataTablePro caption="按部署区域汇总" groupLabel="区域" groupBy={row => row.region}
@@ -65,8 +65,7 @@ function Tasks() {
     { id: '3', title: 'Birch · 更新文档', status: '已完成' },
   ]);
   return <div className="rw-pro-stack">
-    <h2>任务看板</h2>
-    <DashboardPro storageKey="wild:studio:dash" widgets={[
+    <DashboardPro heading={<h2>任务看板</h2>} storageKey="wild:studio:dash" widgets={[
       { id:'online', title:'进展', content:<StatCard value={tasks.filter(t => t.status === '已完成').length + ' / ' + tasks.length}
         label="已完成" trend={[0,1,1,2,3]}/> },
       { id:'pending', title:'队列', content:<StatCard value={tasks.filter(t => t.status === '待处理').length} label="待处理"/> },
@@ -130,7 +129,7 @@ function Execution() {
     <AIFeedback onFeedback={(rating,comment) => save((rating === 'up' ? '有帮助' : '有误') + ' ' + comment)}
       onRegenerate={regenerate}/>
     {feedback && <output>本次反馈 · {feedback}</output>}
-    <details open><summary>结构化输出</summary>
+    <details open><summary className="rw-disclosure">结构化输出</summary>
       <div className="rw-pro-pair">
         <textarea className="rw-input lab-editor" rows={11} value={source} aria-label="模型 JSON" onChange={e => change(e.target.value)}/>
         <GenerativeUI value={data}/>

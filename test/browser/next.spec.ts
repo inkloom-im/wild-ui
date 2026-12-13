@@ -91,6 +91,10 @@ test('theme editor and constrained preview work at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto('/#/patterns/system');
   await page.getByText('定制主题').click();
+  await expect(page.locator('.system-theme .rw-slider')).toHaveCount(2);
+  await expect(page.getByRole('button',{name:'导入设计变量'})).toBeVisible();
+  await expect(page.locator('.system-theme input[type=file]')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByLabel(/圆角/).press('End');
   await expect(page.locator('.system-example')).toHaveCSS('border-radius','24px');
   await page.goto('/#/patterns/playground');
@@ -121,7 +125,7 @@ test('voice input produces a WAV attachment from a synthetic track without micro
   await page.goto('/#/patterns/ai-lab');
   if (!await page.evaluate(() => typeof AudioContext !== 'undefined' && typeof MediaRecorder !== 'undefined')) {
     await expect(page.getByText(/不支持录音/)).toBeVisible();
-    await expect(page.getByLabel(/图片或文本/)).toBeEnabled();
+    await expect(page.getByRole('button',{name:/图片或文本/})).toBeEnabled();
     return;
   }
   await page.getByRole('button', { name: /录音 ·/ }).click();
@@ -131,6 +135,9 @@ test('voice input produces a WAV attachment from a synthetic track without micro
   await page.waitForTimeout(600);
   await stop.click();
   await expect(page.locator('audio')).toHaveAttribute('src', /^data:audio\/wav;base64,UklGR/);
+  await expect(page.getByRole('slider',{name:'录音进度'})).toBeEnabled();
+  await page.getByRole('button',{name:'更多控制'}).click();
+  await expect(page.locator('audio')).toBeVisible();
   await page.getByRole('button', { name: '移除' }).click();
   await expect(page.locator('audio')).toHaveCount(0);
 });

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../button.js';
+import { FilePicker } from '../file-picker.js';
 import { useLocale } from '../locale.js';
 import { StreamingMarkdown } from '../streaming-markdown.js';
 
@@ -70,18 +71,19 @@ export function FileManager({ folders, files, onChange }: {
   const items = files.filter(f => f.folder === folder);
   const current = items.find(f => f.id === id);
   return <div className="rw-pro-stack">
-    <div className="rw-pro-row">{folders.map(name => <Button key={name} size="sm" aria-pressed={folder === name}
-      variant={folder === name ? 'primary' : 'secondary'} onClick={() => { open(name); select([]); view(''); }}>{name}</Button>)}</div>
-    <label>{en ? 'Add local files' : '添加本地文件'} <input type="file" multiple onChange={e => {
-      const added = Array.from(e.target.files ?? []).map(file => ({ file, name: file.name, folder, id: crypto.randomUUID() }));
-      onChange([...files,...added]);
-      if (added.length) view(added[0].id);
-      e.target.value = '';
-    }}/></label>
-    <div className="rw-pro-pair">
+    <div className="rw-pro-row rw-file-tools">
+      {folders.map(name => <Button key={name} size="sm" aria-pressed={folder === name}
+        variant={folder === name ? 'primary' : 'secondary'} onClick={() => { open(name); select([]); view(''); }}>{name}</Button>)}
+      <FilePicker label={en ? 'Add local files' : '添加本地文件'} multiple onSelect={picked => {
+        const added = picked.map(file => ({ file, name: file.name, folder, id: crypto.randomUUID() }));
+        onChange([...files,...added]);
+        view(added[0].id);
+      }}/>
+    </div>
+    {!!items.length && <div className="rw-pro-pair">
       <div>
         {items.map(f => <div className="rw-pro-row" key={f.id}>
-          <input type="checkbox" checked={ids.includes(f.id)} aria-label={f.name}
+          <input type="checkbox" className="rw-check-box" checked={ids.includes(f.id)} aria-label={f.name}
             onChange={e => select(e.target.checked ? [...ids,f.id] : ids.filter(x => x !== f.id))}/>
           <Button variant="quiet" size="sm" aria-pressed={id === f.id} onClick={() => view(f.id)}>{f.name}</Button>
         </div>)}
@@ -95,6 +97,6 @@ export function FileManager({ folders, files, onChange }: {
         </select>
       </div>
       {current && <FilePreview key={current.id} item={current}/>}
-    </div>
+    </div>}
   </div>;
 }

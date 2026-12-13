@@ -24,6 +24,21 @@
 
 .system-theme { border-block-start: 1px solid var(--rw-outline); margin-bottom: 1rem; }
 .system-theme summary { padding: .7rem 0; cursor: pointer; font-weight: 700; }
-.system-theme label { display: grid; gap: .3rem; min-width: 0; font-size: .9rem; font-weight: 600; }
-.system-theme input { accent-color: var(--rw-accent); max-width: 100%; }
-.system-theme input[type=color] { inline-size: 6rem; height: 2.5rem; }
+.system-theme-fields {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr));
+  gap: .75rem 1.5rem; font-size: .9rem; align-items: start;
+}
+.system-theme-fields .rw-slider { min-width: 0; }
+.system-swatch {
+  display: flex; align-items: center; position: relative; gap: .55rem;
+  font: 650 .875rem var(--rw-mono); text-transform: uppercase;
+}
+.system-swatch::before {
+  content: ''; inline-size: 1.35rem; block-size: 1.35rem; border-radius: var(--rw-radius);
+  background: currentColor; border: 1px solid var(--rw-frame);
+}
+.system-swatch > span { color: var(--rw-ink); }
+.system-swatch input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.system-swatch:focus-within { outline: 2px solid var(--rw-focus); outline-offset: 2px; }
+.system-theme .system-settings { padding-block-start: 1rem; border-block-start: 1px solid var(--rw-grid); }
+.system-theme .rw-button { text-decoration: none; }

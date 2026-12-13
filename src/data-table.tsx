@@ -341,7 +341,7 @@ const Table = forwardRef(function DataTable<T>({
           const content = column === primary && (onRowClick || collapsedColumns.length) ? <>
             {column.cell(row)}
             {rowAction(row)}
-            {collapsedColumns.length > 0 && <details><summary>{moreLabel}</summary>{fields(row, collapsedColumns)}</details>}
+            {collapsedColumns.length > 0 && <details><summary className="rw-disclosure">{moreLabel}</summary>{fields(row, collapsedColumns)}</details>}
           </> : column.cell(row);
           if (column.editable && onCellCommit && !busy) {
             const raw = row[column.accessorKey ?? column.id as keyof T];

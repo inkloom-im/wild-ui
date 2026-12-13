@@ -73,7 +73,7 @@ export function Tree({ label, nodes, value, onChange, onMove }: TreeProps) {
               if (!visible || nested === undefined) void load(node);
               expand(visible && !term ? open.filter(id => id !== node.id) : [...open, node.id]);
             }}>{visible && nested !== undefined ? '−' : '+'}</Button>}
-          <label><input type="checkbox" checked={selected}
+          <label><input className="rw-check-box" type="checkbox" checked={selected}
             onChange={() => onChange(selected ? value.filter(id => id !== node.id) : [...value, node.id])}/>{node.label}</label>
           {movable && ([-1,1] as const).map(step => <Button key={step} size="sm" variant="quiet"
             aria-label={(step < 0 ? (en ? 'Move up ' : '上移') : (en ? 'Move down ' : '下移')) + node.label}

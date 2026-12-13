@@ -24,7 +24,7 @@ function Templates({ apply }: { apply: (prompt: string) => void }) {
   const options = templates.filter(t => category === '全部' || t.category === category ||
     category === '收藏' && favorites.includes(t.name));
   return <details>
-    <summary>提示词模板库</summary>
+    <summary className="rw-disclosure">提示词模板库</summary>
     <div className="lab-actions">
       <select className="rw-input" aria-label="模板分类" value={category} onChange={e => filter(e.target.value)}>
         {['全部','运维','写作','收藏'].map(c => <option key={c}>{c}</option>)}
@@ -105,7 +105,7 @@ export default function AiLab() {
   return <Lab title="模型对比" mark="AI WORKSPACE">
     <Card className="system-example">
       <div className="lab-actions"><a href="#/patterns/ai-workbench/code">代码助手与会话历史 ↗</a>
-        <label><input type="checkbox" checked={live} disabled={busy} onChange={e => connect(e.target.checked)}/>使用同源模型服务</label>
+        <label className="rw-choice"><input className="rw-check-box" type="checkbox" checked={live} disabled={busy} onChange={e => connect(e.target.checked)}/>使用同源模型服务</label>
       </div>
       <small>{live ? '点击发送后，提问和附件将分别交给两个模型。请先配置对应的同源代理并填写模型 ID。'
         : '默认使用两组本地模拟回答，提问和附件不会上传。'}</small>

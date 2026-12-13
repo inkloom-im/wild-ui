@@ -72,7 +72,7 @@ export function useModelTests(model: Sample) {
       title: sample.name + ' · 服务测试',
       results: run.results,
       actions: <label className="model-test-history">模拟记录
-        <select aria-label="测试运行记录" disabled={running} value={selected}
+        <select className="rw-input" aria-label="测试运行记录" disabled={running} value={selected}
           onChange={event => update({ ...suite, selected: Number(event.target.value) })}>
           {runs.map((entry, index) => <option key={index} value={index}>
             第 {index + 1} 次{entry.warm ? ' · 已预热' : ''}

@@ -104,7 +104,7 @@ export function CodeWorkbench() {
         onSelect={setActive} onCreate={create} onDelete={remove} onRename={(id, name) => update(id, { name })}
         description="记录、草稿和附件原文保存在本标签页，刷新后恢复。切换会话会停止生成，画布仅在本页共享。"/></header>
       <div className="ai-session-title"><strong>{describe(selected).title}</strong><small role="status">{failed ? '无法保存，仅保留在内存' : '本地模拟 · 标签页内保存'}</small></div>
-      <AIChat header={<details className="rw-pro-archive"><summary>跨标签页归档</summary>
+      <AIChat header={<details className="rw-pro-archive"><summary className="rw-disclosure">跨标签页归档</summary>
         <small>手动保存对话、草稿和附件原文到本机，打开时会创建副本。</small>
         <ConversationArchive scope="code-demo" validate={validConversation}
           snapshot={() => ({ title: describe(selected).title, content: selected, search: describe(selected).searchText })}
@@ -153,7 +153,7 @@ export function CodeWorkbench() {
                 仅保存到本页，刷新后清空。<CodeBlock code={review.result} label="待保存内容" language={current.language}/>
               </Confirmation>}
           </>}
-          <details><summary>查看并复制草稿</summary><CodeBlock label="画布草稿" code={draft} language={current.language}/></details>
+          <details><summary className="rw-disclosure">查看并复制草稿</summary><CodeBlock label="画布草稿" code={draft} language={current.language}/></details>
           <h3>版本检查点</h3>
           {versions.map((item, i) => <Checkpoint key={i} title={item.title} version={version(i)} current={index === i}
             inactive={i > index} impact="恢复后将替换当前草稿，已保存的版本会保留。"

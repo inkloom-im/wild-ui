@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../button.js';
+import { Slider } from '../fields.js';
 import { useLocale } from '../locale.js';
 import { Dashboard, type DashboardItem } from '../workflow.js';
 
@@ -48,8 +49,11 @@ export function AppLayout({ title, pages }: { title: string; pages: readonly Wor
 }
 
 type Layout = { id: string; wide?: boolean; height?: number };
-export function DashboardPro({ widgets, storageKey }: { widgets: readonly DashboardItem[]; storageKey: string }) {
+export function DashboardPro({ widgets, storageKey, heading }: {
+  widgets: readonly DashboardItem[]; storageKey: string; heading?: ReactNode;
+}) {
   const en = useLocale() === 'en-US';
+  const [editing, edit] = useState(false);
   const [failed, warn] = useState(false);
   const [layout, set] = useState<Layout[]>([]);
   useEffect(() => {
@@ -71,17 +75,25 @@ export function DashboardPro({ widgets, storageKey }: { widgets: readonly Dashbo
     catch { warn(true); }
   }
   return <div className="rw-pro-stack">
-    <Dashboard items={order.map(({ id, wide, height }) => {
+    <div className="rw-pro-row rw-layout-tools">
+      {heading}
+      <Button variant={editing ? 'primary' : 'secondary'} size="sm" aria-expanded={editing} onClick={() => edit(!editing)}>
+        {editing ? en ? 'Done' : '完成' : en ? 'Edit layout' : '编辑布局'}
+      </Button>
+      {editing && <Button variant="quiet" size="sm" onClick={() => change([])}>{en ? 'Reset layout' : '重置布局'}</Button>}
+    </div>
+    <Dashboard editable={editing} items={order.map(({ id, wide, height }) => {
       const widget = widgets.find(w => w.id === id)!;
-      return { id, title: widget.title, wide, content: <div>
-        <div style={{ height: height ?? 160, overflow: 'auto' }} tabIndex={0}>{widget.content}</div>
-        <label>{en ? 'Height' : '高度'} · {height ?? 160}px
-          <input type="range" min="96" max="480" step="16" aria-label={widget.title + (en ? ' height' : '高度')}
-            value={height ?? 160} onChange={e => change(order.map(item =>
-              item.id === id ? { ...item, height: e.target.valueAsNumber } : item))}/></label>
-      </div> };
+      const size = height ? height + ' px' : en ? 'Auto' : '自适应';
+      return { id, title: widget.title, wide, content: <>
+        {editing && <Slider label={(en ? 'Height · ' : '高度 · ') + size}
+          aria-label={widget.title + (en ? ' height' : '高度')} aria-valuetext={size}
+          min={80} max={480} step={16} value={height ?? 80}
+          onChange={e => change(order.map(item => item.id === id
+            ? { ...item, height: e.target.valueAsNumber === 80 ? undefined : e.target.valueAsNumber } : item))}/>}
+        <div className="rw-widget" style={{ height }} tabIndex={height ? 0 : undefined}>{widget.content}</div>
+      </> };
     })} onChange={items => change(items.map(({ id, wide }) => ({ id, wide, height: order.find(x => x.id === id)?.height })))}/>
-    <Button variant="secondary" size="sm" onClick={() => change([])}>{en ? 'Reset layout' : '重置布局'}</Button>
     {failed && <small role="alert">{en ? 'Layout not saved' : '布局未保存'}</small>}
   </div>;
 }

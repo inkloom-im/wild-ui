@@ -36,7 +36,7 @@ export default function Reference({ name }: { name?: string }) {
         <CodeBlock label="调用示例" language="tsx" code={selected.usage+'\n'+selected.example.code}/>
         {selected.example.file && <a href={'https://github.com/inkloom-im/wild-ui/blob/main/'+selected.example.file+'#L'+selected.example.line}>
           查看完整示例 ↗</a>}
-        <details><summary>类型签名</summary><code>{selected.signature}</code></details>
+        <details><summary className="rw-disclosure">类型签名</summary><code>{selected.signature}</code></details>
         {!!selected.props.length && <div className="rw-pro-scroll" tabIndex={0} role="region" aria-label="参数">
           <table><caption>组件参数与常用原生属性</caption>
             <thead><tr><th>名称</th><th>必填</th><th>类型</th></tr></thead>

@@ -5,6 +5,30 @@ const open = async (page: Page, name: string) => {
   await page.getByRole('navigation',{name:'运营'}).getByRole('button',{name}).click();
 };
 
+test('standalone checks, file triggers and native selects keep their themed faces and keyboard behavior', async ({page, browserName}) => {
+  await page.goto('/#/patterns/studio');
+  const check = page.getByLabel('选择 Atlas');
+  await expect(check).toHaveCSS('appearance','none');
+  await check.press('Space');
+  await expect(check).toBeChecked();
+  await expect(check).toHaveCSS('outline-width','2px');
+  await open(page,'文档素材');
+  await expect(page.getByRole('button',{name:'添加本地文件'})).toBeVisible();
+  await expect(page.locator('input[type=file]')).toBeHidden();
+  await expect(page.getByLabel('移动文件')).toHaveCount(0);
+  await open(page,'任务看板');
+  const status = page.getByLabel('Atlas · 灰度发布');
+  await expect(status).toHaveCSS('appearance','none');
+  await expect(status).toHaveCSS('background-image',/linear-gradient/);
+  if (browserName === 'chromium') {
+    await page.emulateMedia({forcedColors:'active'});
+    await expect(status).toHaveCSS('appearance','auto');
+    await open(page,'模型管理');
+    await expect(check).toHaveCSS('appearance','auto');
+    await expect(check).toBeChecked();
+  }
+});
+
 test('grouped selection, query restore and registered model drafts', async ({page}) => {
   await page.goto('/#/patterns/studio');
   await expect(page.locator('th[scope=rowgroup]').first()).toHaveAttribute('rowspan','3');
@@ -37,15 +61,36 @@ test('grouped selection, query restore and registered model drafts', async ({pag
 test('dashboard persistence, keyboard transitions and local file operations',async({page}) => {
   await page.goto('/#/patterns/studio');
   await open(page,'任务看板');
-  const slider = page.getByLabel('进展高度');
+  const slider = page.getByRole('slider',{name:'进展高度'});
+  const edit = page.getByRole('button',{name:'编辑布局'});
+  await expect(slider).toHaveCount(0);
+  await expect(page.locator('.rw-dashboard [draggable=true]')).toHaveCount(0);
+  await expect(page.getByText('重置布局')).toHaveCount(0);
+  await edit.press('Enter');
+  await expect(slider).toHaveClass(/rw-slider/);
+  await expect(slider).toHaveAttribute('aria-valuetext','自适应');
   await slider.press('End');
+  await expect(slider).toHaveAttribute('aria-valuetext','480 px');
+  await page.getByRole('button',{name:'完成',exact:true}).click();
+  await expect(slider).toHaveCount(0);
   await page.getByLabel('Atlas · 灰度发布').selectOption('已完成');
   await expect(page.getByText('已完成 · 2')).toBeVisible();
   await page.reload();
   await open(page,'任务看板');
+  await expect(page.locator('.rw-widget').first()).toHaveCSS('height','480px');
+  await edit.click();
   await expect(slider).toHaveValue('480');
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext','自适应');
+  await expect(page.locator('.rw-widget').first()).not.toHaveCSS('height','480px');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('96');
+  await page.getByRole('button',{name:'重置布局'}).click();
+  await expect(slider).toHaveAttribute('aria-valuetext','自适应');
   await open(page,'文档素材');
-  await page.getByLabel('添加本地文件').setInputFiles({name:'readme.txt',mimeType:'text/plain',buffer:Buffer.from('test preview')});
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button',{name:'添加本地文件'}).click();
+  await (await picker).setFiles({name:'readme.txt',mimeType:'text/plain',buffer:Buffer.from('test preview')});
   await expect(page.getByText('test preview')).toBeVisible();
   await page.getByRole('checkbox',{name:'readme.txt'}).check();
   await page.getByLabel('移动文件').selectOption('归档');

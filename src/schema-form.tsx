@@ -71,7 +71,7 @@ export function SchemaForm({ fields, initialValues = {}, onSubmit, onValuesChang
           if (type === 'select') return <select {...props}><option value="">{en ? 'Choose…' : '请选择'}</option>
             {options!.map(item => <option key={item}>{item}</option>)}</select>;
           if (type === 'textarea') return <textarea {...props} rows={3}/>;
-          if (type === 'checkbox') return <input {...control} type="checkbox" checked={!!values[name]}
+          if (type === 'checkbox') return <input {...control} type="checkbox" className="rw-check-box" checked={!!values[name]}
             onChange={e => update(e.currentTarget.checked)}/>;
           return <input {...props} type={type} min={min} max={max} step="any"/>;
         }}

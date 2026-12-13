@@ -55,7 +55,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         aria-invalid={error ? true : invalid} aria-describedby={describedBy(id, description, error, extra)}>
         {children}
       </select>
-      <span className="rw-select-arrow" aria-hidden="true">▾</span>
+      <span className="rw-select-arrow" aria-hidden="true"><span className="rw-combobox-chevron"/></span>
     </div>
   </Field>;
 });

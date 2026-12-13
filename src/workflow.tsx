@@ -19,11 +19,11 @@ export function Transfer({ items, value, onChange }: TransferProps) {
     const all = marked.length === ids.length;
     return <fieldset key={String(right)}>
       <legend>{right ? (en ? 'Selected' : '已选') : (en ? 'Available' : '可选')} · {ids.length}</legend>
-      <label><input type="checkbox" checked={all && !!ids.length} disabled={!ids.length}
+      <label><input className="rw-check-box" type="checkbox" checked={all && !!ids.length} disabled={!ids.length}
         onChange={() => setChecked(all ? checked.filter(id => !ids.includes(id)) : [...new Set([...checked, ...ids])])}/>
         {en ? 'Select all' : '全选'}</label>
       <div>{options.map(item => <label key={item.id}>
-        <input type="checkbox" checked={checked.includes(item.id)} onChange={e => setChecked(e.target.checked ?
+        <input className="rw-check-box" type="checkbox" checked={checked.includes(item.id)} onChange={e => setChecked(e.target.checked ?
           [...checked, item.id] : checked.filter(id => id !== item.id))}/>{item.label}
       </label>)}</div>
       <Button size="sm" variant="secondary" disabled={!marked.length} onClick={() => {
@@ -51,8 +51,8 @@ export function Timeline({ events }: { events: readonly TimelineEvent[] }) {
 }
 
 export interface DashboardItem { id: string; title: string; content: ReactNode; wide?: boolean }
-export function Dashboard({ items, onChange }: {
-  items: readonly DashboardItem[]; onChange: (items: DashboardItem[]) => void;
+export function Dashboard({ items, onChange, editable = true }: {
+  items: readonly DashboardItem[]; onChange: (items: DashboardItem[]) => void; editable?: boolean;
 }) {
   const en = useLocale() === 'en-US';
   const source = useRef<string | undefined>(undefined);
@@ -69,7 +69,7 @@ export function Dashboard({ items, onChange }: {
         move(items.findIndex(widget => widget.id === source.current), i);
         source.current = undefined;
       }}>
-      <div draggable onDragStart={e => { e.dataTransfer.setData('text/plain',item.title); source.current = item.id; }}
+      {editable ? <div draggable onDragStart={e => { e.dataTransfer.setData('text/plain',item.title); source.current = item.id; }}
         onDragEnd={() => { source.current = undefined; }}>
         <strong>⠿ {item.title}</strong>
         <Button size="sm" variant="quiet" aria-label={(en ? 'Move earlier ' : '前移') + item.title}
@@ -79,7 +79,7 @@ export function Dashboard({ items, onChange }: {
         <Button size="sm" variant="quiet" aria-pressed={!!item.wide}
           onClick={() => onChange(items.map(row => row === item ? { ...item, wide: !item.wide } : row))}>
           {en ? 'Full width' : '整行'}</Button>
-      </div>
+      </div> : <strong>{item.title}</strong>}
       {item.content}
     </section>)}</div>;
 }

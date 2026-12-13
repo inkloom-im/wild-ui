@@ -36,7 +36,7 @@ function FilePreview({ file }: { file: File }) {
     return () => reader.abort();
   }, [file, image, text]);
   if (!image && !text) return null;
-  return <details><summary>{en ? 'Preview file' : '预览文件'}</summary>
+  return <details><summary className="rw-disclosure">{en ? 'Preview file' : '预览文件'}</summary>
     {image ? preview && <img src={preview} alt={file.name}/> : <pre>{preview}</pre>}
   </details>;
 }

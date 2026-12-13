@@ -61,7 +61,7 @@ export function Confirmation({
     {collapsed && state === 'declined' && <p>{declineReason || reason.trim() || (en ? "No reason provided" : '未填写拒绝原因')}</p>}
     {!collapsed && <>
     <div className="rw-confirmation-body">{children}
-      {parameters && <details><summary>{en ? "View parameters" : "查看参数"}</summary>{parameters}</details>}
+      {parameters && <details><summary className="rw-disclosure">{en ? "View parameters" : "查看参数"}</summary>{parameters}</details>}
     </div>
     {allowReason && !decided && <label className="rw-confirmation-reason">{en ? 'Reason for declining (optional)' : '拒绝原因（选填）'}
       <input className="rw-input" value={reason} disabled={!enabled} onChange={event => setReason(event.target.value)}/>

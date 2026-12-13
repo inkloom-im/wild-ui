@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, type ChatMedia } from '../src';
+import { Button, FilePicker, Slider, type ChatMedia } from '../src';
 
 export interface LabFile { name: string; text?: string; media?: ChatMedia }
 function dataUrl(file: Blob) {
@@ -27,6 +27,32 @@ async function wav(blob: Blob) {
     samples.forEach((s,i) => bytes.setInt16(44+i*2, Math.max(-1,Math.min(1,s))*32767,true));
     return (await dataUrl(new Blob([bytes], { type: 'audio/wav' }))).split(',')[1];
   } finally { await context.close(); }
+}
+
+function RecordingPreview({ wav }: { wav: string }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [length, setLength] = useState(0);
+  const [native, fallback] = useState(false);
+  const stamp = (seconds: number) => '0:' + String(Math.floor(seconds)).padStart(2,'0');
+  return <div className="lab-recording">
+    <audio ref={audio} controls={native} preload="metadata" src={'data:audio/wav;base64,' + wav}
+      onDurationChange={e => { if (Number.isFinite(e.currentTarget.duration)) setLength(e.currentTarget.duration); }}
+      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+      onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onError={() => fallback(true)}/>
+    {!native && <>
+      <Button size="sm" variant="secondary" onClick={() => {
+        const player = audio.current!;
+        if (player.paused) void player.play().catch(() => fallback(true));
+        else player.pause();
+      }}>{playing ? '暂停' : '试听'}</Button>
+      <Slider min={0} max={length || 1} step="any" disabled={!length} value={time}
+        label={'录音 · ' + stamp(time) + ' / ' + stamp(length)} aria-label="录音进度" aria-valuetext={stamp(time)}
+        onChange={e => { audio.current!.currentTime = e.target.valueAsNumber; setTime(e.target.valueAsNumber); }}/>
+      <Button size="sm" variant="quiet" onClick={() => fallback(true)}>更多控制</Button>
+    </>}
+  </div>;
 }
 
 export function MediaInput({ file, change, pending, setPending }: {
@@ -79,11 +105,8 @@ export function MediaInput({ file, change, pending, setPending }: {
   }
   return <>
     <div className="lab-actions">
-      <label>图片或文本 · 2 MB 内<input type="file" disabled={pending} accept="image/png,image/jpeg,image/webp,.txt,.md,.json,.csv"
-        onChange={async e => {
-          const next = e.target.files?.[0];
-          e.target.value = '';
-          if (!next) return;
+      <FilePicker label="图片或文本 · 2 MB 内" disabled={pending} accept="image/png,image/jpeg,image/webp,.txt,.md,.json,.csv"
+        onSelect={async ([next]) => {
           report(''); change(); setPending(true);
           try {
             if (next.size > 2*1024*1024) throw Error();
@@ -93,7 +116,7 @@ export function MediaInput({ file, change, pending, setPending }: {
             else throw Error();
           } catch { report('请选择 2 MB 以内的 PNG、JPEG、WebP 或文本文件。'); }
           finally { setPending(false); }
-        }}/></label>
+        }}/>
       {supported ? <Button variant="secondary" disabled={pending && !recording} onClick={() => {
         if (!recording) void record();
         else if (recorder.current?.state === 'recording') recorder.current.stop();
@@ -101,7 +124,7 @@ export function MediaInput({ file, change, pending, setPending }: {
     </div>
     {file && <div className="lab-actions">
       {file.media?.type === 'image' && <img width="80" src={file.media.url} alt={file.name}/>}
-      {file.media?.type === 'audio' && <audio controls src={'data:audio/wav;base64,' + file.media.wav}/>}
+      {file.media?.type === 'audio' && <RecordingPreview key={file.name} wav={file.media.wav}/>}
       {file.name}<Button size="sm" variant="quiet" onClick={() => change()}>移除</Button>
     </div>}
     {error && <small role="alert">{error}</small>}

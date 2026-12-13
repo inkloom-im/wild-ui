@@ -371,7 +371,7 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
                   }}>重试</Button>}>
                   {turn.body && <p className="ai-review-message-text">{turn.body}</p>}
                   {turn.trace && <details className="ai-review-trace" open>
-                    <summary>审阅记录</summary>
+                    <summary className="rw-disclosure">审阅记录</summary>
                     <Trace label="审阅耗时" spans={turn.trace} />
                   </details>}
                   {turn.file && turn.status === 'complete' && <ReviewEnvelope id={turn.id} name={turn.file.name} opened={turn.opened}
