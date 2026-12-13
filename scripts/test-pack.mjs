@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,62 @@ function run(script, args, cwd, capture = false) {
   if (result.error) throw result.error;
   if (result.status) throw new Error(result.stderr || result.stdout || script + ' failed');
   return result.stdout;
+}
+
+function verifyPackedStyles(app) {
+  const dist = join(app, 'node_modules/wild-ui/dist');
+  for (const name of ['styles.css', 'tokens.css']) {
+    assert.deepEqual(readFileSync(join(dist, name)), readFileSync(join(workspace, 'src', name)),
+      name + ' must retain the original bytes');
+  }
+  const layered = readFileSync(join(dist, 'styles.layered.css'), 'utf8');
+  assert.match(layered, /^@layer wild-ui\.tokens, wild-ui\.components;/);
+  assert.match(layered, /@layer wild-ui\.tokens \{[\s\S]+--rw-canvas:/);
+  assert.match(layered, /@layer wild-ui\.components \{[\s\S]+\.rw-button/);
+  assert.doesNotMatch(layered, /@import\b/);
+}
+
+async function verifyTailwindBuild(app) {
+  writeFileSync(join(app, 'tailwind-proof.html'),
+    '<link rel="stylesheet" href="/tailwind-proof.css"><div data-rw-theme="light" data-rw-wildness="standard"><button class="rw-button p-[2px]">Save</button></div>');
+  writeFileSync(join(app, 'tailwind-proof.css'), [
+    '@layer theme, base, wild-ui, components, utilities;',
+    '@import "tailwindcss";',
+    '@import "wild-ui/styles.layered.css";',
+    '@source inline("p-[2px]");',
+  ].join('\n'));
+  writeFileSync(join(app, 'tailwind-proof.config.mjs'), [
+    "import tailwind from '@tailwindcss/vite';",
+    "export default { plugins: [tailwind()], build: { outDir: 'tailwind-dist', cssMinify: false, rollupOptions: { input: 'tailwind-proof.html' } } };",
+  ].join('\n'));
+  run(resolve(workspace, 'node_modules/vite/bin/vite.js'), ['build', '--configLoader', 'runner', '--config', 'tailwind-proof.config.mjs'], app);
+  const output = join(app, 'tailwind-dist/assets');
+  const css = readdirSync(output).filter(name => name.endsWith('.css')).map(name => readFileSync(join(output, name), 'utf8')).join('\n');
+  // Tailwind can rewrite the prelude into separate first declarations.
+  // Check effective root layer ordering, independent of that serialization.
+  const layers = [...css.matchAll(/@layer\s+([\w.\s,-]+)[;{]/g)]
+    .flatMap(([, names]) => names.split(',').map(name => name.trim().split('.')[0]));
+  const wild = layers.indexOf('wild-ui');
+  assert.ok(wild >= 0 && layers.indexOf('utilities') > wild,
+    'Tailwind utilities must be declared after Wild UI: ' + [...new Set(layers)].join(', '));
+  assert.match(css, /@layer wild-ui\.components \{[\s\S]+\.rw-button/);
+  assert.match(css, /@layer utilities \{[\s\S]*?padding: 2px;/);
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE) {
+    const { chromium } = await import('@playwright/test');
+    const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    try {
+      const page = await browser.newPage();
+      await page.setContent('<style>' + css + '</style><div data-rw-theme="light" data-rw-wildness="standard"><button class="rw-button p-[2px]">Save</button></div>');
+      const styles = await page.getByRole('button', { name: 'Save' }).evaluate(node => {
+        const style = getComputedStyle(node);
+        return { padding: style.padding, border: style.borderTopWidth };
+      });
+      assert.deepEqual(styles, { padding: '2px', border: '1px' });
+      console.log('Packed Tailwind v4 utility beats layered component styling in Chromium');
+    } finally {
+      await browser.close();
+    }
+  }
 }
 
 async function verifyTreeShaking(app) {
@@ -54,7 +110,10 @@ try {
     const installArgs = isPnpm
       ? ['add', '--ignore-scripts', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major]
       : ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball, 'react@' + major, 'react-dom@' + major, '@types/react@' + major, '@types/react-dom@' + major];
+    if (major === 19) installArgs.push('tailwindcss@4.3.3', '@tailwindcss/vite@4.3.3');
     run(pm, installArgs, app);
+    verifyPackedStyles(app);
+    if (major === 19) await verifyTailwindBuild(app);
     const cli = join(app, 'node_modules/wild-ui/cli/wild-ui.mjs');
     run(cli, ['add', 'Button', 'Tree', 'ServerDataTable', 'GenerativeUI', 'AppLayout'], app);
     for (const name of ['admin','board','chat']) {
@@ -108,7 +167,7 @@ try {
       "assert.ok(Direction && Item && Marker && Typography && InputOTP && ContextMenu.Content && HoverCard.Content);",
       "assert.ok(Carousel && Resizable && Menubar.Menu && NavigationMenu.Popup && Bubble && MessageNotice && Chart && Trace && Questionnaire && NativeSelect);",
       "assert.ok(Dialog.Content && DropdownMenu.Item && Toast.Viewport && Pagination && DataTable && BulkActions && Popover.Content && Tooltip.Content && InlineCitation && Reasoning && Queue && Task && Message && MessageScroller && ModelSelector && Tool && Alert && Empty && Spinner && Chat && Confirmation && FileTree && Context && Plan && Checkpoint && TestResults && StackTrace && Terminal && Subagent && ChainOfThought && Breadcrumb && Separator && Kbd && Collapsible.Panel && Toggle && ToggleGroup && AlertDialog.Content && Sheet.Content && Avatar && AspectRatio && ButtonGroup && ScrollArea && Calendar && DatePicker && CodeBlock && Label && Table.Body && useToast);",
-      "for (const css of ['styles.css', 'tokens.css']) assert.ok(existsSync(new URL(import.meta.resolve('wild-ui/' + css))));",
+      "for (const css of ['styles.css', 'tokens.css', 'styles.layered.css']) assert.ok(existsSync(new URL(import.meta.resolve('wild-ui/' + css))));",
       "assert.match(renderToString(createElement(Theme, { wildness: 'wild' }, createElement(Field, { label: 'Title', children: attrs => createElement('input', attrs) }))), /data-rw-wildness=\"wild\"/);",
     ].join('\n'));
     run(resolve(workspace, 'node_modules/typescript/bin/tsc'), ['--project', join(app, 'tsconfig.json')], app);

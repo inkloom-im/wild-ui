@@ -103,6 +103,31 @@ export function ReportSettings() {
 
 文档示例采用主题下拉。已有代码的 `Select` 原生 API 暂保留兼容，新页面优先选 `ThemedSelect`。
 
+## Tailwind v4 和分层样式
+
+原有 `wild-ui/styles.css`、`wild-ui/tokens.css` 保持不变。需要让普通工具类覆盖组件默认样式时，请**只**导入新的 `wild-ui/styles.layered.css`，并在任何 Tailwind 导入前声明层顺序：
+
+```css
+@layer theme, base, wild-ui, components, utilities;
+@import "tailwindcss";
+@import "wild-ui/styles.layered.css";
+
+[data-rw-theme] {
+  --rw-frame: var(--my-border);
+  --rw-focus: var(--my-focus);
+}
+```
+
+分层入口将变量与组件分别放在 `wild-ui.tokens` 和 `wild-ui.components`。仅把入口加在 Tailwind 后面不够：CSS 以层的首次声明为准，入口的 `wild-ui` 层必须排在 `utilities` 前面。不要同时加载非分层入口，它的规则会优先于这些普通分层样式。
+
+覆写应落在实际 `[data-rw-theme]` 容器（包括嵌套主题），以便浮层继承本主题。公开变量包括：
+
+- 表面与描边：`--rw-canvas`、`--rw-paper`、`--rw-surface`、`--rw-recessed`、`--rw-ink`、`--rw-muted`、`--rw-grid`、`--rw-outline`、`--rw-strong`、`--rw-frame`。
+- 操作与状态：`--rw-accent`、`--rw-on-accent`、`--rw-action-face`、`--rw-action-ink`、`--rw-focus` 与 `--rw-danger/info/success/warning`。
+- 尺寸和字形：`--rw-radius`、`--rw-border`、`--rw-shadow`、`--rw-panel-edge`、`--rw-action-key-shadow`、`--rw-control-height`、`--rw-font`、`--rw-serif`、`--rw-mono`。
+
+`ThemeConfig` 的旧四字段 JSON 仍可读写。可选的 `frame`、`canvas`、`paper`、`surface` 只在提供时才覆盖相应变量；`secondaryAccent` 提供给应用消费的 `--rw-accent-secondary`，不改变默认组件颜色。可选颜色与 `brand` 同样要求六位十六进制值。
+
 ## 主题与动效
 
 `Theme` 在当前子树内生效，不修改全局 `body`。可通过 `style` 覆盖 `--rw-accent` 等变量；浮层会继承最近的主题。非 React 页面也能单独使用 `wild-ui/tokens.css`，在容器设置 `data-rw-theme` 和 `data-rw-wildness` 即可读取变量，但不会获得 React 组件。

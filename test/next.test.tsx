@@ -21,6 +21,25 @@ test('theme token round trip preserves readable text and rejects untrusted value
   }
 });
 
+test('optional color tokens round trip independently without changing the old theme shape', () => {
+  const legacy: ThemeConfig = { brand: '#111111', radius: 4, shadow: 3, font: 'system' };
+  const config = { ...legacy, secondaryAccent: '#a24533', frame: '#454545', canvas: '#f1e1d1', paper: '#ededed', surface: '#ffffff' };
+  expect(Object.keys(exportTokens(legacy))).toEqual(['brand', 'radius', 'shadow', 'font']);
+  expect(themeStyle(legacy)).not.toHaveProperty('--rw-accent-secondary');
+  const tokens = exportTokens(config);
+  expect(tokens.secondaryAccent).toEqual({ type: 'color', value: '#a24533' });
+  expect(importTokens({ ...tokens, frame: { $value: '#454545' } })).toEqual(config);
+  expect(themeStyle(config)).toMatchObject({
+    '--rw-accent': legacy.brand, '--rw-accent-secondary': config.secondaryAccent,
+    '--rw-frame': config.frame, '--rw-canvas': config.canvas,
+    '--rw-paper': config.paper, '--rw-surface': config.surface,
+  });
+  for (const field of ['secondaryAccent', 'frame', 'canvas', 'paper', 'surface'] as const) {
+    expect(() => themeStyle({ ...legacy, [field]: 'var(--unsafe)' })).toThrow(field);
+    expect(() => importTokens({ ...tokens, [field]: { value: 7 } })).toThrow(field);
+  }
+});
+
 test('locale changes defaults on SSR and during a conversation without touching user data', () => {
   const tree = (locale: 'en-US' | 'zh-CN') => <LocaleProvider locale={locale}>
     <Message role="assistant" status="stopped">Original</Message>
