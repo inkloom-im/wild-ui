@@ -157,6 +157,7 @@ function Overview({ results, query, onOpen }: { results: readonly Spec[]; query:
         <a className="rw-pressable" href="#/patterns/navigation"><span><strong>导航工作台</strong><small>可折叠侧栏、移动抽屉与键盘命令</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/ai-workbench"><span><strong>AI 对话工作台</strong><small>引用稿件、对话生成与逐块采纳</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/records"><span><strong>预设工作台</strong><small>创建、确认删除和反馈</small></span><span aria-hidden="true">↗</span></a>
+        <a className="rw-pressable" href="#/patterns/2.1"><span><strong>2.1 稿件审阅</strong><small>生成队列、插话、只读差异与草稿保护</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/1.3"><span><strong>1.3 生产应用实验室</strong><small>百万记录、模型竞技场、执行中心、Prompt 与监控</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/1.2"><span><strong>1.2 智能工作空间</strong><small>模型服务、表单、对话、工作流、编辑器和数据看板</small></span><span aria-hidden="true">↗</span></a>
         <a className="rw-pressable" href="#/patterns/1.1"><span><strong>1.1 应用工作台</strong><small>虚拟编辑、交互设计器、智能助手与移动端</small></span><span aria-hidden="true">↗</span></a>

@@ -11,6 +11,8 @@ interface DocumentDiff {
   kind: 'code' | 'text';
   before: string;
   after: string;
+  /** Show the document diff without any review controls or local decisions. */
+  readOnly?: boolean;
   defaultDecisions?: readonly DiffDecision[];
   onReviewChange?: (review: DiffReview) => void;
 }
@@ -45,7 +47,7 @@ export function DiffView(props: DiffViewProps) {
 const states = { pending: '待处理', accepted: '已采纳', rejected: '已驳回' };
 const statesEn = { pending: "Pending", accepted: "Accepted", rejected: "Rejected" };
 
-function DocumentReview({ kind, before, after, split, defaultDecisions, onReviewChange }: DocumentDiff & { split: boolean }) {
+function DocumentReview({ kind, before, after, split, readOnly, defaultDecisions, onReviewChange }: DocumentDiff & { split: boolean }) {
   const en = useLocale() === 'en-US';
   const { blocks, count } = useMemo(() => compareDocuments(kind, before, after), [kind, before, after]);
   const [decisions, setDecisions] = useState<readonly DiffDecision[]>(() =>
@@ -66,20 +68,21 @@ function DocumentReview({ kind, before, after, split, defaultDecisions, onReview
 
   if (!count) return <p>{en ? "No differences" : "没有差异"}</p>;
   return <>
-    <div className="rw-review-tools">
+    {!readOnly && <div className="rw-review-tools">
       <span role="status">{en ? "Pending " : "待处理 "}{review.pending} / {count}</span>
       <div role="group" aria-label={en ? "Bulk actions" : "批量操作"}>
         <Button size="sm" variant="secondary" onClick={() => decide('accepted')}>{en ? "Accept all" : "全部采纳"}</Button>
         <Button size="sm" variant="secondary" onClick={() => decide('rejected')}>{en ? "Reject all" : "全部驳回"}</Button>
         <Button size="sm" variant="quiet" onClick={() => decide('pending')}>{en ? "Reset" : "重置"}</Button>
       </div>
-    </div>
+    </div>}
     <div className="rw-review-blocks">
       {split && <div className="rw-review-pair rw-review-labels"><span>{en ? "Original" : "原文"}</span><span>{en ? "Proposed" : "建议修改"}</span></div>}
       {blocks.map((block, i) => {
         const index = block.index;
         const body = kind === 'code' ? <CodeLines block={block} split={split}/> : <TextLines block={block} split={split}/>;
         if (index === undefined) return <div key={i} className="rw-review-context">{body}</div>;
+        if (readOnly) return <div key={i} className="rw-review-hunk">{body}</div>;
         const decision = decisions[index];
         const label = (en ? "Change " : '第 ') + (index + 1) + (en ? " " : ' 段');
         return <div key={i} role="group" aria-label={label} className="rw-review-hunk" data-decision={decision}>
@@ -94,14 +97,16 @@ function DocumentReview({ kind, before, after, split, defaultDecisions, onReview
         </div>;
       })}
     </div>
-    <div className="rw-review-footer">
-      <small>{review.pending ? (en ? "Pending changes keep the original text" : '待处理段落保留原文') : (en ? "All changes reviewed" : '已处理全部修改')}</small>
-      <Button size="sm" variant="secondary" aria-expanded={open} aria-controls={resultId}
-        onClick={() => setOpen(!open)}>{open ? (en ? "Hide merged result" : '收起合并结果') : (en ? "View merged result" : '查看合并结果')}</Button>
-    </div>
-    <div id={resultId} hidden={!open}>
-      {open && <CodeBlock label={en ? "Merged result" : "合并结果"} copyLabel={en ? "Copy result" : "复制结果"} code={review.result}/>}
-    </div>
+    {!readOnly && <>
+      <div className="rw-review-footer">
+        <small>{review.pending ? (en ? "Pending changes keep the original text" : '待处理段落保留原文') : (en ? "All changes reviewed" : '已处理全部修改')}</small>
+        <Button size="sm" variant="secondary" aria-expanded={open} aria-controls={resultId}
+          onClick={() => setOpen(!open)}>{open ? (en ? "Hide merged result" : '收起合并结果') : (en ? "View merged result" : '查看合并结果')}</Button>
+      </div>
+      <div id={resultId} hidden={!open}>
+        {open && <CodeBlock label={en ? "Merged result" : "合并结果"} copyLabel={en ? "Copy result" : "复制结果"} code={review.result}/>}
+      </div>
+    </>}
   </>;
 }
 

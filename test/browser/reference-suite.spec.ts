@@ -1,3 +1,4 @@
+import { version as currentVersion } from '../../package.json';
 import {test,expect} from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const entries=JSON.parse(readFileSync('public/api.json','utf8')).entries as {name:string;kind:string}[];
@@ -35,5 +36,8 @@ test('version selector swaps public contracts and returns to the current example
   await p.getByLabel('文档版本').selectOption('1.2.0');
   await expect(p.getByRole('navigation',{name:'公开 API'}).getByRole('link')).toHaveCount(270);
   await p.getByLabel('文档版本').selectOption('2.0.0');
+  await expect(p.getByText(/历史版本 · 只读/)).toContainText('2.0.0');
+  await expect(p.getByRole('navigation',{name:'公开 API'}).getByRole('link')).toHaveCount(270);
+  await p.getByLabel('文档版本').selectOption(currentVersion);
   await expect(p.locator('[data-example="Button"]')).toBeVisible();
 });

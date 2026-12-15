@@ -34,7 +34,15 @@ for(const [query,type] of [['admin','Model'],['AI','ChatRecord'],['editor','Sour
 import {changes} from '../cli/changes.mjs';
 test('CLI exposes API additions and flags new required fields',()=>{
   const result=JSON.parse(cli('changes'));
-  assert.ok(result.added.includes('MatrixGrid.autoHeight'));
+  const archive = version => JSON.parse(readFileSync('public/api-' + version + '.json', 'utf8'));
+  const prior = changes(archive('1.2.0'), archive('2.0.0'));
+  assert.ok(prior.added.includes('MatrixGrid.autoHeight'));
+  assert.equal(result.from, '2.0.0');
+  assert.equal(result.to, JSON.parse(readFileSync('package.json','utf8')).version);
+  assert.deepEqual(result.removed, []);
+  assert.deepEqual(result.added.sort(), [
+    'Composer.onCommandSelect', 'Composer.onEnqueue', 'Composer.onInterruptRequest', 'DiffView.readOnly',
+  ]);
   assert.deepEqual(result.breaking,[]);
   const component={name:'Form',members:[],props:[]};
   const next={...component,props:[{name:'value',required:true}]};

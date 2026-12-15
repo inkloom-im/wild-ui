@@ -64,3 +64,29 @@ it('marks words in adjacent Chinese sentences independently, renders markup lite
   await user.click(screen.getByText('查看合并结果'));
   expect(container.querySelector('pre')?.textContent).toBe('提供多轮对话。请稍后重试。<img src=x>');
 });
+
+it.each(['text','code'] as const)('supports a read-only %s preview with no hidden decisions', async kind => {
+  const user = userEvent.setup(), onReviewChange = vi.fn();
+  const props = { kind, before: '原稿。', after: '改稿！', onReviewChange };
+  const { rerender, container } = render(<DiffView {...props} readOnly/>);
+  for (const name of ['行内','并排']) {
+    await user.click(screen.getByRole('button', { name }));
+    expect(container.querySelectorAll('button')).toHaveLength(2);
+    expect(container.textContent).toContain('原');
+    expect(container.textContent).toContain('改');
+    expect(container.textContent).not.toMatch(/采纳|驳回|重置|待处理|合并结果/);
+  }
+  rerender(<DiffView {...props} readOnly before="" />);
+  expect(container.textContent).toContain('改稿');
+  rerender(<DiffView {...props} readOnly after="" />);
+  expect(container.textContent).toContain('原稿');
+  rerender(<DiffView {...props} readOnly before="" after=""/>);
+  expect(screen.getByText('没有差异')).toBeTruthy();
+  rerender(<DiffView {...props}/>);
+  expect(onReviewChange).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: '全部采纳' }));
+  await user.click(screen.getByRole('button', { name: '查看合并结果' }));
+  rerender(<DiffView {...props} readOnly/>);
+  expect(container.querySelectorAll('button')).toHaveLength(2);
+  expect(onReviewChange).toHaveBeenCalledTimes(1);
+});

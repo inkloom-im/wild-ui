@@ -4,7 +4,12 @@ async function paste(input: Locator, text: string) {
   await input.evaluate((el, value) => {
     const clipboardData = new DataTransfer();
     clipboardData.setData('text/plain', value);
-    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData });
+    // Firefox discards the supplied DataTransfer for synthetic paste events.
+    if (event.clipboardData?.getData('text/plain') !== value) {
+      Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+    }
+    el.dispatchEvent(event);
   }, text);
 }
 

@@ -1,3 +1,4 @@
+import { version as currentVersion } from '../package.json';
 import { useEffect, useState } from 'react';
 import { LiveReference } from './live-reference';
 import { Button, Card, CodeBlock } from '../src';
@@ -13,8 +14,8 @@ export default function Reference({ name }: { name?: string }) {
   const [entries, load] = useState<Entry[]>([]);
   const [en,english]=useState(false),[only,toggle]=useState(false);
   const [stars,save]=useState<string[]>(()=>{try{const items=JSON.parse(localStorage.getItem('wild:stars')??'[]');return Array.isArray(items)?items:[];}catch{return [];}});
-  const [version,switchVersion]=useState('2.0.0');
-  const archive=version!=='2.0.0';
+  const [version,switchVersion]=useState(currentVersion);
+  const archive=version!==currentVersion;
   const [failed, fail] = useState(false);
   const [q, filter] = useState('');
   useEffect(() => {
@@ -32,9 +33,9 @@ export default function Reference({ name }: { name?: string }) {
     <div className="rw-pro-row">
       <Button size="sm" variant="outline" onClick={()=>english(!en)}>{en?'中文':'English'}</Button>
       <Button size="sm" variant="outline" aria-pressed={only} onClick={()=>toggle(!only)}>{en?'Favorites':'只看收藏'}</Button>
-      <a href="https://github.com/inkloom-im/wild-ui/blob/codex/wild-ui-2-0/CHANGELOG.md">2.0.0 RC · {en?'Changes':'更新记录'}</a>
+      <a href="https://github.com/inkloom-im/wild-ui/blob/main/CHANGELOG.md">{currentVersion} · {en?'Changes':'更新记录'}</a>
       <label>{en?'API version':'文档版本'} <select className="rw-input" value={version} onChange={e=>{switchVersion(e.target.value);filter('');toggle(false);}}>
-        <option>2.0.0</option><option>1.2.0</option><option>1.1.0</option><option>1.0.0</option>
+        <option>{currentVersion}</option><option>2.0.0</option><option>1.2.0</option><option>1.1.0</option><option>1.0.0</option>
       </select></label>
     </div>
     <div className="lab-reference">

@@ -1,6 +1,6 @@
 # Wild UI 2.0 平台与协作
 
-当前分支处于候选阶段。使用 Node 22 或 24，运行 `corepack pnpm install --frozen-lockfile`、`corepack pnpm run check` 和 `corepack pnpm dev`。访问 `/#/patterns/2.0`。如需在其他项目试装，先运行 `corepack pnpm pack --pack-destination <本地目录>`，在隔离的消费端安装生成的 .tgz 文件。公开 npm 版本仍以注册表为准。
+使用 Node 22 或 24，运行 `corepack pnpm install --frozen-lockfile`、`corepack pnpm run check` 和 `corepack pnpm dev`。访问 `/#/patterns/2.0`。如需在其他项目试装，先运行 `corepack pnpm pack --pack-destination <本地目录>`，在隔离的消费端安装生成的 .tgz 文件。公开 npm 版本仍以注册表为准。
 
 ## 模块边界
 

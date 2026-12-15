@@ -188,7 +188,7 @@ for (const symbol of exported) {
 }
 entries.sort((a,b) => a.name < b.name ? -1 : 1);
 if (!entries.length || entries.some(e => e.source.startsWith('..'))) throw Error('Invalid public surface');
-const baseline=JSON.parse(readFileSync('public/api-1.2.0.json','utf8'));
+const baseline=JSON.parse(readFileSync('public/api-2.0.0.json','utf8'));
 const previous=baseline.entries;
 for(const old of previous){
   const next=entries.find(x=>x.name===old.name);

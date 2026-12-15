@@ -101,3 +101,90 @@ it('keeps full user inputs in the selected turn on regeneration and followup, pr
   expect(requests[2].messages[0]).toEqual(requests[0].messages[0]);
   expect(requests[2].messages[2]).toEqual({ role: 'user', content: '接下来' });
 });
+
+it('routes busy submits to an independent snapshot and keeps stop and interrupt separate', async () => {
+  const user = userEvent.setup();
+  const onSend = vi.fn(), onChange = vi.fn(), onEnqueue = vi.fn(), onInterruptRequest = vi.fn(), onStop = vi.fn();
+  const value = { text: '  后续  ', references: [{ ...options.references[0] }],
+    attachments: [{ id: 'a', name: '初稿.txt', content: '第一版' }] };
+  const props = { value, onSend, onChange, onStop, onEnqueue, onInterruptRequest };
+  const { rerender } = render(<Composer {...props} busy/>);
+  const input = screen.getByRole('textbox');
+  await user.click(input);
+  fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+  fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+  fireEvent.keyDown(input, { key: 'Enter', repeat: true });
+  expect(onEnqueue).not.toHaveBeenCalled();
+  await user.keyboard('{Enter}');
+  expect(onEnqueue).toHaveBeenCalledTimes(1);
+  expect(onEnqueue).toHaveBeenCalledWith({ ...value, text: '后续' });
+  await user.click(screen.getByRole('button', { name: '插话' }));
+  expect(onInterruptRequest).toHaveBeenCalledTimes(1);
+  expect(onStop).not.toHaveBeenCalled();
+  expect(onChange).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: '排队' }));
+  await user.click(screen.getByRole('button', { name: '停止生成' }));
+  expect(onEnqueue).toHaveBeenCalledTimes(2);
+  expect(onStop).toHaveBeenCalledTimes(1);
+  expect(onSend).not.toHaveBeenCalled();
+  value.attachments[0].content = '修改后';
+  value.references[0].label = '修改后';
+  expect(onEnqueue.mock.calls[0][0].attachments[0].content).toBe('第一版');
+  expect(onInterruptRequest.mock.calls[0][0].references[0].label).toBe('当前模型');
+  rerender(<Composer {...props}/>);
+  expect(screen.queryByRole('button', { name: '排队' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: '发送' }));
+  expect(onSend).toHaveBeenCalledTimes(1);
+});
+
+it('honors busy, empty and disabled policies without changing the default stop path', async () => {
+  const user = userEvent.setup();
+  const onSend = vi.fn(), onStop = vi.fn(), onEnqueue = vi.fn(), onInterruptRequest = vi.fn();
+  const base = { busy: true, value: { text: 'hello' }, onChange: vi.fn(), onSend, onStop };
+  const { rerender } = render(<Composer {...base}/>);
+  expect(screen.queryByRole('button', { name: '排队' })).toBeNull();
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+  const props = { ...base, onEnqueue, onInterruptRequest };
+  for (const overrides of [{ sendDisabled: true }, { disabled: true }, { value: { text: '  ' } }]) {
+    rerender(<Composer {...props} {...overrides}/>);
+    for (const name of ['排队', '插话']) expect(screen.getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(true);
+    fireEvent.submit(screen.getByRole('textbox').closest('form')!);
+    await user.click(screen.getByRole('button', { name: '停止生成' }));
+  }
+  expect(onStop).toHaveBeenCalledTimes(2);
+  expect(onSend).not.toHaveBeenCalled();
+  expect(onEnqueue).not.toHaveBeenCalled();
+  expect(onInterruptRequest).not.toHaveBeenCalled();
+  rerender(<Composer {...base} onInterruptRequest={onInterruptRequest}/>);
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+  expect(onSend).not.toHaveBeenCalled();
+  expect(onInterruptRequest).not.toHaveBeenCalled();
+  rerender(<Composer {...props} onStop={undefined}/>);
+  await user.click(screen.getByRole('button', { name: '排队' }));
+  expect(onEnqueue).toHaveBeenCalledTimes(1);
+});
+
+it('lets hosts consume a command without replacing the draft or triggering generation', async () => {
+  const user = userEvent.setup(), onSend = vi.fn(), onEnqueue = vi.fn();
+  const onCommandSelect = vi.fn((command: {name:string}) => command.name === 'inspect');
+  function Controlled() {
+    const [value, onChange] = useState<ComposerDraft>({ text: '' });
+    return <Composer {...options} busy {...{value, onChange, onCommandSelect, onSend, onEnqueue}}/>;
+  }
+  render(<Controlled/>);
+  const input = screen.getByRole<HTMLTextAreaElement>('textbox');
+  await user.type(input, '初稿 /ins{Enter}');
+  expect(onCommandSelect).toHaveBeenCalledWith(options.commands[0], { text:'初稿 /ins' });
+  expect(input.value).toBe('初稿 /ins');
+  expect(screen.queryByRole('listbox')).toBeNull();
+  await user.clear(input);
+  await user.type(input, '/ins');
+  await user.click(screen.getByRole('option'));
+  expect(input.value).toBe('/ins');
+  await user.clear(input);
+  await user.type(input, '/con{Tab}');
+  expect(input.value).toBe('查看配置');
+  expect(onCommandSelect).toHaveBeenCalledTimes(3);
+  expect(onSend).not.toHaveBeenCalled();
+  expect(onEnqueue).not.toHaveBeenCalled();
+});

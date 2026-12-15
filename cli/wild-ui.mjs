@@ -18,10 +18,15 @@ if (!action || action === '--help') {
   const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   const locations=['dependencies','devDependencies'].filter(k=>pkg[k]?.['wild-ui']);
   const deps=pkg[locations[0]],before=deps?.['wild-ui'];
-  if(locations.length!==1||!/^([~^]?)(\d+)\.(\d+)\.(\d+)$/.test(before))throw Error('Expected one simple wild-ui version');
-  const parts=before.replace(/^[~^]/,'').split('.').map(Number),target=version.split('.').map(Number);
-  const diff=parts.findIndex((n,i)=>n!==target[i]);
-  if(diff!==-1&&parts[diff]>target[diff])throw Error('Refusing a downgrade');
+  function parsedVersion(value) {
+    const match = /^[~^]?(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/.exec(value);
+    if (!match) throw Error('Expected one simple wild-ui version');
+    return [+match[1], +match[2], +match[3], match[4] === undefined ? Infinity : +match[4]];
+  }
+  if (locations.length !== 1) throw Error('Expected one simple wild-ui version');
+  const parts = parsedVersion(before), target = parsedVersion(version);
+  const diff = parts.findIndex((n, i) => n !== target[i]);
+  if (diff !== -1 && parts[diff] > target[diff]) throw Error('Refusing a downgrade');
   deps['wild-ui']=before.replace(/[0-9].*/,version);
   const write=args.includes('--write');
   if(write&&diff!==-1)writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n');

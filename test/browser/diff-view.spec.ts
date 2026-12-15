@@ -1,7 +1,19 @@
 import { expect, test } from '@playwright/test';
 
-test('model chat combines individual code decisions and restores each answer independently', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('model chat combines individual code decisions and restores each answer independently', async ({ page, context, browserName }) => {
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  } else {
+    // These engines cannot grant clipboard-read via Playwright. Capture the
+    // exact clipboard payload in this document without using the OS clipboard.
+    await page.addInitScript(() => {
+      let text = '';
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        writeText: async (value: string) => { text = value; },
+        readText: async () => text,
+      } });
+    });
+  }
   await page.goto('/#/patterns/model-admin');
   await page.getByRole('button', { name: '模型对话' }).click();
   const chat = page.getByRole('dialog', { name: '模型对话' });
@@ -60,7 +72,9 @@ test('Chinese edits use the chosen model and keep review controls reachable on a
   await expect(review).toHaveAttribute('data-mode', 'split');
   await expect(review).toContainText('待处理 0 / 3');
   await review.getByRole('group', { name: '第 2 段' }).getByRole('button', { name: '驳回' }).click();
-  await review.getByRole('button', { name: '查看合并结果' }).click();
+  const merge = review.getByRole('button', { name: '查看合并结果' });
+  await merge.scrollIntoViewIfNeeded();
+  await merge.click();
   await expect(review.locator('pre')).toContainText('支持多轮对话');
   await expect(review.locator('pre')).not.toContainText('和延迟');
   await expect(review.locator('pre')).toContainText('先查看服务状态');

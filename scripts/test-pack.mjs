@@ -157,7 +157,9 @@ try {
     assert.deepEqual(invoke('validate_props',{name:'Button',props:{variant:'wrong',obsolete:true}}).issues,['Invalid value: variant','Undocumented: obsolete']);
     assert.ok(invoke('recommend_components',{query:'AI processing'}).components.includes('ChatWorkspace'));
     assert.match(invoke('generate_page',{query:'文件编辑'}).code,/ArtifactFiles/);
-    writeFileSync(manifest,before.replace(/"wild-ui": "[0-9.]+"/,'"wild-ui": "^1.0.0"'));
+    const previous=JSON.parse(before);
+    previous.dependencies['wild-ui']='^1.0.0';
+    writeFileSync(manifest, JSON.stringify(previous));
     const changed=JSON.parse(run(cli,['upgrade','--write'],join(app,'admin'),true));
     assert.equal(changed.after,'^'+JSON.parse(before).dependencies['wild-ui']);
     assert.equal(JSON.parse(readFileSync(manifest,'utf8')).dependencies['wild-ui'],changed.after);
@@ -170,6 +172,10 @@ try {
     }, include: ['main.tsx','src/ui/*.ts'] }));
     writeFileSync(join(app, 'index.html'), '<main id="root"></main><script type="module" src="/main.tsx"></script>');
     writeFileSync(join(app, 'main.tsx'), [
+      "import { Composer as ControlledComposer } from 'wild-ui/components/composer';",
+      "import { DiffView as DocumentPreview } from 'wild-ui/v1';",
+      "const controlled = <ControlledComposer busy value={{text:'hello'}} onChange={()=>{}} onSend={()=>{}} onEnqueue={d=>void d.text} onInterruptRequest={d=>void d.references} onCommandSelect={c=>c.name==='review'}/>;",
+      "const preview = <DocumentPreview readOnly kind='text' before='a' after='b'/>;",
       "import { DataGrid } from 'wild-ui/components/advanced/grid'; console.log(DataGrid);",
       "import { createRoot } from 'react-dom/client';",
       "import { Theme, Dialog, DropdownMenu, Toast, Field, Pagination, DataTable, BulkActions, Popover, Tooltip, InlineCitation, Reasoning, Queue, Task, Message, MessageScroller, ModelSelector, Tool, Alert, Empty, Spinner, Chat, Confirmation, FileTree, Context, Plan, Checkpoint, TestResults, StackTrace, Terminal, Subagent, ChainOfThought, Breadcrumb, Separator, Kbd, Collapsible, Toggle, ToggleGroup, AlertDialog, Sheet, Avatar, AspectRatio, ButtonGroup, ScrollArea, Calendar, DatePicker, CodeBlock, Label, Table, useToast } from 'wild-ui';",
@@ -186,10 +192,13 @@ try {
       "import assert from 'node:assert/strict';",
       "import { existsSync } from 'node:fs';",
       "import { version, createElement } from 'react';",
+      "import { Composer, DiffView } from 'wild-ui';",
       "import { renderToString } from 'react-dom/server';",
       "import { Theme, Field, Dialog, DropdownMenu, Toast, Pagination, DataTable, BulkActions, Popover, Tooltip, InlineCitation, Reasoning, Queue, Task, Message, MessageScroller, ModelSelector, Tool, Alert, Empty, Spinner, Chat, Confirmation, FileTree, Context, Plan, Checkpoint, TestResults, StackTrace, Terminal, Subagent, ChainOfThought, Breadcrumb, Separator, Kbd, Collapsible, Toggle, ToggleGroup, AlertDialog, Sheet, Avatar, AspectRatio, ButtonGroup, ScrollArea, Calendar, DatePicker, CodeBlock, Label, Table, useToast } from 'wild-ui';",
       "import { Input, NumberInput, Textarea, IconButton, CardHeader, AlertDescription, SelectRoot, SelectTrigger, TabsList, TabsTrigger, TabsContent, toast } from 'wild-ui';",
       "import { Direction, Item, Marker, Typography } from 'wild-ui';",
+      "assert.match(renderToString(createElement(Composer,{busy:true,onEnqueue(){},value:{text:'draft'},onChange(){},onSend(){}})),/排队/);",
+      "assert.doesNotMatch(renderToString(createElement(DiffView,{kind:'text',before:'a',after:'b',readOnly:true})),/采纳|驳回/);",
       "assert.equal(version.split('.')[0], process.argv[2]);",
       "import { LocaleProvider } from 'wild-ui';",
       "const localized = renderToString(createElement(LocaleProvider, { locale: 'zh-CN' }, createElement(Theme, { density: 'compact' }, createElement(Pagination, { page: 1, pageCount: 2, onPageChange() {} }))));",

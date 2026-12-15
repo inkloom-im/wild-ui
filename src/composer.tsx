@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale } from './locale.js';
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AttachmentItem } from './attachment-item.js';
 import { Button } from './button.js';
 import { Dialog } from './dialog.js';
@@ -30,12 +30,20 @@ export interface ComposerProps extends ComposerOptions {
   onChange: (draft: ComposerDraft) => void;
   onSend: (draft: ComposerDraft) => void;
   onStop?: () => void;
+  /** Opt in to submitting a draft to the host queue while busy. */
+  onEnqueue?: (draft: ComposerDraft) => void;
+  /** Request interruption. The host confirms and stops the current run. */
+  onInterruptRequest?: (draft: ComposerDraft) => void;
+  /** Return true to handle a command without inserting its prompt. */
+  onCommandSelect?: (command: ComposerCommand, draft: ComposerDraft) => boolean;
   disabled?: boolean;
   busy?: boolean;
   sendDisabled?: boolean;
   contextBar?: ReactNode;
   label?: string;
 }
+
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 type Trigger = '@' | '/';
 type Menu = { trigger: Trigger; start: number; end: number; query: string };
@@ -72,8 +80,16 @@ function Preview({ title, content, caption }: { title: string; content: string; 
   </Dialog.Root>;
 }
 
+function snapshot(draft: ComposerDraft): ComposerDraft {
+  return {
+    ...draft,
+    ...(draft.references && { references: draft.references.map(ref => ({ ...ref })) }),
+    ...(draft.attachments && { attachments: draft.attachments.map(file => ({ ...file })) }),
+  };
+}
+
 export function Composer({ value, onChange, onSend, onStop, disabled, busy, sendDisabled, contextBar, label, placeholder,
-  references = [], commands = [], pasteThreshold = 500, modelSelector, characterBudget }: ComposerProps) {
+  onEnqueue, onInterruptRequest, onCommandSelect, references = [], commands = [], pasteThreshold = 500, modelSelector, characterBudget }: ComposerProps) {
   const en = useLocale() === 'en-US';
   if (label === undefined) label = en ? "Message" : '消息';
   const id = useId();
@@ -86,7 +102,8 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
   const [index, setIndex] = useState(0);
   const { text, references: selected = [], attachments = [] } = value;
   const hasItems = selected.length + attachments.length > 0;
-  const canSend = !busy && !disabled && !sendDisabled && (Boolean(text.trim()) || hasItems);
+  const enqueue = busy ? onEnqueue : undefined;
+  const canSubmit = !disabled && !sendDisabled && (Boolean(text.trim()) || hasItems);
   const size = useMemo(() => lengthOf(text) + [...selected, ...attachments]
     .reduce((total, item) => total + lengthOf(item.content), 0), [value]);
   const options = menu?.trigger === '@' ? references.filter(ref => !selected.some(item => item.id === ref.id)) : commands;
@@ -95,7 +112,7 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
   const active = Math.min(index, matches.length - 1);
   const menuTitle = menu?.trigger === '@' ? (en ? "Context" : '引用上下文') : (en ? "Commands" : '快捷指令');
 
-  useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     const el = input.current;
     if (!el) return;
     resize(el);
@@ -105,7 +122,7 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
       caret.current = null;
     }
   }, [value]);
-  useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     const el = input.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     let width = el.clientWidth;
@@ -117,7 +134,7 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     const box = list.current;
     const option = box?.children[active] as HTMLElement | undefined;
     if (!box || !option) return;
@@ -139,6 +156,10 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
   }
   function choose(item: ComposerReference | ComposerCommand) {
     if (!menu) return;
+    if ('prompt' in item && onCommandSelect?.(item, snapshot(value))) {
+      show(null);
+      return;
+    }
     const replacement = 'prompt' in item ? item.prompt : '';
     const next = text.slice(0, menu.start) + replacement + text.slice(menu.end);
     caret.current = menu.start + replacement.length;
@@ -146,9 +167,11 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
     onChange('prompt' in item ? { ...value, text: next } : { ...value, text: next, references: [...selected, item] });
   }
   function send() {
-    if (!canSend) return;
+    if (!canSubmit || (busy && !enqueue)) return;
     show(null);
-    onSend({ ...value, text: text.trim() });
+    const draft = { ...value, text: text.trim() };
+    if (enqueue) enqueue(snapshot(draft));
+    else onSend(draft);
   }
   return <form className="rw-composer" onSubmit={event => { event.preventDefault(); send(); }}>
     <label className="rw-sr-only" htmlFor={id}>{label}</label>
@@ -215,7 +238,7 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
             else send();
           }
         }}/>
-      <InputGroupAddon className="rw-composer-bar">
+      <InputGroupAddon className="rw-composer-bar" data-extended={busy && (onEnqueue || onInterruptRequest) ? '' : undefined}>
         {references.length > 0 && <Button size="sm" variant="quiet" disabled={disabled} aria-label={en ? "Context" : "引用上下文"}
           aria-haspopup="listbox" aria-expanded={menu?.trigger === '@'} onClick={() => open('@')}>@<span>{en ? "References" : "引用"}</span></Button>}
         {commands.length > 0 && <Button size="sm" variant="quiet" disabled={disabled} aria-label={en ? "Commands" : "快捷指令"}
@@ -225,15 +248,21 @@ export function Composer({ value, onChange, onSend, onStop, disabled, busy, send
           aria-valuemin={0} aria-valuemax={characterBudget} aria-valuenow={Math.min(size, characterBudget)} aria-valuetext={size + (en ? " characters" : ' 字')}
           title={(en ? "Input and attachments " : '输入与附件共 ') + size + (en ? " characters, target " : ' 字，参考容量 ') + characterBudget + (en ? " characters" : ' 字')}
           style={{ backgroundImage: 'conic-gradient(currentColor ' + Math.min(100, size / characterBudget * 100) + '%, var(--rw-grid) 0)' }}/> : null}
-        {busy && onStop ? <Button size="sm" variant="secondary" onClick={event => {
-          // The same button becomes a submit control as soon as generation stops.
+        {busy && onInterruptRequest && <Button size="sm" variant="secondary" type="button" disabled={!canSubmit}
+          onClick={() => onInterruptRequest(snapshot({ ...value, text: text.trim() }))}>{en ? "Interrupt" : "插话"}</Button>}
+        {busy && onStop && <Button size="sm" variant="secondary" onClick={event => {
+          // Stopping can immediately put the form back into send mode.
           event.preventDefault();
           onStop();
-        }} disabled={disabled}>{en ? "Stop generating" : "停止生成"}</Button>
-          : <Button type="submit" size="sm" disabled={!canSend}>{en ? "Send" : "发送"}</Button>}
+        }} disabled={disabled}>{en ? "Stop generating" : "停止生成"}</Button>}
+        {enqueue
+          ? <Button type="submit" size="sm" disabled={!canSubmit}>{en ? "Queue" : "排队"}</Button>
+          : (!busy || !onStop) && <Button type="submit" size="sm" disabled={busy || !canSubmit}>{en ? "Send" : "发送"}</Button>}
       </InputGroupAddon>
     </InputGroup>
-    <small className="rw-sr-only" id={id + '-help'}>{en ? "Enter to send, Shift + Enter for a new line. Pastes of at least " : "Enter 发送，Shift + Enter 换行。粘贴至少 "}{pasteThreshold}{en ? " characters become attachments." : " 字会转为附件。"}</small>
+    <small className="rw-sr-only" id={id + '-help'}>{enqueue
+      ? (en ? "Enter to queue, Shift + Enter for a new line. Pastes of at least " : "Enter 排队，Shift + Enter 换行。粘贴至少 ")
+      : (en ? "Enter to send, Shift + Enter for a new line. Pastes of at least " : "Enter 发送，Shift + Enter 换行。粘贴至少 ")}{pasteThreshold}{en ? " characters become attachments." : " 字会转为附件。"}</small>
     {menu && <div className="rw-composer-menu">
       <strong>{menuTitle}</strong>
       <div id={id + '-list'} role="listbox" aria-label={menuTitle} ref={list}>

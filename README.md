@@ -1,8 +1,35 @@
 # Wild UI
 
+## 2.1 · 生成期间输入与稿件预览
+
+运行 `corepack pnpm dev` 并访问 `/#/patterns/2.1`。发送一条指令，生成期间可以排队或请求插话。用 `/review` 跳到只读对比，修改草稿后按 Esc 体验关闭确认。示例只在浏览器内运行，中英文均可操作。
+
+```tsx
+import { Composer, DiffView } from 'wild-ui'
+import 'wild-ui/styles.css'
+
+// 在应用组件中使用已有的草稿状态和业务回调
+function renderEditor() {
+  return <>
+    <Composer value={draft} onChange={setDraft} onSend={send}
+      busy={running} onStop={stop} onEnqueue={enqueue}
+      onInterruptRequest={showConfirmation}
+      commands={[{ name: 'review', label: '查看修改', prompt: '' }]}
+      onCommandSelect={command => {
+        if (command.name !== 'review') return false
+        focusPreview()
+        return true
+      }}/>
+    <DiffView kind="text" before={original} after={suggestion} readOnly/>
+  </>
+}
+```
+
+示例中的回调由应用提供。排队或确认插话时由宿主清空草稿、保存队列并等待上一轮结束。只读模式同时支持代码对比。详见 [2.1 接入说明](MIGRATION.md)。
+
 ## 2.0 工作空间
 
-使用 `npm install wild-ui@2.0.0` 安装正式版。要在本地运行文档演示，运行 `corepack pnpm dev` 后进入 `/#/patterns/2.0`，在两个同源窗口中编辑同一份文档，再切换到“搭建工作台”试用插件、模板和布局共享。原有根入口保持兼容。参阅 [协作与平台指南](docs/platform.md)。
+使用 `npm install wild-ui@2.0.0` 安装此版本。要在本地运行文档演示，运行 `corepack pnpm dev` 后进入 `/#/patterns/2.0`，在两个同源窗口中编辑同一份文档，再切换到“搭建工作台”试用插件、模板和布局共享。原有根入口保持兼容。参阅 [协作与平台指南](docs/platform.md)。
 
 ## 1.3 生产应用实验室
 
@@ -33,7 +60,7 @@ npx wild-ui@1.2.0 audit
 
 [1.2 智能工作空间](https://ui.inkloom.im/#/patterns/1.2) · [1.1 应用工作台](https://ui.inkloom.im/#/patterns/1.1) · [组件示例与参数](https://ui.inkloom.im/#/patterns/api) · [1.0 体验台](https://ui.inkloom.im/#/patterns/v1) · [升级指南](./MIGRATION.md)
 
-用 `pnpm add wild-ui@1.2.0` 安装正式版。组件可从包根导入，也可按模块导入，例如 `wild-ui/components/button`。默认使用 `wild-ui/styles.css`。只使用原有组件时可以改为 `wild-ui/base.css`，在加载新模块时再引入 `wild-ui/advanced.css`。
+使用 `pnpm add wild-ui` 安装 npm 当前正式版。组件可从包根导入，也可按模块导入，例如 `wild-ui/components/button`。默认使用 `wild-ui/styles.css`。只使用原有组件时可以改为 `wild-ui/base.css`，在加载新模块时再引入 `wild-ui/advanced.css`。
 
 ### 应用工作台 · 1.1
 
