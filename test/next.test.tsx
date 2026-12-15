@@ -194,3 +194,26 @@ test('Figma variable exchange only updates the named collection and round trips 
   await expect(syncVariables(api, '{}')).rejects.toThrow();
   expect(await syncVariables(api)).toEqual(tokens);
 });
+
+test('schema uses Wild dates without losing validation or native form data', async () => {
+  const user = userEvent.setup(), submit = vi.fn();
+  const fields = parseFields([{ name:'day', label:'Date', type:'date', required:true }]);
+  const { container } = render(<LocaleProvider locale="en-US">
+    <SchemaForm fields={fields} onSubmit={submit} initialValues={{day:'2026-02-13'}} />
+  </LocaleProvider>);
+  const control = screen.getByRole('textbox', { name:'Date' });
+  await user.clear(control);
+  await user.type(control, '2026-02-30');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(submit).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(control);
+  await user.clear(control);
+  await user.type(control, '2026-02-13');
+  await user.click(screen.getByRole('button', { name: 'Calendar: Date' }));
+  const calendar = await screen.findByRole('dialog', { name: 'Calendar: Date' });
+  expect(calendar).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: /February 20/ }));
+  expect(new FormData(container.querySelector('form')!).get('day')).toBe('2026-02-20');
+  await user.click(screen.getByRole('button', { name:'Save' }));
+  await waitFor(() => expect(submit).toHaveBeenCalledWith({day:'2026-02-20'}));
+});

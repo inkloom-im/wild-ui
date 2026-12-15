@@ -42,7 +42,7 @@ export function MessageActions({text,starred,onStar,onQuote,onShare,onEdit}:{tex
 /** Inline discussion scoped to one parent message. */
 export function MessageThread({items,onReply}:{items:readonly string[];onReply:(s:string)=>void}){
   const [text,type]=useState(''),en=useLocale()==='en-US';
-  return <details><summary>{en?'Replies':'讨论'} · {items.length}</summary>
+  return <details><summary className="rw-disclosure">{en?'Replies':'讨论'} · {items.length}</summary>
     {items.map((x,i)=><p key={i}>{x}</p>)}
     <Textarea value={text} onChange={e=>type(e.target.value)} aria-label={en?'Reply':'回复'}/>
     <Button disabled={!text.trim()} onClick={()=>{onReply(text);type('');}}>{en?'Reply':'回复'}</Button>
@@ -74,7 +74,7 @@ export function BranchTree({entries,current,onSelect}:{entries:ChatEntry[];curre
 /** Show context sources with host-provided usage numbers. */
 export function ContextInspector({sources}:{sources:{label:string;tokens:number;included:boolean}[]}){
   const en=useLocale()==='en-US';
-  return <details><summary>{en?'Context sources':'上下文来源'} · {sources.filter(s=>s.included).reduce((n,s)=>n+s.tokens,0)} tokens</summary>
+  return <details><summary className="rw-disclosure">{en?'Context sources':'上下文来源'} · {sources.filter(s=>s.included).reduce((n,s)=>n+s.tokens,0)} tokens</summary>
     <ol>{sources.map((s,i)=><li key={i}>{s.included?'✓':'−'} {s.label} · {s.tokens}</li>)}</ol></details>;
 }
 /** User-reviewed memory, stored only through the controlled callback. */

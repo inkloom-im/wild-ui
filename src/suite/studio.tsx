@@ -273,10 +273,10 @@ export function AgentStudio({initial,execute,advanced=false,draftKey,workflows,o
     {advanced&&<div className="rw-pro-stack"><div className="rw-pro-row">{states.map(s=><small key={s.node.id}>{s.node.title} · {s.state} {s.elapsed!==undefined&&s.elapsed+' ms'}</small>)}</div>
       <div className="rw-pro-row"><Button disabled={busy} variant="outline" onClick={()=>version(v=>[...v.slice(-9),nodes])}>{en?'Save version':'保存版本'}</Button>
         {versions.map((v,i)=><Button key={i} disabled={busy} size="sm" onClick={()=>{update(v);select(v[0]?.id);}}>↶ V{i+1}</Button>)}</div>
-      {runs.length>1&&<details><summary>{en?'Compare last two runs':'对比最近两次运行'}</summary><DiffView kind="code" before={JSON.stringify(runs[runs.length-2],null,2)} after={JSON.stringify(runs[runs.length-1],null,2)}/></details>}</div>}
+      {runs.length>1&&<details><summary className="rw-disclosure">{en?'Compare last two runs':'对比最近两次运行'}</summary><DiffView kind="code" before={JSON.stringify(runs[runs.length-2],null,2)} after={JSON.stringify(runs[runs.length-1],null,2)}/></details>}</div>}
     {inspector&&<ToolInspector key={id} node={inspector}/>}
     {!busy&&!!events.length&&<RunHistory events={events} onReplay={paint}/>}
-    <details><summary>{en?'Versions and JSON':'工作流版本与 JSON'}</summary>
+    <details><summary className="rw-disclosure">{en?'Versions and JSON':'工作流版本与 JSON'}</summary>
       <Textarea rows={5} aria-label="Workflow JSON" value={source} onChange={e=>edit(e.target.value)}/>
       <div className="rw-pro-row">
         <Button variant="outline" onClick={()=>edit(format(nodes))}>{en?'Export':'导出 JSON'}</Button>

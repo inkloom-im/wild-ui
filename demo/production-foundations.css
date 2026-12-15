@@ -64,7 +64,8 @@
 }
 .docs-production-action-group {
   display: flex;
-  align-items: center;
+  /* The label can wrap in a narrow rail or with a wider fallback font. */
+  align-items: stretch;
   gap: var(--site-space-2);
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -72,6 +73,8 @@
 .docs-production-action-group .rw-button[data-variant="primary"] {
   min-inline-size: 0;
   padding-inline: var(--site-space-3);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .docs-production-action-group .rw-button[data-size="icon"] { flex: none; }
 .docs-production .docs-production-api-link { padding-inline: var(--site-space-1); }

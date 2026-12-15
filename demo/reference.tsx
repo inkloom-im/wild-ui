@@ -63,12 +63,17 @@ export default function Reference({ name }: { name?: string }) {
         {selected.gzip&&<Collapsible.Root className="lab-api-info"><Collapsible.Trigger>{en?'Module size & direct imports':'模块体积与直接依赖'} · {selected.gzip} B gzip · 1.2 → 2.0 {selected.delta}</Collapsible.Trigger><Collapsible.Panel>
           <p>{en?'One transpiled module, excluding imported files.':'按单个转译后模块统计，不含依赖。'}</p>
           <code>{selected.deps?.join(' · ')}</code></Collapsible.Panel></Collapsible.Root>}
+        {!archive && selected.name === 'Select' && <p>
+          {en ? 'The live example uses ThemedSelect with a Wild UI menu. The original Select API remains available for compatibility and is documented below.'
+            : '交互示例使用 ThemedSelect，触发框与菜单均由 Wild UI 渲染。原 Select 继续兼容旧项目，下方列出它的接口。'}
+        </p>}
         {archive?<p>{en?'Archived API · read-only':'历史版本 · 只读'} · wild-ui@{version}</p>:
           <LiveReference key={selected.name} name={selected.name} props={selected.props} en={en} initialDark={appearance[0]}/>}
         {selected.kind==='Component'&&<small>{en?'Import wild-ui/styles.css once. For localized controls, wrap the page in LocaleProvider and Theme.':'在应用入口加载一次 wild-ui/styles.css。需要本地化时，用 LocaleProvider 和 Theme 包裹页面。'}</small>}
         {selected.description && (archive||en!==/[一-龥]/.test(selected.description)) && <p>{selected.description}</p>}
         {!!selected.members.length && <p>{selected.members.join(' · ')}</p>}
-        <CodeBlock label={en?'Usage':'调用示例'} language="tsx" code={selected.usage+'\n'+selected.example.code}/>
+        <CodeBlock label={selected.name === 'Select' && !archive ? en ? 'Compatibility API usage' : '兼容接口调用示例' : en ? 'Usage' : '调用示例'}
+          language="tsx" code={selected.usage+'\n'+selected.example.code}/>
         {selected.example.file && <a href={'https://github.com/inkloom-im/wild-ui/blob/v'+version+'/'+selected.example.file+'#L'+selected.example.line}>
           {en?'Source':'查看完整示例'} ↗</a>}
         <Collapsible.Root className="lab-api-info">

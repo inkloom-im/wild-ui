@@ -1,6 +1,8 @@
 'use client';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {Input} from '../input.js';
+import {DateAwareInput} from '../date-entry.js';
+import {validDay} from '../date-range.js';
 import {Button} from '../button.js';
 import {Textarea} from '../textarea.js';
 import {useLocale} from '../locale.js';
@@ -28,7 +30,7 @@ export function validateEntry(kind:Format,value:string){
   if(kind==='ip')return value.split('.').length===4&&value.split('.').every(x=>/^(0|[1-9]\d{0,2})$/.test(x)&&Number(x)<256);
   if(kind==='phone')return /^\+?\d{7,15}$/.test(value.replace(/[ ()-]/g,''));
   if(kind==='money')return /^\d{1,12}(\.\d{1,2})?$/.test(value);
-  if(kind==='date')return /^\d{4}-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
+  if(kind==='date')return validDay(value);
   if(numeric(kind))return /^-?\d+(\.\d+)?$/.test(value)&&Number.isFinite(Number(value))&&(kind!=='percent'||(+value>=0&&+value<=100));
   return true;
 }
@@ -133,7 +135,7 @@ function safeDraft(fields:DesignerField[],value:DesignerValues){
 }
 /** Configurable two-column form with cancellable child lookups and opt-in, field-filtered drafts. */
 export type FieldRenderer=(context:{field:DesignerField;value:string;disabled:boolean;invalid:boolean;change:(value:string)=>void})=>ReactNode;
-/** Configurable form with custom fields, versioned drafts and cancellable validation. */
+/** Configurable form with versioned drafts and cancellable validation. */
 export function ConfigForm({renderers,migrateDraft,validateChange,fields,initial={},draftKey,loadOptions,onSubmit,access,validate,layout,stepped=false}:{
   renderers?:Record<string,FieldRenderer>;
   migrateDraft?:(oldSchema:string,values:unknown)=>DesignerValues;
@@ -255,7 +257,7 @@ function Editor({renderers,migrateDraft,validateChange,fields,initial={},draftKe
       <Button onClick={restore}>{en?'Reload':'读取新草稿'}</Button><Button variant="outline" onClick={()=>{warn(false);flag(true);}}>{en?'Keep mine':'保留当前'}</Button></div>}
     {layout==='tabs'&&<div className="rw-pro-row">{sections.map((s,i)=><Button key={s} disabled={busy} variant="outline" aria-pressed={i===current} onClick={()=>go(i)}>{s}</Button>)}</div>}
     {sections.map((section,i)=>(stepped||layout==='tabs')&&i!==current?null:<details key={section} open className="rw-suite-panel">
-      <summary>{i+1} · {section}</summary>
+      <summary className="rw-disclosure">{i+1} · {section}</summary>
       <div className="rw-form-layout">{visible.filter(f=>(f.section||'·')===section).map(f=>{
         const v=result[f.key],disabled=busy||!!f.readOnly||!!f.computed||!!f.formula||access?.(f.key)==='read';
         const change=(value:Value)=>update(f.key,value);
@@ -267,8 +269,9 @@ function Editor({renderers,migrateDraft,validateChange,fields,initial={},draftKe
               {f.itemFields?.map(p=><Input key={p.key} aria-label={p.title+(i+1)} placeholder={p.title} value={x.extras?.[p.key]??''}
                 onChange={e=>set({...x,extras:{...x.extras,[p.key]:e.target.value}})}/>)}</div>}/></fieldset>:
           f.format==='select'?<Options field={f} value={String(v)} parent={String(result[f.depends??'']??'')} load={loadOptions} choose={change} disabled={disabled} invalid={error===f.key}/>:
-          <Input aria-label={f.title} aria-required={f.required} invalid={error===f.key} readOnly={disabled} type={f.private?'password':f.format==='date'?'date':f.format==='phone'?'tel':'text'}
-            inputMode={numeric(f.format)?'decimal':undefined} value={String(v)} onChange={e=>change(e.target.value)}/>}
+          <DateAwareInput label={f.title} aria-required={f.required} invalid={error===f.key} readOnly={disabled}
+            type={f.private?'password':f.format==='date'?'date':f.format==='phone'?'tel':'text'}
+            inputMode={numeric(f.format)?'decimal':undefined} value={String(v)} onValueChange={change}/>}
         </div>;
       })}</div>
     </details>)}

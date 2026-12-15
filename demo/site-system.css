@@ -68,3 +68,23 @@
 .docs-static dl { overflow-wrap: anywhere; }
 .docs-static dt { font-weight: var(--site-weight-strong); }
 .docs-static dd { margin-inline-start: 0; margin-block-end: var(--site-space-3); }
+
+/* Keep the search field's native clear behavior, but not its browser-specific artwork. */
+.ds-site .rw-input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  cursor: pointer;
+  border-radius: var(--rw-radius);
+  background:
+    linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%) center / .56rem .56rem no-repeat,
+    linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%) center / .56rem .56rem no-repeat,
+    var(--rw-recessed);
+}
+@media (forced-colors: active) {
+  .ds-site .rw-input[type="search"]::-webkit-search-cancel-button {
+    color: ButtonText;
+    background-color: ButtonFace;
+    forced-color-adjust: none;
+  }
+}

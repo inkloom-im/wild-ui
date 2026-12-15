@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {Sheet} from '../dialog.js';
 import {Button} from '../button.js';
 import {useLocale} from '../locale.js';
@@ -92,12 +92,61 @@ export function InfiniteScroll({count,hasMore,load}:{count:number;hasMore:boolea
   return <div ref={ref} className="rw-mobile">{hasMore?<Button loading={state==='busy'} variant="outline" onClick={start}>
     {state==='error'?(en?'Retry':'重试'):(en?'Load more':'加载更多')}</Button>:<small>{en?'End of list':'已到底'}</small>}</div>;
 }
+type PickerColumn=Choices&{label:string;name?:string;form?:string};
+function Wheel({label,items,value,onChange,name,form}:PickerColumn){
+  const id=useId(),rail=useRef<HTMLDivElement>(null);
+  const index=Math.max(0,items.findIndex(item=>item.id===value));
+  const current=useRef(index),target=useRef<number|undefined>(undefined);
+  current.current=index;
+  const height=()=>rail.current?.firstElementChild?.getBoundingClientRect().height||44;
+  function center(){
+    const view=rail.current,top=current.current*height();
+    if(view&&Math.abs(view.scrollTop-top)>.5)view.scrollTop=target.current=top;
+  }
+  function choose(next:number){
+    const item=items[Math.max(0,Math.min(items.length-1,next))];
+    if(item&&item.id!==value)onChange(item.id);
+  }
+  useLayoutEffect(center,[index,items.length]);
+  useEffect(()=>{
+    const view=rail.current!;
+    let timer:number,frame:number;
+    const settle=()=>{
+      const top=view.scrollTop,expected=target.current;
+      target.current=undefined;
+      if(expected!==undefined&&Math.abs(top-expected)<=.5)return;
+      const next=Math.round(top/height());
+      if(next!==current.current){
+        choose(next);
+        cancelAnimationFrame(frame);
+        frame=requestAnimationFrame(center);
+      }
+    };
+    const event='onscrollend' in window?'scrollend':'scroll';
+    const listener=event==='scrollend'?settle:()=>{clearTimeout(timer);timer=window.setTimeout(settle,160);};
+    view.addEventListener(event,listener);
+    return()=>{view.removeEventListener(event,listener);clearTimeout(timer);cancelAnimationFrame(frame);};
+  },[index,items,onChange,value]);
+  return <div className="rw-picker-column">
+    <span id={id}>{label}</span>
+    <div ref={rail} className="rw-picker-wheel" role="listbox" tabIndex={items.length?0:-1}
+      aria-labelledby={id} aria-disabled={!items.length||undefined}
+      aria-activedescendant={items.length?id+'-'+index:undefined}
+      onKeyDown={e=>{
+        const next=e.key==='ArrowDown'?index+1:e.key==='ArrowUp'?index-1:
+          e.key==='Home'?0:e.key==='End'?items.length-1:
+          e.key==='PageDown'?index+3:e.key==='PageUp'?index-3:undefined;
+        if(next!==undefined){e.preventDefault();choose(next);}
+      }}>
+      {items.map((item,i)=><div role="option" id={id+'-'+i} key={item.id} aria-selected={i===index}
+        className="rw-picker-option" onClick={()=>{rail.current?.focus({preventScroll:true});choose(i);}}>{item.label}</div>)}
+    </div>
+    {name&&<input type="hidden" name={name} form={form} value={items[index]?.id??''}/>}
+  </div>;
+}
 /** Controlled scrollable columns for dates, times or arbitrary ordered values. */
-export function MobilePicker({columns}:{columns:(Choices&{label:string})[]}){
-  return <div className="rw-mobile rw-picker">{columns.map(c=><label key={c.label}>{c.label}
-    <select className="rw-input" size={3} value={c.value} onChange={e=>c.onChange(e.target.value)}>
-      {c.items.map(i=><option key={i.id} value={i.id}>{i.label}</option>)}
-    </select></label>)}</div>;
+export function MobilePicker({columns}:{columns:PickerColumn[]}){
+  return <div className="rw-mobile rw-picker">{columns.map(column=><Wheel key={column.label} {...column}/>)}</div>;
 }
 /** Sticky primary action positioned inside its nearest scrolling region. */
 export function FloatingActionButton({label,onClick,children}:{label:string;onClick:()=>void;children?:ReactNode}){

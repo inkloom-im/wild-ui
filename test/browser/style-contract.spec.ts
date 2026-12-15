@@ -81,7 +81,7 @@ test('Wild action keys keep depth in compact layouts and nested workspaces',asyn
 });
 
 // Check the rendered control, including inputs that are supplied by a render prop.
-// Native controls behind a themed face and platform pickers are intentional.
+// Invisible form proxies and accessible native field semantics are intentional; UA visuals are not.
 async function unstyled(container: Locator) {
   return container.locator('input,select,textarea,progress,summary').evaluateAll(nodes =>
     nodes.filter(node => {
@@ -89,7 +89,8 @@ async function unstyled(container: Locator) {
       const style = getComputedStyle(node);
       if (rect.width <= 2 || rect.height <= 2 || style.visibility === 'hidden' || style.opacity === '0') return false;
       if (node.matches('summary')) return style.display === 'list-item';
-      if (node.matches('select,progress,input:is([type=checkbox],[type=radio],[type=range],[type=file])'))
+      if (node.matches('select,input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week],[type=color])')) return true;
+      if (node.matches('progress,input:is([type=checkbox],[type=radio],[type=range],[type=file])'))
         return style.appearance !== 'none';
       return !node.className;
     }).map(node => node.outerHTML.slice(0,130))

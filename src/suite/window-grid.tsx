@@ -2,6 +2,8 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Button} from '../button.js';
 import {Input} from '../input.js';
+import {DateAwareInput} from '../date-entry.js';
+import {validDay} from '../date-range.js';
 import {Checkbox} from '../selection.js';
 import {Collapsible} from '../collapsible.js';
 import {ControlSelect} from '../control-select.js';
@@ -161,7 +163,7 @@ export function WindowGrid<T extends {id:string}>({label,rows,columns,onChange,c
           colIndex=x+j;
           const col=active[colIndex];
           if(!col?.edit||col.kind==='enum'&&!col.options?.includes(v)||col.kind==='number'&&(!v.trim()||!Number.isFinite(Number(v)))||
-            col.kind==='boolean'&&!['true','false'].includes(v)||col.kind==='date'&&(!/^\d{4}-\d\d-\d\d$/.test(v)||new Date(v).toISOString().slice(0,10)!==v))throw Error();
+            col.kind==='boolean'&&!['true','false'].includes(v)||col.kind==='date'&&!validDay(v))throw Error();
           after=col.edit(after,v);
           if(before.id!==after.id)throw Error();
         });
@@ -278,8 +280,8 @@ export function WindowGrid<T extends {id:string}>({label,rows,columns,onChange,c
                     if(reason==='item-press'&&value!==edit.value)write([[value]],i,j);
                   }}
                   restoreFocusRef={editorCell} onOpenChange={next=>{if(!next)open(undefined);}}/>:
-                  <Input autoFocus aria-label={c.label} value={edit.value} type={c.kind??'text'}
-                    onChange={e=>open({...edit,value:e.currentTarget.value})}/>):
+                  <DateAwareInput autoFocus label={c.label} value={edit.value} type={c.kind??'text'}
+                    onValueChange={value=>open({...edit,value})}/>):
                   <>{!j&&boundary&&<small>{group(r)} · </small>}{String(r[c.key]??'')}</>}
                 {selected&&i===bottom&&j===right&&c.edit&&!editing&&<span className="rw-fill-grip" aria-hidden="true" onPointerDown={e=>{
                   e.stopPropagation();e.preventDefault();drag.current='fill';start([i,j]);end([i,j]);

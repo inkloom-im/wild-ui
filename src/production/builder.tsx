@@ -1,7 +1,7 @@
 'use client';
 import {Button} from '../button.js';
+import {DateAwareInput} from '../date-entry.js';
 import {ControlSelect} from '../control-select.js';
-import {Input} from '../input.js';
 import {useLocale} from '../locale.js';
 import {Segmented} from '../selection.js';
 import {WildIcon} from '../suite/design.js';
@@ -30,6 +30,9 @@ export function FilterGroup({fields,value,onChange,level=0,onRemove}:{level?:num
       const patch=(v:typeof item)=>update(items.map((x,j)=>j===i?v:x));
       const remove=()=>update(items.filter((_,j)=>j!==i));
       if('items' in item)return <FilterGroup key={i} fields={fields} value={item} onChange={patch} level={level+1} onRemove={remove}/>;
+      const kind=fields.find(f=>f.key===item.field)?.type??'text';
+      const label=en?'Value':'条件值';
+      const change=(value:string)=>patch({...item,value});
       return <div key={i} className="rw-pro-row">
           <ControlSelect label={en?'Field':'字段'} value={item.field}
             options={fields.map(f=>({value:f.key,label:f.label}))} onValueChange={field=>patch({...item,field,value:''})}/>
@@ -38,8 +41,7 @@ export function FilterGroup({fields,value,onChange,level=0,onRemove}:{level?:num
               const op=operators.find(op=>op===value);
               if(op)patch({...item,op});
             }}/>
-          <Input aria-label={en?'Value':'条件值'} type={fields.find(f=>f.key===item.field)?.type??'text'} maxLength={256}
-            value={item.value} onChange={e=>patch({...item,value:e.target.value})}/>
+          <DateAwareInput label={label} type={kind} maxLength={256} value={item.value} onValueChange={change}/>
         <Button size="icon-sm" variant="quiet" className="rw-query-remove" onClick={remove}
           aria-label={en?'Remove rule':'移除条件'} title={en?'Remove rule':'移除条件'}><WildIcon name="close"/></Button>
       </div>;
@@ -59,5 +61,5 @@ export function QueryPreview({value}:{value:Group}){
 export function StructuredQueryBuilder(props:QueryProps){
   const en=useLocale()==='en-US';
   return <div className="rw-pro-stack"><FilterGroup {...props}/><FilterSummary {...props}/>
-    <details><summary>{en?'Query preview':'查询预览'}</summary><QueryPreview value={props.value}/></details></div>;
+    <details><summary className="rw-disclosure">{en?'Query preview':'查询预览'}</summary><QueryPreview value={props.value}/></details></div>;
 }

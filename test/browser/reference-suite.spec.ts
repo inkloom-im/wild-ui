@@ -14,6 +14,12 @@ for(let i=0;i<names.length;i+=3){
       await expect(frame).toBeAttached();
       await p.getByRole('button',{name:'紧凑',exact:true}).first().click();
       await expect(frame).toHaveAttribute('data-rw-density','compact');
+      expect(await frame.locator('select,input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week],[type=color])')
+        .evaluateAll(nodes => nodes.some(node => {
+          const {width,height}=node.getBoundingClientRect();
+          const {visibility,opacity}=getComputedStyle(node);
+          return width>2&&height>2&&visibility!=='hidden'&&opacity!=='0';
+        })), name+' cannot expose a system picker').toBe(false);
       await expect(p.locator('pre').filter({hasText:'export default function Example'}).first()).toContainText('export default function Example');
     }
     expect(errors).toEqual([]);

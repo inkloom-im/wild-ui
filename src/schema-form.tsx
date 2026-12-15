@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Form, type FormErrors } from './form.js';
 import { Button } from './button.js';
+import { DateAwareInput } from './date-entry.js';
+import { Checkbox } from './selection.js';
+import { Textarea } from './textarea.js';
 import { ControlSelect } from './control-select.js';
 import type { FieldControlProps } from './field.js';
 import { useLocale } from './locale.js';
@@ -106,14 +109,15 @@ export function SchemaForm({ fields, initialValues = {}, onSubmit, onValuesChang
             setValues(next);
             onValuesChange?.(next);
           };
-          const props = { ...control, className: 'rw-input', value: String(values[name] ?? ''),
+          const props = { ...control, value: String(values[name] ?? ''),
             onChange: (e: { currentTarget: { value: string } }) => update(e.currentTarget.value) };
           if (type === 'select') return <SchemaChoice control={control} value={props.value} options={options!}
             placeholder={en ? 'Choose…' : '请选择'} onChange={update}/>;
-          if (type === 'textarea') return <textarea {...props} rows={3}/>;
-          if (type === 'checkbox') return <input {...control} type="checkbox" className="rw-check-box" checked={!!values[name]}
+          if (type === 'textarea') return <Textarea {...props} rows={3}/>;
+          if (type === 'checkbox') return <Checkbox {...control} label="" checked={!!values[name]}
             onChange={e => update(e.currentTarget.checked)}/>;
-          return <input {...props} type={type} min={min} max={max} step="any"/>;
+          return <DateAwareInput {...control} label={label} type={type} min={min} max={max} step="any"
+            value={props.value} onValueChange={update}/>;
         }}
       </Form.Field>)}
   </Form>;

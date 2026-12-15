@@ -607,11 +607,10 @@ export const examples:Record<string,(props:Record<string,string|boolean|number>)
     />
   ),
   Select: props => (
-    <UI.Select label="统计周期" defaultValue="week" {...props}>
-      <option value="day">每天</option>
-      <option value="week">每周</option>
-      <option value="month">每月</option>
-    </UI.Select>
+    <UI.ThemedSelect label="统计周期" defaultValue="week"
+      options={[{ value: "day", label: "每天" }, { value: "week", label: "每周" }, { value: "month", label: "每月" }]}
+      {...props}
+    />
   ),
   SelectContent: props => <UI.SelectRoot defaultValue="a"><UI.SelectTrigger aria-label="Demo"><UI.SelectValue /></UI.SelectTrigger><UI.SelectContent {...props} ><UI.SelectGroup ><UI.SelectLabel >Group</UI.SelectLabel><UI.SelectItem value="a"><UI.SelectItemText >A</UI.SelectItemText></UI.SelectItem><UI.SelectSeparator /></UI.SelectGroup></UI.SelectContent></UI.SelectRoot>,
   SelectGroup: props => <UI.SelectRoot defaultValue="a"><UI.SelectTrigger aria-label="Demo"><UI.SelectValue /></UI.SelectTrigger><UI.SelectContent ><UI.SelectGroup {...props} ><UI.SelectLabel >Group</UI.SelectLabel><UI.SelectItem value="a"><UI.SelectItemText >A</UI.SelectItemText></UI.SelectItem><UI.SelectSeparator /></UI.SelectGroup></UI.SelectContent></UI.SelectRoot>,

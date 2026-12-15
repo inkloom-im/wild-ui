@@ -150,7 +150,7 @@ export function StudioBuilder({registry,value,onChange}:{registry:Registry;value
       </div>
       <BlueprintView registry={registry} value={plan}/>
     </div>
-    <details><summary>{en?'Import and export':'导入与导出'}</summary>
+    <details><summary className="rw-disclosure">{en?'Import and export':'导入与导出'}</summary>
       <Textarea rows={8} maxLength={500000} aria-label="JSON" value={source} onChange={e=>edit(e.target.value)}/>
       <div className="rw-pro-row">
         <Button variant="secondary" onClick={()=>{edit(JSON.stringify(plan,null,2));fail(false);}}>{en?'Export JSON':'导出 JSON'}</Button>

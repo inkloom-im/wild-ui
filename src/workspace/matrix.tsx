@@ -231,7 +231,7 @@ export function MatrixGrid<T extends Row>({label,rows,columns,onChange,commit,au
     </div>
     <small>{data.length.toLocaleString('en')} × {columns.length} · {en?'Sum':'合计'} {totals.sum} · {en?'Mean':'均值'} {totals.count?+(totals.sum/totals.count).toFixed(3):'—'}</small>
     {summarize?.(selected,fields)}
-    {(onDelete||onMove||columns.some(c=>c.edit))&&<details><summary>{en?'Batch actions':'批量操作'}</summary><div className="rw-pro-row">
+    {(onDelete||onMove||columns.some(c=>c.edit))&&<details><summary className="rw-disclosure">{en?'Batch actions':'批量操作'}</summary><div className="rw-pro-row">
       <Input aria-label={en?'Fill value':'批量值'} value={draft} onChange={e=>type(e.target.value)}/>
       <Button disabled={busy||selected.length>10000} onClick={()=>write(selected.map(()=>fields.map(()=>draft)))}>{en?'Fill':'填充选区'}</Button>
       {onMove&&<><Input aria-label={en?'Before ID':'目标行 ID'} value={target} onChange={e=>move(e.target.value)}/>

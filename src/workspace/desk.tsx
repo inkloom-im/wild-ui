@@ -101,7 +101,7 @@ export function EditorWorkspace({initial,onSave,storageKey,children,projects=[]}
       {!map.focus&&<aside className="rw-pro-stack">
         <strong>{en?'Files':'文件'}</strong>
         {folders.map(dir=><details key={dir} open onDragOver={e=>e.preventDefault()} onDrop={()=>{move(drag.current,dir);drag.current=[];}}>
-          <summary>{dir}</summary>
+          <summary className="rw-disclosure">{dir}</summary>
           {files.filter(f=>f.folder===dir).map(f=><div className="rw-pro-row" key={f.id}>
             <input type="checkbox" className="rw-check-box" aria-label={f.folder+'/'+f.name} checked={checked.includes(f.id)}
               onChange={e=>mark(e.target.checked?[...checked,f.id]:checked.filter(k=>k!==f.id))}/>

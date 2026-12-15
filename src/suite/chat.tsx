@@ -2,6 +2,7 @@
 import {memo,useEffect,useRef,useState,type ReactNode} from 'react';
 import {Button} from '../button.js';
 import {Collapsible} from '../collapsible.js';
+import {AudioPreview} from './audio-preview.js';
 import {Input} from '../input.js';
 import {Checkbox} from '../selection.js';
 import {Textarea} from '../textarea.js';
@@ -63,8 +64,13 @@ export function AttachmentPreview({file}:{file:File}){
   const url=preview?.file===file?preview.value:'';
   return <figure className="rw-preview-local"><figcaption>{file.name} · {file.size} B</figcaption>
     {url&&(text?<pre>{url}{file.size>131072?'…':''}</pre>:file.type.startsWith('image/')?<img src={url} alt={file.name}/>:
-      file.type.startsWith('audio/')?<audio controls src={url}/>:file.type==='application/pdf'?<object data={url} type="application/pdf" aria-label={file.name}>
-        <a href={url} download={file.name}>{en?'Download':'下载'}</a></object>:<span>{en?'Preview unavailable':'无预览'}</span>)}</figure>;
+      file.type.startsWith('audio/')?<AudioPreview key={url} src={url} filename={file.name}/>:file.type==='application/pdf'?<div className="rw-pro-row">
+        <span>PDF</span>
+        <Button asChild variant="secondary"><a href={url} target="_blank" rel="noopener noreferrer">
+          {en?'Open PDF in a new tab':'在新标签页打开 PDF'}
+        </a></Button>
+        <Button asChild variant="quiet"><a href={url} download={file.name}>{en?'Download original':'下载原件'}</a></Button>
+      </div>:<span>{en?'Preview unavailable':'无预览'}</span>)}</figure>;
 }
 /** Local audio capture with peak history. Only the explicit transcribe action calls the adapter. */
 export function VoiceComposer({transcribe,onText}:{transcribe:(audio:Blob,signal:AbortSignal)=>Promise<string>;onText:(value:string)=>void}){

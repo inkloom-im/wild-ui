@@ -69,7 +69,10 @@ test('persist docking and operate keyboard shortcut',async({page:p})=>{
 });
 test('bottom menu and image viewer',async({page:p})=>{
   await show(p,'移动端');await button(p,'快捷操作').click();await button(p,'定时任务').click();
-  await p.getByRole('dialog').locator('select').first().selectOption('17');
+  const hour=p.getByRole('dialog').getByRole('listbox',{name:'时',exact:true});
+  await hour.press('End');
+  await hour.press('PageUp');await hour.press('PageUp');
+  await expect(hour.getByRole('option',{name:'17',selected:true})).toBeVisible();
   await p.keyboard.press('Escape');await expect(p.getByText(/17 时/)).toBeVisible();
   await button(p,'资源').click();await button(p,'放大').click();await expect(button(p,'重置缩放')).toHaveText('150%');
 });
@@ -173,4 +176,33 @@ test('worksheet and optional spreadsheet column mappings preserve integer choice
   await p.getByRole('button',{name:/确认导入/}).click();
   await expect(p.locator('[data-pos="0-0"]')).toHaveText('Remote');
   await expect(p.locator('[data-pos="0-1"]')).toHaveText('320');
+});
+
+test('virtual date and numeric editors hide stock menus without losing commit and focus', async ({ page: p }) => {
+  await show(p, '虚拟编辑');
+  const cell = p.locator('[data-pos="0-4"]');
+  await cell.press('Enter');
+  const date = cell.getByRole('textbox', { name: '生效日', exact: true });
+  await expect(cell.locator('input[type="date"]')).toHaveCount(0);
+  await date.fill('2026-02-30');
+  await date.press('Enter');
+  await expect(cell).toHaveAttribute('aria-invalid', 'true');
+  await date.fill('2026-12-13');
+  await cell.getByRole('button', { name: '日历：生效日', exact: true }).press('Enter');
+  const calendar = p.getByRole('dialog', { name: '日历：生效日', exact: true });
+  await calendar.getByRole('button', { name: /12月20日/ }).click();
+  await expect(date).toHaveValue('2026-12-20');
+  await expect(date).toBeFocused();
+  await date.press('Enter');
+  await expect(cell).toHaveText('2026-12-20');
+  await expect(cell).toBeFocused();
+  await expect(p.getByRole('table', { name: /模型额度表/ })).toHaveAttribute('aria-busy', 'false');
+  const count = p.locator('[data-pos="0-1"]');
+  await count.press('Enter');
+  const numeric = count.getByRole('spinbutton');
+  await expect(numeric).toHaveCSS('appearance', 'textfield');
+  await numeric.press('ArrowUp');
+  await expect(numeric).toHaveValue('101');
+  await numeric.press('Enter');
+  await expect(count).toHaveText('101');
 });

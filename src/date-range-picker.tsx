@@ -3,6 +3,9 @@ import { useLocale } from './locale.js';
 
 import { useId, useRef, useState } from 'react';
 import { Button } from './button.js';
+import { ControlSelect } from './control-select.js';
+import { Input } from './input.js';
+import { Popover } from './popover.js';
 import { Dialog } from './dialog.js';
 import { dateAt, dateKey, MonthGrid, moveMonth, parseDate } from './calendar.js';
 import { localMinute, presets, resolvePreset, validDay, type DateRangePreset, type DateRangeValue } from './date-range.js';
@@ -17,6 +20,32 @@ export interface DateRangePickerProps {
   now?: Date;
   disabled?: boolean;
   className?: string;
+}
+
+const validTime = /^([01]\d|2[0-3]):[0-5]\d$/;
+const timeOptions = [24, 60].map(length => Array.from({ length }, (_, index) => String(index).padStart(2, '0')));
+
+function RangeTime({ label, value, en, change }: { label: string; value: string; en: boolean; change: (value: string) => void }) {
+  const [hour, minute] = validTime.test(value) ? value.split(':') : ['00', '00'];
+  const title = en ? 'Choose ' + label.toLowerCase() : '选择' + label;
+  return <div className="rw-range-time">
+    <Input aria-label={label} value={value} placeholder="HH:mm" maxLength={5} autoComplete="off"
+      aria-invalid={value && !validTime.test(value) ? true : undefined} onChange={event => change(event.currentTarget.value)} />
+    <Popover.Root>
+      <Popover.Trigger aria-label={title} render={<Button size="icon-sm" variant="outline" />}>
+        <span aria-hidden="true">◷</span>
+      </Popover.Trigger>
+      <Popover.Content className="rw-range-time-menu">
+        <Popover.Title>{title}</Popover.Title>
+        <div className="rw-range-time-hours">
+          <ControlSelect label={label + (en ? ' hour' : ' · 时')} value={hour} options={timeOptions[0]}
+            onValueChange={next => { if (next) change(next + ':' + minute); }} />
+          <ControlSelect label={label + (en ? ' minute' : ' · 分')} value={minute} options={timeOptions[1]}
+            onValueChange={next => { if (next) change(hour + ':' + next); }} />
+        </div>
+      </Popover.Content>
+    </Popover.Root>
+  </div>;
 }
 
 function monthStart(day: Date) {
@@ -97,6 +126,7 @@ function RangePanel({ label, value, onValueChange, timeZone, now }: DateRangePic
     if (!start || !end) return setError(en ? 'Select a start and end date.' : '请选择开始日期和结束日期。');
     if (!validDay(start) || !validDay(end)) return setError(en ? 'Enter a valid date in YYYY-MM-DD format.' : '请输入有效日期，格式为 YYYY-MM-DD。');
     if (!startTime || !endTime) return setError(en ? 'Enter both times.' : '请补全起止时间。');
+    if (!validTime.test(startTime) || !validTime.test(endTime)) return setError(en ? 'Enter valid times in HH:mm format.' : '请输入有效时间，格式为 HH:mm。');
     const from = start + 'T' + startTime, to = end + 'T' + endTime;
     if (from > to) return setError(en ? 'End must be on or after start.' : '结束时间不能早于开始时间。');
     onValueChange({ start: from, end: to, preset });
@@ -114,24 +144,27 @@ function RangePanel({ label, value, onValueChange, timeZone, now }: DateRangePic
             onClick={() => choosePreset(key)}>{en ? englishPresets[key] : presets[key]}</Button>)}
       </div>
       <div className="rw-range-fields" role="group" aria-label={en ? 'Custom range' : '自定义范围'}
-        onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); apply(); } }}>
+        onKeyDown={event => {
+          if (event.key === 'Enter' && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
+            event.preventDefault(); apply();
+          }
+        }}>
         {(['start', 'end'] as const).map(side => {
           const name = en ? (side === 'start' ? 'Start' : 'End') : side === 'start' ? '开始' : '结束';
           const time = side === 'start' ? 'startTime' : 'endTime';
           return <div key={side}>
             <label htmlFor={id + side}>{name}{en ? ' date' : '日期'}</label>
-            <input id={id + side} className="rw-input" value={draft[side]} placeholder="YYYY-MM-DD"
+            <Input id={id + side} value={draft[side]} placeholder="YYYY-MM-DD"
               maxLength={10} autoComplete="off" aria-describedby={error ? id + 'error' : undefined}
               onChange={event => {
                 setError('');
                 setDraft({ ...draft, [side]: event.target.value, preset: undefined });
               }}
               onBlur={() => { if (validDay(draft[side])) reveal(parseDate(draft[side])!); }}/>
-            <input type="time" aria-label={name + (en ? ' time' : '时间')} className="rw-input" value={draft[time]}
-              onChange={event => {
-                setError('');
-                setDraft({ ...draft, [time]: event.target.value, preset: undefined });
-              }}/>
+            <RangeTime label={name + (en ? ' time' : '时间')} en={en} value={draft[time]} change={value => {
+              setError('');
+              setDraft(current => ({ ...current, [time]: value, preset: undefined }));
+            }}/>
           </div>;
         })}
       </div>

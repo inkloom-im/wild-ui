@@ -85,7 +85,7 @@ export function ComponentPage({ spec, scheme, wildness, embedded, compact }: { s
       <SelectScenarios scheme={scheme} wildness={wildness} compact={compact}/>
     </Suspense></div>}
     {!embedded && <Collapsible.Root id="combinations" className="docs-combinations" open={extras} onOpenChange={showExtras}>
-      <Collapsible.Trigger>{spec.id === 'select' ? 'Select 原生单选与组合示例' : '进阶组合与业务场景'}</Collapsible.Trigger>
+      <Collapsible.Trigger>{spec.id === 'select' ? 'ThemedSelect 组合与业务示例' : '进阶组合与业务场景'}</Collapsible.Trigger>
       <Collapsible.Panel>{extras && <ApiExample item={byExport.get(name)!} scheme={scheme} wildness={wildness} />}</Collapsible.Panel>
     </Collapsible.Root>}
     <section id="api" className="docs-api" aria-labelledby="api-heading">

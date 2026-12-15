@@ -9,7 +9,8 @@ const groups = [
   ['production js',dist.filter(name=>/^production[/\\]/.test(name)&&name.endsWith('.js')),16000],
   ['pro js',dist.filter(name=>/^pro[/\\]/.test(name) && name.endsWith('.js') && /[/\\]/.test(name)),13500],
   ['workspace js',dist.filter(name=>/^workspace[/\\]/.test(name)&&name.endsWith('.js')),36000],
-  ['suite js',dist.filter(name=>/^suite[/\\]/.test(name)&&name.endsWith('.js')),42500],
+  // Suite owns the Wild mobile wheel and local audio controls; their bytes stay in this budget.
+  ['suite js',dist.filter(name=>/^suite[/\\]/.test(name)&&name.endsWith('.js')),44500],
   ['advanced js',dist.filter(name=>/^advanced[/\\]/.test(name)&&name.endsWith('.js')),16000],
   // A consumer loads either legacy CSS or the opt-in layered entry, never both.
   ['legacy css', dist.filter(name => name.endsWith('.css') && name !== layered && name !== 'base.css'), 40000],

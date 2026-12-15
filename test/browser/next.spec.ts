@@ -146,7 +146,9 @@ test('voice input produces a WAV attachment from a synthetic track without micro
   await expect(page.locator('audio')).toHaveAttribute('src', /^data:audio\/wav;base64,UklGR/);
   await expect(page.getByRole('slider',{name:'录音进度'})).toBeEnabled();
   await page.getByRole('button',{name:'更多控制'}).click();
-  await expect(page.locator('audio')).toBeVisible();
+  await expect(page.getByRole('slider',{name:'音量'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'静音'})).toBeVisible();
+  await expect(page.locator('audio[controls]')).toHaveCount(0);
   await page.getByRole('button', { name: '移除' }).click();
   await expect(page.locator('audio')).toHaveCount(0);
 });

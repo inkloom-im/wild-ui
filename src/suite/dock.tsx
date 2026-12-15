@@ -128,14 +128,14 @@ export function WorkspaceNav({pages,storageKey}:{pages:DeskPage[];storageKey?:st
       {!!conflicts.length&&<span role="alert">{en?'Shortcut conflict ':'快捷键冲突 '}{conflicts.join(', ')}</span>}
     </div>
     {(expanded||query)&&<div className="rw-pro-row">
-      {[...new Set(shown.map(x=>x.group))].map(group=><details key={group} open><summary>{group}</summary>
+      {[...new Set(shown.map(x=>x.group))].map(group=><details key={group} open><summary className="rw-disclosure">{group}</summary>
         {shown.filter(x=>x.group===group).map(p=><div key={p.id} className="rw-pro-row">
           <Button size="sm" variant="quiet" aria-pressed={p.id===id} onClick={()=>choose(p.id)}>{p.label}{p.shortcut?' · '+p.shortcut.toUpperCase():''}</Button>
           <Button size="sm" variant="quiet" aria-label={(en?'Favorite ':'收藏')+p.label} aria-pressed={stars.includes(p.id)}
             onClick={()=>star(stars.includes(p.id)?stars.filter(k=>k!==p.id):[...stars,p.id])}>{stars.includes(p.id)?'★':'☆'}</Button>
         </div>)}
       </details>)}
-      {[stars,recent].map((list,i)=>!!list.length&&<details key={i}><summary>{i?en?'Recent':'最近访问':en?'Favorites':'收藏夹'}</summary>
+      {[stars,recent].map((list,i)=>!!list.length&&<details key={i}><summary className="rw-disclosure">{i?en?'Recent':'最近访问':en?'Favorites':'收藏夹'}</summary>
         {list.filter(get).map(k=><Button size="sm" variant="quiet" key={k} onClick={()=>choose(k)}>{get(k)?.label}</Button>)}</details>)}
     </div>}
     <div className="rw-pro-row">{tabs.filter(get).map((k,i)=><span key={k} draggable onDragStart={e=>{drag.current=k;e.dataTransfer.setData('text/plain',k);}}

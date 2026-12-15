@@ -17,7 +17,7 @@ test('hourly range filters deployment minutes, resets pagination and updates met
   await trigger.click();
   await expect(panel).toContainText('Asia/Shanghai');
   await button('近 1 小时').click();
-  await expect(panel.getByLabel('开始时间')).toHaveValue('12:30');
+  await expect(panel.getByRole('textbox', { name: '开始时间', exact: true })).toHaveValue('12:30');
   await button('应用').click();
   await expect(trigger).toBeFocused();
   await expect(list).toHaveText(['Atlas Chat', 'Birch Embed']);
@@ -75,11 +75,11 @@ test('custom range validates dates and accepts a single minute including both en
   await button('应用').click();
   await expect(panel.getByRole('alert')).toContainText('不能早于');
   await start.fill('2026-12-12');
-  await panel.getByLabel('开始时间').fill('13:18');
-  await panel.getByLabel('结束时间').fill('13:17');
+  await panel.getByRole('textbox', { name: '开始时间', exact: true }).fill('13:18');
+  await panel.getByRole('textbox', { name: '结束时间', exact: true }).fill('13:17');
   await button('应用').click();
   await expect(panel.getByRole('alert')).toContainText('不能早于');
-  await panel.getByLabel('结束时间').fill('13:18');
+  await panel.getByRole('textbox', { name: '结束时间', exact: true }).fill('13:18');
   await end.press('Enter');
   await expect(page.getByRole('rowheader')).toHaveText(['Atlas Chat']);
   await page.getByRole('button', { name: /移除 部署时间/ }).click();
@@ -103,4 +103,33 @@ test('touch range is bounded at 320px and filters all virtual rows', async ({ br
     await page.getByRole('button', { name: '清空筛选' }).tap();
     await expect(page.getByText(/共 10,000 条/)).toBeVisible();
   } finally { await page.close(); }
+});
+
+test('expanded time picker renders Wild controls and leaves the range unapplied until confirmation', async ({ page }) => {
+  const { trigger, panel, button } = await load(page);
+  await trigger.press('Enter');
+  const start = panel.getByRole('textbox', { name: '开始时间', exact: true });
+  await expect(panel.locator('input[type="time"]')).toHaveCount(0);
+  await button('近 1 小时').click();
+  await start.fill('24:00');
+  await button('应用').click();
+  await expect(panel.getByRole('alert')).toContainText('有效时间');
+
+  const control = panel.getByRole('button', { name: '选择开始时间', exact: true });
+  await control.press('Enter');
+  const menu = page.getByRole('dialog', { name: '选择开始时间', exact: true });
+  const hour = menu.getByRole('combobox', { name: '开始时间 · 时', exact: true });
+  await hour.press('Enter');
+  const list = page.getByRole('listbox');
+  await expect(list.locator('..')).toHaveClass(/rw-themed-select-popup/);
+  await list.getByRole('option', { name: '13', exact: true }).click();
+  const minute = menu.getByRole('combobox', { name: '开始时间 · 分', exact: true });
+  await minute.click();
+  await list.getByRole('option', { name: '18', exact: true }).click();
+  await expect(start).toHaveValue('13:18');
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).not.toBeVisible();
+  await expect(control).toBeFocused();
+  await expect(panel).toBeVisible();
 });

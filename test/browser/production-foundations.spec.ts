@@ -178,6 +178,19 @@ test('keeps compact controls aligned and leaves no vacant column across desktop,
         page.getByRole('button', { name: 'Notify', exact: true }).boundingBox(),
       ]);
       expect(Math.abs(review!.y - notify!.y)).toBeLessThan(1);
+      expect(Math.abs(review!.height - notify!.height)).toBeLessThan(1);
+      if (width === 320) {
+        // Force wrapping independent of the platform's font metrics. The action
+        // row must share a top and bottom edge even when the label needs two lines.
+        await page.addStyleTag({ content: '.docs-production-action-group { inline-size: 11rem; }' });
+        const [wrappedReview, wrappedNotify] = await Promise.all([
+          page.getByRole('button', { name: 'Review configuration', exact: true }).boundingBox(),
+          page.getByRole('button', { name: 'Notify', exact: true }).boundingBox(),
+        ]);
+        expect(wrappedReview!.height).toBeGreaterThan(44);
+        expect(Math.abs(wrappedReview!.y - wrappedNotify!.y)).toBeLessThan(1);
+        expect(Math.abs(wrappedReview!.height - wrappedNotify!.height)).toBeLessThan(1);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       if (width > 900) {
         const columns = await page.locator('.ds-layout').evaluate(node => getComputedStyle(node).gridTemplateColumns);
