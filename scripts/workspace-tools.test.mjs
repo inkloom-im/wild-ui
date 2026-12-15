@@ -48,3 +48,53 @@ test('CLI exposes API additions and flags new required fields',()=>{
   const next={...component,props:[{name:'value',required:true}]};
   assert.deepEqual(changes({entries:[component]},{entries:[next]}).breaking,['Form.value']);
 });
+
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { gzipSync } from 'node:zlib';
+import { randomBytes } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+
+const startupCheck = fileURLToPath(new URL('./check-startup.mjs', import.meta.url));
+function runStartup(html, files) {
+  const cwd = mkdtempSync(join(tmpdir(), 'wild-startup-'));
+  try {
+    mkdirSync(join(cwd, 'site-dist', 'assets'), { recursive: true });
+    writeFileSync(join(cwd, 'site-dist', 'index.html'), html);
+    for (const [name, content] of Object.entries(files)) {
+      writeFileSync(join(cwd, 'site-dist', 'assets', name), content);
+    }
+    return spawnSync(process.execPath, [startupCheck], { cwd, encoding: 'utf8' });
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+test('startup check counts Vite root-relative entry and relative preloads once', () => {
+  const files = { 'main.js': 'console.log("Wild UI")', 'shared.js': 'export const name = "Wild UI"' };
+  const result = runStartup('<script type="module" crossorigin src="/assets/main.js"></script>' +
+    "<link href='./assets/shared.js' rel='modulepreload'>" +
+    '<link rel="modulepreload" href="/assets/main.js">', files);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), 'Initial JavaScript gzip ' +
+    Object.values(files).reduce((n, text) => n + gzipSync(text).length, 0) + ' / 90000 bytes');
+  const relative = runStartup('<script src="./assets/main.js" type="module"></script>', files);
+  assert.equal(relative.status, 0, relative.stderr);
+});
+
+test('startup check rejects missing, non-local and over-budget JavaScript', () => {
+  assert.match(runStartup('<link rel="modulepreload" href="/assets/dep.js">', {}).stderr,
+    /Missing application entry/);
+  for (const url of ['../assets/main.js', '/assets/../main.js', '//example.test/assets/main.js']) {
+    const result = runStartup('<script type="module" src="' + url + '"></script>', {});
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Invalid initial JavaScript asset/);
+  }
+  const code = randomBytes(96_000);
+  const result = runStartup('<script type="module" src="/assets/main.js"></script>' +
+    '<link rel="modulepreload" href="/assets/chunk.js">', { 'main.js': 'import "./chunk.js";', 'chunk.js': code });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Review initial bundle growth and lazy boundaries/);
+});
