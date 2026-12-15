@@ -1,9 +1,13 @@
 import { version as currentVersion } from '../package.json';
 import { useEffect, useState } from 'react';
 import { LiveReference } from './live-reference';
-import { Button, Card, CodeBlock } from '../src';
+import { Button, Card, CodeBlock, Collapsible, Input } from '../src';
+import { DemoSelect } from './demo-select';
 import { Lab } from './lab-shell';
 import { useLegacyTheme } from './legacy-nav';
+
+const versions = [...new Set([currentVersion, '2.0.0', '1.2.0', '1.1.0', '1.0.0'])]
+  .map(version => ({ value: version, label: version }));
 
 interface Entry {
   zh?:string;en?:string;gzip?:number;deps?:string[];delta?:string;
@@ -36,13 +40,15 @@ export default function Reference({ name }: { name?: string }) {
       <Button size="sm" variant="outline" onClick={()=>english(!en)}>{en?'中文':'English'}</Button>
       <Button size="sm" variant="outline" aria-pressed={only} onClick={()=>toggle(!only)}>{en?'Favorites':'只看收藏'}</Button>
       <a href="https://github.com/inkloom-im/wild-ui/blob/main/CHANGELOG.md">{currentVersion} · {en?'Changes':'更新记录'}</a>
-      <label>{en?'API version':'文档版本'} <select className="rw-input" value={version} onChange={e=>{switchVersion(e.target.value);filter('');toggle(false);}}>
-        <option>{currentVersion}</option><option>2.0.0</option><option>1.2.0</option><option>1.1.0</option><option>1.0.0</option>
-      </select></label>
+      <DemoSelect label={en ? 'API version' : '文档版本'} className="lab-api-versions" options={versions}
+        value={version} onValueChange={next => {
+          if (next === null) return;
+          switchVersion(next); filter(''); toggle(false);
+        }} />
     </div>
     <div className="lab-reference">
       <aside>
-        <input type="search" className="rw-input" value={q} aria-label={en?'Search API':'检索 API'} placeholder={en?'Search '+entries.length+' exports':'检索 '+entries.length+' 个导出'}
+        <Input type="search" value={q} aria-label={en?'Search API':'检索 API'} placeholder={en?'Search '+entries.length+' exports':'检索 '+entries.length+' 个导出'}
           onChange={e => filter(e.target.value)}/>
         <nav aria-label="公开 API">{matches.map(e => <a key={e.name} href={'#/patterns/api/'+e.name}
           aria-current={selected?.name === e.name ? 'page' : undefined}>{e.name}</a>)}</nav>
@@ -54,9 +60,9 @@ export default function Reference({ name }: { name?: string }) {
           save(next);try{localStorage.setItem('wild:stars',JSON.stringify(next));}catch{/* session only */}
         }}>{en?'Favorite':'收藏'}</Button></div>
         {selected.zh&&<p>{en?selected.en:selected.zh}</p>}
-        {selected.gzip&&<details><summary>{en?'Module size & direct imports':'模块体积与直接依赖'} · {selected.gzip} B gzip · 1.2 → 2.0 {selected.delta}</summary>
+        {selected.gzip&&<Collapsible.Root className="lab-api-info"><Collapsible.Trigger>{en?'Module size & direct imports':'模块体积与直接依赖'} · {selected.gzip} B gzip · 1.2 → 2.0 {selected.delta}</Collapsible.Trigger><Collapsible.Panel>
           <p>{en?'One transpiled module, excluding imported files.':'按单个转译后模块统计，不含依赖。'}</p>
-          <code>{selected.deps?.join(' · ')}</code></details>}
+          <code>{selected.deps?.join(' · ')}</code></Collapsible.Panel></Collapsible.Root>}
         {archive?<p>{en?'Archived API · read-only':'历史版本 · 只读'} · wild-ui@{version}</p>:
           <LiveReference key={selected.name} name={selected.name} props={selected.props} en={en} initialDark={appearance[0]}/>}
         {selected.kind==='Component'&&<small>{en?'Import wild-ui/styles.css once. For localized controls, wrap the page in LocaleProvider and Theme.':'在应用入口加载一次 wild-ui/styles.css。需要本地化时，用 LocaleProvider 和 Theme 包裹页面。'}</small>}
@@ -65,7 +71,10 @@ export default function Reference({ name }: { name?: string }) {
         <CodeBlock label={en?'Usage':'调用示例'} language="tsx" code={selected.usage+'\n'+selected.example.code}/>
         {selected.example.file && <a href={'https://github.com/inkloom-im/wild-ui/blob/v'+version+'/'+selected.example.file+'#L'+selected.example.line}>
           {en?'Source':'查看完整示例'} ↗</a>}
-        <details><summary className="rw-disclosure">{en?"Signature":"类型签名"}</summary><code>{selected.signature}</code></details>
+        <Collapsible.Root className="lab-api-info">
+          <Collapsible.Trigger>{en?'Signature':'类型签名'}</Collapsible.Trigger>
+          <Collapsible.Panel><code>{selected.signature}</code></Collapsible.Panel>
+        </Collapsible.Root>
         {!!selected.props.length && <div className="rw-pro-scroll" tabIndex={0} role="region" aria-label={en?'Props':'参数'}>
           <table><caption>{en?"Props and common native attributes":"组件参数与常用原生属性"}</caption>
             <thead><tr><th>{en?'Name':'名称'}</th><th>{en?'Required':'必填'}</th><th>{en?'Type':'类型'}</th></tr></thead>

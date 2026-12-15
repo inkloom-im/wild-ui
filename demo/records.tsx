@@ -1,6 +1,7 @@
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useRef, useState, type FormEvent } from 'react';
 import { Button, Card, Dialog, DropdownMenu, Field, Theme, Toast, useToast } from '../src';
+import { Input } from '../src/input';
 
 function Records() {
   const [records, setRecords] = useState([{ id: 0, title: '素材清单 · 默认预设' }]);
@@ -33,7 +34,7 @@ function Records() {
     <Card>
       <form noValidate onSubmit={submit}>
         <Field label="预设名称" description="例如：导出周报素材" error={error} required>
-          {attrs => <input {...attrs} ref={input} className="rw-input" name="preset"
+          {attrs => <Input {...attrs} ref={input} name="preset"
             onChange={() => { if (error) setError(''); }} />}
         </Field>
         <Button ref={add} type="submit">添加预设</Button>

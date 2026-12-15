@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppLayout, DashboardPro, DataTablePro, QueryBuilder, matchesQuery, SchemaFormPro,
   RichTextEditor, FileManager, Kanban, TokenAnalytics, AgentWorkflow, GenerativeUI, AIFeedback, AICanvas,
-  CitationReader, Card, Button, StatCard, type AgentTask, type FilterField, type ManagedFile,
+  CitationReader, Collapsible, Textarea, Card, Button, StatCard, type AgentTask, type FilterField, type ManagedFile,
   type KanbanTask, type Query, type ProValues } from '../src';
 import { Lab } from './lab-shell';
 
@@ -21,9 +21,9 @@ function Inventory() {
   const [notice, report] = useState('');
   return <Card className="rw-pro-stack">
     <h2>分区服务</h2>
-    <details><summary className="rw-disclosure">组合查询</summary>
+    <Collapsible.Root><Collapsible.Trigger>组合查询</Collapsible.Trigger><Collapsible.Panel keepMounted>
       <QueryBuilder fields={fields} value={query} onChange={filter} storageKey="wild:studio:query"/>
-    </details>
+    </Collapsible.Panel></Collapsible.Root>
     <DataTablePro caption="按部署区域汇总" groupLabel="区域" groupBy={row => row.region}
       getRowId={row => row.name} rows={rows.filter(row => matchesQuery(row,fields,query))}
       columns={[
@@ -129,12 +129,12 @@ function Execution() {
     <AIFeedback onFeedback={(rating,comment) => save((rating === 'up' ? '有帮助' : '有误') + ' ' + comment)}
       onRegenerate={regenerate}/>
     {feedback && <output>本次反馈 · {feedback}</output>}
-    <details open><summary className="rw-disclosure">结构化输出</summary>
+    <Collapsible.Root defaultOpen><Collapsible.Trigger>结构化输出</Collapsible.Trigger><Collapsible.Panel keepMounted>
       <div className="rw-pro-pair">
-        <textarea className="rw-input lab-editor" rows={11} value={source} aria-label="模型 JSON" onChange={e => change(e.target.value)}/>
+        <Textarea className="lab-editor" rows={11} value={source} aria-label="模型 JSON" onChange={e => change(e.target.value)}/>
         <GenerativeUI value={data}/>
       </div>
-    </details>
+    </Collapsible.Panel></Collapsible.Root>
   </Card>;
 }
 

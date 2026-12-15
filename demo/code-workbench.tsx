@@ -1,3 +1,5 @@
+import { Collapsible } from '../src/collapsible';
+import { Textarea } from '../src/textarea';
 import { ConversationArchive } from '../src';
 import { readArchive, useArchive, validConversation, type Conversation } from './session-store';
 import { useRef, useState } from 'react';
@@ -104,7 +106,7 @@ export function CodeWorkbench() {
         onSelect={setActive} onCreate={create} onDelete={remove} onRename={(id, name) => update(id, { name })}
         description="记录、草稿和附件原文保存在本标签页，刷新后恢复。切换会话会停止生成，画布仅在本页共享。"/></header>
       <div className="ai-session-title"><strong>{describe(selected).title}</strong><small role="status">{failed ? '无法保存，仅保留在内存' : '本地模拟 · 标签页内保存'}</small></div>
-      <AIChat visibleTurns={30} header={<details className="rw-pro-archive"><summary className="rw-disclosure">跨标签页归档</summary>
+      <AIChat visibleTurns={30} header={<Collapsible.Root className="rw-pro-archive"><Collapsible.Trigger>跨标签页归档</Collapsible.Trigger><Collapsible.Panel keepMounted>
         <small>手动保存对话、草稿和附件原文到本机，打开时会创建副本。</small>
         <ConversationArchive scope="code-demo" validate={validConversation}
           snapshot={() => ({ title: describe(selected).title, content: selected, search: describe(selected).searchText })}
@@ -113,7 +115,7 @@ export function CodeWorkbench() {
             setSessions(old => [{ ...item, id }, ...old]);
             setActive(id);
           }}/>
-      </details>} key={active} contextWindow={4096} initialSession={selected.session}
+      </Collapsible.Panel></Collapsible.Root>} key={active} contextWindow={4096} initialSession={selected.session}
         onSessionChange={session => update(active, { session })} label="代码对话记录" assistant="代码助手" stream={respond} onOpenCode={open}
         suggestions={['生成请求量格式化函数', '生成延迟格式化函数', '生成 JSON 配置', '生成 Markdown 说明', '生成代码预览']}
         empty={<><strong>从一段代码开始</strong><p>选择示例，或粘贴长代码作为附件。打开画布后可以编辑、对比并恢复历史版本。</p></>}
@@ -136,7 +138,7 @@ export function CodeWorkbench() {
             onDecision={yes => { if (yes) load(replacement, '打开代码'); setReplacement(undefined); }}>
             当前草稿将被替换，已保存的检查点仍可恢复。
           </Confirmation>}
-          <label>编辑代码<textarea className="rw-input" value={draft} spellCheck={false}
+          <label>编辑代码<Textarea value={draft} spellCheck={false}
             disabled={Boolean(replacement)} onChange={e => edit(e.currentTarget.value)} /></label>
           <div className="ai-code-actions">
             <Button size="sm" variant="quiet" disabled={!dirty || !!replacement} onClick={() => edit(current.code)}>撤销草稿</Button>
@@ -153,7 +155,7 @@ export function CodeWorkbench() {
                 仅保存到本页，刷新后清空。<CodeBlock code={review.result} label="待保存内容" language={current.language}/>
               </Confirmation>}
           </>}
-          <details><summary className="rw-disclosure">查看并复制草稿</summary><CodeBlock label="画布草稿" code={draft} language={current.language}/></details>
+          <Collapsible.Root><Collapsible.Trigger>查看并复制草稿</Collapsible.Trigger><Collapsible.Panel keepMounted><CodeBlock label="画布草稿" code={draft} language={current.language}/></Collapsible.Panel></Collapsible.Root>
           <h3>版本检查点</h3>
           {versions.map((item, i) => <Checkpoint key={i} title={item.title} version={version(i)} current={index === i}
             inactive={i > index} impact="恢复后将替换当前草稿，已保存的版本会保留。"

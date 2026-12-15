@@ -1,8 +1,11 @@
 'use client';
 import {memo,useEffect,useRef,useState,type ReactNode} from 'react';
 import {Button} from '../button.js';
+import {Collapsible} from '../collapsible.js';
 import {Input} from '../input.js';
+import {Checkbox} from '../selection.js';
 import {Textarea} from '../textarea.js';
+import {ThemedSelect} from '../themed-select.js';
 import {Progress} from '../progress.js';
 import {StreamingMarkdown} from '../streaming-markdown.js';
 import {estimateTokens,type AIChatMessage} from '../ai-chat.js';
@@ -110,9 +113,12 @@ export function ContextWindow({used,capacity,policy,onChange}:{used:number;capac
   onChange:(mode:'recent'|'full'|'none')=>void}){
   const en=useLocale()==='en-US';
   return <div className="rw-pro-row"><Progress label={'Tokens · '+used+' / '+capacity} value={Math.min(100,100*used/Math.max(1,capacity))}/>
-    <select className="rw-input" value={policy} aria-label={en?'History':'上下文策略'} onChange={e=>onChange(e.target.value as typeof policy)}>
-      <option value="recent">{en?'Fit recent':'保留最近对话'}</option><option value="full">{en?'Full':'完整历史'}</option><option value="none">{en?'Current only':'仅当前消息'}</option>
-    </select></div>;
+    <ThemedSelect label={en?'History':'上下文策略'} value={policy}
+      options={[
+        {value:'recent',label:en?'Fit recent':'保留最近对话'},
+        {value:'full',label:en?'Full':'完整历史'},
+        {value:'none',label:en?'Current only':'仅当前消息'},
+      ]} onValueChange={mode=>{if(mode==='recent'||mode==='full'||mode==='none')onChange(mode);}}/></div>;
 }
 /** Show first token latency, elapsed time, token count and optional host-reported cost. */
 export function UsagePanel({tokens,firstMs,elapsedMs,cost}:{tokens:number;firstMs?:number;elapsedMs:number;cost?:string}){
@@ -277,9 +283,10 @@ export function ChatWorkspace({initial,storage,stream,resume,capacity=4096,cost,
       }}>{en?'Replace saved with local':'用本地版本覆盖'}</Button>}
     </div>}
     {enhanced&&<><ChatSearch records={records} onSelect={jump}/>
-      <details><summary>{en?'Manage archive':'管理会话'}</summary>
-        {records.map(r=><label key={r.id}><input type="checkbox" className="rw-check-box" checked={batch.includes(r.id)}
-          onChange={e=>{ask(false);check(e.target.checked?[...batch,r.id]:batch.filter(k=>k!==r.id));}}/>{r.name}</label>)}
+      <Collapsible.Root><Collapsible.Trigger>{en?'Manage archive':'管理会话'}</Collapsible.Trigger>
+        <Collapsible.Panel keepMounted><div className="rw-pro-stack">
+        {records.map(r=><Checkbox key={r.id} label={r.name} checked={batch.includes(r.id)}
+          onChange={e=>{ask(false);check(e.target.checked?[...batch,r.id]:batch.filter(k=>k!==r.id));}}/>)}
         <div className="rw-pro-row rw-chat-archive-actions">
         <ChatExport records={batch.length?records.filter(r=>batch.includes(r.id)):records} onImport={items=>{
           const imported=items.map(x=>({...x,id:crypto.randomUUID()}));set(old=>[...old,...imported]);if(imported[0])select(imported[0].id);
@@ -288,12 +295,16 @@ export function ChatWorkspace({initial,storage,stream,resume,capacity=4096,cost,
           if(!confirm){ask(true);return;}
           const next=records.filter(r=>!batch.includes(r.id));set(next);select(next[0]?.id);edit(undefined);check([]);ask(false);
         }}>{confirm?(en?'Confirm delete':'确认删除'):(en?'Delete selected':'删除所选')}</Button></div>
-      </details></>}
+        </div></Collapsible.Panel>
+      </Collapsible.Root></>}
     <ConversationSidebar placeholder={enhanced?(en?'Filter by title':'按会话名称筛选'):undefined} items={records} current={current?.id??''} select={id=>{select(id);edit(undefined);}}
       onChange={list=>set(old=>old.map((r,i)=>({...r,pinned:list[i].pinned,name:list[i].name})))}/></div>
     {current&&<div className="rw-pro-stack" key={current.id}>
-      {enhanced?<><details><summary>{en?'All branches':'所有分支'} · {current.entries.length}</summary>
-        <BranchTree entries={current.entries} current={current.head} onSelect={id=>jump(current.id,id)}/></details>
+      {enhanced?<><Collapsible.Root>
+        <Collapsible.Trigger>{en?'All branches':'所有分支'} · {current.entries.length}</Collapsible.Trigger>
+        <Collapsible.Panel keepMounted><BranchTree entries={current.entries} current={current.head}
+          onSelect={id=>jump(current.id,id)}/></Collapsible.Panel>
+      </Collapsible.Root>
         <VirtualThread messages={path} label={en?'Messages':'消息记录'} height={480} render={e=><>
           <strong>{e.question}</strong>
           <RichMarkdown source={e.reply} streaming={e.status==='running'}/>

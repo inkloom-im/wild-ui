@@ -1,4 +1,5 @@
 import { Button, Dialog, DropdownMenu, Field, Toast, useToast } from '../src';
+import { Input } from '../src/input';
 
 type PreviewProps = {
   kind: 'dialog' | 'dropdown-menu' | 'toast' | 'field';
@@ -41,7 +42,7 @@ export default function BusinessPreview({ kind, disabled, invalid, report }: Pre
       </Toast.Provider>;
     case 'field':
       return <Field label="预设名称" description="例如：素材清单" error={invalid ? '请输入预设名称。' : undefined} disabled={disabled} required>
-        {attrs => <input {...attrs} className="rw-input" name="preset" />}
+        {attrs => <Input {...attrs} name="preset" />}
       </Field>;
   }
 }

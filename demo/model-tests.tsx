@@ -1,3 +1,4 @@
+import { DemoSelect } from './demo-select';
 import { useEffect, useRef, useState } from 'react';
 import { StackTrace, type ChatTasks, type MessagePart, type TestResult } from '../src';
 
@@ -71,14 +72,9 @@ export function useModelTests(model: Sample) {
     return {
       title: sample.name + ' · 服务测试',
       results: run.results,
-      actions: <label className="model-test-history">模拟记录
-        <select className="rw-input" aria-label="测试运行记录" disabled={running} value={selected}
-          onChange={event => update({ ...suite, selected: Number(event.target.value) })}>
-          {runs.map((entry, index) => <option key={index} value={index}>
-            第 {index + 1} 次{entry.warm ? ' · 已预热' : ''}
-          </option>)}
-        </select>
-      </label>,
+      actions: <DemoSelect className="model-test-history" label="测试运行记录" disabled={running} value={String(selected)}
+        options={runs.map((entry,index)=>({value:String(index),label:'第 '+(index+1)+' 次'+(entry.warm?' · 已预热':'')}))}
+        onValueChange={value=>{if(value!==null)update({...suite,selected:Number(value)});}}/>,
       onRerun: () => rerun(run.warm),
       onFix: () => rerun(true),
     };

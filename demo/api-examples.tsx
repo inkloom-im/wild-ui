@@ -339,7 +339,36 @@ export const examples:Record<string,(props:Record<string,string|boolean|number>)
   DashboardPro: props => <UI.DashboardPro widgets={[]} storageKey="demo:DashboardPro" {...props}/>,
   DataGrid: props => <UI.DataGrid rows={[{id:"1",name:"Atlas"}]} label="Demo" columns={[{key:"name",label:"Name"}]} onChange={()=>{}} {...props}/>,
   DataTable: props => <UI.DataTable caption="Models" rows={[{id:"1"}]} columns={[{id:"id",header:"ID",cell:r=>r.id}]} getRowId={r=>r.id} {...props}/>,
-  DataTableColumnSettings: props => <UI.DataTableColumnSettings columns={[]} hiddenColumnIds={new Set<string>()} onHiddenColumnIdsChange={()=>{}} {...props}/>,
+  DataTableColumnSettings: props => {
+    const rows = [
+      { id: "atlas", model: "Atlas", family: "对话", status: "在线" },
+      { id: "birch", model: "Birch", family: "图像", status: "维护中" },
+    ];
+    const columns: UI.DataTableColumn<typeof rows[number]>[] = [
+      { id: "model", header: "模型", rowHeader: true, cell: row => row.model },
+      { id: "family", header: "用途", cell: row => row.family },
+      { id: "status", header: "状态", cell: row => row.status },
+    ];
+    const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
+    const [order, setOrder] = useState<readonly string[]>([]);
+    return (
+      <div className="rw-pro-stack">
+        <div className="rw-pro-row">
+          <UI.DataTableColumnSettings
+            columns={columns}
+            hiddenColumnIds={hidden}
+            onHiddenColumnIdsChange={setHidden}
+            columnOrder={order}
+            onColumnOrderChange={setOrder}
+            onReset={() => { setHidden(new Set()); setOrder([]); }}
+            {...props}
+          />
+        </div>
+        <UI.DataTable caption="示例模型" rows={rows} columns={columns} getRowId={row => row.id}
+          hiddenColumnIds={hidden} columnOrder={order} />
+      </div>
+    );
+  },
   DataTablePro: props => <UI.DataTablePro caption="Models" rows={[{id:"1"}]} columns={[{id:"id",header:"ID",cell:r=>r.id}]} getRowId={r=>r.id} groupBy={()=>"Demo"} groupLabel="Demo" {...props}/>,
   DatePicker: props => <UI.DatePicker label="Demo" value={null} onValueChange={()=>{}} {...props}/>,
   DateRangePicker: props => <UI.DateRangePicker label="Demo" value={null} onValueChange={()=>{}} {...props}/>,

@@ -1,3 +1,4 @@
+import { selectChoice } from '../select-choice';
 import {test,expect,type Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 const labs=["模型服务","长对话","设计系统","表单设计","智能对话","工作流","编辑器","写作","看板","触控"];
@@ -55,11 +56,24 @@ test('remote multi-select via keyboard',async({page:p})=>{
   await search.press('Enter');await search.press('Escape');await expect(trigger).toContainText('871');
 });
 test('choose a leaf and a local time',async({page:p})=>{
-  await open(p,2);await p.getByRole('button',{name:/默认模型/}).click();await p.getByText('研发组').click();
-  await button(p,'Atlas').click();await p.getByLabel('时间 时').selectOption('22');await expect(p.getByText(/2026-12-13T22:30/)).toBeVisible();
+  await open(p,2);
+  const tree=p.getByRole('button',{name:/默认模型/});
+  await tree.press('Enter');
+  const folder=p.getByRole('button',{name:'研发组',exact:true});
+  await expect(folder).toHaveClass(/rw-collapsible-trigger/);
+  await folder.press('Enter');
+  await button(p,'Atlas').click();
+  await expect(tree).toContainText('Atlas');
+  const hour=p.getByRole('combobox',{name:'时间 时'});
+  await expect(hour).toHaveClass(/rw-themed-select-trigger/);
+  await hour.press('Enter');await p.getByRole('option',{name:'22',exact:true}).click();
+  await expect(p.getByText(/2026-12-13T22:30/)).toBeVisible();
+  const minute=p.getByRole('combobox',{name:'时间 分'});
+  await minute.press('Enter');await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');
+  await expect(p.getByText(/2026-12-13T22:31/)).toBeVisible();
 });
 test('design tokens and real anchor',async({page:p})=>{
-  await open(p,2);await p.getByLabel('密度').selectOption('spacious');
+  await open(p,2);await selectChoice(p.getByRole('combobox',{name:'密度'}),'spacious');
   await expect(p.locator('.samples12')).toHaveCSS('--rw-control-height','52px');
   await expect(p.getByRole('link',{name:'查看 API'})).toHaveAttribute('href','#/patterns/api');
   await expect(p.locator('a button,button a')).toHaveCount(0);
@@ -77,9 +91,13 @@ test('form studio version history is distinct and tracks one active snapshot',as
   await p.setViewportSize({width:390,height:844});
   const panel=await open(p,3);
   const layout=panel.getByRole('combobox',{name:'布局',exact:true});
-  await expect(layout.locator('option')).toHaveText(['分区','标签页','步骤']);
-  await layout.selectOption({label:'标签页'});
-  await expect(layout).toHaveValue('tabs');
+  await layout.click();
+  const choices=p.getByRole('listbox');
+  await expect(choices.getByRole('option')).toHaveCount(3);
+  await expect(choices.getByRole('option',{name:'分区',selected:true})).toBeVisible();
+  await expect(choices.getByRole('option',{name:'步骤',selected:false})).toBeVisible();
+  await p.getByRole('listbox').getByRole('option',{name:'标签页',exact:true}).click();
+  await expect(layout).toHaveText('标签页');
   const history=panel.getByRole('group',{name:'历史版本'});
   const v1=history.getByRole('button',{name:'v1',exact:true});
   await expect(v1).toHaveAttribute('aria-pressed','true');
@@ -109,10 +127,29 @@ test('chat math, diagram and syntax highlighting',async({page:p})=>{
   await expect(p.locator('.rw-rich-md img')).toHaveAttribute('src',/^data:image/);
   await expect(p.locator('.rw-syntax-key').first()).toHaveText('const');
 });
+test('chat routing and context selection use Wild UI pickers and update the actual settings',async({page:p})=>{
+  await open(p,4);
+  const route=p.getByRole('combobox',{name:'模型路由'});
+  await expect(route).toHaveClass(/rw-themed-select-trigger/);
+  await route.press('Enter');await p.getByRole('option',{name:'Orion',exact:true}).click();
+  await expect(route).toContainText('Orion');
+  await expect(route).toHaveAccessibleDescription('图像 · 32K');
+  const strategy=p.getByRole('combobox',{name:'上下文策略'});
+  await strategy.press('Enter');await p.getByRole('option',{name:'仅当前消息',exact:true}).click();
+  await expect(strategy).toContainText('仅当前消息');
+});
 test('chat archive and message actions share key depth and distinguish selection',async({page:p})=>{
   await p.setViewportSize({width:1180,height:900});
   const panel=await open(p,4);
-  await panel.getByText('管理会话',{exact:true}).click();
+  const archive=panel.getByRole('button',{name:'管理会话',exact:true});
+  await expect(archive).toHaveClass(/rw-collapsible-trigger/);
+  await archive.click();
+  const thread=panel.getByRole('checkbox',{name:'巡检报告',exact:true});
+  await thread.press('Space');
+  await archive.click();
+  await expect(thread).not.toBeVisible();
+  await archive.click();
+  await expect(thread).toBeChecked();await thread.press('Space');
   const key=(name:string)=>panel.getByRole('button',{name,exact:true}).first();
   const names=['MD','JSON','HTML','导入 JSON','删除所选','巡检报告','置顶','改名','复制','编辑','收藏','分享','引用回复'];
   const surfaces:string[][]=[];
@@ -132,7 +169,8 @@ test('chat archive and message actions share key depth and distinguish selection
     .not.toBe(await key('改名').evaluate(el=>getComputedStyle(el).backgroundColor));
   await expect(key('删除所选')).toBeDisabled();
   await expect(key('删除所选')).toHaveCSS('opacity','0.63');
-  await panel.getByRole('checkbox',{name:'巡检报告',exact:true}).check();
+  await panel.locator('label.rw-choice').filter({has:p.getByRole('checkbox',{name:'巡检报告',exact:true})}).click();
+  await expect(thread).toBeChecked();
   await expect(key('删除所选')).toBeEnabled();
   await expect(key('删除所选')).toHaveCSS('opacity','1');
 });
@@ -154,7 +192,9 @@ test('workflow refuses cycles at ports',async({page:p})=>{
   await open(p,5);await button(p,'Report Output').click();await button(p,'Query Input').click();await expect(p.getByText(/循环依赖/)).toBeVisible();
 });
 test('breakpoint pauses, resumes and records approval',async({page:p})=>{
-  await open(p,5);await button(p,'coding Agent').click();await p.getByLabel('断点').check();
+  await open(p,5);await button(p,'coding Agent').click();
+  const breakpoint=p.getByRole('checkbox',{name:'断点',exact:true});
+  await breakpoint.press('Space');await expect(breakpoint).toBeChecked();
   await button(p,'运行工作流').click();await button(p,'恢复').click();await button(p,'批准').click();await expect(p.getByText(/coding \/ 3/)).toBeVisible();
 });
 test('editor search, edit and save',async({page:p})=>{
@@ -169,7 +209,12 @@ test('editor splits and merges groups',async({page:p})=>{
 test('insert a mention and restore a snapshot',async({page:p})=>{
   await open(p,7);const input=p.getByLabel('编辑正文');await input.fill('@');await button(p,'Atlas').click();await expect(input).toHaveValue('@Atlas ');
   await button(p,'快照').click();await button(p,'表格').click();await expect(input).toHaveValue(/---/);
-  await p.getByLabel('Version').selectOption('1');await expect(input).toHaveValue('@Atlas ');
+  const restore=p.getByRole('combobox',{name:'版本'});
+  await expect(restore).toHaveClass(/rw-themed-select-trigger/);
+  await restore.press('Enter');await p.getByRole('option',{name:'V2',exact:true}).click();await expect(input).toHaveValue('@Atlas ');
+  await expect(restore).toContainText('恢复版本');
+  await input.fill('第二次编辑');
+  await restore.click();await p.getByRole('option',{name:'V2',exact:true}).click();await expect(input).toHaveValue('@Atlas ');
 });
 test('dashboard drilldown, data table and back',async({page:p})=>{
   await open(p,8);await button(p,'下钻').click();await button(p,'数据表').click();
@@ -177,8 +222,14 @@ test('dashboard drilldown, data table and back',async({page:p})=>{
   await button(p,'上一级').click();await expect(p.locator('.rw-insight tbody tr')).toHaveCount(24);
 });
 test('matrix selection drives gauge',async({page:p})=>{
-  await open(p,8);await p.getByLabel('图表类型').selectOption('gauge');
+  await open(p,8);
+  const kind=p.getByRole('combobox',{name:'图表类型'});
+  await expect(kind).toHaveClass(/rw-themed-select-trigger/);
+  await kind.click();await p.getByRole('option',{name:'仪表盘',exact:true}).click();
   await p.locator('[data-xy="1-0"]').click();await expect(p.locator('.rw-insight output')).toContainText('Atlas 2');
+  const datum=p.locator('.rw-insight').getByRole('combobox',{name:'模型健康度'});
+  await datum.click();await p.getByRole('option',{name:'Atlas 3',exact:true}).click();
+  await expect(p.locator('.rw-insight output')).toContainText('Atlas 3');
 });
 test('mobile action keyboard restores focus',async({page:p})=>{
   await open(p,9);const b=button(p,'模型操作');await b.press('Enter');await button(p,'Orion').click();
@@ -202,7 +253,7 @@ for(const protocol of ['openai','anthropic']){
         [{type:'content_block_delta',delta:{type:'text_delta',text:'Proxy success'}},{type:'message_stop'}];
       return route.fulfill({contentType:'text/event-stream',body:frames.map(x=>'data: '+JSON.stringify(x)+'\n\n').join('')});
     });
-    await open(p,4);await p.getByLabel('消息协议').selectOption(protocol);
+    await open(p,4);await selectChoice(p.getByRole('combobox',{name:'消息协议'}),protocol==='openai'?'OpenAI · 同源代理':'Anthropic · 同源代理');
     await p.getByLabel('会话草稿').fill('Example');await button(p,'发送').click();
     await expect(p.getByText('Proxy success',{exact:true}).first()).toBeAttached();
     expect(received).toBe('Example');

@@ -5,6 +5,7 @@ import {Button} from '../button.js';
 import {Textarea} from '../textarea.js';
 import {useLocale} from '../locale.js';
 import {FormList} from '../advanced/forms.js';
+import {ControlSelect} from '../control-select.js';
 
 const formats=['text','phone','money','percent','ip','number','select','date','list'] as const;
 type Format=typeof formats[number];
@@ -99,7 +100,7 @@ export function formSchema(input:unknown):DesignerField[]|Record<string,unknown>
 }
 
 type Loader=(field:DesignerField,parent:string,signal:AbortSignal)=>Promise<string[]>;
-function Options({field,parent,value,choose,load,disabled}:{field:DesignerField;parent:string;value:string;choose:(v:string)=>void;load?:Loader;disabled:boolean}){
+function Options({field,parent,value,choose,load,disabled,invalid}:{field:DesignerField;parent:string;value:string;choose:(v:string)=>void;load?:Loader;disabled:boolean;invalid:boolean}){
   const [items,set]=useState(field.options??[]),[state,status]=useState(''),[retry,again]=useState(0);
   const en=useLocale()==='en-US';
   const get=useRef(load);get.current=load;
@@ -111,9 +112,11 @@ function Options({field,parent,value,choose,load,disabled}:{field:DesignerField;
     }).catch(()=>{if(!c.signal.aborted)status('error');});
     return()=>c.abort();
   },[field.key,parent,retry,field.options,!!load]);
+  const empty = state==='loading'?'…':'—';
   return <>
-    <select aria-label={field.title} className="rw-input" disabled={disabled||!!state} value={value} required={field.required}
-      onChange={e=>choose(e.target.value)}><option value="">{state==='loading'?'…':'—'}</option>{items.map(o=><option key={o}>{o}</option>)}</select>
+    <ControlSelect label={field.title} disabled={disabled||!!state} value={items.includes(value)?value:''}
+      required={field.required} aria-invalid={invalid||undefined} placeholder={empty} onValueChange={choose}
+      options={[{value:'',label:empty},...Array.from(new Set(items),o=>({value:o,label:o})).filter(o=>o.value)]}/>
     {state==='error'&&<Button variant="quiet" onClick={()=>again(retry+1)}>{en?'Retry':'重试'}</Button>}
   </>;
 }
@@ -263,7 +266,7 @@ function Editor({renderers,migrateDraft,validateChange,fields,initial={},draftKe
             identify={x=>x.id} onChange={change} render={(x,set,i)=><div className="rw-pro-row"><Input aria-label={f.title+(i+1)} value={x.value} onChange={e=>set({...x,value:e.target.value})}/>
               {f.itemFields?.map(p=><Input key={p.key} aria-label={p.title+(i+1)} placeholder={p.title} value={x.extras?.[p.key]??''}
                 onChange={e=>set({...x,extras:{...x.extras,[p.key]:e.target.value}})}/>)}</div>}/></fieldset>:
-          f.format==='select'?<Options field={f} value={String(v)} parent={String(result[f.depends??'']??'')} load={loadOptions} choose={change} disabled={disabled}/>:
+          f.format==='select'?<Options field={f} value={String(v)} parent={String(result[f.depends??'']??'')} load={loadOptions} choose={change} disabled={disabled} invalid={error===f.key}/>:
           <Input aria-label={f.title} aria-required={f.required} invalid={error===f.key} readOnly={disabled} type={f.private?'password':f.format==='date'?'date':f.format==='phone'?'tel':'text'}
             inputMode={numeric(f.format)?'decimal':undefined} value={String(v)} onChange={e=>change(e.target.value)}/>}
         </div>;
@@ -294,9 +297,8 @@ export function FormDesigner({fields,onChange}:{fields:DesignerField[];onChange:
       return <div key={f.key} className="rw-pro-row" draggable onDragStart={e=>{drag.current=i;e.dataTransfer.setData('text/plain',f.key);}}
         onDragEnd={()=>drag.current=-1} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();move(drag.current,i);}}>
         <Input aria-label={'Label '+f.key} value={f.title} onChange={e=>set({title:e.target.value})}/>
-        <select className="rw-input" aria-label={'Format '+f.key} value={f.format} onChange={e=>set({format:e.target.value as Format,options:undefined,computed:undefined,formula:undefined,itemFields:undefined})}>
-          {formats.map(k=><option key={k}>{k}</option>)}
-        </select>
+        <ControlSelect label={'Format '+f.key} value={f.format} options={formats.map(k=>({value:k,label:k}))}
+          onValueChange={format=>{if(format)set({format:format as Format,options:undefined,computed:undefined,formula:undefined,itemFields:undefined});}}/>
         <Input aria-label={'Section '+f.key} value={f.section??''} onChange={e=>set({section:e.target.value})}/>
         <Button size="sm" variant="outline" aria-pressed={!!f.required} onClick={()=>set({required:!f.required})}>{en?'Required':'必填'}</Button>
         <Button size="sm" variant="outline" aria-pressed={!!f.readOnly} onClick={()=>set({readOnly:!f.readOnly})}>{en?'Read only':'只读'}</Button>

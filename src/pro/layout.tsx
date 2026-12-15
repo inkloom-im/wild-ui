@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ControlSelect } from '../control-select.js';
 import { Button } from '../button.js';
 import { Slider } from '../fields.js';
 import { useLocale } from '../locale.js';
@@ -164,9 +165,8 @@ export function Kanban({ tasks, columns, onChange }: {
           <Button size="sm" variant="quiet" disabled={i===items.length-1} aria-label={(en?'Later ':'下移')+item.title}
             onClick={()=>move(item.id,status,items[i+2]?.id)}>↓</Button>
         </div>}
-        <select aria-label={item.title} value={status} className="rw-input" onChange={e => move(item.id,e.target.value)}>
-          {columns.map(name => <option key={name}>{name}</option>)}
-        </select>
+        <ControlSelect label={item.title} value={status} options={columns.map(name => ({value:name,label:name}))}
+          onValueChange={next => { if (next !== status && columns.includes(next)) move(item.id,next); }}/>
       </article>)}
     </section>;
   })}</div>;

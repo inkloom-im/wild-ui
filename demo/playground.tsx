@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
-import { Button, GenerativeUI, SchemaForm, parseFields, Theme } from '../src';
+import { Button, GenerativeUI, SchemaForm, Textarea, parseFields, Theme } from '../src';
 import { preview, supported } from './preview-jsx';
 import { Lab } from './lab-shell';
 
@@ -54,7 +54,7 @@ export default function Playground() {
       mode !== 'JSON' ? '支持嵌套标签和引号属性，不执行 JavaScript。可用组件包括 '+supported.join('、')
       : '修改 SchemaForm 字段数组，支持 text、number、date、select、checkbox、textarea 和 visibleWhen。'}</small>
     <div className="lab-pair">
-      <label>{mode} 源码<textarea spellCheck={false} rows={18} className="rw-input lab-editor" value={source[mode]}
+      <label>{mode} 源码<Textarea spellCheck={false} rows={18} className="lab-editor" resize="vertical" value={source[mode]}
         maxLength={20000} onChange={e => { edit({ ...source, [mode]: e.target.value }); show(''); }}/></label>
       <section><h2>实时预览</h2><Theme scheme={dark ? 'dark' : 'light'} density={compact ? 'compact' : 'comfortable'}>{view}</Theme><output>{result}</output></section>
     </div>

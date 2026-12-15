@@ -1,4 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { selectChoice } from '../select-choice';
+import { expect, test, type Locator } from '@playwright/test';
+
+async function expectHistory(panel: Locator, count: number, selected?: string) {
+  const history = panel.getByRole('combobox',{name:'测试运行记录'});
+  await history.click();
+  const options = history.page().getByRole('listbox').getByRole('option');
+  await expect(options).toHaveCount(count);
+  if (selected) await expect(options.filter({hasText:selected})).toHaveAttribute('aria-selected','true');
+  await history.page().keyboard.press('Escape');
+  await expect(history).toBeFocused();
+}
 
 test('chat filters failures, expands the stack and keeps the original after a successful rerun', async ({ page }) => {
   await page.goto('/#/patterns/model-admin');
@@ -30,16 +41,16 @@ test('chat filters failures, expands the stack and keeps the original after a su
   await expect(stats.getByText('通过率 100%')).toBeVisible();
   for (const label of ['通过 4', '失败 0', '跳过 1']) await expect(stats.getByText(label)).toBeVisible();
   await expect(panel.getByRole('listitem')).toHaveCount(5);
-  await expect(panel.locator('option')).toHaveCount(2);
+  await expectHistory(panel, 2);
   await panel.getByRole('button', { name: '只看失败' }).click();
   await expect(panel.getByText('这次运行没有失败项。')).toBeVisible();
-  await panel.getByRole('combobox').selectOption('0');
+  await selectChoice(panel.getByRole('combobox'), '第 1 次');
   await expect(failure).toBeVisible();
   await expect(stats.getByText('失败 1')).toBeVisible();
   await chat.getByRole('button', { name: '重新生成' }).click();
-  await expect(panel.locator('option')).toHaveCount(1);
+  await expectHistory(panel, 1);
   await chat.getByRole('button', { name: '上一版回答' }).click();
-  await expect(panel.locator('option')).toHaveCount(2);
+  await expectHistory(panel, 2);
 });
 
 test('mobile /test supports assisted local retry and isolates model sessions', async ({ page }) => {
@@ -58,8 +69,8 @@ test('mobile /test supports assisted local retry and isolates model sessions', a
   expect(await viewport.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await panel.getByRole('button', { name: '让 AI 修复' }).click();
   await expect(panel.getByText('210 ms')).toBeVisible();
-  await expect(panel.getByRole('combobox')).toHaveValue('1');
-  await expect(panel.locator('option:checked')).toContainText('已预热');
+  await expect(panel.getByRole('combobox')).toContainText('第 2 次 · 已预热');
+  await expectHistory(panel, 2, '第 2 次 · 已预热');
   await panel.getByRole('button', { name: '重新运行测试' }).click();
   await chat.getByRole('button', { name: /选择模型/ }).click();
   await page.getByRole('option', { name: /00002 Birch/ }).click();
@@ -67,7 +78,7 @@ test('mobile /test supports assisted local retry and isolates model sessions', a
   await chat.getByRole('button', { name: '运行模型测试' }).click();
   const next = chat.getByRole('region', { name: /00002 Birch.*服务测试/ });
   await expect(next.getByText('并发上限 · 128')).toBeVisible();
-  await expect(next.locator('option')).toHaveCount(1);
+  await expectHistory(next, 1);
   await expect(next.getByText('失败 1')).toBeVisible();
 });
 

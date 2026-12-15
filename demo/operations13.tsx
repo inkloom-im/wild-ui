@@ -1,3 +1,5 @@
+import { Collapsible } from '../src/collapsible';
+import { DemoSelect } from './demo-select';
 import {useEffect,useRef,useState} from 'react';
 import {Button,DiffView,Input,Switch,KeyboardViewport,StreamingMarkdown,createChatStream,type ChatEvent} from '../src';
 import {messageJournal,type MessageRow,advance,position,type Run,type Step} from '../src/production';
@@ -89,10 +91,11 @@ export function Arena(){
     <div className="wild-cards">{answers.filter(x=>x.text.toLowerCase().includes(search.toLowerCase())).map((r,i)=><article className="rw-suite-panel" key={r.name}>
       <h3>{r.name}</h3><span role="status">{r.state}</span>
       <StreamingMarkdown markdown={r.text} streaming={busy}/>
-      {r.tool&&<details><summary>工具请求</summary><code>{r.tool}</code></details>}
+      {r.tool&&<Collapsible.Root><Collapsible.Trigger>工具请求</Collapsible.Trigger><Collapsible.Panel keepMounted><code>{r.tool}</code></Collapsible.Panel></Collapsible.Root>}
       <small>{r.elapsed} ms · {r.input+r.output} tokens {!live&&'· ¥'+((r.input+r.output)*(i+1)/10000).toFixed(4)}</small>
     </article>)}</div>
-    {local&&<details><summary>历史问答 · {history.length}</summary>{history.map(m=><p key={m.id}>{m.question} — {m.reply}</p>)}</details>}
+    {local&&<Collapsible.Root><Collapsible.Trigger>历史问答 · {history.length}</Collapsible.Trigger>
+      <Collapsible.Panel keepMounted>{history.map(m=><p key={m.id}>{m.question} — {m.reply}</p>)}</Collapsible.Panel></Collapsible.Root>}
   </div></KeyboardViewport>;
 }
 const steps:Step[]=['健康检查','异常分析','修改建议','人工审批','模拟执行','回归验证'].map((id,i)=>({id,approval:i===3}));
@@ -166,11 +169,12 @@ export function Execution(){
       }}>新建任务</Button>
     </div>
     <output>{note||last?.state||'就绪'}</output>
-    {run.events.length>0&&<select className="rw-input" aria-label="回放至" value={frame??''} onChange={e=>seek(e.target.value?Number(e.target.value):undefined)}>
-      <option value="">实时记录</option>{run.events.map((e,i)=><option key={i} value={i+1}>{i+1} · {e.node} / {e.state}</option>)}</select>}
-    {past.length>0&&<select className="rw-input" aria-label="对比运行" value={prior?.id??''} onChange={e=>compare(past.find(r=>r.id===e.target.value))}>
-      <option value="">选择历史运行</option>{past.map(r=><option key={r.id} value={r.id}>{r.id.slice(0,8)} · {r.events.length} 条记录</option>)}
-    </select>}
+    {run.events.length>0&&<DemoSelect label="回放至" value={frame == null ? '' : String(frame)}
+      options={[{value:'',label:'实时记录'}, ...run.events.map((e,i)=>({value:String(i+1),label:(i+1)+' · '+e.node+' / '+e.state}))]}
+      onValueChange={value=>seek(value?Number(value):undefined)}/>}
+    {past.length>0&&<DemoSelect label="对比运行" value={prior?.id??''}
+      options={[{value:'',label:'选择历史运行'}, ...past.map(r=>({value:r.id,label:r.id.slice(0,8)+' · '+r.events.length+' 条记录'}))]}
+      onValueChange={value=>compare(past.find(r=>r.id===value))}/>}
     {prior&&<DiffView kind="text" before={JSON.stringify(prior.events,null,2)} after={JSON.stringify(run.events,null,2)}/>}
     <ol>{run.events.slice(0,frame).map((e,i)=><li key={i}>{e.text??e.node} · {e.state} · 第 {e.attempt} 次 {e.elapsed!==undefined&&e.elapsed+' ms'} {e.tokens&&e.tokens+' tokens · ¥'+e.cost}</li>)}</ol>
   </section>;

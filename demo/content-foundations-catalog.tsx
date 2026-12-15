@@ -1,5 +1,5 @@
 import {useId,useState} from 'react';
-import {Button,CodeBlock,Label,Table} from '../src';
+import {Button,CodeBlock,Input,Label,Table} from '../src';
 import type {Spec} from './catalog';
 
 const payload='{"format":"png","width":1080,"height":1920,"preserveOriginal":true}';
@@ -11,7 +11,7 @@ function LabelPreview(){
     setValue(String(new FormData(event.currentTarget).get('name')??''));
   }}>
     <Label htmlFor={id} requiredMark>预设名称</Label>
-    <input id={id} className="rw-input" required name="name" placeholder="例如：竖版封面"/>
+    <Input id={id} required name="name" placeholder="例如：竖版封面"/>
     <Button type="submit" variant="secondary">保存预设</Button>
     <span role="status">{value?'已保存：'+value:''}</span>
   </form>;
@@ -36,8 +36,8 @@ export const contentFoundationsCatalog:readonly Spec[]=[
     code:()=> '<CodeBlock label="素材导出参数" language="JSON" code={' + JSON.stringify(payload) + '} />'},
   {id:'label',name:'Label',title:'标签',category:'表单',
     summary:'为独立输入建立可点击的标签，必填标记不替代原生校验。',keyboard:'Tab 进入输入项；点击标签也会聚焦输入。',controls:[],
-    api:[['htmlFor','string','目标控件 ID。'],['requiredMark','boolean','显示标记，控件仍需设置 required。']],preview:()=> <LabelPreview/>,
-    code:()=> '<><Label htmlFor="preset" requiredMark>预设名称</Label><input id="preset" required /></>'},
+    api:[['htmlFor','string','目标控件 ID。'],['requiredMark','boolean','显示标记，控件仍需设置 required。']],preview:()=> <LabelPreview/>, extraImports:['Input'],
+    code:()=> '<><Label htmlFor="preset" requiredMark>预设名称</Label><Input id="preset" required /></>'},
   {id:'table',name:'Table',title:'基础表格',category:'展示',
     summary:'用原生表格语义渲染数据和合计；排序、选择交给 DataTable。',keyboard:'Tab 可将焦点移入表格区域，窄屏用方向键横向滚动。',controls:[],
     api:[['label','string','滚动区无障碍名称。'],['Caption / Head / Body / Foot / Row / HeaderCell / Cell','components','表格结构，可声明行头和列头。']],

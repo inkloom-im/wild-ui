@@ -1,11 +1,29 @@
 import { expect, test } from '@playwright/test';
 
-test('chat components are discoverable and workbench supports attachments, keyboard, stop and retry', async ({page}) => {
+test('the homepage AI directory discovers live component docs and old component hashes still work', async ({page}) => {
   await page.setViewportSize({width: 390,height: 844});
   await page.goto('/');
-  for(const part of ['attachment','prompt-input','message-list']) {
-    await expect(page.locator(`a[href="#/components/${part}"]`).last()).toBeVisible();
+  await page.getByRole('region',{name:'组件目录'}).getByRole('link',{name:'AI Elements',exact:true}).click();
+  for(const [id,name] of [['attachment','Attachment'],['prompt-input','PromptInput'],['message-list','MessageList']]) {
+    const href='/docs/components/'+id;
+    const component=page.locator(`main a[href="${href}"]`);
+    await expect(component).toBeVisible();
+    await component.click();
+    await expect(page).toHaveURL(new RegExp(href+'$'));
+    await expect(page.getByRole('heading',{name:new RegExp('^'+name+' / ')})).toBeVisible();
+    await expect(page.getByRole('region',{name:'交互预览'})).toBeVisible();
+    await page.goto('/#/components/'+id);
+    await expect(page.getByRole('region',{name:'交互预览'})).toBeVisible();
+    await expect(page).toHaveTitle(name+' / Wild UI');
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/docs\/ai-elements$/);
   }
+});
+
+test('workbench supports attachments, keyboard, stop and retry', async ({page}) => {
+  await page.setViewportSize({width: 390,height: 844});
+  await page.goto('/');
   await page.getByRole('link',{name:/AI 对话工作台/}).click();
   await expect(page.getByRole('heading',{name:'AI 对话工作台'})).toBeVisible();
   const files=page.getByRole('region',{name:'资料索引'});

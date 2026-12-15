@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {FormDesigner,ConfigForm,ChatWorkspace,VoiceComposer,AttachmentPreview,Button,PromptLibrary,ModelComparison,
+import {Collapsible,FormDesigner,ConfigForm,ChatWorkspace,VoiceComposer,AttachmentPreview,Button,FilePicker,PromptLibrary,ModelComparison,
   AgentStudio,WorkspaceNav,DockLayout,ArtifactFiles,Chart,AnalyticsChart,ActionSheet,BottomSheet,TabBar,SwipeActions,
   PullToRefresh,InfiniteScroll,MobilePicker,FloatingActionButton,ImageViewer,MobileDataList,type FlowNode,type DesignerField,
   type ChatRecord,type WorkspaceStream,type MetricSpec} from '../src';
@@ -20,7 +20,7 @@ const provider:DesignerField[]=[
 export function BuilderLab(){
   const [fields,set]=useState(provider),[steps,toggle]=useState(true),[text,save]=useState('');
   return <div className="rw-pro-stack"><h2>模型供应商注册</h2>
-    <details><summary>设计字段 · 导入与导出</summary><FormDesigner fields={fields} onChange={set}/></details>
+    <Collapsible.Root><Collapsible.Trigger>设计字段 · 导入与导出</Collapsible.Trigger><Collapsible.Panel keepMounted><FormDesigner fields={fields} onChange={set}/></Collapsible.Panel></Collapsible.Root>
     <div><Button size="sm" variant="outline" aria-pressed={steps} onClick={()=>toggle(!steps)}>分步录入</Button></div>
     <small>仅演示模拟数据。本地草稿不记录电话和 IP。</small>
     <ConfigForm fields={fields} draftKey="wild:provider:v1" stepped={steps}
@@ -36,12 +36,12 @@ const storage={
 };
 function Extras({insert}:{insert:(v:string)=>void}){
   const [file,pick]=useState<File>();
-  return <details><summary>提示模板 · 附件 · 语音</summary>
+  return <Collapsible.Root><Collapsible.Trigger>提示模板 · 附件 · 语音</Collapsible.Trigger><Collapsible.Panel keepMounted>
     <PromptLibrary initial={['生成 {{topic}} 周报','分析 {{topic}} 告警']} categories={['运营','分析']} onApply={insert}/>
-    <label>本地预览，不上传<input type="file" className="rw-input" onChange={e=>pick(e.target.files?.[0])}/></label>
+    <FilePicker label="本地预览，不上传" onSelect={([file])=>pick(file)}/>
     {file&&<AttachmentPreview file={file}/>}
     <VoiceComposer onText={insert} transcribe={async()=>{await wait(480);return '模拟转写 · 展示上周服务报告';}}/>
-  </details>;
+  </Collapsible.Panel></Collapsible.Root>;
 }
 export function ChatLab(){
   const [persist,save]=useState(false),[fail,breakStream]=useState(false);
@@ -58,11 +58,11 @@ export function ChatLab(){
       <Button size="sm" variant="outline" aria-pressed={persist} onClick={()=>save(!persist)}>切换本地存储会话</Button></div>
     <ChatWorkspace key={String(persist)} initial={sessions} storage={persist?storage:undefined} stream={stream} resume={stream}
       cost={()=>'¥0.001'} tools={insert=><Extras insert={insert}/>}/>
-    <details><summary>模型对比</summary>
+    <Collapsible.Root><Collapsible.Trigger>模型对比</Collapsible.Trigger><Collapsible.Panel keepMounted>
       <ModelComparison inspect models={['Atlas','Nova']} prompt="总结运行情况" stream={async function*(model,q,signal){
         for(const s of [q,' · ',model,' 指标稳定']){await wait(250);signal.throwIfAborted();yield s;}
       }}/>
-    </details>
+    </Collapsible.Panel></Collapsible.Root>
   </div>;
 }
 const graph:FlowNode[]=[

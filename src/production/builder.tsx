@@ -1,5 +1,6 @@
 'use client';
 import {Button} from '../button.js';
+import {ControlSelect} from '../control-select.js';
 import {Input} from '../input.js';
 import {useLocale} from '../locale.js';
 import {Segmented} from '../selection.js';
@@ -30,10 +31,13 @@ export function FilterGroup({fields,value,onChange,level=0,onRemove}:{level?:num
       const remove=()=>update(items.filter((_,j)=>j!==i));
       if('items' in item)return <FilterGroup key={i} fields={fields} value={item} onChange={patch} level={level+1} onRemove={remove}/>;
       return <div key={i} className="rw-pro-row">
-          <select className="rw-input" aria-label={en?'Field':'字段'} value={item.field} onChange={e=>patch({...item,field:e.target.value,value:''})}>
-            {fields.map(f=><option key={f.key} value={f.key}>{f.label}</option>)}</select>
-          <select className="rw-input" aria-label={en?'Operator':'运算符'} value={item.op} onChange={e=>patch({...item,op:operators[e.target.selectedIndex]})}>
-            {operators.map((op,j)=><option key={op} value={op}>{words[j]}</option>)}</select>
+          <ControlSelect label={en?'Field':'字段'} value={item.field}
+            options={fields.map(f=>({value:f.key,label:f.label}))} onValueChange={field=>patch({...item,field,value:''})}/>
+          <ControlSelect label={en?'Operator':'运算符'} value={item.op}
+            options={operators.map((value,j)=>({value,label:words[j]}))} onValueChange={value=>{
+              const op=operators.find(op=>op===value);
+              if(op)patch({...item,op});
+            }}/>
           <Input aria-label={en?'Value':'条件值'} type={fields.find(f=>f.key===item.field)?.type??'text'} maxLength={256}
             value={item.value} onChange={e=>patch({...item,value:e.target.value})}/>
         <Button size="icon-sm" variant="quiet" className="rw-query-remove" onClick={remove}

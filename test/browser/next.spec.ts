@@ -1,3 +1,4 @@
+import { selectChoice } from '../select-choice';
 import { expect, test } from '@playwright/test';
 
 test('server filters, sorts, pages and handles empty results', async ({ page }) => {
@@ -23,7 +24,7 @@ test('schema wizard retains values, validates selection, logs deployment and loa
   const name = page.getByLabel('模型标识');
   await expect(name).toBeFocused();
   await name.fill('TestModel');
-  await page.getByLabel('所属区域').selectOption('华南');
+  await selectChoice(page.getByRole('combobox',{name:'所属区域'}),'华南');
   await page.getByLabel('启用限流').check();
   await page.getByLabel('每分钟请求上限').fill('100');
   await button('下一步').click();
@@ -39,8 +40,8 @@ test('schema wizard retains values, validates selection, logs deployment and loa
   await button('多模态').click();
   await page.getByLabel('Cedar', { exact: true }).check();
   await expect(page.getByText('模型分类 · 已选 1')).toBeVisible();
-  await page.getByLabel('分类 1').selectOption('media');
-  await page.getByLabel('分类 2').selectOption('delta');
+  await selectChoice(page.getByRole('combobox',{name:'分类 1'}),'多模态');
+  await selectChoice(page.getByRole('combobox',{name:'分类 2'}),'Delta');
   await expect(page.getByText('media / delta')).toBeVisible();
   await button('前移响应').click();
   await expect(page.locator('.rw-dashboard section').first()).toHaveAccessibleName('响应');
@@ -81,7 +82,9 @@ test('AI comparison can stop and stream different replies via an intercepted sam
     return route.fulfill({ contentType: 'text/event-stream', body:
       'data: ' + JSON.stringify({ choices: [{ delta: { content: model + ' 测试成功' } }] }) + '\n\ndata: [DONE]\n\n' });
   });
-  await page.getByLabel('使用同源模型服务').check();
+  const sameOrigin = page.getByRole('checkbox',{name:'使用同源模型服务'});
+  await sameOrigin.press('Space');
+  await expect(sameOrigin).toBeChecked();
   await page.getByText('发送到两个模型').click();
   await expect(page.getByText('Atlas 测试成功')).toBeVisible();
   await expect(page.getByText('Birch 测试成功')).toBeVisible();
@@ -91,7 +94,13 @@ test('theme editor and constrained preview work at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto('/#/patterns/system');
   await page.getByText('定制主题').click();
-  await expect(page.locator('.system-theme .rw-slider')).toHaveCount(2);
+  await expect(page.getByRole('slider',{name:/圆角/})).toBeVisible();
+  await expect(page.getByRole('slider',{name:/阴影/})).toBeVisible();
+  await expect(page.locator('.system-brand-picker').getByRole('slider')).toHaveCount(3);
+  const brand = page.getByRole('textbox',{name:'品牌色',exact:true});
+  await brand.fill('#31584b');
+  await expect(brand).toHaveValue('#31584b');
+  await selectChoice(page.getByRole('combobox',{name:'字体'}),'serif');
   await expect(page.getByRole('button',{name:'导入设计变量'})).toBeVisible();
   await expect(page.locator('.system-theme input[type=file]')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

@@ -118,17 +118,23 @@ test('sticky header and pinned controls keep their positions during two-axis scr
     await region.evaluate(element => element.scrollTo(0, 0));
     const headBefore = await measure(header);
     const rowBefore = await measure(row);
-    await region.evaluate(element => element.scrollTo(180, 102));
-    await expect.poll(() => region.evaluate(element => [element.scrollLeft, element.scrollTop])).toEqual([180, 102]);
+    const { left, top } = await region.evaluate(element => ({
+      left: Math.min(180, element.scrollWidth - element.clientWidth),
+      top: Math.min(102, element.scrollHeight - element.clientHeight),
+    }));
+    expect(left).toBeGreaterThan(0);
+    expect(top).toBeGreaterThan(0);
+    await region.evaluate((element, offsets) => element.scrollTo(offsets), { left, top });
+    await expect.poll(() => region.evaluate(element => [element.scrollLeft, element.scrollTop])).toEqual([left, top]);
     const headAfter = await measure(header);
     const rowAfter = await measure(row);
     expect(headAfter.y).toBe(headBefore.y);
-    expect(rowAfter.y).toBe(rowBefore.y - 102);
+    expect(rowAfter.y).toBe(rowBefore.y - top);
     expect(headAfter.pinned).toEqual(headBefore.pinned);
     expect(rowAfter.pinned).toEqual(rowBefore.pinned);
     expect(rowAfter.pinned).toEqual(headAfter.pinned);
-    expect(rowAfter.middle).toBeCloseTo(rowBefore.middle - 180);
-    expect(headAfter.middle).toBeCloseTo(headBefore.middle - 180);
+    expect(rowAfter.middle).toBeCloseTo(rowBefore.middle - left);
+    expect(headAfter.middle).toBeCloseTo(headBefore.middle - left);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
   await row.locator('.rw-check-box').click();
@@ -152,6 +158,8 @@ test('column widths survive visibility changes, and the panel resets both settin
   const toggle = panel.getByRole('checkbox', { name: '用途' });
   const width = () => family.evaluate(cell => cell.getBoundingClientRect().width);
   const initial = await width();
+  await handle.scrollIntoViewIfNeeded();
+  await expect(handle).toBeInViewport();
   const grip = await handle.boundingBox();
   if (!grip) throw new Error('Missing resize handle');
   expect(grip.width).toBe(6);
@@ -476,6 +484,7 @@ test('no matches can be cleared from the table while a truly empty source has no
   await table.getByRole('checkbox', { name: '选择 Atlas Chat' }).press('Space');
   await page.getByRole('radio', { name: '仅已停用' }).press('Space');
   await search.fill('Atlas');
+  await region.scrollIntoViewIfNeeded();
   await region.evaluate(el => { el.scrollLeft = 680; });
   const clear = table.getByRole('button', { name: '清除筛选条件' });
   await expect(clear).toBeInViewport();

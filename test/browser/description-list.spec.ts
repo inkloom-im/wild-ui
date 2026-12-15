@@ -36,11 +36,18 @@ test('field layout follows available space and supports 1, 2 and 3 columns', asy
   const list = page.locator('.rw-description-list');
   const firstRow = () => list.evaluate(el => Array.from(el.children).filter(
     item => item.getBoundingClientRect().top === el.firstElementChild!.getBoundingClientRect().top).length);
+  const toc = page.getByRole('button', { name: '本页目录' });
+  await toc.press('Enter');
+  await expect(page.getByRole('navigation', { name: '本页目录' }).getByRole('link', { name: '交互预览' })).toBeVisible();
+  await toc.press('Enter');
   await expect.poll(firstRow).toBe(3);
   for (const [name, count] of [['双栏', 2], ['单栏', 1], ['三栏', 3]] as const) {
     await page.getByRole('radio', { name }).press('Space');
     await expect.poll(firstRow).toBe(count);
   }
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(list).toHaveAttribute('data-columns', '3');
+  await expect.poll(firstRow).toBe(2);
   await page.setViewportSize({ width: 360, height: 780 });
   await expect.poll(firstRow).toBe(1);
   await list.getByRole('button', { name: '显示 API Key' }).click();

@@ -1,3 +1,4 @@
+import { Collapsible } from '../src/collapsible';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Attachment, Button, DropdownMenu, FilePicker, FileTree, InputGroup, InputGroupAddon, Message, MessageList, MessageScroller, PromptInput, Segmented, TextField, Theme, ThemedSelect, Trace, type ChatAttachment, type FileTreeNode, type TraceSpan, type Wildness } from '../src';
@@ -370,10 +371,10 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
                     if (!active.current) { write(turn.id, { status: 'streaming', body: '' }); run(turn); }
                   }}>重试</Button>}>
                   {turn.body && <p className="ai-review-message-text">{turn.body}</p>}
-                  {turn.trace && <details className="ai-review-trace" open>
-                    <summary className="rw-disclosure">审阅记录</summary>
-                    <Trace label="审阅耗时" spans={turn.trace} />
-                  </details>}
+                  {turn.trace && <Collapsible.Root className="ai-review-trace" defaultOpen>
+                    <Collapsible.Trigger>审阅记录</Collapsible.Trigger>
+                    <Collapsible.Panel keepMounted><Trace label="审阅耗时" spans={turn.trace} /></Collapsible.Panel>
+                  </Collapsible.Root>}
                   {turn.file && turn.status === 'complete' && <ReviewEnvelope id={turn.id} name={turn.file.name} opened={turn.opened}
                     changeCount={changesFor(turn).length} onOpen={() => openReview(turn.id)} ref={turn.id === latest.id ? latestEnvelope : undefined} />}
                 </Message>

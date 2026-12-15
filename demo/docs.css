@@ -1,5 +1,5 @@
 .docs-shell { min-height: 100vh; background-image: var(--rw-drafting-grid); background-size: 24px 24px; }
-.docs-shell a:not(.rw-pressable) { color: inherit; text-underline-offset: .22em; }
+.docs-shell a:not(.rw-pressable, .rw-button) { color: inherit; text-underline-offset: .22em; }
 .docs-shell :where(.ds-hero, .ds-demo-bar, .docs-index, .ds-pager, .ds-footer, .ds-crosslinks) a:focus-visible {
   outline: 2px solid var(--site-focus); outline-offset: 2px;
 }
@@ -134,7 +134,7 @@
 }
 .model-checkpoints > .rw-button { justify-self: end; }
 .model-test-history { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .78rem; color: var(--rw-muted); }
-.model-test-history select {
+.model-test-history .rw-themed-select-trigger {
   inline-size: auto; max-inline-size: 100%; min-block-size: 32px; font: inherit;
   padding-block: .25rem; padding-inline-start: .55rem;
 }

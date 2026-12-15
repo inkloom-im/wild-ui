@@ -1,3 +1,4 @@
+import { selectChoice } from '../select-choice';
 import {test,expect,type Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -38,7 +39,7 @@ test('wizard protects private values and updates the model directory',async({pag
   await expect(p.getByRole('alert')).toHaveText('请填写名称');
   await p.getByLabel('模型名称').fill('Test model');
   await next.click();
-  await p.getByRole('combobox',{name:'供应商'}).selectOption('托管');
+  await selectChoice(p.getByRole('combobox',{name:'供应商'}),'托管');
   await p.getByLabel(/测试口令/).fill('demo-only');
   expect(await p.evaluate(()=>localStorage.getItem('wild:registration'))).not.toContain('demo-only');
   await next.click();await next.click();

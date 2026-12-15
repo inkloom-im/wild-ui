@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {peaks} from '../production/query.js';
 import {Button} from '../button.js';
+import {ThemedSelect} from '../themed-select.js';
 import {DockLayout} from '../suite/dock.js';
 import {useLocale} from '../locale.js';
 import {MatrixGrid,type MatrixColumn} from './matrix.js';
@@ -29,6 +30,7 @@ export function InsightChart({data,kind,label,selected,onSelect,tooltip,threshol
   const brush=useRef<number|undefined>(undefined);
   const [limit,grow]=useState(48);
   const rows=useMemo(()=>kind==='calendar'?data.slice(0,366):kind==='axes'?peaks(data,360,d=>d.value):sampled(data,kind==='network'?80:kind==='funnel'?24:360),[data,kind]);
+  const choices=useMemo(()=>rows.map(d=>({value:d.id,label:d.label})),[rows]);
   useEffect(()=>{
     if(limit>=rows.length)return;
     const id=requestAnimationFrame(()=>grow(n=>n+48));return()=>cancelAnimationFrame(id);
@@ -96,8 +98,9 @@ export function InsightChart({data,kind,label,selected,onSelect,tooltip,threshol
             <line x1={30} x2={570} y1={152-threshold/max*120} y2={152-threshold/max*120} stroke={ink} strokeDasharray="5 4" strokeWidth="2"/>}
           <polyline fill="none" strokeWidth="3" stroke={line} points={points.map((d,i)=>[32+(i+.4)*w,152-(d.secondary??0)/other*120].join(',')).join(' ')}/></g>}
       </svg>
-      <div className="rw-pro-row"><select aria-label={label} className="rw-input" value={active.id} onChange={e=>{const d=data.find(x=>x.id===e.target.value);if(d){hint(d.id);onSelect?.(d);}}}>
-        {rows.map(d=><option value={d.id} key={d.id}>{d.label}</option>)}</select>
+      <div className="rw-pro-row"><ThemedSelect label={label} value={active.id}
+        options={indices.has(active.id)?choices:[{value:active.id,label:active.label},...choices]}
+        onValueChange={id=>{const d=data.find(x=>x.id===id);if(d){hint(d.id);onSelect?.(d);}}}/>
         <output>{tooltip?tooltip(active):active.label+' · '+active.value+(active.secondary!==undefined?' / '+active.secondary:'')}</output></div>
     </>}
   </figure>;
@@ -122,7 +125,9 @@ export function DashboardStudio({data,label,storageKey}:{data:Metric[];label:str
   }
   return <div className="rw-board rw-pro-stack" ref={board}>
     <div className="rw-pro-row">
-      <select className="rw-input" aria-label={en?'Chart type':'图表类型'} value={kind} onChange={e=>mode(e.target.value as InsightKind)}>{kinds.map((k,i)=><option key={k} value={k}>{en?k:titles[i]}</option>)}</select>
+      <ThemedSelect label={en?'Chart type':'图表类型'} value={kind}
+        options={kinds.map((k,i)=>({value:k,label:en?k:titles[i]}))}
+        onValueChange={next=>{const match=kinds.find(k=>k===next);if(match)mode(match);}}/>
       <Button variant="outline" disabled={!current?.children?.length} onClick={()=>{go([...path,current.id]);pick(undefined);}}>{en?'Drill down':'下钻'}</Button>
       <Button variant="outline" disabled={!path.length} onClick={()=>{pick(path[path.length-1]);go(path.slice(0,-1));}}>{en?'Back':'上一级'}</Button>
       <Button variant="outline" aria-pressed={playing} onClick={()=>play(!playing)}>{en?'Rotate':'轮播'}</Button>

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
-import { Badge, Button, Card, Checkbox, DataTable, DataTableColumnSettings, DescriptionList, FilterBar, Form, Segmented, Slider, Skeleton, Switch, TextArea, TextField, useDataTableColumns } from '../src';
+import { Badge, Button, Card, Checkbox, DataTable, DataTableColumnSettings, DescriptionList, FilterBar, Form, Input, Segmented, Slider, Skeleton, Switch, TextArea, TextField, useDataTableColumns } from '../src';
 import type { BadgeProps, ButtonProps, SkeletonProps } from '../src';
 import { advancedCatalog } from './advanced-catalog';
 import { businessCatalog } from './business-catalog';
@@ -133,7 +133,7 @@ export const catalog = [
       ['onSubmit', '(data: FormData) => void | FormErrors | Promise', '校验通过后提交。返回字段错误或抛出错误时保留输入。'],
       ['actions / onSubmittingChange', 'render / callback', 'actions 接收 submitting。可通过 onSubmittingChange 同步抽屉关闭限制。'],
     ],
-    extraImports: ['Button'],
+    extraImports: ['Button', 'Input'],
     preview: (_, report) => <>
       <Form aria-label="示例表单" requiredMessage="请输入模型名称"
         validate={data => String(data.get('name')).trim() === 'Atlas' ? { name: '模型名称已存在' } : {}}
@@ -144,7 +144,7 @@ export const catalog = [
         actions={({ submitting }) => <Button type="submit" loading={submitting}>{submitting ? '正在提交…' : '保存'}</Button>}>
         <Form.Section title="基础配置">
           <Form.Field name="name" label="模型名称" required hint="输入 Atlas 可试用重名校验。">
-            {control => <input {...control} className="rw-input" />}
+            {control => <Input {...control} />}
           </Form.Field>
         </Form.Section>
       </Form>
@@ -160,7 +160,7 @@ export const catalog = [
       '  actions={({ submitting }) => <Button type="submit" loading={submitting}>保存</Button>}>',
       '  <Form.Section title="基础配置">',
       '    <Form.Field name="name" label="模型名称" required hint="输入 Atlas 可试用重名校验。">',
-      '      {control => <input {...control} className="rw-input" />}',
+      '      {control => <Input {...control} />}',
       '    </Form.Field>',
       '  </Form.Section>',
       '</Form>',

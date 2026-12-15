@@ -1,5 +1,6 @@
+import { ControlSelect } from '../src/control-select';
 import { useState } from 'react';
-import { Button, FilePicker, Select, Slider, exportTokens, importTokens, type ThemeConfig } from '../src';
+import { Button, Collapsible, ColorPicker, Field, FilePicker, Slider, exportTokens, importTokens, type ThemeConfig } from '../src';
 
 const defaults: ThemeConfig = { brand: '#af3422', radius: 4, shadow: 3, font: 'system' };
 
@@ -8,24 +9,21 @@ export function ThemeEditor({ en, config = defaults, change }: {
 }) {
   const [error, setError] = useState(false);
   const json = JSON.stringify(exportTokens(config), null, 2);
-  return <details className="system-theme">
-    <summary className="rw-disclosure">{en ? 'Customize theme' : '定制主题'}</summary>
+  return <Collapsible.Root className="system-theme">
+    <Collapsible.Trigger>{en ? 'Customize theme' : '定制主题'}</Collapsible.Trigger>
+    <Collapsible.Panel keepMounted>
     <div className="system-theme-fields">
-      <label className="rw-field"><span className="rw-label">{en ? 'Brand' : '品牌色'}</span>
-        <span className="system-swatch rw-input" style={{ color: config.brand }}>
-          <input type="color" value={config.brand} aria-label={en ? 'Brand' : '品牌色'}
-            onChange={e => change({ ...config, brand: e.target.value })}/>
-          <span aria-hidden="true">{config.brand}</span>
-        </span>
-      </label>
+      <div className="system-brand-picker">
+        <ColorPicker label={en ? 'Brand' : '品牌色'} value={config.brand}
+          onChange={brand=>change({...config,brand})} presets={['#af3422','#31584b','#4e2c63']}/>
+      </div>
       {(['radius','shadow'] as const).map(key => <Slider key={key}
         label={(key === 'radius' ? (en ? 'Radius' : '圆角') : (en ? 'Shadow' : '阴影')) + ' · ' + config[key] + ' px'}
         min={0} max={key === 'radius' ? 24 : 10} value={config[key]} aria-valuetext={config[key]+' px'}
         onChange={e => change({ ...config, [key]: e.target.valueAsNumber })}/>)}
-      <Select label={en ? 'Font' : '字体'} value={config.font}
-        onChange={e => change({ ...config, font: e.target.value as ThemeConfig['font'] })}>
-        <option value="system">System</option><option value="serif">Serif</option><option value="mono">Mono</option>
-      </Select>
+      <Field label={en ? 'Font' : '字体'}>{control => <ControlSelect id={control.id} value={config.font}
+        options={['system','serif','mono']}
+        onValueChange={value=>{if(value)change({...config,font:value as ThemeConfig['font']});}}/>}</Field>
     </div>
     <div className="system-settings">
       <Button variant="quiet" onClick={() => { setError(false); change(); }}>{en ? 'Restore defaults' : '恢复默认'}</Button>
@@ -41,5 +39,6 @@ export function ThemeEditor({ en, config = defaults, change }: {
       }}/>
     </div>
     {error && <p role="alert">{en ? 'Invalid tokens file' : '变量文件格式或范围不正确'}</p>}
-  </details>;
+    </Collapsible.Panel>
+  </Collapsible.Root>;
 }

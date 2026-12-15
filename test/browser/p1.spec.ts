@@ -1,3 +1,4 @@
+import { selectChoice } from '../select-choice';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -29,10 +30,10 @@ test('CSV downloads use current page, cross-page selection and full filtered dat
 
 test('advanced range and enum combine, named views restore after reload', async ({ page }) => {
   await page.goto('/#/patterns/model-admin');
-  await page.locator('summary').filter({ hasText: '高级筛选' }).click();
+  await page.getByRole('button',{name:/^高级筛选/}).click();
   await button(page, '添加条件').click();
   await button(page, '添加条件').click();
-  await page.getByLabel('筛选字段 2').selectOption('concurrency');
+  await selectChoice(page.getByRole('combobox',{name:'筛选字段 2'}),'并发上限');
   await page.getByLabel('最小值 2').fill('129');
   await page.getByLabel('最大值 2').fill('128');
   await expect(button(page, '应用条件')).toBeDisabled();
@@ -40,25 +41,25 @@ test('advanced range and enum combine, named views restore after reload', async 
   await button(page, '应用条件').click();
   await expect(page.getByRole('rowheader', { name: 'Atlas Chat' })).toHaveCount(0);
   await expect(page.getByRole('rowheader', { name: 'Birch Embed' })).toBeVisible();
-  await page.getByLabel('条件组合').selectOption('any');
+  await selectChoice(page.getByRole('combobox',{name:'条件组合'}),'任一满足 · OR');
   await button(page, '应用条件').click();
   await expect(page.getByRole('rowheader', { name: 'Atlas Chat' })).toBeVisible();
   const family = page.getByRole('switch', { name: '显示用途列' });
   await family.press('Space');
   await page.getByRole('switch', { name: '紧凑视图' }).press('Space');
   await page.getByRole('textbox', { name: '筛选模型' }).fill('Birch');
-  await page.locator('summary').filter({ hasText: '保存视图' }).click();
+  await page.getByRole('button',{name:'保存视图',exact:true}).click();
   await page.getByLabel('视图名称').fill('我的视图');
   await button(page, '保存当前视图').click();
   await family.press('Space');
   await page.reload();
-  await page.locator('summary').filter({ hasText: '保存视图' }).click();
+  await page.getByRole('button',{name:'保存视图',exact:true}).click();
   await button(page, '应用视图 我的视图').click();
   await expect(family).not.toBeChecked();
   await expect(page.getByRole('switch', { name: '紧凑视图' })).not.toBeChecked();
   await expect(page.getByRole('textbox', { name: '筛选模型' })).toHaveValue('Birch');
-  await page.locator('summary').filter({ hasText: '高级筛选' }).click();
-  await expect(page.getByLabel('条件组合')).toHaveValue('any');
+  await page.getByRole('button',{name:/^高级筛选/}).click();
+  await expect(page.getByRole('combobox',{name:'条件组合'})).toContainText('任一满足 · OR');
   await expect(page.getByLabel('最大值 2')).toHaveValue('128');
   await button(page, '删除视图 我的视图').click();
   await expect(button(page, '应用视图 我的视图')).toHaveCount(0);
@@ -70,10 +71,10 @@ test('dynamic fields and drop, retry and preview survive editing the saved model
   await button(page, '新增模型').click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('模型名称').fill('Custom P1');
-  await dialog.getByLabel('运行状态').selectOption('offline');
-  await expect(dialog.getByLabel('失败重试次数')).toHaveCount(0);
-  await dialog.getByLabel('运行状态').selectOption('online');
-  await dialog.getByLabel('失败重试次数').fill('3');
+  await selectChoice(dialog.getByRole('combobox',{name:'运行状态'}),'已停用');
+  await expect(dialog.getByRole('textbox',{name:'失败重试次数',exact:true})).toHaveCount(0);
+  await selectChoice(dialog.getByRole('combobox',{name:'运行状态'}),'运行中');
+  await dialog.getByRole('textbox',{name:'失败重试次数',exact:true}).fill('3');
   await button(page, '添加参数').click();
   await button(page, '添加参数').click();
   await dialog.getByLabel('参数名 2').fill('temperature');
@@ -96,7 +97,7 @@ test('dynamic fields and drop, retry and preview survive editing the saved model
   await button(page, '编辑模型 Custom P1').click();
   await expect(dialog.getByLabel('参数名 1')).toHaveValue('temperature');
   await expect(dialog.getByLabel('参数值 1')).toHaveValue('0.6');
-  await expect(dialog.getByLabel('失败重试次数')).toHaveValue('3');
+  await expect(dialog.getByRole('textbox',{name:'失败重试次数',exact:true})).toHaveValue('3');
   await expect(dialog.getByText('demo.json')).toBeVisible();
 });
 

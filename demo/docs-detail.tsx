@@ -6,7 +6,7 @@ import type { Item } from './docs-directory';
 const LiveReference = lazy(() => import('./live-reference').then(m => ({ default: m.LiveReference })));
 type Api = { name: string; props: { name: string; type: string; required: boolean; description: string }[] };
 
-export function ApiExample({ item, scheme, withTable }: { item: Item; scheme: ColorScheme; withTable?: boolean }) {
+export function ApiExample({ item, scheme, wildness, withTable }: { item: Item; scheme: ColorScheme; wildness?: Wildness; withTable?: boolean }) {
   const [entry, setEntry] = useState<Api>();
   const [failed, setFailed] = useState(false);
   const [revision, retry] = useState(0);
@@ -25,7 +25,7 @@ export function ApiExample({ item, scheme, withTable }: { item: Item; scheme: Co
   return <>
     <section id={withTable ? 'preview' : undefined} aria-label={withTable ? '交互预览' : '组合示例'} className="docs-live">
       <Suspense fallback={<p role="status">正在加载预览…</p>}>
-        <LiveReference primary={!!withTable} key={entry.name} name={entry.name} props={entry.props} en={false} initialDark={scheme === 'dark'} />
+        <LiveReference primary={!!withTable} key={entry.name} name={entry.name} props={entry.props} en={false} initialDark={scheme === 'dark'} wildness={wildness} />
       </Suspense>
     </section>
     {withTable && <section className="docs-api" id="api">

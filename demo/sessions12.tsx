@@ -1,5 +1,6 @@
+import { DemoSelect } from './demo-select';
 import {lazy,Suspense,useEffect,useMemo,useState} from 'react';
-import {createChatStream,DesignProvider,Input,InputActions,Button,Card,CardHeader,CardTitle,CardContent,MultiSelect,TagInput,TreeSelect,
+import {createChatStream,Collapsible,DesignProvider,Input,InputActions,Button,Card,CardHeader,CardTitle,CardContent,MultiSelect,TagInput,TreeSelect,
   SplitButton,ColorPicker,DateTimePicker,Watermark,QRCode,Tour,LongPressMenu,KeyboardViewport,WildIcon,FormStudio,ChatWorkspace,
   indexedChatStorage,ModelRouter,TokenBudget,MemoryPanel,PromptStudio,ContextInspector,AttachmentPreview,MultimodalComposer,AgentStudio,
   agentTemplate,EditorWorkspace,ArtifactPreview,WritingStudio,DashboardStudio,DockLayout,type PaletteName,type Density,type WorkspaceStream,
@@ -11,8 +12,8 @@ const ThemeExamples=lazy(async()=>{
   return {default:function Preview(){
     const [name,select]=useState('StatCard'),Example=examples[name];
     return <div className="rw-pro-stack">
-      <select className="rw-input" value={name} onChange={e=>select(e.target.value)} aria-label="同步预览组件">
-        {names.map(k=><option key={k}>{k}</option>)}</select>
+      <DemoSelect label="同步预览组件" value={name} options={names.map(value=>({value,label:value}))}
+        onValueChange={value=>{if(value!==null)select(value);}}/>
       <Example key={name}/>
     </div>;
   }};
@@ -29,10 +30,10 @@ export function Controls12(){
   const config={brand,radius,shadow:3,font:'system' as const};
   return <div className="rw-pro-stack">
     <div className="rw-pro-row">
-      <select className="rw-input" aria-label="配色" value={palette} onChange={e=>{const k=e.target.value as PaletteName;choose(k);tint(presets[k]);}}>
-        {Object.keys(presets).map(k=><option key={k}>{k}</option>)}</select>
-      <select className="rw-input" aria-label="密度" value={density} onChange={e=>scale(e.target.value as Density)}>
-        {['compact','comfortable','spacious'].map(k=><option key={k}>{k}</option>)}</select>
+      <DemoSelect label="配色" value={palette} options={Object.keys(presets).map(value=>({value,label:value}))}
+        onValueChange={value=>{if(value!==null){const key=value as PaletteName;choose(key);tint(presets[key]);}}}/>
+      <DemoSelect label="密度" value={density} options={['compact','comfortable','spacious'].map(value=>({value,label:value}))}
+        onValueChange={value=>{if(value!==null)scale(value as Density);}}/>
       <Button aria-pressed={mode==='dark'} onClick={()=>scheme(mode==='dark'?'light':'dark')}>暗色</Button>
       <Input aria-label="中英文字体" value={font} onChange={e=>face(e.target.value)}/>
       <Button variant="outline" onClick={()=>start(true)}>使用引导</Button>
@@ -54,11 +55,11 @@ export function Controls12(){
       </div>
       <TagInput label="标签" value={tags} onChange={tag}/>
       <DateTimePicker label="上线日期" value={date} onChange={schedule}/>
-      <Card render={<details open/>}><summary>版本信息</summary><CardHeader><CardTitle>Atlas · {name}</CardTitle></CardHeader>
-        <CardContent>{date} · {tags.join(' / ')}</CardContent></Card>
-      <details onToggle={e=>preview(e.currentTarget.open)}><summary>预览其他组件</summary>
+      <Card><Collapsible.Root defaultOpen><Collapsible.Trigger>版本信息</Collapsible.Trigger><Collapsible.Panel keepMounted><CardHeader><CardTitle>Atlas · {name}</CardTitle></CardHeader>
+        <CardContent>{date} · {tags.join(' / ')}</CardContent></Collapsible.Panel></Collapsible.Root></Card>
+      <Collapsible.Root onOpenChange={preview}><Collapsible.Trigger>预览其他组件</Collapsible.Trigger><Collapsible.Panel keepMounted>
         {examples&&<Suspense fallback={<span>…</span>}><ThemeExamples/></Suspense>}
-      </details>
+      </Collapsible.Panel></Collapsible.Root>
       <div role="status">{note}</div>
     </DesignProvider>
     <div className="rw-pro-pair"><div className="rw-pro-stack"><ColorPicker label="主题色" value={brand} onChange={tint} presets={Object.values(presets)}/>
@@ -96,18 +97,19 @@ export function Chat12(){
     for(const char of text.slice(prefix.length)){signal.throwIfAborted();await new Promise(r=>setTimeout(r,32));yield char;}
   };
   return <div className="rw-pro-stack"><div className="rw-pro-row"><strong>Wild Chat</strong>
-    <select aria-label="消息协议" className="rw-input" value={protocol} onChange={e=>route(e.target.value as typeof protocol)}>
-      <option value="local">本地模拟</option><option value="openai">OpenAI · 同源代理</option><option value="anthropic">Anthropic · 同源代理</option></select>
+    <DemoSelect label="消息协议" value={protocol} options={[
+      {value:'local',label:'本地模拟'},{value:'openai',label:'OpenAI · 同源代理'},{value:'anthropic',label:'Anthropic · 同源代理'},
+    ]} onValueChange={value=>{if(value!==null)route(value as typeof protocol);}}/>
     <ModelRouter value={model} onChange={pick} models={items.map(x=>({...x,policy:x.detail}))}/>
     <Button variant="outline" aria-pressed={local} onClick={()=>toggle(!local)}>同步本机标签页</Button></div>
     <ChatWorkspace key={String(local)} enhanced initial={sessions} stream={stream} resume={protocol==='local'?stream:undefined} storage={local?storage:undefined}
       onShare={text=>void navigator.clipboard?.writeText(text).then(()=>say('已复制')).catch(()=>say('复制失败'))}
-      tools={insert=><details><summary>提示词与附件</summary>
+      tools={insert=><Collapsible.Root><Collapsible.Trigger>提示词与附件</Collapsible.Trigger><Collapsible.Panel keepMounted>
         <PromptStudio initial="分析 {{model}} 的成本" onApply={insert}/>
         <MultimodalComposer preview={file=><AttachmentPreview file={file}/>} onSend={async (draft,files)=>insert(draft.text+' '+files.map(f=>f.name).join(' '))}/>
-      </details>}/>
-    <details><summary>记忆与预算</summary><MemoryPanel items={mem} onChange={store}/>
-      <ContextInspector sources={mem.map(label=>({label,tokens:label.length,included:true}))}/><TokenBudget tokens={120} limit={4000} cost={.12} budget={5}/></details>
+      </Collapsible.Panel></Collapsible.Root>}/>
+    <Collapsible.Root><Collapsible.Trigger>记忆与预算</Collapsible.Trigger><Collapsible.Panel keepMounted><MemoryPanel items={mem} onChange={store}/>
+      <ContextInspector sources={mem.map(label=>({label,tokens:label.length,included:true}))}/><TokenBudget tokens={120} limit={4000} cost={.12} budget={5}/></Collapsible.Panel></Collapsible.Root>
     <span role="status">{note}</span>
   </div>;
 }

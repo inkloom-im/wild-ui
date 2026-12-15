@@ -2,6 +2,7 @@
 import { useLocale } from './locale.js';
 import { forwardRef, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { Button } from './button.js';
+import { ControlSelect } from './control-select.js';
 import { classes } from './theme.js';
 
 export type PaginationLabels = {
@@ -124,14 +125,14 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     {(validTotal || adjustable) && <div className="rw-pagination-info">
       {validTotal && <span className="rw-pagination-total" aria-live="polite">{labels.total(total)}</span>}
       {adjustable && <label>{labels.pageSize}
-        <select className="rw-input" disabled={busy} value={pageSize} onChange={event => {
-          const size = Number(event.target.value);
-          if (busy || !sizes.includes(size) || size === pageSize) return;
-          const next = Math.floor((current - 1) * pageSize / size) + 1;
-          onPageSizeChange(size, next);
-        }}>
-          {sizes.map(size => <option key={size} value={size}>{size}</option>)}
-        </select>
+        <ControlSelect className="rw-pagination-size" label={labels.pageSize} disabled={busy}
+          value={String(pageSize)} options={sizes.map(size => ({ value: String(size), label: String(size) }))}
+          onValueChange={value => {
+            const size = Number(value);
+            if (busy || !sizes.includes(size) || size === pageSize) return;
+            const next = Math.floor((current - 1) * pageSize / size) + 1;
+            onPageSizeChange(size, next);
+          }}/>
       </label>}
     </div>}
     {count > 0 && <div className="rw-pagination-controls" onKeyDown={event => {

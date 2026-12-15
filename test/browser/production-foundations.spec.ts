@@ -1,3 +1,4 @@
+import { selectChoice } from '../select-choice';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -50,7 +51,7 @@ test('keeps selection and sort across scroll, cards and collapse', async ({ page
   await expect(table).toHaveAttribute('data-responsive', 'cards');
   await expect(table.getByRole('checkbox', { name: 'Select Ink XL' })).toBeChecked();
   await expect(table.getByRole('listitem').first()).toContainText('Line Fast');
-  await page.getByLabel('Inventory layout').selectOption('collapse');
+  await selectChoice(page.getByRole('combobox',{name:'Inventory layout'}),'Collapse');
   await expect(table).toHaveAttribute('data-responsive', 'collapse');
   await table.getByText('More fields').first().click();
   await expect(table.getByText('Field Lab', { exact: true })).toBeVisible();
@@ -92,7 +93,9 @@ test('budget uses Wild stepper keys and leaves space around form and dialog cont
   const rail = page.locator('.rw-number-rail');
   const alert = page.getByRole('status').filter({ hasText: 'Drafts stay' });
   const [railBox, alertBox] = await Promise.all([rail.boundingBox(), alert.boundingBox()]);
-  expect(alertBox!.y - (railBox!.y + railBox!.height)).toBeGreaterThanOrEqual(10);
+  const gapX = alertBox!.x - (railBox!.x + railBox!.width);
+  const gapY = alertBox!.y - (railBox!.y + railBox!.height);
+  expect(Math.max(gapX, gapY)).toBeGreaterThanOrEqual(10);
   await page.getByRole('button', { name: 'Review configuration' }).click();
   const input = page.getByRole('textbox', { name: 'Configuration name' });
   const trigger = page.getByRole('button', { name: 'Open second confirmation' });
@@ -148,3 +151,56 @@ for (const width of [1100, 390]) {
     await expect(launcher).toBeFocused();
   });
 }
+
+test('keeps compact controls aligned and leaves no vacant column across desktop, iPad and phone', async ({ browser, baseURL }) => {
+  for (const [width, height] of [[1440, 900], [1194, 834], [834, 1194], [390, 844], [320, 780]]) {
+    const touch = width !== 1440;
+    const context = await browser.newContext({ baseURL, viewport: { width, height },
+      hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1 });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(dark => localStorage.setItem('wild-docs:theme', dark ? 'dark' : 'light'),
+        width === 1194 || width === 390);
+      await page.goto('/#/patterns/production-foundations');
+      const content = page.getByRole('heading', { name: 'Production foundations', exact: true });
+      await expect(content).toBeVisible();
+      const budget = await page.locator('.docs-production-budget .rw-number-rail').boundingBox();
+      const tabs = await page.getByRole('tablist', { name: 'Configuration' }).boundingBox();
+      const layout = page.getByRole('combobox', { name: 'Inventory layout' });
+      await expect(layout).toBeVisible();
+      const mode = await layout.boundingBox();
+      expect(budget!.width).toBeLessThanOrEqual(256);
+      expect(tabs!.width).toBeLessThan(284);
+      expect(mode!.width).toBeLessThanOrEqual(208);
+      expect(mode!.height).toBeGreaterThanOrEqual(44);
+      const [review, notify] = await Promise.all([
+        page.getByRole('button', { name: 'Review configuration', exact: true }).boundingBox(),
+        page.getByRole('button', { name: 'Notify', exact: true }).boundingBox(),
+      ]);
+      expect(Math.abs(review!.y - notify!.y)).toBeLessThan(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      if (width > 900) {
+        const columns = await page.locator('.ds-layout').evaluate(node => getComputedStyle(node).gridTemplateColumns);
+        expect(columns.split(' ')).toHaveLength(2);
+      }
+      if (touch) {
+        await layout.tap();
+        await page.getByRole('option', { name: 'Collapse', exact: true }).tap();
+        await expect(layout).toHaveText('Collapse');
+      }
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('jumps to the code panel and copies the exact document', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'API & examples', exact: true }).press('Enter');
+  await expect(page.getByRole('button', { name: 'API and copyable examples' })).toBeFocused();
+  const pre = page.locator('#production-foundations-api pre');
+  await expect(pre).toBeVisible();
+  await page.getByRole('button', { name: 'Copy Production foundations code' }).click();
+  await expect(page.getByText('Copied', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await pre.textContent());
+});

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Checkbox, Drawer, Form, Upload, useFormList, type UploadState, type FormErrors } from '../src';
+import { Button, Checkbox, Drawer, Form, Input, NumberInput, SelectRoot, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectItemText, Upload, useFormList, type UploadState, type FormErrors, type FieldControlProps, type ThemedSelectOption } from '../src';
 
 export const regions = ['华东 · 上海', '华北 · 北京', '华南 · 广州', '西南 · 成都'];
 export type ModelSettings = {
@@ -14,6 +14,25 @@ export type ModelSettings = {
   config?: File;
 };
 type Existing = ModelSettings & { id: string };
+
+function ModelFieldSelect({ control, options, value, defaultValue, onValueChange }: {
+  control: FieldControlProps & { name: string };
+  options: readonly ThemedSelectOption[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (next: string) => void;
+}) {
+  const { name, required, disabled, id } = control;
+  return <SelectRoot name={name} required={required} disabled={disabled} modal={false}
+    value={value} defaultValue={defaultValue} items={options} onValueChange={next=>{if(next!==null)onValueChange?.(next);}}>
+    <SelectTrigger id={id} aria-invalid={control['aria-invalid']} aria-describedby={control['aria-describedby']}>
+      <SelectValue className="rw-themed-select-value"/>
+    </SelectTrigger>
+    <SelectContent>{options.map(option => <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
+      <SelectItemText>{option.label}</SelectItemText>
+    </SelectItem>)}</SelectContent>
+  </SelectRoot>;
+}
 
 export function modelFieldError(key: string, value: string, models: readonly Existing[], id?: string) {
   if (key === 'name' && value && models.some(model =>
@@ -80,52 +99,52 @@ export function ModelForm({ model, models, onSave, onSubmittingChange }: {
       </>}>
       <Form.Section title="基础配置">
         <Form.Field name="name" label="模型名称" required>
-          {control => <input {...control} className="rw-input" placeholder="例如 Atlas Pro" defaultValue={model?.name} />}
+          {control => <Input {...control} placeholder="例如 Atlas Pro" defaultValue={model?.name} />}
         </Form.Field>
         {model && <Form.Field name="id" label="服务标识" readOnly density="compact">
-          {control => <input {...control} className="rw-input" value={model.id} />}
+          {control => <Input {...control} value={model.id} />}
         </Form.Field>}
         <div className="model-editor-pair">
           <Form.Field name="family" label="用途" required>
-            {control => <input {...control} className="rw-input" defaultValue={model?.family ?? '对话'} />}
+            {control => <Input {...control} defaultValue={model?.family ?? '对话'} />}
           </Form.Field>
           <Form.Field name="version" label="版本" required>
-            {control => <input {...control} className="rw-input" defaultValue={model?.version ?? 'v1.0.0'} />}
+            {control => <Input {...control} defaultValue={model?.version ?? 'v1.0.0'} />}
           </Form.Field>
         </div>
       </Form.Section>
       <Form.Section title="部署设置">
         <div className="model-editor-pair">
           <Form.Field name="region" label="部署区域" required>
-            {control => <select {...control} className="rw-input" defaultValue={model?.region ?? regions[0]}>
-              {model && !regions.includes(model.region) && <option>{model.region}</option>}
-              {regions.map(region => <option key={region}>{region}</option>)}
-            </select>}
+            {control => <ModelFieldSelect control={control} defaultValue={model?.region ?? regions[0]}
+              options={(model && !regions.includes(model.region) ? [model.region, ...regions] : regions).map(value=>({value,label:value}))}/>}
           </Form.Field>
           <Form.Field name="online" label="运行状态">
-            {control => <select {...control} className="rw-input" value={online ? 'online' : 'offline'}
-              onChange={event => setOnline(event.target.value === 'online')}>
-              <option value="online">运行中</option><option value="offline">已停用</option>
-            </select>}
+            {control => <ModelFieldSelect control={control} value={online ? 'online' : 'offline'}
+              options={[{value:'online',label:'运行中'},{value:'offline',label:'已停用'}]}
+              onValueChange={value=>setOnline(value==='online')}/>}
           </Form.Field>
         </div>
       </Form.Section>
       <Form.Section title="限流策略">
         <Form.Field name="concurrency" label="并发上限" required hint="同时处理的最大请求数，请输入正整数。">
-          {control => <input {...control} className="rw-input" inputMode="numeric" defaultValue={model?.concurrency ?? 64} />}
+          {control => <Input {...control} inputMode="numeric" defaultValue={model?.concurrency ?? 64} />}
         </Form.Field>
         {online && <Form.Field name="retries" label="失败重试次数" required hint="仅运行中的服务启用重试，可设置 0 到 5 次。">
-          {control => <input {...control} className="rw-input" type="number" min={0} max={5} defaultValue={model?.retries ?? 0}/>}
+          {({id,name,required,disabled,...control}) => <NumberInput id={id} name={name} required={required} disabled={disabled}
+            aria-describedby={control['aria-describedby']} aria-invalid={control['aria-invalid']}
+            min={0} max={5} defaultValue={model?.retries ?? 0}
+            incrementLabel="增加失败重试次数" decrementLabel="减少失败重试次数"/>}
         </Form.Field>}
       </Form.Section>
       <Form.Section title="自定义参数">
         {params.items.map(({ id, value }, i) => <div key={id}>
           <div className="model-editor-pair">
             <Form.Field name={'key-' + id} label={'参数名 ' + (i+1)} required>
-              {control => <input {...control} className="rw-input" defaultValue={value.key}/>}
+              {control => <Input {...control} defaultValue={value.key}/>}
             </Form.Field>
             <Form.Field name={'value-' + id} label={'参数值 ' + (i+1)} required>
-              {control => <input {...control} className="rw-input" defaultValue={value.value}/>}
+              {control => <Input {...control} defaultValue={value.value}/>}
             </Form.Field>
           </div>
           <Button size="sm" variant="quiet" onClick={() => params.remove(id)}>移除参数 {i+1}</Button>

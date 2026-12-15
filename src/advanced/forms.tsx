@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ControlSelect } from '../control-select.js';
+import { Checkbox } from '../selection.js';
 import { Button } from '../button.js';
 import { Input } from '../input.js';
 import { useLocale } from '../locale.js';
@@ -104,11 +106,10 @@ export function SchemaBuilder({fields,onChange}:{fields:SchemaField[];onChange:(
     create={()=>({name:'f'+crypto.randomUUID(),label:en?'Field':'新字段',type:'text'})}
     render={(f,set,i)=><>
       <Input aria-label={(en?'Label ':'字段名 ')+(i+1)} value={f.label} onChange={e=>set({...f,label:e.target.value})}/>
-      <select className="rw-input" aria-label={(en?'Type ':'类型 ')+(i+1)} value={f.type}
-        onChange={e=>set({name:f.name,label:f.label,required:f.required,type:e.target.value as SchemaField['type']})}>
-        {['text','textarea','date','number','checkbox'].map(t=><option key={t}>{t}</option>)}
-      </select>
-      <label><input className="rw-check-box" type="checkbox" checked={!!f.required}
-        onChange={e=>set({...f,required:e.target.checked})}/> {en?'Required':'必填'}</label>
+      <ControlSelect label={(en?'Type ':'类型 ')+(i+1)} value={f.type}
+        onValueChange={type=>{if(type)set({name:f.name,label:f.label,required:f.required,type:type as SchemaField['type']});}}
+        options={['text','textarea','date','number','checkbox'].map(value=>({value,label:value}))}/>
+      <Checkbox label={en?'Required':'必填'} checked={!!f.required}
+        onChange={e=>set({...f,required:e.currentTarget.checked})}/>
     </>}/>;
 }

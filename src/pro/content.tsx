@@ -1,5 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Checkbox } from '../selection.js';
+import { Collapsible } from '../collapsible.js';
+import { Textarea } from '../textarea.js';
+import { ControlSelect } from '../control-select.js';
 import { Button } from '../button.js';
 import { FilePicker } from '../file-picker.js';
 import { useLocale } from '../locale.js';
@@ -32,7 +36,7 @@ export function RichTextEditor({ value, onChange, label, images = [] }: {
       <Button size="sm" aria-pressed={preview} onClick={() => show(!preview)}>{en ? 'Preview' : '预览'}</Button>
     </div>
     <div className="rw-pro-pair">
-      <textarea className="rw-input" rows={10} value={value} aria-label={label} ref={input} onChange={e => onChange(e.target.value)}/>
+      <Textarea rows={10} value={value} aria-label={label} ref={input} onChange={e => onChange(e.target.value)}/>
       {preview && <div className="rw-pro-preview">{value.split(/^!\[image\]\(asset:(\d+)\)$/m).map((fragment,i) => {
         const asset = images[Number(fragment)];
         return i%2 ? asset && <img key={i} alt={asset.name} src={asset.src}/> :
@@ -68,7 +72,9 @@ function folderTree(folders:readonly string[], choose:(path:string)=>void, activ
     const branch=folders.some(x=>x.startsWith(path+'/'));
     const button=folders.includes(path)?<Button size="sm" variant="quiet" aria-pressed={active===path}
       onClick={()=>choose(path)}>{branch?path:name}</Button>:null;
-    return <li key={name}>{branch?<details open><summary>{name}</summary>{button}{folderTree(folders,choose,active,path+'/')}</details>:button}</li>;
+    return <li key={name}>{branch?<Collapsible.Root defaultOpen><Collapsible.Trigger>{name}</Collapsible.Trigger>
+      <Collapsible.Panel>{button}{folderTree(folders,choose,active,path+'/')}</Collapsible.Panel>
+    </Collapsible.Root>:button}</li>;
   })}</ul>;
 }
 export function FileManager({ folders, files, onChange }: {
@@ -93,18 +99,18 @@ export function FileManager({ folders, files, onChange }: {
     {!!items.length && <div className="rw-pro-pair">
       <div>
         {items.map(f => <div className="rw-pro-row" key={f.id}>
-          <input type="checkbox" className="rw-check-box" checked={ids.includes(f.id)} aria-label={f.name}
-            onChange={e => select(e.target.checked ? [...ids,f.id] : ids.filter(x => x !== f.id))}/>
+          <Checkbox label="" checked={ids.includes(f.id)} aria-label={f.name}
+            onChange={e => select(e.currentTarget.checked ? [...ids,f.id] : ids.filter(x => x !== f.id))}/>
           <Button variant="quiet" size="sm" aria-pressed={id === f.id} onClick={() => view(f.id)}>{f.name}</Button>
         </div>)}
-        <select className="rw-input" disabled={!ids.length} value="" aria-label={en ? 'Move files' : '移动文件'}
-          onChange={e => {
-            onChange(files.map(f => ids.includes(f.id) ? { ...f, folder: e.target.value } : f));
+        <ControlSelect disabled={!ids.length} value={null} label={en ? 'Move files' : '移动文件'}
+          placeholder={(en ? 'Move selected' : '移动所选') + ' · ' + ids.length}
+          options={folders.filter(name => name !== folder).map(name => ({value:name,label:name}))}
+          onValueChange={destination => {
+            if (!folders.includes(destination) || destination === folder) return;
+            onChange(files.map(f => ids.includes(f.id) ? { ...f, folder: destination } : f));
             select([]); view('');
-          }}>
-          <option value="" disabled>{en ? 'Move selected' : '移动所选'} · {ids.length}</option>
-          {folders.filter(name => name !== folder).map(name => <option key={name}>{name}</option>)}
-        </select>
+          }}/>
       </div>
       {current && <FilePreview key={current.id} item={current}/>}
     </div>}

@@ -28,16 +28,21 @@ test('API favorites persist',async({page:p})=>{
 
 test('version selector swaps public contracts and returns to the current example',async({page:p})=>{
   await p.goto('/#/patterns/api/Button');
-  await p.getByLabel('文档版本').selectOption('1.0.0');
+  const picker = p.getByRole('combobox', { name: '文档版本', exact: true });
+  const chooseVersion = async (version: string) => {
+    await picker.click();
+    await p.getByRole('listbox').getByRole('option', { name: version, exact: true }).click();
+  };
+  await chooseVersion('1.0.0');
   await expect(p.getByText(/历史版本 · 只读/)).toBeVisible();
   await expect(p.getByRole('navigation',{name:'公开 API'}).getByRole('link')).toHaveCount(198);
-  await p.getByLabel('文档版本').selectOption('1.1.0');
+  await chooseVersion('1.1.0');
   await expect(p.getByRole('navigation',{name:'公开 API'}).getByRole('link')).toHaveCount(231);
-  await p.getByLabel('文档版本').selectOption('1.2.0');
+  await chooseVersion('1.2.0');
   await expect(p.getByRole('navigation',{name:'公开 API'}).getByRole('link')).toHaveCount(270);
-  await p.getByLabel('文档版本').selectOption('2.0.0');
+  await chooseVersion('2.0.0');
   await expect(p.getByText(/历史版本 · 只读/)).toContainText('2.0.0');
   await expect(p.getByRole('navigation',{name:'公开 API'}).getByRole('link')).toHaveCount(270);
-  await p.getByLabel('文档版本').selectOption(currentVersion);
+  await chooseVersion(currentVersion);
   await expect(p.locator('[data-example="Button"]')).toBeVisible();
 });

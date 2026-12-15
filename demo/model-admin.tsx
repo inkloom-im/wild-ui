@@ -304,11 +304,17 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
         <a className="rw-pressable" href="#/patterns/model-admin/pagination" aria-current={large ? 'page' : undefined}>分页 · 10,000 条</a>
         <a className="rw-pressable" href="#/patterns/model-admin/virtual" aria-current={virtual ? 'page' : undefined}>虚拟滚动 · 10,000 条</a>
       </nav>
-      <header><p className="model-admin-kicker">WORKING PATTERN / DATA ADMIN · <a className="rw-pressable" href="#/patterns/v1">高级编辑与分步注册</a></p>
-        <div className="model-admin-title">
-          <h1>模型服务管理台</h1>
-          <Button size="sm" aria-haspopup="dialog" disabled={!ready || busy || !chatModel}
-            onClick={event => openPanel({ mode: 'chat', id: chatModel?.id, trigger: event.currentTarget })}>模型对话</Button>
+      <header className="model-admin-header">
+        <div className="model-admin-identity">
+          <p className="model-admin-kicker">WORKING PATTERN / DATA ADMIN</p>
+          <div className="model-admin-title">
+            <h1>模型服务管理台</h1>
+            <div className="model-admin-title-actions">
+              <Button asChild variant="secondary" className="model-admin-guide"><a href="#/patterns/v1">高级编辑与分步注册 <span aria-hidden="true">↗</span></a></Button>
+              <Button size="sm" aria-haspopup="dialog" disabled={!ready || busy || !chatModel}
+                onClick={event => openPanel({ mode: 'chat', id: chatModel?.id, trigger: event.currentTarget })}>模型对话</Button>
+            </div>
+          </div>
         </div>
         <div className="model-admin-intro">
           <p>
@@ -337,6 +343,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
         selected={selectedModels}/>}
       <FilterBar className="model-admin-filters" aria-label="模型筛选" filters={activeFilters}
         labels={filterLabels} onClear={clearFilters} actions={<>
+          <div className="model-admin-toggles" role="group" aria-label="视图选项">
           <Switch label="紧凑视图" checked={compact} onChange={event => setCompact(event.currentTarget.checked)} />
           {!virtual && <Switch label="窄屏卡片" checked={autoCards} onChange={e => setAutoCards(e.currentTarget.checked)}/>}
           <Switch label="显示用途列" checked={!hiddenColumns.has('family')} onChange={event => {
@@ -345,17 +352,26 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
             else next.add('family');
             changeHiddenColumns(next);
           }}/>
+          </div>
+          <div className="model-admin-action-keys">
           <DataTableColumnSettings columns={columns} {...settingsProps}
             onHiddenColumnIdsChange={changeHiddenColumns}
             labels={{ title: '列配置', reset: '恢复默认', close: '完成', pinned: '固定',
               move: header => `移动${header}列，拖动或按上下方向键` }} />
-          <Button size="sm" disabled={busy || !ready} aria-haspopup="dialog"
+          <Button disabled={busy || !ready} aria-haspopup="dialog"
             onClick={event => openPanel({ mode: 'create', trigger: event.currentTarget })}>新增模型</Button>
+          </div>
         </>}>
         <TextField label="筛选模型" placeholder="按名称或用途搜索" value={query}
           onChange={e => updateQuery(e.currentTarget.value)} />
-        <Segmented label="模型状态" options={statusFilters} value={status} onValueChange={updateStatus} />
-        <DateRangePicker label="部署时间" value={deployment} timeZone={timeZone} onValueChange={updateDeployment}/>
+        <div className="model-admin-filter-block">
+          <span className="rw-label" aria-hidden="true">模型状态</span>
+          <Segmented label="模型状态" options={statusFilters} value={status} onValueChange={updateStatus} />
+        </div>
+        <div className="model-admin-filter-block">
+          <span className="rw-label" aria-hidden="true">时间范围</span>
+          <DateRangePicker label="部署时间" value={deployment} timeZone={timeZone} onValueChange={updateDeployment}/>
+        </div>
       </FilterBar>
       {!denied && <BulkActions selectedCount={selected.size} hiddenCount={hidden} busy={busy}
         onClear={() => setSelected(new Set())} clearLabel="清空选择"

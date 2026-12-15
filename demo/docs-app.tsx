@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
-import { Switch, Theme, type ColorScheme, type Wildness } from '../src';
+import { Button, Collapsible, IconButton, Input, Switch, Theme, type ColorScheme, type Wildness } from '../src';
 import { version } from '../package.json';
 import { ProductionFoundations } from './production-foundations';
 import { DemoSelect } from './demo-select';
@@ -47,8 +47,8 @@ function Home(props: ThemeProps) {
       <h1>有手感的 <em>React</em> 组件<span>。</span></h1>
       <p>从按下会回弹的按钮，到完整的 AI 对话界面。<br/>在线试用 {components.length} 个组件，复制示例代码，搭出自己的界面。</p>
       <div className="docs-cover-actions">
-        <a className="rw-pressable" data-variant="primary" href="/docs">开始使用 <span aria-hidden="true">→</span></a>
-        <a className="rw-pressable" data-variant="secondary" href="/docs/components">浏览组件</a>
+        <Button asChild><a href="/docs">开始使用 <span aria-hidden="true">→</span></a></Button>
+        <Button variant="secondary" asChild><a href="/docs/components">浏览组件</a></Button>
       </div>
     </section>
     <div className="ds-demo-bar">
@@ -69,9 +69,9 @@ function Home(props: ThemeProps) {
         </a>;
       })}</div>
       <div className="docs-cover-actions">
-        <a className="rw-pressable" data-variant="primary" href="/docs/components/button">试用 Button →</a>
-        <a className="rw-pressable" data-variant="secondary" href="/#/examples">浏览四个场景 ↗</a>
-        <a className="rw-pressable" data-variant="secondary" href="/docs/ai-elements">AI Elements</a>
+        <Button asChild><a href="/docs/components/button">试用 Button →</a></Button>
+        <Button variant="secondary" asChild><a href="/#/examples">浏览四个场景 ↗</a></Button>
+        <Button variant="secondary" asChild><a href="/docs/ai-elements">AI Elements</a></Button>
       </div>
     </section>
     <Patterns />
@@ -94,6 +94,7 @@ function GuidePage({ guide }: { guide: Guide }) {
 
 function CatalogPage({ ai }: { ai: boolean }) {
   const [filter, setFilter] = useState('');
+  const filterInput = useRef<HTMLInputElement>(null);
   const matches = new Set(findDocs(filter).map(entry => entry.href));
   const lists = sections.filter(section => !ai || isAI(section.items[0])).map(section => ({
     ...section, items: section.items.filter(item => !filter.trim() || matches.has(componentPath(item))),
@@ -106,10 +107,12 @@ function CatalogPage({ ai }: { ai: boolean }) {
       <p>{ai ? '从提示词输入到工具调用，选择需要的对话与智能工作台组件。' : '打开组件，调节参数，在预览与示例代码之间切换。'}</p>
     </div>
     <div className="ds-filter">
-      <input className="rw-input" type="search" aria-label="筛选本页组件" placeholder="按名称或用途筛选…" value={filter} onChange={e => setFilter(e.target.value)}/>
+      <Input ref={filterInput} type="search" aria-label="筛选本页组件" placeholder="按名称或用途筛选…" value={filter} onChange={e => setFilter(e.target.value)}/>
       <span role="status">{count} 个组件</span>
     </div>
-    {count === 0 && <p>未找到对应组件。<button className="rw-pressable" onClick={() => setFilter('')}>清除筛选</button></p>}
+    {count === 0 && <p className="ds-filter-empty">未找到对应组件。<Button variant="secondary" onClick={() => {
+      setFilter(''); filterInput.current?.focus();
+    }}>清除筛选</Button></p>}
     {lists.map(({ title, id, items }) => items.length ? <section key={id} id={id} className="ds-group">
       <h2>{title} <small>{items.length}</small></h2>
       <ul>{items.map(item => <li key={item.id}><a href={componentPath(item)}>
@@ -128,7 +131,7 @@ function DetailPage({ item, scheme, wildness }: { item: Item } & ThemeProps) {
       <p>{spec?.summary ?? item.zh}</p>
     </div>
     {spec ? <ComponentPage spec={spec} scheme={scheme} wildness={wildness}/>
-      : <ApiExample item={item} scheme={scheme} withTable/>}
+      : <ApiExample item={item} scheme={scheme} wildness={wildness} withTable/>}
     <section id="usage" className="ds-guide-section">
       <h2>安装与使用</h2>
       <p>项目中首次使用时，执行 <code>pnpm add wild-ui</code>，在应用入口加载一次样式。打开上方 View Code 获取完整 TSX。</p>
@@ -156,8 +159,9 @@ function Sidebar({ path, ai }: { path: string; ai: boolean }) {
     <a href="/#/patterns/production-foundations">生产接入示例</a>
     {sections.filter(section => !ai || isAI(section.items[0])).map(section => <div key={section.id}>
       <h2>{section.title}</h2>
-      {section.items.map(item => <a key={item.id} href={componentPath(item)} aria-current={path === componentPath(item) ? 'page' : undefined} title={item.zh}>
-        {item.name}{specimens.has(item.name) && <small>{specimens.get(item.name)!.title}</small>}
+      {section.items.map(item => <a key={item.id} className="ds-sidebar-item" href={componentPath(item)}
+        aria-current={path === componentPath(item) ? 'page' : undefined} aria-description={item.zh}>
+        <span>{item.name}</span>{specimens.has(item.name) && <small>{specimens.get(item.name)!.title}</small>}
       </a>)}
     </div>)}
   </nav>;
@@ -182,7 +186,7 @@ function Search({ legacy }: { legacy: boolean }) {
   }, []);
   return <form className="ds-search" role="search" onSubmit={e => e.preventDefault()}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}>
-    <input ref={ref} type="search" className="rw-input" aria-label="搜索组件" placeholder="搜索文档…" value={query}
+    <Input ref={ref} type="search" aria-label="搜索组件" placeholder="搜索文档…" value={query}
       onChange={e => { setQuery(e.target.value); setIndex(0); }}
       onKeyDown={e => {
         if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
@@ -227,6 +231,7 @@ export function DocsApp() {
   const ai = path === '/docs/ai-elements';
   const index = ai || path === '/docs/components';
   const item = components.find(entry => componentPath(entry) === path);
+  const widePreview = item?.id === 'description-list' || path === '/patterns/production-foundations';
   const active = guide ? '/docs' : ai || (item && isAI(item)) ? '/docs/ai-elements' : '/docs/components';
   const title = home ? 'Wild UI · 组件文档' : (guide?.title ?? item?.name ?? (ai ? 'AI Elements' : '组件目录')) + ' / Wild UI';
   const offset = links.findIndex(link => link.href === path);
@@ -301,12 +306,12 @@ export function DocsApp() {
         <Search legacy={location.pathname === '/'}/>
         <a className="ds-github" href={repo}>GitHub ↗</a>
         <span className="ds-theme"><Switch label="暗色" checked={scheme === 'dark'} onChange={e => setScheme(e.currentTarget.checked ? 'dark' : 'light')}/></span>
-        <button ref={opener} type="button" className="ds-menu rw-pressable" aria-expanded={open}
+        <IconButton ref={opener} variant="secondary" className="ds-menu" aria-expanded={open}
           aria-controls={open || !home ? 'component-nav' : undefined} aria-label={(open ? '收起' : '展开') + '组件目录'}
-          onClick={() => menu(!open)}>{open ? '×' : '☰'}</button>
+          onClick={() => menu(!open)}><span aria-hidden="true">{open ? '×' : '☰'}</span></IconButton>
       </div>
     </header>
-    <div className={'docs-frame ds-layout' + (home ? ' ds-home' : '') + (open ? ' ds-menu-open' : '')}>
+    <div className={'docs-frame ds-layout' + (home ? ' ds-home' : '') + (widePreview ? ' ds-wide-preview' : '') + (open ? ' ds-menu-open' : '')}>
       {(!home || open) && <Sidebar path={path} ai={ai}/>}
       <main id="main-docs" inert={open || undefined} ref={main} tabIndex={-1} className="docs-main">
         {!home && <div className="ds-tools">
@@ -314,11 +319,11 @@ export function DocsApp() {
             <span aria-hidden="true">← </span>{!location.hash.startsWith('#/') && index ? '开发指南' : '组件文档'}</a>
           <DemoSelect label="视觉强度" value={wildness} options={levels} onValueChange={value => { if (value) setWildness(value as Wildness); }}/>
         </div>}
-        {!home && !!toc.length && <details className="ds-toc-inline">
-          <summary>本页目录</summary>
-          <nav aria-label="本页目录">{toc.map(section =>
-            <a key={section.id} href={path + '#' + section.id}>{section.title}</a>)}</nav>
-        </details>}
+        {!home && !!toc.length && <Collapsible.Root key={path} className="ds-toc-inline">
+          <Collapsible.Trigger>本页目录</Collapsible.Trigger>
+          <Collapsible.Panel><nav aria-label="本页目录">{toc.map(section =>
+            <a key={section.id} href={path + '#' + section.id}>{section.title}</a>)}</nav></Collapsible.Panel>
+        </Collapsible.Root>}
         {home ? <Home scheme={scheme} wildness={wildness}/> :
           guide ? <GuidePage guide={guide}/> :
           index ? <CatalogPage key={path} ai={ai}/> :
@@ -330,7 +335,7 @@ export function DocsApp() {
           {offset < links.length - 1 && <a href={links[offset + 1].href}>{links[offset + 1].title} →</a>}
         </nav>}
       </main>
-      {!!toc.length && <aside className="ds-toc">
+      {!widePreview && !!toc.length && <aside className="ds-toc">
         <h2>本页目录</h2>
         {toc.map(section => <a key={section.id} href={path + '#' + section.id}>{section.title}</a>)}
         <a href={repo + '/issues'}>提交反馈 ↗</a>

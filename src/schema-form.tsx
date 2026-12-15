@@ -1,7 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Form, type FormErrors } from './form.js';
 import { Button } from './button.js';
+import { ControlSelect } from './control-select.js';
+import type { FieldControlProps } from './field.js';
 import { useLocale } from './locale.js';
 
 export type SchemaValues = Record<string, string | number | boolean>;
@@ -45,6 +47,44 @@ export function parseFields(value: unknown): SchemaField[] {
   return value;
 }
 
+function SchemaChoice({ control, value, options, placeholder, onChange }: {
+  control: FieldControlProps & { name: string };
+  value: string;
+  options: readonly string[];
+  placeholder: string;
+  onChange: (value: string) => void;
+}) {
+  const { name, ...trigger } = control;
+  const native = useRef<HTMLSelectElement>(null);
+  const selected = options.includes(value) ? value : '';
+  const items = [{ value: '', label: placeholder }, ...options.map(item => ({ value: item, label: item }))];
+  useEffect(() => {
+    const field = native.current;
+    const form = field?.form;
+    if (!field || !form) return;
+    const reset = (event: Event) => queueMicrotask(() => {
+      if (!event.defaultPrevented) field.value = selected;
+    });
+    form.addEventListener('reset', reset);
+    return () => form.removeEventListener('reset', reset);
+  }, [selected]);
+  return <>
+    <ControlSelect {...trigger} value={selected} options={items} placeholder={placeholder} onValueChange={next => {
+      // Form owns validation and error clearing via the native change event.
+      const field = native.current;
+      if (!field || field.matches(':disabled') || next === field.value) return;
+      field.value = next;
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    }}/>
+    <select ref={native} name={name} value={selected} required={trigger.required} disabled={trigger.disabled}
+      aria-hidden="true" tabIndex={-1} className="rw-sr-only"
+      onFocus={event => event.currentTarget.ownerDocument.getElementById(trigger.id)?.focus()}
+      onChange={event => onChange(event.currentTarget.value)}>
+      {items.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+    </select>
+  </>;
+}
+
 export function SchemaForm({ fields, initialValues = {}, onSubmit, onValuesChange, onSubmittingChange, submitLabel }: SchemaFormProps) {
   const [values, setValues] = useState(initialValues);
   const en = useLocale() === 'en-US';
@@ -68,8 +108,8 @@ export function SchemaForm({ fields, initialValues = {}, onSubmit, onValuesChang
           };
           const props = { ...control, className: 'rw-input', value: String(values[name] ?? ''),
             onChange: (e: { currentTarget: { value: string } }) => update(e.currentTarget.value) };
-          if (type === 'select') return <select {...props}><option value="">{en ? 'Choose…' : '请选择'}</option>
-            {options!.map(item => <option key={item}>{item}</option>)}</select>;
+          if (type === 'select') return <SchemaChoice control={control} value={props.value} options={options!}
+            placeholder={en ? 'Choose…' : '请选择'} onChange={update}/>;
           if (type === 'textarea') return <textarea {...props} rows={3}/>;
           if (type === 'checkbox') return <input {...control} type="checkbox" className="rw-check-box" checked={!!values[name]}
             onChange={e => update(e.currentTarget.checked)}/>;

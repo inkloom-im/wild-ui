@@ -2,11 +2,13 @@
 import {useEffect,useRef,useState,useId,type ReactNode} from 'react';
 import {QRCodeSVG} from 'qrcode.react';
 import {Button} from '../button.js';
+import {Collapsible} from '../collapsible.js';
 import {Input} from '../input.js';
 import {Popover} from '../popover.js';
 import {DatePicker} from '../date-picker.js';
 import {Dialog} from '../dialog.js';
 import {Slider} from '../fields.js';
+import {ThemedSelect} from '../themed-select.js';
 import {useLocale} from '../locale.js';
 import {contrastRatio,WildIcon} from '../suite/design.js';
 
@@ -99,7 +101,10 @@ export function TreeSelect({label,items,value,onChange}:Controlled<string>&{item
   function render(options:TreeChoice[]):ReactNode{
     return options.map(item=>{
       if(item.id===value)selected=item.label;
-      return item.children?.length?<details key={item.id}><summary>{item.label}</summary><div style={{paddingInlineStart:16}}>{render(item.children)}</div></details>:
+      return item.children?.length?<Collapsible.Root key={item.id}>
+        <Collapsible.Trigger>{item.label}</Collapsible.Trigger>
+        <Collapsible.Panel keepMounted style={{paddingInlineStart:16}}>{render(item.children)}</Collapsible.Panel>
+      </Collapsible.Root>:
         <Button key={item.id} variant="quiet" disabled={item.disabled} aria-pressed={value===item.id} onClick={()=>{onChange(item.id);show(false);}}>{item.label}</Button>;
     });
   }
@@ -132,10 +137,10 @@ export function TimePicker({label,value,onChange,step=1}:Controlled<string>&{ste
   const [h,m]=/^([01]\d|2[0-3]):[0-5]\d$/.test(value)?value.split(':'):['00','00'];
   const en=useLocale()==='en-US';
   return <div className="rw-pro-row" role="group" aria-label={label} data-rw-clock=""><strong>{label}</strong>
-    {[h,m].map((v,i)=><select className="rw-input" key={i} aria-label={label+' '+(i?en?'minute':'分':en?'hour':'时')} value={v}
-      onChange={e=>onChange(i?h+':'+e.target.value:e.target.value+':'+m)}>
-      {Array.from({length:i?60:24},(_,n)=>digits(n)).filter(s=>!i||s===v||+s%Math.max(1,Math.floor(step))===0).map(s=><option key={s}>{s}</option>)}
-    </select>)}
+    {[h,m].map((v,i)=><ThemedSelect key={i} label={label+' '+(i?en?'minute':'分':en?'hour':'时')} value={v}
+      options={Array.from({length:i?60:24},(_,n)=>digits(n)).filter(s=>!i||s===v||+s%Math.max(1,Math.floor(step))===0)
+        .map(s=>({value:s,label:s}))}
+      onValueChange={next=>{if(next!==null)onChange(i?h+':'+next:next+':'+m);}}/>)}
   </div>;
 }
 /** Combine the themed calendar with local time in YYYY-MM-DDTHH:mm format. */

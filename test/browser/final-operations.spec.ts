@@ -36,17 +36,18 @@ test('Chart retains labeled data when switching periods on mobile',async({page})
 });
 test('Trace reveals nested failure details without relabeling successful spans',async({page})=>{
   await page.goto('/#/components/trace');
-  const row = (label: string) => page.getByText(label,{exact:true}).locator('..');
+  const trace = page.getByRole('region',{name:'导出过程记录',exact:true});
+  const row = (label: string) => trace.getByText(label,{exact:true}).locator('..');
   const rail = (label: string) => row(label).locator('.rw-chart-track');
   await expect(rail('导出封面')).toBeVisible();
   await expect(rail('保存原始草稿')).toBeVisible();
   await expect(rail('编码预览')).toBeHidden();
-  await page.getByText('导出封面',{exact:true}).locator('..').press('Enter');
+  await row('导出封面').press('Enter');
   const [parent, child] = await Promise.all([rail('导出封面').boundingBox(), rail('编码预览').boundingBox()]);
   expect(child).toMatchObject({x:parent!.x,width:parent!.width});
-  await page.getByText('编码预览',{exact:true}).locator('..').press('Enter');
-  await expect(page.getByText(/缩略图尺寸超过设定值/)).toBeVisible();
-  await expect(page.getByText('偏移 180 ms · 持续 280 ms')).toBeVisible();
+  await row('编码预览').press('Enter');
+  await expect(trace.getByText('示例：缩略图尺寸超过设定值。',{exact:true})).toBeVisible();
+  await expect(trace.getByText('偏移 180 ms · 持续 280 ms',{exact:true})).toBeVisible();
 });
 test('Questionnaire validates, preserves choices and excludes an obsolete branch',async({page})=>{
   await page.goto('/#/components/questionnaire');

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Button, Checkbox, Slider, Theme } from '../src';
+import { Button, Checkbox, Collapsible, Slider, Theme } from '../src';
 import type { ColorScheme, Wildness } from '../src';
 import { catalog, defaults, skeletonLabels } from './catalog';
 import type { Control, PreviewState, Spec } from './catalog';
@@ -11,6 +11,7 @@ import { byExport } from './docs-directory';
 import { DemoSelect } from './demo-select';
 
 const SelectScenarios = lazy(() => import('./select-scenarios'));
+const playgroundComponents = catalog.map(item => ({ value: item.id, label: item.name + ' · ' + item.title }));
 const controlLabels = { disabled: '禁用', variant: '样式', size: '尺寸', loading: '加载中', invalid: '错误状态', checked: '默认开启', value: '初始值', tone: '状态色', skeleton: '占位样式' };
 
 function PreviewControl({ control, state, update }: {
@@ -38,11 +39,8 @@ export function PlaygroundCatalog({ dark, compact }: { dark: boolean; compact: b
   const [id, select] = useState('button');
   const spec = catalog.find(entry => entry.id === id) ?? catalog[0];
   return <div className="rw-pro-stack">
-    <label>交互示例 · {catalog.length}
-      <select className="rw-input" value={spec.id} onChange={e => select(e.target.value)}>
-        {catalog.map(item => <option key={item.id} value={item.id}>{item.name} · {item.title}</option>)}
-      </select>
-    </label>
+    <DemoSelect label={'交互示例 · ' + catalog.length} options={playgroundComponents} value={spec.id}
+      onValueChange={id => { if (id !== null) select(id); }}/>
     <a href={'#/patterns/api/'+exportName(spec)}>查阅 {spec.name} 的类型和参数 ↗</a>
     <Theme scheme={dark ? 'dark' : 'light'} wildness="wild" density={compact ? 'compact' : 'comfortable'} className="rw-pro-stack">
       <Suspense fallback={<p role="status">正在加载预览…</p>}>
@@ -86,10 +84,10 @@ export function ComponentPage({ spec, scheme, wildness, embedded, compact }: { s
     {spec.id === 'select' && <div id="variants"><Suspense fallback={<p role="status">正在加载业务示例…</p>}>
       <SelectScenarios scheme={scheme} wildness={wildness} compact={compact}/>
     </Suspense></div>}
-    {!embedded && <details id="combinations" className="docs-combinations" onToggle={event => showExtras(event.currentTarget.open)}>
-      <summary>{spec.id === 'select' ? 'Select 原生单选与组合示例' : '进阶组合与业务场景'}</summary>
-      {extras && <ApiExample item={byExport.get(name)!} scheme={scheme} />}
-    </details>}
+    {!embedded && <Collapsible.Root id="combinations" className="docs-combinations" open={extras} onOpenChange={showExtras}>
+      <Collapsible.Trigger>{spec.id === 'select' ? 'Select 原生单选与组合示例' : '进阶组合与业务场景'}</Collapsible.Trigger>
+      <Collapsible.Panel>{extras && <ApiExample item={byExport.get(name)!} scheme={scheme} wildness={wildness} />}</Collapsible.Panel>
+    </Collapsible.Root>}
     <section id="api" className="docs-api" aria-labelledby="api-heading">
       <h2 id="api-heading">常用参数</h2>
       <dl>{spec.api.map(([prop, values, meaning]) => <div key={prop}>

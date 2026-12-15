@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { selectChoice } from '../select-choice';
 
 test('pagination keeps both arrows on the same line in a narrow card on desktop and mobile', async ({ page }) => {
   await page.goto('/#/components/pagination');
@@ -29,7 +30,7 @@ test('large paginated data jumps by keyboard or button, changing size keeps the 
   const input = pager.getByRole('textbox', { name: '跳转页码' });
   const size = pager.getByRole('combobox', { name: '每页条数' });
   await expect(pager.getByText('共 10,000 条')).toBeVisible();
-  await expect(size).toHaveValue('20');
+  await expect(size).toHaveText('20');
   await expect(rows).toHaveCount(20);
   await input.fill('223');
   await input.press('Enter');
@@ -37,11 +38,12 @@ test('large paginated data jumps by keyboard or button, changing size keeps the 
   await expect(rows.first()).toHaveText(/^04441 /);
   const selected = table.getByRole('checkbox', { name: /^选择 04441 / });
   await selected.press('Space');
-  await size.selectOption('50');
+  await size.press('Enter');
+  await page.getByRole('option', { name: '50', exact: true }).click();
   await expect(pager).toContainText('第 89 / 200 页');
   await expect(rows).toHaveCount(50);
   await expect(selected).toBeChecked();
-  await size.selectOption('100');
+  await selectChoice(size, '100');
   await expect(rows).toHaveCount(100);
   await expect(pager).toContainText('第 45 / 100 页');
   await expect(selected).toBeChecked();
@@ -63,7 +65,7 @@ test('large paginated data jumps by keyboard or button, changing size keeps the 
   await expect(pager).toContainText('共 0 条');
   await page.getByRole('button', { name: '清空筛选' }).click();
   await expect(pager).toContainText('第 1 / 100 页');
-  await expect(size).toHaveValue('100');
+  await expect(size).toHaveText('100');
 });
 
 test('keyboard paging and page-size changes work at phone width on the original model list', async ({ page }) => {
@@ -72,7 +74,7 @@ test('keyboard paging and page-size changes work at phone width on the original 
   const pager = page.getByRole('navigation', { name: '模型分页' });
   const rows = page.getByRole('rowheader');
   await expect(pager).toContainText('共 24 条');
-  await pager.getByRole('combobox').selectOption('5');
+  await selectChoice(pager.getByRole('combobox'), '5');
   const current = pager.locator('[aria-current="page"]');
   await current.press('ArrowRight');
   await expect(current).toHaveText('2');
@@ -92,9 +94,9 @@ test('keyboard paging and page-size changes work at phone width on the original 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await jump.press('Escape');
   await expect(jump).toHaveValue('');
-  await pager.getByRole('combobox').selectOption('50');
+  await selectChoice(pager.getByRole('combobox'), '50');
   await expect(rows).toHaveCount(24);
   await expect(jump).toHaveCount(0);
-  await pager.getByRole('combobox').selectOption('12');
+  await selectChoice(pager.getByRole('combobox'), '12');
   await expect(rows).toHaveCount(12);
 });

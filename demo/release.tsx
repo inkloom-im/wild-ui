@@ -1,3 +1,4 @@
+import { DemoSelect } from './demo-select';
 import {useEffect,useMemo,useState} from 'react';
 import {Lab} from './lab-shell';
 import {
@@ -63,8 +64,8 @@ function Register({save}:{save:(item:Service)=>void}){
         validate:async(v,signal)=>{await new Promise(r=>setTimeout(r,180));signal.throwIfAborted();
           return !v.name.trim()?'请填写名称':v.name==='Atlas'?'Atlas 已占用':undefined;}},
       {title:'供应商与参数',render:(v,set)=><>
-        <label>供应商<select className="rw-input" value={v.provider} onChange={e=>set({...v,key:'',provider:e.target.value})}>
-          <option>本地</option><option>托管</option></select></label>
+        <DemoSelect label="供应商" value={v.provider} options={['本地','托管'].map(value=>({value,label:value}))}
+          onValueChange={value=>{if(value!==null)set({...v,key:'',provider:value});}}/>
         {v.provider==='托管'&&<label>测试口令（仅模拟，请勿输入真实密钥）<Input type="password" value={v.key}
           autoComplete="off" onChange={e=>set({...v,key:e.target.value})}/></label>}
         <FormList label="区域" items={v.regions} identify={x=>x.id} create={()=>({name:'',id:crypto.randomUUID()})}

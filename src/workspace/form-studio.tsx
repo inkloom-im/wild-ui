@@ -6,6 +6,7 @@ import {Textarea} from '../textarea.js';
 import {ConfigForm,formSchema,type DesignerField} from '../suite/builder.js';
 import {formTypes,type Formula} from './rules.js';
 import {useLocale} from '../locale.js';
+import {ControlSelect} from '../control-select.js';
 
 const kinds=['text','date','select','phone','ip','number','money','percent','list'] as const;
 type Layout='sections'|'tabs'|'steps';
@@ -37,9 +38,9 @@ export function FormStudio({initial,loadOptions,onSubmit,validate,onChange}:{ini
     else {const next=fields.slice();next.splice(at,0,...next.splice(origin,1));update(next,at);}
   }
   function options(label:string,value:string|undefined,keys:string[],change:(key:string)=>void,empty=true){
-    return <label>{label}<select className="rw-input" value={value??''} onChange={e=>change(e.target.value)}>
-      {empty&&<option value="">—</option>}{keys.map(k=><option key={k}>{k}</option>)}
-    </select></label>;
+    const choices = [...(empty?[{value:'',label:'—'}]:[]),...keys.map(k=>({value:k,label:k}))];
+    return <label>{label}<ControlSelect label={label} value={value??''} onValueChange={change}
+      placeholder="—" options={choices}/></label>;
   }
   const keys=previous.map(x=>x.key),numbers=previous.filter(x=>['number','money','percent'].includes(x.format)).map(x=>x.key);
   const rule=field?.formula;
@@ -50,9 +51,9 @@ export function FormStudio({initial,loadOptions,onSubmit,validate,onChange}:{ini
   return <div className="rw-pro-stack">
     <div className="rw-pro-row rw-form-studio-toolbar">
       <label className="rw-form-studio-layout">{en?'Layout':'布局'}
-        <select className="rw-input" value={layout} onChange={e=>mode(e.target.value as Layout)}>
-          {(Object.keys(layouts) as Layout[]).map(key=><option key={key} value={key}>{layouts[key][en?1:0]}</option>)}
-        </select>
+        <ControlSelect label={en?'Layout':'布局'} value={layout}
+          options={(Object.keys(layouts) as Layout[]).map(key=>({value:key,label:layouts[key][en?1:0]}))}
+          onValueChange={value=>{if(value)mode(value as Layout);}}/>
       </label>
       <Button variant="outline" onClick={saveVersion}>{en?'Save version':'保存版本'}</Button>
       <div className="rw-form-studio-versions" role="group" aria-label={en?'Version history':'历史版本'}>

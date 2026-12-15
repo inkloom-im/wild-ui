@@ -1,3 +1,5 @@
+import { DemoSelect } from './demo-select';
+import { Checkbox, Collapsible, TextArea, TextField } from '../src';
 import { useEffect, useRef, useState } from 'react';
 import { AgentPanel, Button, Card, createChatStream, StreamingMarkdown, type AIChatRequest,
   type AgentTask, type ToolState } from '../src';
@@ -23,12 +25,12 @@ function Templates({ apply }: { apply: (prompt: string) => void }) {
   const names = [...new Set(Array.from(selected.body.matchAll(/{{(.+?)}}/g), m => m[1]))];
   const options = templates.filter(t => category === '全部' || t.category === category ||
     category === '收藏' && favorites.includes(t.name));
-  return <details>
-    <summary className="rw-disclosure">提示词模板库</summary>
+  return <Collapsible.Root>
+    <Collapsible.Trigger>提示词模板库</Collapsible.Trigger>
+    <Collapsible.Panel keepMounted>
     <div className="lab-actions">
-      <select className="rw-input" aria-label="模板分类" value={category} onChange={e => filter(e.target.value)}>
-        {['全部','运维','写作','收藏'].map(c => <option key={c}>{c}</option>)}
-      </select>
+      <DemoSelect label="模板分类" value={category} options={['全部','运维','写作','收藏'].map(value=>({value,label:value}))}
+        onValueChange={value=>{if(value!==null)filter(value);}}/>
       {options.map(t => <span key={t.name}>
         <Button size="sm" variant="secondary" aria-pressed={selected === t} onClick={() => select(t)}>{t.name}</Button>
         <Button size="sm" variant="quiet" aria-label={'收藏' + t.name} aria-pressed={favorites.includes(t.name)}
@@ -42,12 +44,12 @@ function Templates({ apply }: { apply: (prompt: string) => void }) {
     </div>
     <p>{selected.body}</p>
     <div className="lab-actions">
-      {names.map(name => <label key={name}>{name}<input className="rw-input" value={variables[name] ?? ''}
-        onChange={e => set({ ...variables, [name]: e.target.value })}/></label>)}
+      {names.map(name => <TextField key={name} label={name} value={variables[name] ?? ''}
+        onChange={e => set({ ...variables, [name]: e.target.value })}/>)}
       <Button disabled={names.some(name => !variables[name]?.trim())}
         onClick={() => apply(selected.body.replace(/{{(.+?)}}/g, (_, name) => variables[name]))}>填入提问</Button>
     </div>
-  </details>;
+  </Collapsible.Panel></Collapsible.Root>;
 }
 
 async function* simulate(index: number, prompt: string, file?: LabFile) {
@@ -105,21 +107,17 @@ export default function AiLab() {
   return <Lab title="模型对比" mark="AI WORKSPACE">
     <Card className="system-example">
       <div className="lab-actions"><a href="#/patterns/ai-workbench/code">代码助手与会话历史 ↗</a>
-        <label className="rw-choice"><input className="rw-check-box" type="checkbox" checked={live} disabled={busy} onChange={e => connect(e.target.checked)}/>使用同源模型服务</label>
+        <Checkbox label="使用同源模型服务" checked={live} disabled={busy} onChange={e => connect(e.target.checked)}/>
       </div>
       <small>{live ? '点击发送后，提问和附件将分别交给两个模型。请先配置对应的同源代理并填写模型 ID。'
         : '默认使用两组本地模拟回答，提问和附件不会上传。'}</small>
       <Templates apply={edit}/>
-      <div className="lab-pair">{models.map((model,i) => <label key={i}>模型 {i+1}
-        <input className="rw-input" value={model} disabled={busy}
-          onChange={e => rename(models.map((m,j) => i === j ? e.target.value : m))}/></label>)}</div>
-      {live && <div className="lab-pair">{protocols.map((current,i) => <label key={i}>协议 {i+1}
-        <select className="rw-input" value={current} disabled={busy} onChange={e =>
-          setProtocols(protocols.map((p,j) => j === i ? e.target.value as typeof current : p))}>
-          <option value="openai">OpenAI · /api/chat/completions</option>
-          <option value="anthropic">Anthropic · /api/messages · 仅文本</option>
-        </select></label>)}</div>}
-      <label>共同提问<textarea rows={3} className="rw-input" value={prompt} onChange={e => edit(e.target.value)}/></label>
+      <div className="lab-pair">{models.map((model,i) => <TextField key={i} label={'模型 '+(i+1)} value={model} disabled={busy}
+        onChange={e => rename(models.map((m,j) => i === j ? e.target.value : m))}/>)}</div>
+      {live && <div className="lab-pair">{protocols.map((current,i) => <DemoSelect key={i} label={'协议 '+(i+1)} value={current} disabled={busy}
+        options={[{value:'openai',label:'OpenAI · /api/chat/completions'},{value:'anthropic',label:'Anthropic · /api/messages · 仅文本'}]}
+        onValueChange={value=>{if(value!==null)setProtocols(protocols.map((p,j)=>j===i?value as typeof current:p));}}/>)}</div>}
+      <TextArea label="共同提问" rows={3} value={prompt} onChange={e=>edit(e.target.value)}/>
       <MediaInput {...{ file, change, pending, setPending }}/>
       <Button disabled={busy || pending || !prompt.trim() || models.some(m => !m.trim()) || models[0] === models[1]}
         onClick={run}>{live ? '发送到两个模型' : '开始模拟对比'}</Button>

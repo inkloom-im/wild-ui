@@ -4,6 +4,7 @@ import { Badge, Button, Card, Checkbox, Segmented, Slider, Skeleton, Switch, Tex
 import type { ColorScheme, Wildness } from '../src';
 import { DemoSelect } from './demo-select';
 import { catalog } from './catalog';
+import './examples-navigation.css';
 
 const modes = [{ value:'restrained',label:'克制' }, { value:'standard',label:'标准' }, { value:'wild',label:'狂野' }] as const;
 const scenes = [{ value:'tools',label:'工具站' }, { value:'editorial',label:'博客' }, { value:'reader',label:'阅读器' }, { value:'forms',label:'表单台' }] as const;
@@ -25,7 +26,7 @@ export default function Examples() {
   const [scale, setScale] = useState(16);
   const changeScene = (next: string) => { setScene(next as Scene); setError(''); setNotice(''); setScale(16); };
   const c = copy[scene];
-  return <Theme className="workbench" scheme={scheme} wildness={wildness}>
+  return <Theme className="workbench workbench-examples" scheme={scheme} wildness={wildness}>
     <LegacyNav homeDocs><a href="https://github.com/inkloom-im/wild-ui">GitHub ↗</a></LegacyNav>
     <div className="sheet">
       <main>
@@ -37,10 +38,10 @@ export default function Examples() {
           </div>
           <div className="stamp"><strong>{catalog.length}</strong><span>PRIMITIVES<br />3 INTENSITIES</span></div>
         </section>
-        <nav className="rw-ai-toolbar" aria-label="业务场景">
-          <a className="rw-pressable" href="#/patterns/ai-workbench">AI 对话工作台 ↗</a>
-          <a className="rw-pressable" href="#/patterns/task-queue">后台任务队列 ↗</a>
-          <a className="rw-pressable" href="#/patterns/model-admin">模型服务管理台 ↗</a>
+        <nav className="examples-scene-links" aria-label="业务场景">
+          <Button asChild variant="secondary"><a href="#/patterns/ai-workbench">AI 对话工作台 <span aria-hidden="true">↗</span></a></Button>
+          <Button asChild variant="secondary"><a href="#/patterns/task-queue">后台任务队列 <span aria-hidden="true">↗</span></a></Button>
+          <Button asChild variant="secondary"><a href="#/patterns/model-admin">模型服务管理台 <span aria-hidden="true">↗</span></a></Button>
         </nav>
         <div className="calibrator">
           <Segmented label="演示场景" options={scenes} value={scene} onValueChange={changeScene} />

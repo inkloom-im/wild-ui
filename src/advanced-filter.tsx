@@ -3,6 +3,8 @@ import { useLocale } from './locale.js';
 
 import { useRef } from 'react';
 import { Button } from './button.js';
+import { ControlSelect } from './control-select.js';
+import { Input } from './input.js';
 
 export type FilterField<T> = { id: string; label: string } & (
   | { type: 'range'; read: (row: T) => number | undefined }
@@ -49,26 +51,24 @@ export function AdvancedFilter<T>({ fields, value, onChange }: {
   }
   return <div className="rw-filter-builder" role="group" aria-label={en ? 'Advanced filters' : '高级筛选'}>
     <div className="rw-tool-row">
-      <select aria-label={en ? 'Match conditions' : '条件组合'} className="rw-input" value={value.match}
-        onChange={e => onChange({ ...value, match: e.target.value === 'all' ? 'all' : 'any' })}>
-        <option value="all">{en ? 'Match all · AND' : '全部满足 · AND'}</option><option value="any">{en ? 'Match any · OR' : '任一满足 · OR'}</option>
-      </select>
+      <ControlSelect label={en ? 'Match conditions' : '条件组合'} value={value.match}
+        options={[{value:'all',label:en?'Match all · AND':'全部满足 · AND'}, {value:'any',label:en?'Match any · OR':'任一满足 · OR'}]}
+        onValueChange={match => onChange({...value, match: match==='all'?'all':'any'})}/>
       <Button ref={add} size="sm" variant="secondary" disabled={!fields.length}
         onClick={() => onChange({ ...value, rules: [...value.rules, create(fields[0])] })}>{en ? 'Add condition' : '添加条件'}</Button>
     </div>
     {value.rules.map((rule, i) => {
       const field = fields.find(f => f.id === rule.field);
       return <div className="rw-tool-row" key={i}>
-        <select className="rw-input" aria-label={(en ? 'Field ' : '筛选字段 ') + (i+1)} value={rule.field}
-          onChange={e => update(i, create(fields[e.target.selectedIndex]))}>
-          {fields.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
-        </select>
-        {field?.type === 'enum' ? <select className="rw-input" aria-label={(en ? 'Value ' : '筛选值 ') + (i+1)}
-          value={rule.value} onChange={e => update(i, { value: e.target.value })}>
-          {field.options.map(v => <option key={v}>{v}</option>)}
-        </select> : <>{(['value','upper'] as const).map((key,n) => {
+        <ControlSelect label={(en ? 'Field ' : '筛选字段 ') + (i+1)} value={rule.field}
+          options={fields.map(f=>({value:f.id,label:f.label}))} onValueChange={id=>{
+            const next=fields.find(f=>f.id===id);
+            if(next)update(i,create(next));
+          }}/>
+        {field?.type === 'enum' ? <ControlSelect label={(en ? 'Value ' : '筛选值 ') + (i+1)}
+          value={rule.value} options={field.options.map(value=>({value,label:value}))} onValueChange={value=>update(i,{value})}/> : <>{(['value','upper'] as const).map((key,n) => {
           const label = en ? (n ? 'Maximum' : 'Minimum') : n ? '最大值' : '最小值';
-          return <input className="rw-input" type="number" step="any" key={key} placeholder={label}
+          return <Input type="number" step="any" key={key} placeholder={label}
             aria-label={label + ' ' + (i+1)} value={rule[key]} onChange={e => update(i, { [key]: e.target.value })}/>;
         })}</>}
         <Button size="sm" variant="quiet" aria-label={(en ? 'Remove condition ' : '移除条件 ') + (i+1)}

@@ -100,13 +100,23 @@ test('catalog previews keep browser-default controls behind themed faces', async
   test.slow();
   await page.goto('/#/patterns/playground');
   await page.getByRole('button',{name:'组件目录'}).click();
-  const picker = page.getByLabel(/交互示例/);
-  const ids = await picker.evaluate(node => Array.from((node as HTMLSelectElement).options, option => option.value));
-  expect(ids.length).toBeGreaterThan(0);
-  for (const id of ids) {
-    await picker.selectOption(id);
-    const panel = page.locator('[data-component="'+id+'"] .docs-preview');
+  const picker = page.getByRole('combobox', { name: /交互示例/ });
+  await picker.click();
+  const listbox = page.getByRole('listbox');
+  await expect(listbox).toBeVisible();
+  const choices = listbox.getByRole('option');
+  const count = await choices.count();
+  expect(count).toBeGreaterThan(0);
+  const seen = new Set<string>();
+  for (let i = 0; i < count; i++) {
+    if (i > 0) await picker.press('Enter');
+    await choices.nth(i).click();
+    const specimen = page.locator('[data-component]');
+    const panel = specimen.locator('.docs-preview');
     await expect(panel).toBeVisible();
+    const id = (await specimen.getAttribute('data-component'))!;
+    expect(seen.has(id)).toBe(false);
+    seen.add(id);
     expect.soft(await unstyled(panel),id).toEqual([]);
     expect.soft(await flatActions(panel),id).toEqual([]);
   }
@@ -119,7 +129,11 @@ test('business, theme and AI examples use the same control styles', async ({ pag
     if (name === 'system') await page.getByText('定制主题').click();
     if (name === 'model-admin/pagination') await page.getByRole('navigation',{name:'模型分页'}).waitFor();
     if (name === 'business') await page.getByText('Atlas-00001').waitFor();
-    if (name === 'ai-lab') await page.getByLabel('使用同源模型服务').check();
+    if (name === 'ai-lab') {
+      const local = page.getByRole('checkbox',{name:'使用同源模型服务'});
+      await local.press('Space');
+      await expect(local).toBeChecked();
+    }
     expect.soft(await unstyled(page.locator('body')),name).toEqual([]);
   }
 });

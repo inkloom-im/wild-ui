@@ -1,9 +1,11 @@
+import { DemoSelect } from './demo-select';
 import {useMemo,useState} from 'react';
 import {BuilderLab,ChatLab,StudioLab,DockLab,MetricLab,MobileLab} from './suite-labs';
 import {presets} from '../src/suite/design';
 import {Lab} from './lab-shell';
 import {DataGrid,ImportPreview,AIChat,Button,DesignProvider,AnimatedNumber,WildIcon,Input,contrastRatio,
   type DataGridProps,type PaletteName,type ChatSession,exportTokens,importTokens,type ThemeConfig,Textarea} from '../src';
+import { Checkbox } from '../src/selection';
 
 type Row={id:string;model:string;limit:number;region:string;live:boolean;date:string};
 const columns:DataGridProps<Row>['columns']=[
@@ -21,7 +23,7 @@ function GridLab(){
     <div className="rw-pro-row"><strong>模型额度</strong>
       <AnimatedNumber value={rows.length} format={n=>Math.round(n).toLocaleString('en')}/>
       <Button size="sm" variant="outline" aria-pressed={server} onClick={()=>toggle(!server)}>模拟服务端分页</Button>
-      <label><input className="rw-check-box" type="checkbox" checked={fail} onChange={e=>error(e.target.checked)}/> 保存失败</label>
+      <Checkbox label="保存失败" checked={fail} onChange={e=>error(e.target.checked)}/>
     </div>
     <small>双击或 Enter 编辑，Esc 取消。拖动右下角向下填充，Ctrl + Z 撤销。点击表头排序，拖动列调整顺序。</small>
     <DataGrid key={String(server)} label="模型额度表" virtualized storageKey="wild:limits" rows={server?page:rows}
@@ -65,8 +67,9 @@ function DesignLab(){
     <div className="rw-pro-row">{palettes.map(p=><Button key={p} size="sm" variant="secondary"
       aria-pressed={p===palette} onClick={()=>{pick(p);apply(undefined);}}>{p}</Button>)}</div>
     <div className="rw-pro-row">{(['system','light','dark'] as const).map(m=><Button key={m} variant="outline" size="sm" onClick={()=>change(m)}>{m}</Button>)}
-      <select className="rw-input" aria-label="动效强度" value={motion} onChange={e=>animate(e.target.value as typeof motion)}>
-        <option value="normal">标准动效</option><option value="subtle">轻动效</option><option value="none">无动效</option></select></div>
+      <DemoSelect label="动效强度" value={motion}
+        options={[{value:'normal',label:'标准动效'},{value:'subtle',label:'轻动效'},{value:'none',label:'无动效'}]}
+        onValueChange={value=>{if(value!==null)animate(value as typeof motion);}}/></div>
     <DesignProvider palette={palette} mode={mode} config={config} motion={motion} className="rw-suite-panel rw-pro-stack">
       <h2>交互状态 · {palette}</h2>
       <div className="rw-pro-row"><Button><WildIcon name="check"/> 保存更改</Button><Button variant="outline">取消</Button>

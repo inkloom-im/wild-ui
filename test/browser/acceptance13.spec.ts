@@ -1,3 +1,4 @@
+import { selectChoice } from '../select-choice';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 for(const route of ['models','arena','runs','prompt','monitor','design']){
@@ -21,8 +22,8 @@ for(const width of [390,1280])for(const [op,term,first] of cases){
     await p.setViewportSize({width,height:800});
     await p.goto('/#/patterns/1.3/models');
     await p.getByRole('button',{name:'添加条件'}).click();
-    await p.getByLabel('字段',{exact:true}).selectOption('name');
-    await p.getByLabel('运算符').selectOption(op);
+    await selectChoice(p.getByRole('combobox',{name:'字段',exact:true}),'模型名');
+    await selectChoice(p.getByRole('combobox',{name:'运算符'}), {eq:'等于', gt:'大于', gte:'不小于', lt:'小于', lte:'不大于', contains:'包含'}[op]!);
     await p.getByLabel('条件值').fill((op==='contains'?'':'Atlas ')+term);
     await p.getByRole('button',{name:'应用筛选'}).click();
     await expect(p.locator('.wild-remote').getByText(first,{exact:true}).first()).toBeVisible();
@@ -60,8 +61,8 @@ for(const palette of ['original','dark','mono','industrial','forest','ocean','co
         try{
           const p=await context.newPage();
           await p.goto('/#/patterns/1.3/design');
-          await p.getByLabel('配色').selectOption(palette);
-          await p.getByLabel('密度').selectOption(density);
+          await selectChoice(p.getByRole('combobox',{name:'配色'}),palette);
+          await selectChoice(p.getByRole('combobox',{name:'密度'}),density);
           const panel=p.getByRole('region',{name:'常规',exact:true});
           const toggle=panel.getByRole('switch'),box=panel.getByRole('checkbox'),slider=panel.getByRole('slider');
           if(mode==='touch'){

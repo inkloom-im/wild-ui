@@ -1,5 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
+import {Collapsible} from '../collapsible.js';
+import {ControlSelect} from '../control-select.js';
 import {Button} from '../button.js';
 import {FilePicker} from '../file-picker.js';
 import {useLocale} from '../locale.js';
@@ -106,15 +108,22 @@ export function ImportPreview({fields,onImport,validate}:{validate?:(record:Reco
     }catch{say(en?'Invalid file or size limit exceeded':'文件无效或超过大小限制');}
     finally{if(token===request.current)set(false);}
   }
+  const mappings=[{value:'-1',label:'—'},...(rows[0]??[]).map((label,j)=>({value:String(j),label}))];
   return <div className="rw-pro-stack">
     <FilePicker label={en?'Open spreadsheet':'选择 CSV / TSV / XLSX'} accept=".csv,.tsv,.xlsx" disabled={busy} onSelect={files=>void read(files[0])}/>
-    {sheets.length>1&&<select className="rw-input" aria-label={en?'Worksheet':'工作表'} onChange={e=>select(sheets[+e.target.value].rows)}>{sheets.map((s,i)=><option key={i} value={i}>{s.name}</option>)}</select>}
-    {!!errors.length&&<details open><summary>{en?'Errors':'错误'} · {errors.length}</summary><pre>{errors.slice(0,100).join('\n')}</pre></details>}
+    {sheets.length>1&&<ControlSelect label={en?'Worksheet':'工作表'} defaultValue="0"
+      options={sheets.map((sheet,index)=>({value:String(index),label:sheet.name}))} onValueChange={value=>{
+        if(value!=='')select(sheets[+value].rows);
+      }}/>}
+    {!!errors.length&&<Collapsible.Root defaultOpen>
+      <Collapsible.Trigger>{en?'Errors':'错误'} · {errors.length}</Collapsible.Trigger>
+      <Collapsible.Panel><pre>{errors.slice(0,100).join('\n')}</pre></Collapsible.Panel>
+    </Collapsible.Root>}
     {!!rows.length&&<>
       <div className="rw-pro-row">{fields.map((f,i)=><label key={f.key}>{f.label}
-        <select className="rw-input" value={map[i]??-1} onChange={e=>assign(fields.map((_,j)=>i===j?Number(e.target.value):map[j]))}>
-          <option value={-1}>—</option>{rows[0].map((title,j)=><option key={j} value={j}>{title}</option>)}
-        </select></label>)}</div>
+        <ControlSelect value={String(map[i]??-1)} options={mappings}
+          onValueChange={value=>{if(value!=='')assign(fields.map((_,j)=>i===j?+value:map[j]));}}/>
+      </label>)}</div>
       <div className="rw-edit-grid"><table><thead><tr>{fields.map(f=><th key={f.key}>{f.label}</th>)}</tr></thead>
         <tbody>{rows.slice(1,6).map((r,i)=><tr key={i}>{fields.map((f,j)=><td key={f.key}>{r[map[j]]}</td>)}</tr>)}</tbody>
       </table></div>

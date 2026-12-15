@@ -1,4 +1,5 @@
 'use client';
+import { ControlSelect } from '../control-select.js';
 import {Component,createContext,useContext,useMemo,useState,useEffect,useRef,useId,type ReactNode} from 'react';
 import {LocaleProvider,useLocale} from '../locale.js';
 import {DesignProvider} from '../suite/design.js';
@@ -140,7 +141,9 @@ export function StudioBuilder({registry,value,onChange}:{registry:Registry;value
           {registry.lookup(active.kind).fields.map(f=>{
             const props={value:active.settings[f.key],'aria-label':f.label,onChange:(e:{target:{value:string}})=>patch({settings:{...active.settings,[f.key]:e.target.value}})};
             return <label className="rw-field" key={f.key}>{f.label}
-              {f.options?<select className="rw-input" {...props}>{f.options.map(x=><option key={x}>{x}</option>)}</select>:<Textarea {...props} rows={3} maxLength={8192}/>}
+              {f.options ? <ControlSelect label={f.label} value={props.value}
+                options={f.options.map(value=>({value,label:value}))}
+                onValueChange={value=>patch({settings:{...active.settings,[f.key]:value}})}/> : <Textarea {...props} rows={3} maxLength={8192}/>}
             </label>;
           })}
         </>}

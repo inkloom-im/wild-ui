@@ -1,3 +1,4 @@
+import { DemoSelect } from './demo-select';
 import { useEffect, useState } from 'react';
 import { Button, Card, Cascader, Chart, Dashboard, Input, SchemaForm, ServerDataTable, StatCard,
   Steps, Timeline, Transfer, Tree, type DashboardItem, type Branch, type SchemaField, type SchemaValues,
@@ -46,12 +47,11 @@ function Directory() {
     return result.json();
   }
   return <Card className="system-example">
-    <div className="system-search">
+    <div className="system-search business-table-tools">
       <h2>服务端表格</h2>
       <Input type="search" aria-label="搜索模型" placeholder="模型名称…" value={q} onChange={e => search(e.target.value)}/>
-      <select className="rw-input" aria-label="筛选区域" value={region} onChange={e => setRegion(e.target.value)}>
-        <option value="">所有区域</option>{fields[1].options!.map(r => <option key={r}>{r}</option>)}
-      </select>
+      <DemoSelect label="筛选区域" value={region} onValueChange={value => setRegion(value ?? '')}
+        options={[{value:'',label:'所有区域'}, ...fields[1].options!.map(value => ({value,label:value}))]}/>
       <Button variant="secondary" onClick={() => refresh(reload+1)}>刷新</Button>
     </div>
     <small>{local ? '静态站点 · 本地模拟分页' : 'HTTP 分页 · 模拟数据'} · 点击列名排序，切换条件会取消前一次请求</small>

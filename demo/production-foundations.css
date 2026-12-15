@@ -1,0 +1,98 @@
+/* Only the production foundations demo; package controls retain their own tokens. */
+.docs-production {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--site-space-6);
+  min-inline-size: 0;
+}
+.ds-layout .docs-production .docs-production-intro { padding-block: var(--site-space-4) 0; }
+.docs-production .docs-production-card {
+  gap: var(--site-space-4);
+  padding: clamp(var(--site-space-4), 2vw, var(--site-space-6));
+}
+.docs-production .docs-production-heading {
+  gap: var(--site-space-2);
+  padding-block-end: var(--site-space-3);
+  border-block-end: 1px solid var(--site-rule);
+}
+.docs-production :is(.docs-production-heading, .docs-production-inventory) h2 {
+  margin: 0;
+  font: var(--site-weight-strong) var(--site-heading-2)/var(--site-leading-display) var(--site-font-ui);
+}
+.docs-production .docs-production-heading p {
+  font-size: var(--site-text-sm);
+  line-height: var(--site-leading-copy);
+}
+.docs-production .docs-production-fields {
+  gap: var(--site-space-3);
+  min-inline-size: 0;
+}
+.docs-production-overview {
+  display: grid;
+  align-items: end;
+  gap: var(--site-space-3);
+}
+@media (min-width: 700px) {
+  .docs-production-overview { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); }
+}
+.docs-production-budget { inline-size: min(100%, 16rem); }
+.docs-production .docs-production-draft {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+.docs-production .docs-production-fields .rw-tabs-list {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+.docs-production .docs-production-count {
+  display: block;
+  margin-block-start: var(--site-space-1);
+  text-align: end;
+  color: var(--rw-muted);
+  font: var(--site-text-xs)/var(--site-leading-ui) var(--site-font-code);
+}
+.docs-production .docs-production-model { inline-size: min(100%, 24rem); }
+.docs-production-model-copy { display: grid; gap: var(--site-space-1); }
+.docs-production-model-copy small { color: var(--rw-muted); font-size: var(--site-text-xs); }
+.docs-production .docs-production-actions {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--site-space-2) var(--site-space-3);
+  border-block-start: 1px solid var(--site-rule);
+  padding-block-start: var(--site-space-3);
+}
+.docs-production-action-group {
+  display: flex;
+  align-items: center;
+  gap: var(--site-space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.docs-production-action-group .rw-button[data-variant="primary"] {
+  min-inline-size: 0;
+  padding-inline: var(--site-space-3);
+}
+.docs-production-action-group .rw-button[data-size="icon"] { flex: none; }
+.docs-production .docs-production-api-link { padding-inline: var(--site-space-1); }
+.docs-production-inventory {
+  display: grid;
+  gap: var(--site-space-3);
+  min-inline-size: 0;
+}
+.docs-production-inventory-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--site-space-3);
+}
+.docs-production .docs-production-inventory-select {
+  inline-size: min(100%, 13rem);
+  font-size: var(--site-text-sm);
+}
+.docs-production-inventory-select .rw-themed-select-trigger { min-block-size: var(--site-hit); }
+.docs-production-inventory tbody th[scope="row"] > .rw-button { margin-inline-start: var(--site-space-2); }
+.docs-production-api { min-inline-size: 0; }
+.docs-production-api .rw-collapsible-trigger { scroll-margin-block-start: calc(var(--ds-top) + var(--site-space-4)); }
+.docs-production-api .rw-collapsible-panel:not([hidden]) { min-inline-size: 0; }

@@ -1,3 +1,4 @@
+import { selectChoice } from '../select-choice';
 import {test,expect,type Page} from '@playwright/test';
 const open=(page:Page,id:string)=>page.goto('/#/patterns/1.3/'+id);
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
@@ -5,8 +6,8 @@ const palettes=['original','dark','mono','industrial','forest','ocean','contrast
 for(const palette of palettes)for(const density of ['comfortable','compact','spacious'])for(const mode of ['light','dark']){
   test('interaction surface '+[palette,density,mode].join(' '),async({page:p})=>{
     await open(p,'design');
-    await p.getByLabel('配色').selectOption(palette);
-    await p.getByLabel('密度').selectOption(density);
+    await selectChoice(p.getByRole('combobox',{name:'配色'}),palette);
+    await selectChoice(p.getByRole('combobox',{name:'密度'}),density);
     if(mode==='dark')await p.getByRole('switch',{name:'深色'}).press('Space');
     const panel=p.locator('.wild-cards');
     await expect(panel).toHaveAttribute('data-rw-theme',palette==='dark'?'dark':mode);
@@ -74,7 +75,7 @@ test('server cursor, last page and conditional query persist across refresh',asy
   await open(p,'models');await button(p,'加载下一页').click();
   await expect(p.getByText('已载入 200 行')).toBeVisible();
   await button(p,'末 100 条').click();await expect(p.getByRole('gridcell',{name:'Atlas 999901',exact:true})).toBeVisible();
-  await button(p,'添加条件').click();await p.getByLabel('字段',{exact:true}).selectOption('name');
+  await button(p,'添加条件').click();await selectChoice(p.getByRole('combobox',{name:'字段',exact:true}),'模型名');
   await p.getByLabel('条件值').fill('Atlas 701');await button(p,'应用筛选').click();
   await expect(p.getByText('已载入 1 行')).toBeVisible();await p.reload();
   await expect(p.getByText('已载入 1 行')).toBeVisible();await button(p,'清除筛选').click();
@@ -107,7 +108,7 @@ test('document recovery and version preview',async({page:p})=>{
   await open(p,'prompt');await button(p,'保存版本').click();
   await p.getByLabel('提示词',{exact:true}).fill('new');await p.reload();
   await expect(p.getByLabel('提示词',{exact:true})).toHaveValue('new');
-  await p.getByLabel('历史版本').selectOption('0');await button(p,'采用修改').click();
+  await selectChoice(p.getByRole('combobox',{name:'历史版本'}),'V1');await button(p,'采用修改').click();
   await expect(p.getByLabel('提示词',{exact:true})).toHaveValue(/system/);
 });
 

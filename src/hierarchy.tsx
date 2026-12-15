@@ -1,4 +1,5 @@
 'use client';
+import { ControlSelect } from './control-select.js';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from './locale.js';
 import { Button } from './button.js';
@@ -103,15 +104,13 @@ export function Cascader({ label, nodes, value, onChange }: CascaderProps) {
     const current = items.find(item => item.id === value[depth]);
     const nested = current && children(current);
     return <>
-      <select className="rw-input" aria-label={label + ' ' + (depth + 1)} value={current?.id ?? ''}
-        onChange={e => {
-          const next = items.find(item => item.id === e.target.value);
+      <ControlSelect label={label + ' ' + (depth + 1)} value={current?.id ?? ''}
+        options={[{value:'',label:en?'Choose…':'请选择'}, ...items.map(item=>({value:item.id,label:item.label}))]}
+        onValueChange={id => {
+          const next = items.find(item => item.id === id);
           onChange(next ? [...value.slice(0, depth), next.id] : value.slice(0, depth));
           if (next) void load(next);
-        }}>
-        <option value="">{en ? 'Choose…' : '请选择'}</option>
-        {items.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-      </select>
+        }}/>
       {nested === 'loading' ? <span role="status">{en ? 'Loading…' : '加载中…'}</span> :
         current?.load && (nested === 'error' || !nested) ? <Button onClick={() => load(current)}>
           {en ? 'Load options' : '加载选项'}</Button> :

@@ -5,6 +5,7 @@ import {Composer,type ComposerDraft,type ComposerOptions} from '../composer.js';
 import {Button} from '../button.js';
 import {Input} from '../input.js';
 import {Textarea} from '../textarea.js';
+import {ThemedSelect} from '../themed-select.js';
 import {hits,serialize,parseArchive} from './archive.js';
 import type {ChatRecord,ChatEntry} from '../suite/chat.js';
 import {VirtualThread} from './windows.js';
@@ -106,9 +107,10 @@ export function PromptStudio({initial,onApply}:{initial:string;onApply:(value:st
 /** Select a provider or an application-defined routing policy. */
 export function ModelRouter({models,value,onChange}:{models:{id:string;label:string;policy:string}[];value:string;onChange:(id:string)=>void}){
   const en=useLocale()==='en-US';
-  return <div className="rw-pro-row"><select className="rw-input" aria-label={en?'Routing':'模型路由'} value={value} onChange={e=>onChange(e.target.value)}>
-    {models.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select>
-    <small>{models.find(m=>m.id===value)?.policy}</small></div>;
+  const selected=models.find(m=>m.id===value);
+  return <ThemedSelect label={en?'Routing':'模型路由'} options={models.map(m=>({value:m.id,label:m.label}))}
+    value={selected?.id??null} disabled={!models.length} placeholder={en?'Choose a model':'选择模型'}
+    description={selected?.policy} onValueChange={next=>{if(next!==null)onChange(next);}}/>;
 }
 /** Warn when the host token or cost allowance has been reached. */
 export function TokenBudget({tokens,limit,cost,budget}:{tokens:number;limit:number;cost?:number;budget?:number}){

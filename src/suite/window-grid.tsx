@@ -2,6 +2,9 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Button} from '../button.js';
 import {Input} from '../input.js';
+import {Checkbox} from '../selection.js';
+import {Collapsible} from '../collapsible.js';
+import {ControlSelect} from '../control-select.js';
 import {useLocale} from '../locale.js';
 import type {DataGridProps,GridView} from '../advanced/grid.js';
 import {parseDelimited} from './import.js';
@@ -17,6 +20,7 @@ type Point=[number,number];
 type Change<T>={before:T;after:T}[];
 const height=52;
 const collator=new Intl.Collator(undefined,{numeric:true});
+
 function safeView(value:Layout,keys:string[]){
   const list=(v:unknown)=>Array.isArray(v)&&v.every(k=>keys.includes(k))&&new Set(v).size===v.length;
   return !!value&&list(value.order)&&value.order.length===keys.length&&list(value.hidden)&&value.hidden.length<keys.length&&
@@ -35,6 +39,7 @@ export function WindowGrid<T extends {id:string}>({label,rows,columns,onChange,c
   const [scroll,move]=useState(0),box=useRef<HTMLDivElement>(null);
   const [anchor,start]=useState<Point>([0,0]),[focus,end]=useState<Point>([0,0]);
   const [edit,open]=useState<{id:string;key:string;value:string}>();
+  const editorCell=useRef<HTMLTableCellElement>(null);
   const [issue,mark]=useState<Point>();
   const drag=useRef<'select'|'fill'|undefined>(undefined);
   const moving=useRef(''),transaction=useRef<AbortController|null>(null);
@@ -188,12 +193,12 @@ export function WindowGrid<T extends {id:string}>({label,rows,columns,onChange,c
       <Button variant="outline" disabled={!future.length||pending} onClick={()=>history(false)}>{en?'Redo':'重做'}</Button>
       <Button variant="secondary" disabled={!list.length} onClick={()=>{if(box.current)box.current.scrollTop=box.current.scrollHeight;}}>{en?'Last row':'末行'}</Button>
     </div>
-    <details><summary className="rw-disclosure">{en?'Columns and views':'列与个人视图'}</summary>
-      <div className="rw-pro-stack">{columns.map((c,i)=>{
+    <Collapsible.Root><Collapsible.Trigger>{en?'Columns and views':'列与个人视图'}</Collapsible.Trigger>
+      <Collapsible.Panel className="rw-pro-stack">{columns.map((c,i)=>{
         const flip=(values:string[])=>values.includes(c.key)?values.filter(k=>k!==c.key):[...values,c.key];
         return <div className="rw-pro-row" key={i}>
-          <label><input className="rw-check-box" type="checkbox" disabled={pending||active.length===1&&active.includes(c)}
-            checked={active.includes(c)} onChange={()=>update({hidden:flip(view.hidden)})}/> {c.label}</label>
+          <Checkbox label={c.label} disabled={pending||active.length===1&&active.includes(c)}
+            checked={active.includes(c)} onChange={()=>update({hidden:flip(view.hidden)})}/>
           <Button size="sm" variant="outline" aria-pressed={view.pins.includes(c.key)} onClick={()=>update({pins:flip(view.pins)})}>{en?'Pin':'固定'}</Button>
           <Button size="sm" variant="outline" aria-pressed={view.groups.includes(c.key)} onClick={()=>update({groups:flip(view.groups)})}>{en?'Group':'分组'}</Button>
           <Button size="sm" variant="quiet" disabled={view.order.indexOf(c.key)===0} onClick={()=>swap(c.key,view.order[view.order.indexOf(c.key)-1])}>{en?'Earlier':'前移'}</Button>
@@ -206,8 +211,8 @@ export function WindowGrid<T extends {id:string}>({label,rows,columns,onChange,c
         <Button variant="quiet" disabled={!name.trim()||Object.hasOwn(views,name.trim())}
           onClick={()=>{const next={...views};delete next[k];persist({...next,[name.trim()]:v});}}>{en?'Rename':'重命名'}</Button>
         <Button variant="quiet" onClick={()=>{const next={...views};delete next[k];persist(next);}}>{en?'Delete':'删除'}</Button>
-      </div>)}</div>
-    </details>
+      </div>)}</Collapsible.Panel>
+    </Collapsible.Root>
     <div className="rw-edit-grid rw-window-grid" ref={box} onScroll={e=>move(e.currentTarget.scrollTop)}
       onKeyDown={e=>{
         if(edit||pending)return;
@@ -236,9 +241,8 @@ export function WindowGrid<T extends {id:string}>({label,rows,columns,onChange,c
             return <tr key={r.id} data-record={r.id} aria-rowindex={i+2} data-boundary={!!boundary}>{active.map((c,j)=>{
               const selected=i>=top&&i<=bottom&&j>=left&&j<=right;
               const editing=edit?.id===r.id&&edit.key===c.key;
-              const attrs=editing?{autoFocus:true,className:'rw-input','aria-label':c.label,value:edit.value,
-                onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement>)=>open({...edit,value:e.target.value})}:null;
-              return <td key={c.key} data-selected={selected} data-pos={i+'-'+j} tabIndex={0} style={pin(j)}
+              const choices=c.kind==='boolean'?['true','false']:c.kind==='enum'?c.options??[]:undefined;
+              return <td key={c.key} ref={editing?editorCell:undefined} data-selected={selected} data-pos={i+'-'+j} tabIndex={0} style={pin(j)}
                 aria-invalid={issue?.[0]===i&&issue[1]===j||undefined}
                 onFocus={e=>{if(e.target===e.currentTarget&&drag.current===undefined&&!selected)select([i,j]);}}
                 onPointerDown={e=>{if(!editing&&!pending&&e.button===0&&e.pointerType!=='touch'){
@@ -249,9 +253,10 @@ export function WindowGrid<T extends {id:string}>({label,rows,columns,onChange,c
                   const col=anchor[1],v=String(list[anchor[0]][active[col].key]);
                   write(Array.from({length:Math.abs(i-anchor[0])+1},()=>[v]),Math.min(i,anchor[0]),col);
                 }drag.current=undefined;}}
-                onDoubleClick={()=>begin(i,j)}
+                onDoubleClick={()=>{if(!editing)begin(i,j);}}
                 onKeyDown={e=>{
-                  if(e.nativeEvent.isComposing)return;
+                  // Portaled choices own keys during editing.
+                  if(e.nativeEvent.isComposing||e.nativeEvent.keyCode===229||editing&&choices)return;
                   if(e.key==='Escape'){open(undefined);e.currentTarget.focus();return;}
                   if(e.key==='Enter'){e.preventDefault();if(editing){write([[edit.value]],i,j);e.currentTarget.focus();}else begin(i,j);return;}
                   if(editing||!e.key.startsWith('Arrow'))return;
@@ -267,8 +272,15 @@ export function WindowGrid<T extends {id:string}>({label,rows,columns,onChange,c
                     return typeof raw==='string'&&/^\s*[=+@-]/.test(text)?"'"+text:text;
                   }).join('\t')).join('\n'));}}}
                 onPaste={e=>{if(!edit){e.preventDefault();try{write(parseDelimited(e.clipboardData.getData('text/plain'),'\t'));}catch{say(en?'Invalid paste':'粘贴格式错误');}}}}>
-                {editing&&attrs?(c.kind==='enum'||c.kind==='boolean'?<select {...attrs}>{(c.kind==='boolean'?['true','false']:c.options??[]).map(o=><option key={o}>{o}</option>)}</select>:
-                  <input {...attrs} type={c.kind??'text'}/>):<>{!j&&boundary&&<small>{group(r)} · </small>}{String(r[c.key]??'')}</>}
+                {editing?(choices?<ControlSelect autoFocus defaultOpen label={c.label} value={edit.value}
+                  options={choices}
+                  onValueChange={(value,{reason})=>{
+                    if(reason==='item-press'&&value!==edit.value)write([[value]],i,j);
+                  }}
+                  restoreFocusRef={editorCell} onOpenChange={next=>{if(!next)open(undefined);}}/>:
+                  <Input autoFocus aria-label={c.label} value={edit.value} type={c.kind??'text'}
+                    onChange={e=>open({...edit,value:e.currentTarget.value})}/>):
+                  <>{!j&&boundary&&<small>{group(r)} · </small>}{String(r[c.key]??'')}</>}
                 {selected&&i===bottom&&j===right&&c.edit&&!editing&&<span className="rw-fill-grip" aria-hidden="true" onPointerDown={e=>{
                   e.stopPropagation();e.preventDefault();drag.current='fill';start([i,j]);end([i,j]);
                 }}/>}

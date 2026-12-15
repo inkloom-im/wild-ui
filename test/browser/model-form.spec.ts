@@ -1,3 +1,4 @@
+import { selectChoice } from '../select-choice';
 import { expect, test } from '@playwright/test';
 
 test('create validates, locks during save, retains a rejected draft and locates the new model', async ({ page }) => {
@@ -17,7 +18,7 @@ test('create validates, locks during save, retains a rejected draft and locates 
   await expect(limit).toHaveAccessibleDescription('并发上限必须是正整数');
   await name.fill('Zen Chat');
   await limit.fill('244');
-  await panel.getByRole('combobox', { name: '部署区域' }).selectOption('华北 · 北京');
+  await selectChoice(panel.getByRole('combobox', { name: '部署区域' }), '华北 · 北京');
   await panel.getByRole('checkbox', { name: '模拟本次提交失败' }).press('Space');
   await save.click();
   await expect(panel.getByRole('form')).toHaveAttribute('aria-busy', 'true');
@@ -67,7 +68,7 @@ test('narrow virtual editor keeps actions fixed, reveals the error and updates d
   expect(await footerGap()).toBeCloseTo(before);
   await limit.fill('128');
   await dialog.getByRole('textbox', { name: '模型名称' }).fill('Zen Chat');
-  await dialog.getByRole('combobox', { name: '运行状态' }).selectOption('offline');
+  await selectChoice(dialog.getByRole('combobox', { name: '运行状态' }), '已停用');
   await save.click();
   await expect(dialog).toBeHidden();
   await expect(table.getByRole('rowheader', { name: 'Zen Chat' })).toBeInViewport();

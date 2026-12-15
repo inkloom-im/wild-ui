@@ -12,8 +12,11 @@ it('derives page counts and proposes a size and page that retain the first visib
   const { rerender } = render(<Pagination {...props} pageSizeOptions={[0, 50, 50, 100, -2, 1.5]}/>);
   expect(screen.getByText('237 items')).toBeTruthy();
   expect(screen.getByText('Page 6 of 12')).toBeTruthy();
-  expect(screen.getAllByRole('option').map(node => node.textContent)).toEqual(['20', '50', '100']);
-  await user.selectOptions(screen.getByRole('combobox'), '50');
+  await user.click(screen.getByRole('combobox', { name: 'Items per page' }));
+  expect(await screen.findAllByRole('option')).toHaveLength(3);
+  expect(screen.getByRole('option', { name: '20', selected: true })).toBeTruthy();
+  expect(screen.getByRole('option', { name: '100', selected: false })).toBeTruthy();
+  await user.click(screen.getByRole('option', { name: '50' }));
   expect(onPageSizeChange).toHaveBeenCalledExactlyOnceWith(50, 3);
   expect(onPageChange).not.toHaveBeenCalled();
   rerender(<Pagination {...props} page={3} pageSize={50}/>);
@@ -25,7 +28,8 @@ it('derives page counts and proposes a size and page that retain the first visib
   rerender(<Pagination {...props} total={0}/>);
   expect(screen.getByText('0 items')).toBeTruthy();
   expect(screen.queryByRole('button')).toBeNull();
-  await user.selectOptions(screen.getByRole('combobox'), '100');
+  await user.click(screen.getByRole('combobox'));
+  await user.click(await screen.findByRole('option', { name: '100' }));
   expect(onPageSizeChange).toHaveBeenLastCalledWith(100, 1);
 });
 
@@ -53,7 +57,7 @@ it('rejects invalid jumps, clears with Escape and respects controlled and busy s
   expect(input.value).toBe('');
   rerender(<Pagination {...props} aria-busy="true"/>);
   expect(input.disabled).toBe(true);
-  expect(screen.getByRole<HTMLSelectElement>('combobox').disabled).toBe(true);
+  expect(screen.getByRole<HTMLButtonElement>('combobox').disabled).toBe(true);
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Go' }).disabled).toBe(true);
 });
 

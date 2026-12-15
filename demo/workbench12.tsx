@@ -1,3 +1,4 @@
+import { Collapsible } from '../src/collapsible';
 import {useState,useMemo} from 'react';
 import {MatrixGrid,workbook,ImportPreview,VirtualThread,Button,StreamingMarkdown,type MatrixColumn} from '../src';
 import {Controls12,Chat12,Forms12,Agent12,Editor12,Write12,Charts12,Touch12} from './sessions12';
@@ -28,11 +29,11 @@ export function Admin12(){
         if(pos>=0&&!rest[pos].parentId)set([...rest.slice(0,pos),...rows.filter(r=>keys.has(r.id)).map(r=>({...r,parentId:rest[pos].parentId})),...rest.slice(pos)]);
       }}
       commit={async(_,signal)=>{await new Promise(r=>setTimeout(r,125));signal.throwIfAborted();if(fail)throw Error();}}/>
-    <details><summary>导入工作表</summary>
+    <Collapsible.Root><Collapsible.Trigger>导入工作表</Collapsible.Trigger><Collapsible.Panel keepMounted>
       <ImportPreview fields={[{key:'name',label:'服务名称'},{key:'quota',label:'配额 1'}]}
         validate={r=>!r.name?.trim()||!/^\d{1,8}$/.test(r.quota)?'服务名称或配额无效':undefined}
         onImport={data=>{const base=rows.reduce((m,x)=>Math.max(m,+x.id),0);set([...data.map((r,i)=>({name:r.name,id:String(base+i+1),values:{0:+r.quota}})),...rows]);}}/>
-    </details>
+    </Collapsible.Panel></Collapsible.Root>
     {!!remove.length&&<div role="alert">删除选中的 {remove.length} 行？
       <Button onClick={()=>{const ids=new Set(remove);set(rows.filter(r=>!ids.has(r.id)));ask([]);}}>确认删除</Button>
       <Button variant="outline" onClick={()=>ask([])}>取消</Button></div>}

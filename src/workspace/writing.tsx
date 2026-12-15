@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '../button.js';
 import {Textarea} from '../textarea.js';
+import {ThemedSelect} from '../themed-select.js';
 import {useLocale} from '../locale.js';
 import {RichMarkdown} from './format.js';
 
@@ -51,8 +52,9 @@ export function WritingStudio({value,onChange,label,mentions=[],draftKey,assist,
       {upload&&<><input type="file" hidden ref={file} accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Image" onChange={e=>{image(e.target.files?.[0]);e.target.value='';}}/>
         <Button size="sm" onClick={()=>file.current?.click()}>{en?'Image':'图片'}</Button></>}
       <Button size="sm" onClick={()=>save(v=>[...v.slice(-19),value])}>{en?'Snapshot':'快照'}</Button>
-      <select className="rw-input" aria-label="Version" value="" onChange={e=>{if(e.target.value)onChange(versions[+e.target.value]);}}>
-        <option value="">{en?'Restore':'恢复版本'}</option>{versions.map((_,i)=><option key={i} value={i}>V{i+1}</option>)}</select>
+      <ThemedSelect label={en?'Version':'版本'} placeholder={en?'Restore':'恢复版本'} value={null}
+        options={versions.map((_,i)=>({value:String(i),label:'V'+(i+1)}))}
+        onValueChange={next=>{if(next!==null&&versions[+next]!==undefined)onChange(versions[+next]);}}/>
     </div>
     <div className="rw-pro-pair">
       <div className="rw-pro-stack" onDragOver={e=>{if(upload)e.preventDefault();}} onDrop={e=>{if(upload){e.preventDefault();image(e.dataTransfer.files[0]);}}}>

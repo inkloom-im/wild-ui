@@ -1,5 +1,6 @@
+import { DemoSelect } from './demo-select';
 import {useEffect,useState} from 'react';
-import {Button,Checkbox,CodeEditor,DesignProvider,DiffView,InsightChart,MatrixGrid,Slider,Switch,TextField,WritingStudio,type PaletteName} from '../src';
+import {Button,Checkbox,CodeEditor,Collapsible,DesignProvider,DiffView,InsightChart,MatrixGrid,Slider,Switch,TextField,WritingStudio,type PaletteName} from '../src';
 import {presets} from '../src/suite/design';
 import {downloadCsv,tableCsv} from '../src/table-csv';
 import {Lab} from './lab-shell';
@@ -41,9 +42,9 @@ function Document({file}:{file:string}){
   return <div className="rw-pro-stack">
     <div className="rw-pro-row"><Switch label="源码模式" checked={source} onChange={()=>toggle(!source)}/>
       <Button onClick={snapshot}>保存版本</Button>
-      <select className="rw-input" aria-label="历史版本" value="" onChange={e=>review(versions[+e.target.value])}>
-        <option disabled value="">历史版本</option>{versions.map((_,i)=><option key={i} value={i}>V{i+1}</option>)}
-      </select><output>{note}</output></div>
+      <DemoSelect label="历史版本" placeholder="请选择版本" value={null} disabled={!versions.length}
+        options={versions.map((_,i)=>({value:String(i),label:'V'+(i+1)}))}
+        onValueChange={value=>{if(value!==null)review(versions[Number(value)]);}}/><output>{note}</output></div>
     {external!==undefined&&<div role="alert">其他窗口已修改文档
       <DiffView kind="text" before={text} after={external}/>
       <Button onClick={()=>{set(external);warn(undefined);}}>读取外部修改</Button>
@@ -51,7 +52,9 @@ function Document({file}:{file:string}){
     {preview!==undefined&&<><DiffView kind="text" before={text} after={preview}/>
       <div className="rw-pro-row"><Button onClick={()=>{change(preview);review(undefined);}}>采用修改</Button>
       <Button variant="outline" onClick={()=>review(undefined)}>取消预览</Button></div></>}
-    <details><summary>文档大纲</summary>{text.split('\n').filter(l=>/^#+ /.test(l)).map((line,i)=><p key={i}>{line}</p>)}</details>
+    <Collapsible.Root><Collapsible.Trigger>文档大纲</Collapsible.Trigger><Collapsible.Panel keepMounted>
+      {text.split('\n').filter(l=>/^#+ /.test(l)).map((line,i)=><p key={i}>{line}</p>)}
+    </Collapsible.Panel></Collapsible.Root>
     {source?<CodeEditor value={text} label={file+'.md'} language="markdown" baseline={versions.at(-1)??''}
       diagnostics={text.includes('TODO')?[{from:text.indexOf('TODO'),to:text.indexOf('TODO')+4,severity:'warning',message:'待补全'}]:[]} onChange={change}/>:
       <><small>选中文字可试用本地模拟改写。草稿仅保存在此浏览器，请勿输入密钥。</small>
@@ -90,8 +93,10 @@ function Design(){
   const [palette,choose]=useState<PaletteName>('original'),[dark,night]=useState(false),[density,set]=useState<'compact'|'comfortable'|'spacious'>('comfortable');
   return <section className="rw-pro-stack"><h2>组件设计实验室</h2>
     <div className="rw-pro-row">
-      <select className="rw-input" aria-label="配色" value={palette} onChange={e=>choose(e.target.value as PaletteName)}>{Object.keys(presets).map(k=><option key={k}>{k}</option>)}</select>
-      <select className="rw-input" aria-label="密度" value={density} onChange={e=>set(e.target.value as typeof density)}>{['compact','comfortable','spacious'].map(k=><option key={k}>{k}</option>)}</select>
+      <DemoSelect label="配色" value={palette} options={Object.keys(presets).map(value=>({value,label:value}))}
+        onValueChange={value=>{if(value!==null)choose(value as PaletteName);}}/>
+      <DemoSelect label="密度" value={density} options={['compact','comfortable','spacious'].map(value=>({value,label:value}))}
+        onValueChange={value=>{if(value!==null)set(value as typeof density);}}/>
       <Switch label="深色" checked={dark} onChange={()=>night(!dark)}/>
     </div>
     <DesignProvider mode={dark?'dark':'light'} density={density} palette={palette} className="wild-cards">

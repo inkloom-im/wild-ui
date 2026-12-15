@@ -12,11 +12,11 @@ export const businessCatalog: readonly Spec[] = [
   {
     id: 'field', name: 'Field', title: '表单字段', category: '表单',
     summary: '把标签、提示与校验错误关联到你提供的输入控件。适合组合自定义表单输入。',
-    keyboard: 'Tab 聚焦输入框。点击标签也能聚焦；错误和提示会随输入框一起读出。',
+    extraImports: ['Input'], keyboard: 'Tab 聚焦输入框。点击标签也能聚焦；错误和提示会随输入框一起读出。',
     controls: ['invalid', 'disabled'], preview: previewBusiness('field'),
     api: [['label', 'ReactNode · 必填', '字段标签。'], ['description / error', 'ReactNode', '帮助文字与错误；错误会标记无效。'], ['children', '(attrs) => ReactNode', '把返回的属性传给表单控件。'], ['required / disabled', 'boolean', '把必填或禁用状态传给控件。']],
     code: s => ['<Field label="预设名称" description="例如：素材清单" required' + (s.invalid ? ' error="请输入预设名称。"' : '') + (s.disabled ? ' disabled' : '') + '>',
-      '  {attrs => <input {...attrs} className="rw-input" name="preset" />}', '</Field>'].join('\n'),
+      '  {attrs => <Input {...attrs} name="preset" />}', '</Field>'].join('\n'),
   },
   {
     id: 'dialog', name: 'Dialog', title: '确认弹窗', category: '浮层与反馈',

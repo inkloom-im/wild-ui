@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
+import userEvent from '@testing-library/user-event';
 import { AIChat, LocaleProvider, Message, SchemaForm, ServerDataTable, Tool, Tree,
   createChatStream, exportTokens, importTokens, parseFields, themeStyle, type TablePage,
   type TableQuery, type ThemeConfig } from '../src';
@@ -96,6 +97,37 @@ test('schema rejects ambiguous fields, excludes hidden descendants and returns t
   expect(screen.queryByLabelText('Child')).toBeNull();
   fireEvent.click(screen.getByText('保存'));
   await waitFor(() => expect(submit).toHaveBeenCalledWith({ enabled: false }));
+});
+
+test('schema choice preserves required validation, visible focus, conditional values and native FormData', async () => {
+  const user = userEvent.setup(), submit = vi.fn(), change = vi.fn();
+  const fields = parseFields([{ name:'region', label:'Region', type:'select', required:true, hint:'Choose the service region', options:['East','West'] },
+    { name:'node', label:'Node', type:'text', visibleWhen:{ name:'region', equals:'East' } }]);
+  const { container } = render(<LocaleProvider locale="en-US">
+    <SchemaForm fields={fields} onValuesChange={change} onSubmit={submit}/>
+  </LocaleProvider>);
+  const trigger = screen.getByRole('combobox',{ name:'Region' });
+  const form = container.querySelector('form')!;
+  expect(new FormData(form).getAll('region')).toEqual(['']);
+  expect(trigger.getAttribute('aria-describedby')).toBeTruthy();
+  await user.click(screen.getByRole('button',{name:'Save'}));
+  expect(submit).not.toHaveBeenCalled();
+  await waitFor(() => expect(document.activeElement).toBe(trigger));
+  expect(trigger.getAttribute('aria-invalid')).toBe('true');
+  await user.click(trigger);
+  await user.click(await screen.findByRole('option',{name:'East'}));
+  expect(trigger.getAttribute('aria-invalid')).toBeNull();
+  expect(screen.getByLabelText('Node')).toBeTruthy();
+  expect(change).toHaveBeenLastCalledWith({region:'East'});
+  expect(new FormData(form).getAll('region')).toEqual(['East']);
+  await act(async () => { form.reset(); });
+  expect(new FormData(form).get('region')).toBe('East');
+  await user.click(screen.getByRole('button',{name:'Save'}));
+  await waitFor(() => expect(submit).toHaveBeenCalledWith({region:'East',node:''}));
+  await user.click(trigger);
+  await user.click(await screen.findByRole('option',{name:'Choose…'}));
+  expect(screen.queryByLabelText('Node')).toBeNull();
+  expect(new FormData(form).getAll('region')).toEqual(['']);
 });
 
 test('tree retries failed lazy nodes and filters visible branches', async () => {

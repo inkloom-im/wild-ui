@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AdvancedFilter, Button, SavedViews, downloadCsv, tableCsv, validFilter,
+import { AdvancedFilter, Button, Collapsible, SavedViews, downloadCsv, tableCsv, validFilter,
   type DataTableColumn, type DataTableSort, type DateRangeValue, type FilterField, type FilterGroup, type useDataTableColumns } from '../src';
 import { validDay } from '../src/date-range';
 import type { Model } from './model-admin';
@@ -46,27 +46,33 @@ export function ModelTools({ current, apply, changeFilter, columns, page, visibl
       'models-' + scope + '.csv');
   }
   return <div className="model-tools">
-    <details>
-      <summary className="rw-disclosure rw-pressable">高级筛选{current.advanced.rules.length ? ' · ' + current.advanced.rules.length : ''}</summary>
+    <Collapsible.Root>
+      <Collapsible.Trigger>高级筛选{current.advanced.rules.length ? ' · ' + current.advanced.rules.length : ''}</Collapsible.Trigger>
+      <Collapsible.Panel keepMounted>
       <AdvancedFilter fields={filters} value={draft} onChange={setDraft}/>
       <div className="rw-tool-row">
         <Button size="sm" disabled={!validFilter(filters, draft)} onClick={() => changeFilter(draft)}>应用条件</Button>
         <Button size="sm" variant="quiet" onClick={() => { setDraft(noFilters); changeFilter(noFilters); }}>重置条件</Button>
       </div>
-    </details>
-    <details>
-      <summary className="rw-disclosure rw-pressable">保存视图</summary>
+      </Collapsible.Panel>
+    </Collapsible.Root>
+    <Collapsible.Root>
+      <Collapsible.Trigger>保存视图</Collapsible.Trigger>
+      <Collapsible.Panel keepMounted>
       <p>在本机保存已应用的筛选、排序、列配置和密度。</p>
       <SavedViews storageKey="wild-ui:model-admin:views:1" validate={isView} value={current} onApply={apply}/>
-    </details>
-    <details>
-      <summary className="rw-disclosure rw-pressable">导出 CSV</summary>
+      </Collapsible.Panel>
+    </Collapsible.Root>
+    <Collapsible.Root>
+      <Collapsible.Trigger>导出 CSV</Collapsible.Trigger>
+      <Collapsible.Panel keepMounted>
       <p>仅导出可见数据列，选中行包含其他页和筛选外的记录。</p>
       <div className="rw-tool-row">
         {page && <Button size="sm" variant="secondary" disabled={!page.length} onClick={() => exportRows(page, 'page')}>当前页 ({page.length})</Button>}
         <Button size="sm" variant="secondary" disabled={!selected.length} onClick={() => exportRows(selected, 'selected')}>选中行 ({selected.length})</Button>
         <Button size="sm" variant="secondary" disabled={!visible.length} onClick={() => exportRows(visible, 'filtered')}>筛选结果 ({visible.length})</Button>
       </div>
-    </details>
+      </Collapsible.Panel>
+    </Collapsible.Root>
   </div>;
 }

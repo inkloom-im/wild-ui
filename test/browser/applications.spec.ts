@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
+import { selectChoice } from '../select-choice';
 import {zipSync,strToU8} from 'fflate';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -30,7 +31,7 @@ test('virtual commit undo and rollback on failure',async({page:p})=>{
   await button(p,'重做').click();
   await expect(cell).toHaveText('41');
   await expect(button(p,'撤销')).toBeEnabled();
-  await p.getByLabel('保存失败').check();await cell.press('Enter');await cell.locator('input').fill('441');
+  await p.getByRole('checkbox',{name:'保存失败',exact:true}).press('Space');await cell.press('Enter');await cell.locator('input').fill('441');
   await cell.locator('input').press('Enter');await expect(p.getByText('保存失败，已回滚')).toBeVisible();
   await expect(cell).toHaveText('41');
   await p.locator('.rw-window-grid').evaluate(el=>el.scrollTop=el.scrollHeight);
@@ -47,8 +48,8 @@ test('cascading registration with calculation',async({page:p})=>{
   await show(p,'表单设计');
   await button(p,'下一步').click();await expect(p.getByText(/请检查输入/)).toBeVisible();
   await p.locator('form input').first().fill('Atlas');
-  await p.locator('form select').first().selectOption('华东');
-  await p.locator('form select').nth(1).selectOption('上海');await button(p,'下一步').click();
+  await selectChoice(p.getByRole('combobox',{name:'区域',exact:true}), '华东');
+  await selectChoice(p.getByRole('combobox',{name:'节点',exact:true}), '上海');await button(p,'下一步').click();
   await p.locator('form input').first().fill('25');await p.locator('form input').nth(1).fill('4');
   await button(p,'提交').click();await expect(p.locator('section.rw-arrive pre').last()).toContainText('"total": 100');
 });
@@ -92,7 +93,7 @@ for(const ext of ['csv','xlsx'])test(ext+' maps spreadsheet columns and imports 
 });
 test('preserves layout across reload but clears search',async({page:p})=>{
   await show(p,'虚拟编辑');
-  await p.getByText('列与个人视图').click();await p.getByRole('checkbox',{name:'地区'}).uncheck();
+  await p.getByText('列与个人视图').click();await p.getByRole('checkbox',{name:'地区',exact:true}).press('Space');
   await p.getByLabel('检索行').fill('Atlas 10');await p.reload();
   await expect(p.locator('.rw-window-grid th')).toHaveCount(4);
   await expect(p.getByLabel('检索行')).toHaveValue('');
@@ -107,4 +108,69 @@ test('multi-row paste rejects invalid values atomically',async({page:p})=>{
   });
   await expect(p.locator('[data-pos="1-1"]')).toHaveAttribute('aria-invalid','true');
   await expect(cell).toHaveText('100');
+});
+
+
+test('virtual enum and boolean cells use themed listboxes without committing while navigating',async({page:p})=>{
+  await show(p,'虚拟编辑');
+  const region=p.locator('[data-pos="0-2"]');
+  await expect(region).toHaveText('杭州');
+  await region.press('Enter');
+  const listbox=p.getByRole('listbox');
+  await expect(listbox.locator('..')).toHaveClass(/rw-themed-select-popup/);
+  await p.keyboard.press('ArrowDown');
+  await expect(p.getByRole('button',{name:'撤销',exact:true})).toBeDisabled();
+  await p.keyboard.press('Escape');
+  await expect(region).toHaveText('杭州');
+  await expect(region).toBeFocused();
+  await region.press('Enter');
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('Enter');
+  await expect(region).toHaveText('成都');
+  await expect(region).toBeFocused();
+  await p.getByRole('button',{name:'撤销',exact:true}).click();
+  await expect(region).toHaveText('杭州');
+
+  const table=p.getByRole('table',{name:/模型额度表/});
+  await expect(table).toHaveAttribute('aria-busy','false');
+  const live=p.locator('[data-pos="0-3"]');
+  await live.dblclick();
+  await listbox.getByRole('option',{name:'true',exact:true}).click();
+  await expect(live).toHaveText('true');
+  await expect(live).toBeFocused();
+  await expect(table).toHaveAttribute('aria-busy','false');
+  await live.press('Enter');
+  await expect(listbox).toBeVisible();
+  await p.getByRole('textbox',{name:'检索行'}).click();
+  await expect(listbox).not.toBeVisible();
+  await expect(live).toHaveText('true');
+  await expect(p.getByRole('textbox',{name:'检索行'})).toBeFocused();
+});
+
+test('worksheet and optional spreadsheet column mappings preserve integer choices',async({page:p})=>{
+  await show(p,'虚拟编辑');
+  const sheet=(model:string,limit:number)=>strToU8(
+    '<worksheet><sheetData><row><c r="A1" t="inlineStr"><is><t>model</t></is></c><c r="B1" t="inlineStr"><is><t>limit</t></is></c></row>'+
+    '<row><c r="A2" t="inlineStr"><is><t>'+model+'</t></is></c><c r="B2"><v>'+limit+'</v></c></row></sheetData></worksheet>',
+  );
+  const workbook=zipSync({
+    'xl/worksheets/sheet1.xml':sheet('Local',200),
+    'xl/worksheets/sheet2.xml':sheet('Remote',320),
+  });
+  await p.locator('input[type=file]').first().setInputFiles({name:'models.xlsx',mimeType:'application/octet-stream',buffer:Buffer.from(workbook)});
+  const worksheet=p.getByRole('combobox',{name:'工作表',exact:true});
+  await expect(worksheet).toHaveText('sheet1.xml');
+  await worksheet.click();
+  await p.getByRole('option',{name:'sheet2.xml',exact:true}).click();
+  await expect(p.getByRole('cell',{name:'Remote',exact:true})).toBeVisible();
+
+  const mapping=p.getByRole('combobox',{name:'限额',exact:true});
+  await mapping.click();
+  await p.getByRole('option',{name:'—',exact:true}).click();
+  await expect(mapping).toHaveText('—');
+  await mapping.click();
+  await p.getByRole('option',{name:'limit',exact:true}).click();
+  await p.getByRole('button',{name:/确认导入/}).click();
+  await expect(p.locator('[data-pos="0-0"]')).toHaveText('Remote');
+  await expect(p.locator('[data-pos="0-1"]')).toHaveText('320');
 });

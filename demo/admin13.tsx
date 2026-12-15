@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {useCompactTable} from '../src/data-table-responsive';
-import {Button,DataTable,Pagination,MatrixGrid,SavedViews,ConfigForm,DiffView,Slider,Dialog,Switch,InsightChart,type MatrixColumn} from '../src';
+import {Button,DataTable,Pagination,MatrixGrid,SavedViews,FilePicker,ConfigForm,DiffView,Slider,Dialog,Switch,InsightChart,type MatrixColumn} from '../src';
 import {downloadCsv} from '../src/table-csv';
 import {CursorSource,StructuredQueryBuilder,validGroup,History,saveBatch,type Field,type Group,type Failure,type Page} from '../src/production';
 import type {RecordRow as Row,RequestData} from './records-worker';
@@ -141,9 +141,9 @@ export function Admin13(){
         <Dialog.Close>返回表格</Dialog.Close>
       </Dialog.Content></Dialog.Root>
     </div>
-    <label>导入 CSV 修改当前记录
-      <input className="rw-input" type="file" accept=".csv" disabled={busy||dirty} onChange={async e=>{
-        const file=e.target.files?.[0];e.target.value='';if(!file)return;
+    <div className="wild-import-key">
+      <FilePicker label="导入 CSV 修改当前记录" accept=".csv" disabled={busy||dirty} onSelect={async ([file])=>{
+        if(!file)return;
         lock(true);
         try{
           if(file.size>4194304)throw Error();
@@ -153,7 +153,7 @@ export function Admin13(){
           edit(rows.map(r=>map.get(r.id)??r));say('导入待确认');
         }catch{say('请检查 CSV 格式、大小与行号');}finally{lock(false);}
       }}/>
-    </label>
+    </div>
     <InsightChart kind="axes" label="当前记录趋势" data={rows.map(r=>({id:r.id,label:r.name,value:r.calls,secondary:r.rate}))} selected={selected?.id} onSelect={d=>{focus(d.id);pick(rows.find(r=>r.id===d.id));if(compact)go(1+Math.floor(rows.findIndex(r=>r.id===d.id)/10));}}/>
   </section>;
 }

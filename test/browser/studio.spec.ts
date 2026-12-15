@@ -5,7 +5,7 @@ const open = async (page: Page, name: string) => {
   await page.getByRole('navigation',{name:'运营'}).getByRole('button',{name}).click();
 };
 
-test('standalone checks, file triggers and native selects keep their themed faces and keyboard behavior', async ({page, browserName}) => {
+test('standalone checks, file triggers and Wild Select keep their themed faces and keyboard behavior', async ({page, browserName}) => {
   await page.goto('/#/patterns/studio');
   const check = page.getByLabel('选择 Atlas');
   await expect(check).toHaveCSS('appearance','none');
@@ -17,12 +17,17 @@ test('standalone checks, file triggers and native selects keep their themed face
   await expect(page.locator('input[type=file]')).toBeHidden();
   await expect(page.getByLabel('移动文件')).toHaveCount(0);
   await open(page,'任务看板');
-  const status = page.getByLabel('Atlas · 灰度发布');
-  await expect(status).toHaveCSS('appearance','none');
-  await expect(status).toHaveCSS('background-image',/linear-gradient/);
+  const status = page.getByRole('combobox',{name:'Atlas · 灰度发布',exact:true});
+  await expect(status).toHaveClass(/rw-themed-select-trigger/);
+  await status.press('Enter');
+  await expect(page.getByRole('listbox').getByRole('option',{name:'已完成',exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(status).toBeFocused();
   if (browserName === 'chromium') {
     await page.emulateMedia({forcedColors:'active'});
-    await expect(status).toHaveCSS('appearance','auto');
+    await status.press('Enter');
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await page.keyboard.press('Escape');
     await open(page,'模型管理');
     await expect(check).toHaveCSS('appearance','auto');
     await expect(check).toBeChecked();
@@ -73,7 +78,8 @@ test('dashboard persistence, keyboard transitions and local file operations',asy
   await expect(slider).toHaveAttribute('aria-valuetext','480 px');
   await page.getByRole('button',{name:'完成',exact:true}).click();
   await expect(slider).toHaveCount(0);
-  await page.getByLabel('Atlas · 灰度发布').selectOption('已完成');
+  await page.getByRole('combobox',{name:'Atlas · 灰度发布',exact:true}).click();
+  await page.getByRole('option',{name:'已完成',exact:true}).click();
   await expect(page.getByText('已完成 · 2')).toBeVisible();
   await page.reload();
   await open(page,'任务看板');
@@ -92,8 +98,9 @@ test('dashboard persistence, keyboard transitions and local file operations',asy
   await page.getByRole('button',{name:'添加本地文件'}).click();
   await (await picker).setFiles({name:'readme.txt',mimeType:'text/plain',buffer:Buffer.from('test preview')});
   await expect(page.getByText('test preview')).toBeVisible();
-  await page.getByRole('checkbox',{name:'readme.txt'}).check();
-  await page.getByLabel('移动文件').selectOption('归档');
+  await page.getByRole('checkbox',{name:'readme.txt'}).press('Space');
+  await page.getByRole('combobox',{name:'移动文件',exact:true}).click();
+  await page.getByRole('option',{name:'归档',exact:true}).click();
   await page.getByRole('button',{name:'归档'}).click();
   await expect(page.getByRole('checkbox',{name:'readme.txt'})).toBeVisible();
   await page.getByText('粗体',{exact:true}).first().click();
@@ -157,7 +164,8 @@ test('generated type docs and nested JSX preview', async ({page}) => {
   await page.getByText('部署',{exact:true}).click();
   await expect(page.locator('output')).toHaveText('部署');
   await page.getByRole('button',{name:'组件目录'}).click();
-  await page.getByLabel(/交互示例/).selectOption('skeleton');
+  await page.getByRole('combobox', { name: /交互示例/ }).click();
+  await page.getByRole('listbox').getByRole('option', { name: /^Skeleton ·/ }).click();
   await page.getByRole('button',{name:'紧凑',exact:true}).click();
   await expect(page.getByLabel('TSX 示例')).toContainText('density="compact"');
   await expect(page.getByLabel('TSX 示例')).toContainText('<Skeleton');

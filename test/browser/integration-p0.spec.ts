@@ -80,7 +80,7 @@ test('code workspace reviews edits, asks before saving and restores a checkpoint
   await button('确认保存').click();
   await expect(page.locator('.rw-checkpoint')).toHaveCount(2);
   await page.getByText('查看并复制草稿').click();
-  await page.locator('.ai-code-body details').getByRole('button', { name: '复制代码' }).click();
+  await page.getByRole('figure',{ name: /^画布草稿/ }).getByRole('button', { name: '复制代码', exact: true }).click();
   expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')).toBe(edited);
   await button('回退到此点：CP-01 打开代码').click();
   await button('确认恢复').click();

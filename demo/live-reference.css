@@ -1,32 +1,31 @@
 .docs-live-playground { gap: 1rem; }
 .docs-live-options strong { margin-inline-end: auto; font: 700 .88rem var(--rw-mono); }
-.docs-live-options .rw-button[aria-pressed="true"] {
-  background: var(--rw-recessed);
-  box-shadow: var(--rw-well-shadow);
-}
 .docs-live-props {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: .75rem 1rem; align-items: end; padding: .85rem;
   border-radius: var(--rw-radius); background: var(--rw-recessed); box-shadow: var(--rw-well-shadow);
 }
-.docs-live-props label {
+.docs-live-scenes { align-items: end; }
+.docs-live-pairing { flex: 1 1 10rem; max-inline-size: 16rem; }
+.docs-live-props :is(.rw-label, .rw-choice), .docs-live-pairing .rw-label {
   display: grid; min-width: 0; gap: .35rem;
   color: var(--rw-ink); font: 600 .8rem/1.5 var(--rw-mono);
 }
-.docs-live-props .rw-input {
-  min-inline-size: 0; inline-size: 100%; min-block-size: 2.5rem;
-  background: var(--rw-surface); font: 400 .9rem var(--rw-font);
+.docs-live-props .rw-input, .docs-live-pairing .rw-input, .lab-api-versions .rw-input {
+  min-inline-size: 0; inline-size: 100%; min-block-size: var(--site-hit, 2.75rem);
 }
 .docs-live-props .docs-live-check {
   display: flex; align-items: center; gap: .55rem;
-  cursor: pointer; min-block-size: 2.5rem;
+  cursor: pointer; min-block-size: var(--site-hit, 2.75rem);
 }
 .docs-live-playground .docs-example-preview > .rw-suite-panel {
   border: none; border-start-start-radius: 0; border-start-end-radius: 0;
   overflow-x: auto; max-inline-size: 100%; inline-size: 100%; box-sizing: border-box;
 }
-.docs-live-compare > summary { cursor: pointer; font-weight: 650; font-size: .9rem; padding-block: .5rem; }
-.docs-live-compare > .rw-pro-pair { margin-block-start: .5rem; }
+.docs-live-compare .rw-collapsible-panel > .rw-pro-pair { padding-block: var(--site-space-3, .75rem); }
+.lab-api-info .rw-collapsible-panel { overflow-wrap: anywhere; }
+.lab-reference-tools { align-items: end; }
+.lab-api-versions { min-inline-size: 8rem; }
 @media (max-width: 40rem) {
   .docs-live-props .rw-input { font-size: 1rem; }
   .docs-live-options strong { flex-basis: 100%; }

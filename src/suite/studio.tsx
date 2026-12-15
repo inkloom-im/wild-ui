@@ -1,4 +1,6 @@
 'use client';
+import { ControlSelect } from '../control-select.js';
+import { Checkbox } from '../selection.js';
 import {useEffect,useId,useRef,useState} from 'react';
 import {attempt,policy,copies,mapped,type Policy} from '../workspace/flow.js';
 import {Button} from '../button.js';
@@ -246,9 +248,9 @@ export function AgentStudio({initial,execute,advanced=false,draftKey,workflows,o
     {chosen&&<fieldset disabled={busy} className="rw-pro-stack"><legend>{en?'Parameters':'节点参数'}</legend>
       <div className="rw-pro-row">
         <Input aria-label={en?'Node title':'节点标题'} value={chosen.title} onChange={e=>patch(id,{title:e.target.value})}/>
-        <select className="rw-input" aria-label={en?'Type':'节点类型'} value={chosen.kind} onChange={e=>patch(id,{kind:e.target.value as FlowNode['kind']})}>
-          {['step','condition','loop','approval'].map(k=><option key={k}>{k}</option>)}
-        </select>
+        <ControlSelect label={en?'Type':'节点类型'} value={chosen.kind}
+          options={['step','condition','loop','approval']}
+          onValueChange={kind=>patch(id,{kind:kind as FlowNode['kind']})}/>
         {chosen.kind==='loop'&&<Input type="number" min={1} max={20} aria-label={en?'Repeat':'循环次数'} value={chosen.repeat??1} onChange={e=>patch(id,{repeat:e.target.valueAsNumber})}/>}
         <Input aria-label={en?'Input':'节点输入'} value={chosen.input} onChange={e=>patch(id,{input:e.target.value})}/>
         <Button variant="quiet" onClick={()=>{const next=nodes.filter(n=>n!==chosen).map(n=>({...n,after:n.after.filter(k=>k!==id)}));update(next);select(next[0]?.id);}}>{en?'Remove':'删除节点'}</Button>
@@ -256,15 +258,16 @@ export function AgentStudio({initial,execute,advanced=false,draftKey,workflows,o
       {advanced&&<div className="rw-pro-row">
         <label>{en?'Timeout (ms)':'超时 (ms)'}<Input type="number" value={chosen.timeoutMs??''} min={1} max={300000} onChange={e=>patch(id,{timeoutMs:e.target.valueAsNumber||undefined})}/></label>
         <label>{en?'Retries':'重试'}<Input type="number" min={0} max={5} value={chosen.retries??0} onChange={e=>patch(id,{retries:e.target.valueAsNumber||0})}/></label>
-        <label><input className="rw-check-box" type="checkbox" checked={!!chosen.breakpoint} onChange={e=>patch(id,{breakpoint:e.target.checked})}/>{en?'Breakpoint':'断点'}</label>
-        {workflows&&<select className="rw-input" aria-label="Workflow" value={chosen.workflow??''} onChange={e=>patch(id,{workflow:e.target.value||undefined})}><option value="">—</option>{Array.from(workflows.keys(),k=><option key={k}>{k}</option>)}</select>}
+        <Checkbox label={en?'Breakpoint':'断点'} checked={!!chosen.breakpoint} onChange={e=>patch(id,{breakpoint:e.target.checked})}/>
+        {workflows&&<ControlSelect label={en?'Workflow':'子工作流'} value={chosen.workflow??''}
+          options={[{value:'',label:'—'}, ...workflows.keys()]}
+          onValueChange={workflow=>patch(id,{workflow:workflow||undefined})}/>}
         <Button variant="outline" onClick={()=>void run(chosen)}>{en?'Debug node':'调试节点'}</Button>
       </div>}
       <div className="rw-pro-row">{en?'Depends on':'连接上游'}
-        {nodes.filter(n=>n!==chosen).map(n=><label key={n.id}><input type="checkbox" className="rw-check-box" checked={chosen.after.includes(n.id)}
-          onChange={e=>patch(id,{after:e.target.checked?[...chosen.after,n.id]:chosen.after.filter(k=>k!==n.id)})}/>{n.title}</label>)}
-        {chosen.after.some(k=>find(k).kind==='condition')&&<label><input type="checkbox" className="rw-check-box" checked={chosen.when!==false}
-          onChange={e=>patch(id,{when:e.target.checked})}/>{en?'True branch':'条件为真'}</label>}
+        {nodes.filter(n=>n!==chosen).map(n=><Checkbox key={n.id} label={n.title} checked={chosen.after.includes(n.id)}
+          onChange={e=>patch(id,{after:e.target.checked?[...chosen.after,n.id]:chosen.after.filter(k=>k!==n.id)})}/>)}
+        {chosen.after.some(k=>find(k).kind==='condition')&&<Checkbox label={en?'True branch':'条件为真'} checked={chosen.when!==false} onChange={e=>patch(id,{when:e.target.checked})}/>}
       </div>
     </fieldset>}
     {advanced&&<div className="rw-pro-stack"><div className="rw-pro-row">{states.map(s=><small key={s.node.id}>{s.node.title} · {s.state} {s.elapsed!==undefined&&s.elapsed+' ms'}</small>)}</div>

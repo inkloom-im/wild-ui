@@ -1,0 +1,41 @@
+.workbench-examples .lead > div:first-child { min-inline-size: 0; }
+.workbench-examples .lead {
+  padding-block-end: clamp(var(--site-space-6, 1.5rem), 4vw, var(--site-space-10, 2.5rem));
+}
+.workbench-examples .lead .intro {
+  font-size: var(--site-text-md, 1rem);
+  line-height: var(--site-leading-copy, 1.68);
+  text-wrap: pretty;
+}
+.examples-scene-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--site-space-3, .75rem);
+  max-inline-size: 36rem;
+  padding-block: var(--site-space-6, 1.5rem);
+}
+.examples-scene-links .rw-button {
+  min-block-size: var(--site-hit, 2.75rem);
+  padding-inline: var(--site-space-3, .75rem);
+  text-align: center;
+  text-decoration: none;
+}
+@media (max-width: 34rem) {
+  .workbench-examples .lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--site-space-4, 1rem);
+  }
+  .workbench-examples .lead .small-only { display: none; }
+  .workbench-examples .lead .stamp {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: var(--site-space-2, .5rem);
+    padding: var(--site-space-1, .25rem) var(--site-space-2, .5rem);
+  }
+  .workbench-examples .lead .stamp strong { font-size: 1.8rem; }
+  .workbench-examples .lead .stamp span { font-size: var(--site-text-xs, .8125rem); text-align: start; }
+  .examples-scene-links { grid-template-columns: minmax(0, 1fr); }
+}

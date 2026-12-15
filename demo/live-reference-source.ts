@@ -15,7 +15,7 @@ export function createStandalone(source: string) {
 
   return function standalone(
     name: string, values: Values, locale: string, mode: string, density: string,
-    scene: Scene = 'basic', other = 'Badge',
+    scene: Scene = 'basic', other = 'Badge', wildness = 'wild',
   ) {
     const setup: string[] = [];
     const edited = Object.keys(values).length > 0;
@@ -55,7 +55,7 @@ export function createStandalone(source: string) {
       'export default function Example() {',
       '  return (',
       '    <UI.LocaleProvider locale="' + locale + '">',
-      '      <UI.DesignProvider mode="' + mode + '" density="' + density + '" className="rw-suite-panel">',
+      '      <UI.DesignProvider mode="' + mode + '" density="' + density + '" wildness="' + wildness + '" className="rw-suite-panel">',
       indent(jsx, 8),
       '      </UI.DesignProvider>',
       '    </UI.LocaleProvider>',

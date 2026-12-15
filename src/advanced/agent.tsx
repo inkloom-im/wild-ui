@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Checkbox } from '../selection.js';
+import { ControlSelect } from '../control-select.js';
 import { Button } from '../button.js';
 import { Tool, type ToolProps } from '../tool.js';
 import { ComparisonReader } from '../suite/chat.js';
@@ -62,9 +64,9 @@ export function ContextManager({items,selected,budget,onChange}:{items:readonly 
   return <div className="rw-pro-stack">
     <Progress label={'Tokens · '+used+' / '+budget} value={Math.min(100,100*used/Math.max(1,budget))}/>
     {used>budget && <span role="alert">{en?'Over budget':'超出容量'}</span>}
-    {items.map(x=><label key={x.id}><input className="rw-check-box" type="checkbox" checked={selected.includes(x.id)}
+    {items.map(x=><Checkbox key={x.id} label={x.label+' · '+x.tokens} checked={selected.includes(x.id)}
       disabled={!selected.includes(x.id)&&x.tokens+used>budget}
-      onChange={e=>onChange(e.target.checked?[...selected,x.id]:selected.filter(id=>id!==x.id))}/> {x.label} · {x.tokens}</label>)}
+      onChange={e=>onChange(e.currentTarget.checked?[...selected,x.id]:selected.filter(id=>id!==x.id))}/>)}
   </div>;
 }
 
@@ -78,10 +80,9 @@ export function PromptLibrary({initial,onApply,categories}:{initial:readonly str
   const value=(name:string)=>Object.hasOwn(values,name)?values[name]:'';
   return <div className="rw-pro-stack">
     {categories&&<div className="rw-pro-row">
-      <select className="rw-input" aria-label={en?'Categories':'模板分类'} value={category} onChange={e=>pick(e.target.value)}>
-        <option value="">{en?'All':'全部'}</option><option value="*">{en?'Favorites':'收藏'}</option>
-        {[...new Set(categories)].map(x=><option key={x}>{x}</option>)}
-      </select>
+      <ControlSelect label={en?'Categories':'模板分类'} value={category} onValueChange={pick}
+        options={[{value:'',label:en?'All':'全部'},{value:'*',label:en?'Favorites':'收藏'},
+          ...[...new Set(categories)].filter(value=>value!==''&&value!=='*').map(value=>({value,label:value}))]}/>
       <Button variant="outline" disabled={!versions.includes(text)} aria-pressed={stars.includes(versions.indexOf(text))}
         onClick={()=>{const i=versions.indexOf(text);star(stars.includes(i)?stars.filter(n=>n!==i):[...stars,i]);}}>{en?'Favorite':'收藏模板'}</Button>
     </div>}
