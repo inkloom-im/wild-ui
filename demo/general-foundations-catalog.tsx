@@ -82,5 +82,6 @@ export const generalFoundationsCatalog: readonly Spec[]=[
   {id:'toggle-group',name:'Toggle Group',title:'切换按钮组',category:'操作',summary:'组合可独立切换的工具按钮，支持单选、多选、禁用和键盘移动焦点。',
     keyboard:'方向键在按钮间移焦，Enter / Space 切换。',controls:[],preview:()=> <ToggleGroupPreview/>,
     api:[['multiple','boolean','开启多选，默认单选。'],['value / defaultValue','readonly string[]','当前或默认按下的值。']],
+    extraImports:['Toggle'],
     code:()=>'<ToggleGroup aria-label="校对标记" multiple><Toggle value="bold">粗体</Toggle><Toggle value="italic">斜体</Toggle></ToggleGroup>'},
 ];

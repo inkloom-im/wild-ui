@@ -1,57 +1,124 @@
-/// <reference types="vite/client" />
-import {useState} from 'react';
-import {Button,Card,CardHeader,CardTitle,CardContent,CardFooter,CodeBlock,DesignProvider,LocaleProvider} from '../src';
-import {examples} from './api-examples';
+import { useState } from 'react';
+import { Button, Card, CardHeader, CardTitle, CardContent, CardFooter, DesignProvider, LocaleProvider } from '../src';
+import { createStandalone, type Scene, type Values } from './live-reference-source';
+import { examples } from './api-examples';
 import source from './api-examples.tsx?raw';
+import { ExamplePanel } from './docs-code';
+import './live-reference.css';
 
-export function LiveReference({name,props,en}:{name:string;props:{name:string;type:string}[];en:boolean}){
-  const [dark,set]=useState(false),[dense,compact]=useState(false);
-  const [values,change]=useState<Record<string,boolean|string|number>>({});
-  const [compare,toggle]=useState(false);
-  const [scene,choose]=useState('basic'),[other,pair]=useState('Badge');
-  const Companion=examples[other];
-  const Example=examples[name];
-  if(!Example)return null;
-  const line=source.split(/\r?\n/).find(l=>l.startsWith('  '+name+': props => '))!;
-  const jsx=line.slice(line.indexOf('=> ')+3,-1).replace('{...props}',()=>'{...'+JSON.stringify(values).replace(/</g,'\\u003c')+'}');
-  const locale=en?'en-US':'zh-CN',mode=dark?'dark':'light',density=dense?'compact':'comfortable';
-  const side=source.split(/\r?\n/).find(l=>l.startsWith('  '+other+': props => '))!;
-  const extra=side.slice(side.indexOf('=> ')+3,-1).replace('{...props}','');
-  const preview=scene==='business'?'<UI.Card><UI.CardHeader><UI.CardTitle>Atlas / '+name+'</UI.CardTitle></UI.CardHeader><UI.CardContent>'+jsx+'</UI.CardContent><UI.CardFooter>'+extra+'</UI.CardFooter></UI.Card>':scene==='advanced'?'<div className="rw-pro-stack">'+jsx+extra+'</div>':jsx;
-  const code='import * as UI from "wild-ui";\nimport "wild-ui/styles.css";\n\nexport default function Example(){\n  return <UI.LocaleProvider locale="'+locale+'">\n    <UI.DesignProvider mode="'+mode+'" density="'+density+'">\n      '+preview+'\n    </UI.DesignProvider>\n  </UI.LocaleProvider>;\n}';
-  return <div className="rw-pro-stack">
-    <div className="rw-pro-row"><strong>Playground</strong>
-      <Button variant="outline" size="sm" aria-pressed={dark} onClick={()=>set(!dark)}>{en?'Dark':'深色'}</Button>
-      <Button variant="outline" size="sm" aria-pressed={dense} onClick={()=>compact(!dense)}>{en?'Compact':'紧凑'}</Button>
-      <Button variant="quiet" size="sm" onClick={()=>{change({});set(false);compact(false);choose('basic');pair('Badge');}}>{en?'Reset':'重置'}</Button>
+type Prop = { name: string; type: string };
+type LiveReferenceProps = { name: string; props: Prop[]; en: boolean; initialDark?: boolean; primary?: boolean };
+const pairings = ['Badge', 'Button', 'Alert', 'StatCard', 'TagInput', 'DescriptionList', 'TokenBudget', 'Sparkline', 'Progress', 'Skeleton'];
+const standalone = createStandalone(source);
+
+const editable = /^(disabled|loading|invalid|readOnly|checked|required|multiple|showTotal|label|title|placeholder|description|variant|tone|size|type|orientation|align|side|density|scheme|motion|palette)$/;
+const comparable = /^(disabled|loading|invalid|readOnly|checked)$/;
+const isBoolean = (prop: Prop) => /^boolean( \| undefined)?$/.test(prop.type);
+
+export function LiveReference({ name, props, en, initialDark = false, primary = true }: LiveReferenceProps) {
+  const [darkOverride, setDark] = useState<boolean>();
+  const [dense, compact] = useState(false);
+  const [values, change] = useState<Values>({});
+  const [compare, toggle] = useState(false);
+  const [scene, choose] = useState<Scene>('basic');
+  const [other, pair] = useState('Badge');
+  const Companion = examples[other];
+  const Example = examples[name];
+  if (!Example) return null;
+  const dark = darkOverride ?? initialDark;
+  const locale = en ? 'en-US' : 'zh-CN';
+  const mode = dark ? 'dark' : 'light';
+  const density = dense ? 'compact' : 'comfortable';
+  const scenes = { basic: en ? 'Basic' : '基础示例', advanced: en ? 'Advanced' : '进阶组合', business: en ? 'Business' : '业务场景' };
+  const comparison = props.filter(p => comparable.test(p.name) && isBoolean(p));
+  const controls = props.filter(p => editable.test(p.name)).map(prop => {
+    const { name: key, type } = prop;
+    function update(value?: string | boolean) {
+      const next = { ...values };
+      if (value === undefined) delete next[key];
+      else next[key] = value;
+      change(next);
+    }
+    if (isBoolean(prop)) {
+      return <label key={key} className="docs-live-check">
+        <input className="rw-check-box" type="checkbox" checked={values[key] === true}
+          onChange={e => update(e.target.checked)} />
+        {key}
+      </label>;
+    }
+    if (/^(label|title|placeholder|description)$/.test(key) && /string|ReactNode/.test(type)) {
+      return <label key={key}>{key}
+        <input className="rw-input" value={String(values[key] ?? '')}
+          placeholder={en ? 'Default' : '默认值'} onChange={e => update(e.target.value)} />
+      </label>;
+    }
+    const options = [...type.matchAll(/"([\w-]+)"/g)].map(x => x[1]);
+    if (!options.length || key === 'type' && !['Button', 'Input'].includes(name)) return null;
+    return <label key={key}>{key}
+      <select className="rw-input" value={String(values[key] ?? '')} onChange={e => update(e.target.value || undefined)}>
+        <option value="">{en ? 'Default' : '默认值'}</option>
+        {options.map(x => <option key={x}>{x}</option>)}
+      </select>
+    </label>;
+  }).filter(Boolean);
+
+  return <div className="rw-pro-stack docs-live-playground">
+    <div className="rw-pro-row docs-live-options">
+      <strong>Playground</strong>
+      <Button variant={dark ? 'secondary' : 'outline'} size="sm" aria-pressed={dark}
+        onClick={() => setDark(!dark)}>{en ? 'Dark' : '深色'}</Button>
+      <Button variant={dense ? 'secondary' : 'outline'} size="sm" aria-pressed={dense}
+        onClick={() => compact(!dense)}>{en ? 'Compact' : '紧凑'}</Button>
+      <Button variant="quiet" size="sm" onClick={() => {
+        change({}); setDark(undefined); compact(false); choose('basic'); pair('Badge');
+      }}>{en ? 'Reset' : '重置'}</Button>
     </div>
-    <div className="rw-pro-row">
-      {['basic','advanced','business'].map((s,i)=><Button size="sm" variant={s===scene?'primary':'outline'} key={s} aria-pressed={s===scene} onClick={()=>choose(s)}>{en?['Basic','Advanced','Business'][i]:['基础示例','进阶组合','业务场景'][i]}</Button>)}
-      {scene!=='basic'&&<select className="rw-input" aria-label={en?'Pair with':'组合组件'} value={other} onChange={e=>pair(e.target.value)}>
-        {['Badge','Button','Alert','StatCard','TagInput','DescriptionList','TokenBudget','Sparkline','Progress','Skeleton'].map(k=><option key={k}>{k}</option>)}</select>}
+    <div className="rw-pro-row" role="group" aria-label={en ? 'Example type' : '示例类型'}>
+      {(Object.keys(scenes) as Scene[]).map(key =>
+        <Button size="sm" variant={key === scene ? 'primary' : 'outline'} key={key}
+          aria-pressed={key === scene} onClick={() => choose(key)}>{scenes[key]}</Button>)}
+      {scene !== 'basic' && <select className="rw-input" aria-label={en ? 'Pair with' : '组合组件'}
+        value={other} onChange={e => pair(e.target.value)}>
+        {pairings.map(key => <option key={key}>{key}</option>)}
+      </select>}
     </div>
-    <div className="rw-pro-row">{props.filter(p=>/^(disabled|loading|invalid|readOnly|checked|required|multiple|showTotal|label|title|placeholder|description|variant|tone|size|type|orientation|align|side|density|scheme|motion|palette)$/.test(p.name)).map(p=>{
-      const k=p.name,update=(value:string|boolean)=>change({...values,[k]:value});
-      if(/^boolean( \| undefined)?$/.test(p.type))return <label key={k}>
-        <input className="rw-check-box" type="checkbox" checked={values[k]===true} onChange={e=>update(e.target.checked)}/> {k}</label>;
-      if(/^(label|title|placeholder|description)$/.test(k)&&/string|ReactNode/.test(p.type))return <label key={k}>{k}
-        <input className="rw-input" value={String(values[k]??'')} onChange={e=>update(e.target.value)}/></label>;
-      const options=[...p.type.matchAll(/"([\w-]+)"/g)].map(x=>x[1]);
-      if(!options.length||k==='type'&&!['Button','Input'].includes(name))return null;
-      return <label key={k}>{k}<select className="rw-input" value={String(values[k]??'')} onChange={e=>{
-        if(e.target.value)update(e.target.value);
-        else {const next={...values};delete next[k];change(next);}
-      }}><option value="">—</option>{options.map(x=><option key={x}>{x}</option>)}</select></label>;
-    })}</div>
-    <LocaleProvider locale={locale}><DesignProvider mode={mode} density={density} className="rw-suite-panel" data-example={name}>
-      {scene==='business'?<Card><CardHeader><CardTitle>Atlas / {name}</CardTitle></CardHeader><CardContent><Example {...values}/></CardContent><CardFooter><Companion/></CardFooter></Card>:scene==='advanced'?<div className="rw-pro-stack"><Example {...values}/><Companion/></div>:<Example {...values}/>}
-    </DesignProvider></LocaleProvider>
-    <details onToggle={e=>toggle(e.currentTarget.open)}><summary>{en?'Compare states':'交互状态对照'}</summary>
-      {compare&&<div className="rw-pro-pair">{[{},...props.filter(p=>['disabled','loading','invalid','readOnly','checked'].includes(p.name)&&p.type.includes('boolean')).map(p=>({[p.name]:true}))].map((state,i)=>
-        <DesignProvider className="rw-suite-panel" key={i} mode={i?'light':'dark'} density={density}>
-          <p>{Object.keys(state)[0]??'Dark'}</p><Example {...values} {...state}/>
-        </DesignProvider>)}</div>}
+    {controls.length > 0 && <div className="docs-live-props" role="group" aria-label={en ? 'Edit props' : '调节参数'}>
+      {controls}
+    </div>}
+
+    <ExamplePanel primary={primary} title={name + ' · ' + scenes[scene]} en={en}
+      code={standalone(name, values, locale, mode, density, scene, other)}>
+      <LocaleProvider locale={locale}>
+        <DesignProvider mode={mode} density={density} className="rw-suite-panel" data-example={name}>
+          {scene === 'business' ? (
+            <Card>
+              <CardHeader><CardTitle>Atlas / {name}</CardTitle></CardHeader>
+              <CardContent><Example {...values} /></CardContent>
+              <CardFooter><Companion /></CardFooter>
+            </Card>
+          ) : scene === 'advanced' ? (
+            <div className="rw-pro-stack"><Example {...values} /><Companion /></div>
+          ) : <Example {...values} />}
+        </DesignProvider>
+      </LocaleProvider>
+    </ExamplePanel>
+
+    <details className="docs-live-compare" onToggle={e => toggle(e.currentTarget.open)}>
+      <summary>{en ? 'Compare states' : '交互状态对照'}</summary>
+      {compare && <div className="rw-pro-pair">
+        {['', ...comparison.map(p => p.name)].map(key => {
+          const state = key ? { ...values, [key]: true } : values;
+          const tone = key ? 'light' : 'dark';
+          return <ExamplePanel key={key} title={key || (en ? 'Dark' : '深色')} en={en}
+            code={standalone(name, state, locale, tone, density)}>
+            <LocaleProvider locale={locale}>
+              <DesignProvider mode={tone} density={density} className="rw-suite-panel">
+                <Example {...state} />
+              </DesignProvider>
+            </LocaleProvider>
+          </ExamplePanel>;
+        })}
+      </div>}
     </details>
-    <CodeBlock label={en?'Standalone JSX':'完整示例'} language="tsx" code={code}/>
   </div>;
 }

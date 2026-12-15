@@ -1,3 +1,4 @@
+import { docsPages } from './server/docs-pages';
 import { directoryPlugin } from './server/directory';
 import { defineConfig } from 'vitest/config';
 import { loadEnv } from 'vite';
@@ -7,9 +8,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', ['OPENAI_', 'WORKBENCH_REVIEW_']);
   const provider = env.WORKBENCH_REVIEW_PROVIDER;
   return {
-    base: './',
+    base: '/',
     esbuild: { jsx: 'automatic' },
-    plugins: [directoryPlugin(), workbenchReviewPlugin({
+    plugins: [docsPages(), directoryPlugin(), workbenchReviewPlugin({
       provider: provider === 'qwen4' || provider === 'openai' ? provider : undefined,
       apiKey: env.OPENAI_API_KEY,
       model: env.OPENAI_REVIEW_MODEL,

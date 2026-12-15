@@ -52,6 +52,7 @@ export const modelSelectorCatalog: readonly Spec[] = [{
   keyboard:'Enter 打开，方向键定位并选中；Tab 可翻页，Esc 返回原按钮。未开通的模型不可选。',
   controls:[],preview:()=> <ModelSelectorPreview />,
   api:[['value / onValueChange','ModelOption / 回调','已选模型独立于当前搜索页；应用可保存它供下次使用。'],['items / onQueryChange','选项 / 回调','不传回调使用本地过滤；传回调时由应用过滤、分页和取消旧查询。'],['loading / error / onRetry / footer','状态 / 回调 / 节点','处理远端加载、错误、重试和自定义分页。']],
-  setup:()=> 'import { useState } from "react";\nconst options = [{id:"fast",label:"快速模型",capabilities:["文字"]}];\nfunction Picker(){\n  const [value,setValue] = useState(options[0]);\n  return <ModelSelector items={options} value={value} onValueChange={setValue} />;\n}',
+  extraImports:['type ModelOption'],
+  setup:()=> 'import { useState } from "react";\nconst options = [{id:"fast",label:"快速模型",capabilities:["文字"]}];\nfunction Picker(){\n  const [value,setValue] = useState<ModelOption>(options[0]);\n  return <ModelSelector items={options} value={value} onValueChange={setValue} />;\n}',
   code:()=> '<Picker />',
 }];

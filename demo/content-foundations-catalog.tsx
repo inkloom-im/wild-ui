@@ -33,7 +33,7 @@ export const contentFoundationsCatalog:readonly Spec[]=[
     summary:'把导出设置、配置片段或代码原样显示并复制，不执行内容。',keyboard:'Tab 聚焦复制与代码区，长行可以横向滚动。',controls:[],
     api:[['code','string','原样展示和复制，不渲染为 HTML。'],['label / language','string','代码区名称及语言标签。'],['onOpenCode / openLabel','(snippet: CodeSnippet) => void / string','启用打开画布操作，自定义按钮文案。'],['copyLabel / copiedLabel / copyErrorLabel','string','覆盖复制按钮和结果反馈。']],
     preview:()=> <CodeBlock label="素材导出参数" language="JSON" code={payload}/>,
-    code:()=> '<CodeBlock label="素材导出参数" language="JSON" code={JSON.stringify(config)} />'},
+    code:()=> '<CodeBlock label="素材导出参数" language="JSON" code={' + JSON.stringify(payload) + '} />'},
   {id:'label',name:'Label',title:'标签',category:'表单',
     summary:'为独立输入建立可点击的标签，必填标记不替代原生校验。',keyboard:'Tab 进入输入项；点击标签也会聚焦输入。',controls:[],
     api:[['htmlFor','string','目标控件 ID。'],['requiredMark','boolean','显示标记，控件仍需设置 required。']],preview:()=> <LabelPreview/>,

@@ -63,6 +63,7 @@
   "scripts": {
     "check:workspace": "node --test scripts/workspace-tools.test.mjs && node scripts/check-startup.mjs",
     "check:design": "node scripts/check-design.mjs",
+    "docs:check-examples": "node scripts/check-docs-examples.mjs",
     "docs:api": "node scripts/generate-api.mjs",
     "dev": "node scripts/generate-api.mjs && vite --host 127.0.0.1",
     "preview": "vite preview --outDir site-dist",

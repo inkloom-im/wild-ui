@@ -1,10 +1,10 @@
 .wild-platform{min-height:100dvh;border-top:5px solid var(--rw-color-action);background-color:var(--rw-canvas);background-image:var(--rw-drafting-grid);background-size:24px 24px}
 .wild-platform main{display:grid;gap:1.6rem;max-width:74rem;grid-template-columns:minmax(0,1fr);padding:1rem clamp(1rem,4vw,3rem) 5rem;margin:auto}
-.wild-platform nav{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap;border-bottom:2px solid var(--rw-frame);padding:1rem 0}
+.wild-platform > main > nav{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap;border-bottom:2px solid var(--rw-frame);padding:1rem 0}
 .wild-platform a{color:inherit;text-underline-offset:.25rem}
 .wild-platform :is(h1,h2,h3,p){margin:.3rem 0;overflow-wrap:anywhere}
 .wild-platform h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.04em}
-.wild-platform header small{font:700 .83rem var(--rw-mono);color:var(--rw-focus)}
+.wild-platform > main > header small{font:700 .83rem var(--rw-mono);color:var(--rw-focus)}
 .wild-platform pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .wild-platform [hidden]{display:none}
 .wild-platform .rw-pro-row{flex-wrap:wrap}
@@ -22,6 +22,6 @@
 .wild-platform .rw-v2-stage .rw-v2-block h3{border-bottom:1px solid var(--rw-outline);padding-bottom:.6rem}
 @media(max-width:42rem){
  .wild-platform main>.rw-pro-row strong{flex:1 0 100%}
- .wild-platform nav{gap:.6rem}
+ .wild-platform > main > nav{gap:.6rem}
  .wild-platform .rw-pro-row{gap:.5rem}
 }

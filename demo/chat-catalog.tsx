@@ -15,7 +15,18 @@ export const chatCatalog: readonly Spec[] = [
       ['defaultDecisions', 'DiffDecision[]', '按变更顺序恢复相同内容的选择。每项使用 pending、accepted 或 rejected。'],
       ['onReviewChange', '(review: DiffReview) => void', '返回按顺序排列的 decisions、待处理数 pending 和合并文本 result。批量操作会覆盖全部选择。'],
       ['changes', 'DiffChange[]', '也可传入字段名与前后值，显示只读对比。'],
-    ], code: () => '<DiffView kind="text" before="支持普通对话。" after="支持多轮对话。" onReviewChange={review => setDraft(review.result)} />' },
+    ],
+      setup:()=> `import { useState } from 'react';
+
+function ReviewExample() {
+  const [result, setResult] = useState('支持普通对话。');
+  return <>
+    <DiffView kind="text" before="支持普通对话。" after="支持多轮对话。"
+      onReviewChange={review => setResult(review.result)} />
+    <p role="status">校对结果：{result}</p>
+  </>;
+}`,
+      code:()=> '<ReviewExample />' },
   { id: 'composer', name: 'Composer', title: '对话输入框', category: 'AI 工作台',
     summary: '输入框随内容从 1 行增高到 8 行。用 @ 引用上下文，用 / 插入可编辑的指令，粘贴长文本会自动生成可预览的附件。',
     keyboard: '方向键移动，Enter 或 Tab 选中，Esc 关闭候选。Enter 发送，Shift + Enter 换行。', controls: [],
@@ -25,7 +36,23 @@ export const chatCatalog: readonly Spec[] = [
       ['pasteThreshold', 'number', '自动折叠为文本附件的起始字数，默认 500。完整内容保留在本地草稿中。'],
       ['busy / onStop', 'boolean / function', '生成中可起草下一条消息，或停止当前生成。'],
       ['modelSelector / characterBudget', 'ReactNode / number', '底栏模型选择器与按字符估算的输入容量环。'],
-    ], code: () => '<Composer value={draft} onChange={setDraft} onSend={send} references={sources} commands={commands} />' },
+    ],
+      extraImports:['type ComposerDraft'],
+      setup:()=> `import { useState } from 'react';
+
+const sources = [{ id: 'outline', label: '稿件提纲', content: '先列结论，再列行动项。' }];
+const commands = [{ name: 'summary', label: '整理摘要', prompt: '请提炼稿件的要点。' }];
+
+function ComposerExample() {
+  const [draft, setDraft] = useState<ComposerDraft>({ text: '' });
+  const [sent, setSent] = useState<ComposerDraft>();
+  return <>
+    <Composer value={draft} onChange={setDraft} references={sources} commands={commands}
+      onSend={message => { setSent(message); setDraft({ text: '' }); }} />
+    <p role="status">{sent ? '已发送：' + sent.text : '输入 @ 或 / 试试。'}</p>
+  </>;
+}`,
+      code:()=> '<ComposerExample />' },
   { id: 'ai-chat', name: 'AIChat', title: '流式模型对话', category: 'AI 工作台',
     summary: '试试生成服务巡检报告。每轮回复可依次显示思考摘要、工具执行状态、Markdown 正文、引用来源和可下载的结果。支持停止、重新生成和版本切换。',
     keyboard: 'Enter 发送，Shift + Enter 换行。Tab 可到达停止生成、重新生成和版本按钮。', controls: [],
@@ -42,30 +69,110 @@ export const chatCatalog: readonly Spec[] = [
       ['AssistantTurn', 'parts / markdown / status / onRegenerate / branch', '按 parts 的顺序展示回复，兼容单段 markdown。branch 的版本下标从零开始。'],
       ['MessagePart', 'reasoning | tool | text | citation | artifact | checkpoint | confirmation | diff | test-results', '检查点传 checkpointId，确认卡传 requestId。diff 传 title、kind、before 和 after。test-results 传 runId，应用通过 tasks.testResults 提供记录和重跑操作。用 /test 试用。'],
       ['tasks / header', 'ChatTasks / ReactNode', '应用按 ID 提供检查点和确认卡，顶部可放版本列表。试试 /tune，批准或拒绝后可继续对话。'],
-    ], code: () => '<AIChat assistant="Atlas Chat" stream={streamReply} suggestions={["介绍一下你的能力"]} />' },
+    ],
+      extraImports:['type AIChatRequest'],
+      setup:()=> `async function* streamReply({ signal }: AIChatRequest) {
+  for (const chunk of ['## 巡检摘要', '\\n\\n服务运行正常。', '\\n\\n- 检查错误率', '\\n- 复核响应延迟']) {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    if (signal.aborted) return;
+    yield chunk;
+  }
+}`,
+      code:()=> '<AIChat assistant="Atlas Chat" stream={streamReply} suggestions={["生成服务巡检报告"]} />' },
   { id: 'file-picker', name: 'FilePicker', title: '自定义上传入口', category: 'AI 工作台',
     summary: '可替换按钮，不渲染拖拽区，也不自动上传。业务层负责校验和进度。',
     keyboard: 'Tab 聚焦自定义按钮，Enter 或空格选择文件。', controls: ['disabled'],
     preview: preview('file-picker'), api: [['renderTrigger','function','接收 open 与 disabled，可替换按钮。'],['accept / multiple','string / boolean','选择器提示和单选、多选。']],
-    code: () => '<FilePicker accept=".txt,.md" onSelect={addFiles} renderTrigger={({ open, disabled }) => <Button onClick={open} disabled={disabled}>选择资料</Button>} />' },
+    extraImports:['Button'],
+    setup:s=> `import { useState } from 'react';
+
+function FilePickerExample() {
+  const [name, setName] = useState('');
+  return <>
+    <FilePicker accept=".txt,.md"${s.disabled ? ' disabled' : ''}
+      onSelect={files => setName(files[0]?.name ?? '')}
+      renderTrigger={({ open, disabled }) => <Button onClick={open} disabled={disabled}>选择资料</Button>} />
+    {name && <p role="status">已选择：{name}</p>}
+  </>;
+}`,
+    code:()=> '<FilePickerExample />' },
   { id: 'input-group', name: 'InputGroup', title: '输入组合', category: 'AI 工作台',
     summary: '把正文、附件区和操作栏组合在一个外框内，也可以用于搜索或链接编辑。',
     keyboard: 'Tab 按顺序聚焦输入和操作。', controls: ['disabled'],
     preview: preview('input-group'), api: [['InputGroupAddon placement','start / end','为控件前后添加内容。']],
-    code: () => '<InputGroup><TextField label="链接" /><InputGroupAddon><Button>检查链接</Button></InputGroupAddon></InputGroup>' },
+    extraImports:['TextField','InputGroupAddon','Button'],
+    setup:s=> `import { useState } from 'react';
+
+function LinkExample() {
+  const [value, setValue] = useState('');
+  const [feedback, setFeedback] = useState('');
+  return <>
+    <InputGroup>
+      <TextField label="链接" value={value} onChange={event => setValue(event.currentTarget.value)}${s.disabled ? ' disabled' : ''} />
+      <InputGroupAddon>
+        <Button disabled={${s.disabled ? 'true' : '!value.trim()'}} onClick={() => setFeedback(value)}>检查链接</Button>
+      </InputGroupAddon>
+    </InputGroup>
+    {feedback && <p role="status">{feedback}</p>}
+  </>;
+}`,
+    code:()=> '<LinkExample />' },
   { id: 'attachment', name: 'Attachment', title: '上传附件', category: 'AI 工作台',
     summary: '在上传按钮之外独立展示文件卡片，可组合进度、失败重试与移除。应用拥有上传状态。',
     keyboard: 'Tab 聚焦「添加附件」，Enter 或空格打开文件选择器；用各文件旁的移除按钮删除。', controls: ['disabled'],
     preview: preview('attachment'), api: [['items', 'ChatAttachment[]','由应用提供的附件列表。'],['onAdd / onRemove','function','添加 File 或移除 ID。'],['accept / error','string','选择器提示与应用校验错误。']],
-    code: () => '<Attachment accept=".txt,.md" items={items} onAdd={addFiles} onRemove={removeFile} error={error} />' },
+    extraImports:['type ChatAttachment'],
+    setup:s=> `import { useRef, useState } from 'react';
+
+function AttachmentExample() {
+  const [items, setItems] = useState<ChatAttachment[]>([]);
+  const [error, setError] = useState('');
+  const sequence = useRef(0);
+  return <Attachment accept=".txt,.md,.markdown" items={items} error={error}${s.disabled ? ' disabled' : ''}
+    onAdd={files => {
+      const accepted = files.filter(file => /\\.(txt|md|markdown)$/i.test(file.name) && file.size <= 1024 * 1024);
+      const next = accepted.map(file => ({ id: String(++sequence.current), name: file.name }));
+      setError(accepted.length !== files.length ? '仅支持 1 MB 以内的 TXT 或 Markdown 文件。' : '');
+      setItems(current => [...current, ...next]);
+    }}
+    onRemove={id => {
+      setItems(current => current.filter(item => item.id !== id));
+      setError('');
+    }} />;
+}`,
+    code:()=> '<AttachmentExample />' },
   { id: 'prompt-input', name: 'PromptInput', title: '提示词输入', category: 'AI 工作台',
     summary: '受控的消息输入器，组合附件区域、可替换工具栏、起草模板和发送/停止。',
     keyboard: 'Enter 发送，Shift + Enter 换行；输入法组字时不发送。', controls: ['disabled'],
     preview: preview('prompt-input'), api: [['value / onChange','string / function','受控文字。'],['onSend / onStop','function','由应用发送或停止。'],['busy / disabled','boolean','生成中或禁用。']],
-    code: () => '<PromptInput value={draft} onChange={setDraft} onSend={send} onStop={stop} busy={busy} />' },
+    extraImports:['Button'],
+    setup:s=> `import { useState } from 'react';
+
+function PromptExample() {
+  const [draft, setDraft] = useState('');
+  const [sent, setSent] = useState('');
+  return <>
+    <PromptInput value={draft} onChange={setDraft} placeholder="描述任务、约束与交付形式…"${s.disabled ? ' disabled' : ''}
+      onSend={() => { setSent(draft); setDraft(''); }}
+      toolbar={<Button variant="secondary"${s.disabled ? ' disabled' : ''}
+        onClick={() => setDraft('请汇总已知限制，并给出下一步行动清单。')}>插入任务模板</Button>} />
+    {sent && <p role="status">已发送（本地演示）：{sent}</p>}
+  </>;
+}`,
+    code:()=> '<PromptExample />' },
   { id: 'message-list', name: 'MessageList', title: '对话消息列表', category: 'AI 工作台',
     summary: '按角色渲染消息，支持空态、生成中、失败重试和已停止。',
     keyboard: 'Tab 到失败消息的重试按钮，Enter 执行。', controls: ['disabled'],
     preview: preview('message-list'), api: [['messages','ChatMessage[]','含角色、内容及可选生成状态。'],['onRetry','function','回传失败项的 ID。'],['empty / retryDisabled','ReactNode / boolean','自定义空态或禁用重试。']],
-    code: () => '<MessageList messages={messages} onRetry={retry} retryDisabled={busy} />' },
+    setup:s=> `import { useState } from 'react';
+
+function MessageListExample() {
+  const [recovered, setRecovered] = useState(false);
+  return <MessageList messages={[
+    { id: '1', role: 'user', content: '整理这份方案' },
+    { id: '2', role: 'assistant', content: recovered ? '已恢复。先列结论，再列行动项。' : '演示失败状态。',
+      status: recovered ? undefined : 'error' },
+  ]}${s.disabled ? ' retryDisabled' : ''} onRetry={() => setRecovered(true)} />;
+}`,
+    code:()=> '<MessageListExample />' },
 ];

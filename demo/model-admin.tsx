@@ -1,3 +1,4 @@
+import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ModelTools, filters, noFilters } from './model-tools';
 import { matchesFilter, Badge, BulkActions, Button, DataTable, DataTableColumnSettings, DateRangePicker, DescriptionList, Drawer, FilterBar, Pagination, Segmented, Skeleton, Switch, TextField, Theme, useDataTableColumns } from '../src';
@@ -291,10 +292,11 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
     setResult({ submitted, succeeded, failed });
     setBusy(false);
   }
-  return <Theme wildness="wild" className="model-admin">
+  const [dark, setDark] = useLegacyTheme();
+  return <Theme wildness="wild" scheme={dark ? 'dark' : 'light'} className="model-admin">
+    <LegacyNav dark={dark} onDark={setDark}/>
     <main className="model-admin-sheet">
       <nav className="model-admin-nav" aria-label="管理台示例">
-        <a className="rw-pressable" href="#/">返回文档</a>
         <a className="rw-pressable" href="#/patterns/system">设计系统</a>
         <a className="rw-pressable" href="#/patterns/1.3">百万记录与模型对比</a>
         <a className="rw-pressable" href="#/patterns/business">服务端表格</a>

@@ -1,5 +1,6 @@
+import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Attachment, Button, DropdownMenu, FilePicker, FileTree, InputGroup, InputGroupAddon, Message, MessageList, MessageScroller, PromptInput, Segmented, Switch, TextField, Theme, ThemedSelect, Trace, type ChatAttachment, type FileTreeNode, type TraceSpan, type Wildness } from '../src';
+import { Attachment, Button, DropdownMenu, FilePicker, FileTree, InputGroup, InputGroupAddon, Message, MessageList, MessageScroller, PromptInput, Segmented, TextField, Theme, ThemedSelect, Trace, type ChatAttachment, type FileTreeNode, type TraceSpan, type Wildness } from '../src';
 import { sampleFiles, sampleTree, type SampleFile } from './ai-workbench-content';
 import { applyDecisions, downloadDocument, locateEdits, readDocument, reviewEndpoint, maxInstructionLength, type DocumentChange, type ReviewDecision, type ReviewDecisions, type UploadedDocument } from './ai-workbench-document';
 import { ReviewEnvelope, ReviewSheet } from './ai-workbench-review';
@@ -80,7 +81,7 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
   const [model, setModel] = useState('fast');
   const [effort, setEffort] = useState('standard');
   const [wildness, setWildness] = useState<Wildness>('wild');
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useLegacyTheme();
   const [selectedId, setSelectedId] = useState<string>();
   const [referenceId, setReferenceId] = useState<string>();
   const [folders, setFolders] = useState(['uploads', 'drafts']);
@@ -307,16 +308,15 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
   }
 
   return <Theme className="ai-workbench-page" scheme={dark ? 'dark' : 'light'} wildness={wildness}>
+    <LegacyNav dark={dark} onDark={setDark}/>
     <header className="ai-review-bar">
       <div className="ai-review-frame ai-review-bar-inner">
-        <a href="#/" className="ai-review-brand" title="返回组件文档"><span aria-hidden="true">W</span> Wild UI</a>
         <nav aria-label="工作台模式" className="ai-workbench-modes">
           <a href="#/patterns/ai-workbench" aria-current={codeMode ? undefined : 'page'}>文档审阅</a>
           <a href="#/patterns/ai-workbench/code" aria-current={codeMode ? 'page' : undefined}>代码助手</a>
         </nav>
         <div className="ai-review-controls">
           <Segmented label="界面强度" options={modes} value={wildness} onValueChange={next => setWildness(next as Wildness)} />
-          <Switch label="暗色" checked={dark} onChange={event => setDark(event.currentTarget.checked)} />
         </div>
       </div>
     </header>

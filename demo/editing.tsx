@@ -1,3 +1,4 @@
+import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertDialog, Button, Composer, Dialog, DiffView, Drawer, LocaleProvider, Queue,
@@ -136,14 +137,14 @@ function Session() {
 
 export default function Editing() {
   const [en, english] = useState(false);
-  const [dark, night] = useState(false);
+  const [dark, night] = useLegacyTheme();
   return <LocaleProvider locale={en?'en-US':'zh-CN'}>
     <Theme className="ed-page" scheme={dark?'dark':'light'} wildness="restrained">
-      <main className="ed-main">
-        <nav className="ed-actions"><a href="#/">{en ? '← Documentation' : '← 组件文档'}</a>
+      <LegacyNav en={en}>
           <Button size="sm" variant="secondary" onClick={() => english(!en)}>{en ? '中文' : 'English'}</Button>
           <Button size="sm" variant="secondary" onClick={() => night(!dark)}>{dark ? (en ? 'Light' : '浅色') : (en ? 'Dark' : '深色')}</Button>
-        </nav>
+      </LegacyNav>
+      <main className="ed-main">
         <h1>{en ? 'Draft review' : '稿件审阅'}</h1>
         <p>{en ? 'Send a prompt, queue another, then finish the first turn. All actions run locally.' : '先发送一条指令，再把下一条排进队列，点击“完成本轮”查看接续。所有操作均在本地模拟。'}</p>
         <div className="ed-grid">

@@ -22,7 +22,11 @@
  .wild-scene .rw-query{padding:.4rem}
 }
 
-@container (min-width:56rem) {
+/* Four control states are easiest to compare as two pairs on tablets. */
+@container (min-width:33rem) and (max-width:64rem) {
+ .wild-cards[data-rw-theme]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (min-width:64rem) {
  .wild-cards[data-rw-theme]{grid-template-columns:repeat(4,minmax(0,1fr))}
  .wild-cards[data-rw-theme] .rw-suite-panel{grid-template-rows:auto 7rem auto auto auto auto}
  .wild-cards[data-rw-theme] .rw-field{align-content:start}

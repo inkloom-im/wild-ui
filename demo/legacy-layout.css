@@ -1,0 +1,97 @@
+/* Site-shell rhythm only: specimen internals keep their own dimensions and variants. */
+.ds-site :is(.system-page, .workbench, .records-page, .queue-page, .model-admin, .navigation-page, .wild-platform) {
+  border-block-start: 0;
+  background-color: var(--rw-canvas);
+  background-image: none;
+}
+.ds-site :is(.system-page > main, .workbench > .sheet, .wild-platform > main, .model-admin > main, .queue-page > .queue-layout, .navigation-page > main, .ed-page > main, .ai-workbench-page .ai-review-frame, .records-page > .records-demo) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--site-content, 82.5rem);
+  margin-inline: auto;
+  min-inline-size: 0;
+  padding-inline: var(--site-gutter, 1rem);
+}
+.ds-site :is(.records-page > .records-demo, .queue-page > .queue-layout) { max-inline-size: 70rem; }
+.ds-site :is(.model-admin > main, .ed-page > main, .navigation-page > main) { padding-block: var(--site-space-6, 1.5rem) var(--site-space-12, 3rem); }
+.ds-site .model-admin { padding: 0; }
+.ds-site .model-admin > main { gap: var(--site-space-4, 1rem); }
+.ds-site .ai-review-main { padding-block: var(--site-space-6, 1.5rem) var(--site-space-12, 3rem); }
+.ds-site .ai-review-bar-inner { min-block-size: 0; justify-content: space-between; padding-block: var(--site-space-2, .5rem); }
+.ds-site .ai-review-bar-inner > nav a { min-block-size: var(--site-hit, 2.75rem); display: inline-flex; align-items: center; box-sizing: border-box; }
+.ds-site .wild-lab > main { gap: var(--site-space-5, 1.25rem); padding-block: var(--site-space-6, 1.5rem) var(--site-space-12, 3rem); }
+.ds-site .wild-lab > main > .lab-intro { margin: 0; }
+.ds-site .wild-platform > main { padding-block: var(--site-space-5, 1.25rem) var(--site-space-12, 3rem); }
+.ds-site :is(.workbench .lead, .system-page > main > header, .queue-page .queue-content, .records-page > .records-demo) {
+  padding-block: var(--site-space-6, 1.5rem); margin-block: 0;
+}
+
+.ds-site .wild-lab > main > .lab-intro { padding-block: var(--site-space-2, .5rem) 0; }
+.ds-site .workbench .lead > :first-child { min-inline-size: 0; }
+
+.ds-site :is(.workbench .lead h1, .system-page > main > header h1, .records-page .records-demo h1, .queue-page .queue-hero h1, .model-admin .model-admin-title h1, .navigation-page > main > header h1, .ai-review-intro h1, .ai-code-grid h1, .ed-page > main > h1, .wild-platform > main > header h1) {
+  margin: var(--site-space-2, .5rem) 0;
+  font: 780 var(--site-heading-1, 2rem)/var(--site-leading-display, 1.16) var(--site-font-display, var(--rw-serif));
+  letter-spacing: -.024em; overflow-wrap: anywhere;
+}
+.ds-site :is(.work-grid .scene-card h2, .system-search h2, .queue-toolbar h2, .ai-review-panel-heading h2, .wild-scene > section > h2, .ed-grid > section > h2, .lab-reference-sheet h2, .wild-lab > main > h2) {
+  font: 740 var(--site-heading-2, 1.375rem)/var(--site-leading-display, 1.16) var(--site-font-ui, var(--rw-font));
+  overflow-wrap: anywhere;
+}
+.ds-site :is(.system-page > main > header p:first-child, .model-admin-kicker, .queue-hero .docs-kicker, .workbench .eyebrow, .records-demo .docs-kicker, .wild-platform > main > header > small, .lab-reference-eyebrow) {
+  color: var(--rw-focus);
+  font: 660 var(--site-text-xs, .8125rem)/var(--site-leading-ui, 1.5) var(--site-font-code, var(--rw-mono));
+  letter-spacing: .05em;
+}
+.ds-site :is(.workbench .lead .intro, .system-page > main > header p:not(:first-child), .queue-hero > p:not(.docs-kicker), .navigation-page > main > header p, .ai-review-intro p, .ed-page > main > p, .wild-platform > main > header p) {
+  max-inline-size: var(--site-reading, 70ch); color: var(--rw-muted);
+  font: 450 var(--site-text-md, 1rem)/var(--site-leading-copy, 1.68) var(--site-font-ui, var(--rw-font));
+  overflow-wrap: anywhere;
+}
+.ds-site .workbench .stamp strong { font-size: var(--site-heading-1, 2rem); letter-spacing: -.05em; }
+.ds-site .workbench .stamp span { font-size: var(--site-text-xs, .8125rem); letter-spacing: .02em; }
+.ds-site .workbench .work-grid { gap: var(--site-space-5, 1.25rem); padding-block: var(--site-space-6, 1.5rem); }
+.ds-site :is(.workbench .scene-card, .workbench .spec-card, .system-example, .lab-reference-sheet) {
+  gap: var(--site-space-4, 1rem);
+}
+.ds-site :is(.lab-quick-nav, .wild-nav, .model-admin-nav) {
+  justify-content: start; gap: var(--site-space-1, .25rem) var(--site-space-2, .5rem);
+  border-block: 0 1px solid var(--site-rule, var(--rw-grid));
+  padding-block: var(--site-space-1, .25rem);
+  font: 620 var(--site-text-sm, .875rem)/var(--site-leading-ui, 1.5) var(--site-font-ui, var(--rw-font));
+}
+.ds-site :is(.lab-quick-nav, .wild-nav, .model-admin-nav, .workbench .rw-ai-toolbar) > a {
+  display: inline-flex; align-items: center; min-block-size: var(--site-hit, 2.75rem); box-sizing: border-box;
+  padding-block: var(--site-space-1, .25rem); padding-inline: var(--site-space-2, .5rem);
+  border-radius: var(--rw-radius); color: inherit; text-underline-offset: .2em;
+}
+.ds-site :is(.lab-quick-nav, .wild-nav, .model-admin-nav) > a:hover { background: var(--site-well, var(--rw-recessed)); }
+.ds-site .wild-nav a[aria-current=page] { color: var(--rw-action-ink); background: var(--rw-action-face); }
+.ds-site .model-admin-nav > a:first-child { margin-inline-end: 0; }
+.ds-site .lab-reference { gap: var(--site-space-5, 1.25rem); }
+.ds-site .lab-reference aside {
+  border: 1px solid var(--site-rule, var(--rw-grid)); border-radius: var(--rw-radius);
+  padding: var(--site-space-2, .5rem); min-width: 0;
+}
+.ds-site .lab-reference aside > .rw-input { min-block-size: var(--site-control, 2.5rem); }
+.ds-site .lab-reference aside nav { margin-block-start: var(--site-space-2, .5rem); }
+.ds-site .lab-reference aside nav a {
+  min-block-size: var(--site-hit, 2.75rem); display: flex; align-items: center;
+  box-sizing: border-box; overflow-wrap: anywhere;
+  font: 580 var(--site-text-sm, .875rem)/var(--site-leading-ui, 1.5) var(--site-font-code, var(--rw-mono));
+}
+.ds-site .lab-reference-tools { min-width: 0; gap: var(--site-space-2, .5rem) var(--site-space-3, .75rem); }
+.ds-site .lab-reference-tools label { display: flex; align-items: center; flex-wrap: wrap; gap: var(--site-space-2, .5rem); }
+.ds-site .lab-reference-tools select { inline-size: auto; }
+.ds-site :is(.lab-reference-tools, .docs-live-playground > .rw-pro-row) > :is(.rw-button, .rw-input, label .rw-input) {
+  min-block-size: var(--site-control, 2.5rem);
+}
+.ds-site .lab-reference-sheet > .rw-pro-scroll { max-inline-size: 100%; }
+.ds-site .lab-reference-sheet > .rw-pro-scroll > table { inline-size: 100%; }
+.ds-site .lab-reference-sheet :where(code, summary) { overflow-wrap: anywhere; }
+@media (max-width: 26rem) {
+  .ds-site .workbench .lead .small-only { display: none; }
+  .ds-site .workbench .stamp { padding: var(--site-space-2, .5rem); }
+  .ds-site .workbench .stamp span { font-size: var(--site-text-xs, .8125rem); }
+  .ds-site .legacy-mast .legacy-brand small { font-size: var(--site-text-xs, .8125rem); }
+}

@@ -26,6 +26,20 @@ export const suggestionCatalog: readonly Spec[] = [{
   controls:['disabled'],
   api:[['items','readonly SuggestionItem[]','标签与填入的正文分开，可加说明或禁用。'],['onSelect','(item) => void','只回调选中的建议；填入、追加和发送由应用决定。']],
   preview:s=> <SuggestionExample disabled={s.disabled} />,
-  setup:()=> 'const suggestions = [{ id: "summary", label: "整理纪要", prompt: "提取决定和行动项。" }];',
-  code:()=> '<Suggestion label="可用提示词" items={suggestions} onSelect={item => setDraft(item.prompt)} />',
+  extraImports:['PromptInput'],
+  setup:s=> `import { useState } from 'react';
+
+const suggestions = ${JSON.stringify(suggestions, null, 2)};
+
+function SuggestedPrompt() {
+  const [draft, setDraft] = useState('');
+  const [sent, setSent] = useState('');
+  return <>
+    <Suggestion label="可用提示词" items={suggestions}${s.disabled ? ' disabled' : ''}
+      onSelect={item => setDraft(current => current.trim() ? current.trimEnd() + '\\n\\n' + item.prompt : item.prompt)} />
+    <PromptInput value={draft} onChange={setDraft} onSend={() => { setSent(draft); setDraft(''); }} />
+    {sent && <p role="status">已发送（本地演示）：{sent}</p>}
+  </>;
+}`,
+  code:()=> '<SuggestedPrompt />',
 }];

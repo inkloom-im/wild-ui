@@ -42,8 +42,15 @@ function NavPreview(){
   </NavigationMenu.Root>;
 }
 export const workspaceCatalog:readonly Spec[]=[
-  {id:'carousel',name:'Carousel',title:'轮播',category:'展示',summary:'对比封面或页面预览，默认不自动播放。',keyboard:'聚焦预览区后使用方向键、Home、End；按钮也可单独使用。',controls:[],api:[['slides','readonly CarouselSlide[]','稳定 ID、标题和可渲染内容。'],['index / onIndexChange','controlled','受控状态；也可使用 defaultIndex。']],preview:()=> <CarouselPreview/>,code:()=> '<Carousel label="封面备选" slides={covers}/>'},
-  {id:'resizable',name:'Resizable',title:'可调整面板',category:'布局',summary:'在不丢失草稿的情况下重分配编辑区与预览区。',keyboard:'分隔条可用方向键、Shift 加速、Home 和 End。',controls:[],api:[['primary / secondary','ReactNode','两块内容始终保留。'],['min / max / value','number','左侧面板百分比，范围可控。']],preview:()=> <ResizePreview/>,code:()=> '<Resizable label="调整比例" primary={<Editor />} secondary={<Preview />} />'},
+  {id:'carousel',name:'Carousel',title:'轮播',category:'展示',summary:'对比封面或页面预览，默认不自动播放。',keyboard:'聚焦预览区后使用方向键、Home、End；按钮也可单独使用。',controls:[],api:[['slides','readonly CarouselSlide[]','稳定 ID、标题和可渲染内容。'],['index / onIndexChange','controlled','受控状态；也可使用 defaultIndex。']],preview:()=> <CarouselPreview/>,code:()=> `<Carousel label="封面备选" slides={[
+      { id: 'amber', label: '初秋赭色', content: <p>01 / 暖色主题</p> },
+      { id: 'indigo', label: '城市靛蓝', content: <p>02 / 夜间主题</p> },
+      { id: 'olive', label: '室内橄榄', content: <p>03 / 室内主题</p> },
+    ]} />`},
+  {id:'resizable',name:'Resizable',title:'可调整面板',category:'布局',summary:'在不丢失草稿的情况下重分配编辑区与预览区。',keyboard:'分隔条可用方向键、Shift 加速、Home 和 End。',controls:[],api:[['primary / secondary','ReactNode','两块内容始终保留。'],['min / max / value','number','左侧面板百分比，范围可控。']],preview:()=> <ResizePreview/>,extraImports:['TextField'],
+    code:()=> `<Resizable label="调整编辑与预览比例" defaultValue={55}
+      primary={<TextField label="草稿标题" defaultValue="秋季主视觉" />}
+      secondary={<><strong>交付预览</strong><p>封面修改仅应用于当前草稿。</p></>} />`},
   {id:'menubar',name:'Menubar',title:'菜单栏',category:'导航',summary:'稿件编辑器统一组织多组命令，禁用未接入动作。',keyboard:'左右键切换菜单，方向键导航命令，Escape 收起。',controls:[],api:[['Root / Menu / Trigger / Content / Item','components','菜单栏、单组菜单和命令项。']],preview:()=> <MenubarPreview/>,code:()=> '<Menubar.Root aria-label="工具"><Menubar.Menu><Menubar.Trigger>文件</Menubar.Trigger><Menubar.Content><Menubar.Item>保存</Menubar.Item></Menubar.Content></Menubar.Menu></Menubar.Root>'},
   {id:'navigation-menu',name:'NavigationMenu',title:'导航菜单',category:'导航',summary:'为工作区站点分组提供真实链接，不用操作菜单代替导航。',keyboard:'Tab 到入口，Enter 展开，链接仍可使用浏览器原生操作。',controls:[],api:[['Root / List / Item / Trigger / Content / Link / Popup','components','导航结构与主题浮层。']],preview:()=> <NavPreview/>,code:()=> '<NavigationMenu.Root aria-label="资源"><NavigationMenu.List><NavigationMenu.Item><NavigationMenu.Trigger>资源</NavigationMenu.Trigger><NavigationMenu.Content><NavigationMenu.Link href="/assets">素材库</NavigationMenu.Link></NavigationMenu.Content></NavigationMenu.Item></NavigationMenu.List><NavigationMenu.Popup/></NavigationMenu.Root>'},
 ];

@@ -1,0 +1,70 @@
+.ds-site {
+  /* Site chrome and docs. Do not override exported Wild UI component tokens. */
+  --site-font-ui: var(--rw-font, Inter, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif);
+  --site-font-display: var(--rw-serif, Georgia, "Noto Serif CJK SC", serif);
+  --site-font-code: var(--rw-mono, ui-monospace, monospace);
+  --site-text-xs: .8125rem;
+  --site-text-sm: .875rem;
+  --site-text-md: 1rem;
+  --site-text-lg: 1.125rem;
+  --site-heading-1: clamp(1.875rem, 3.2vw, 2.75rem);
+  --site-heading-2: clamp(1.375rem, 2vw, 1.75rem);
+  --site-heading-3: 1.125rem;
+  --site-leading-ui: 1.5;
+  --site-leading-copy: 1.68;
+  --site-leading-display: 1.16;
+  --site-weight-normal: 450;
+  --site-weight-medium: 600;
+  --site-weight-strong: 740;
+  --site-space-1: .25rem;
+  --site-space-2: .5rem;
+  --site-space-3: .75rem;
+  --site-space-4: 1rem;
+  --site-space-5: 1.25rem;
+  --site-space-6: 1.5rem;
+  --site-space-8: 2rem;
+  --site-space-10: 2.5rem;
+  --site-space-12: 3rem;
+  --site-hit: 2.75rem;
+  --site-control: 2.5rem;
+  --site-gutter: clamp(1rem, 3.25vw, 3.75rem);
+  --site-content: 82.5rem;
+  --site-radius: .5rem;
+  --site-reading: min(70ch, 45rem);
+  min-inline-size: 0;
+  min-block-size: 100dvh;
+}
+.ds-site :is([data-rw-theme], .site-loading) {
+  /* Resolve these at each local theme boundary so nested demos can differ. */
+  --site-rule: var(--rw-grid, #c8c0af);
+  --site-edge: var(--rw-outline, #777065);
+  --site-panel: var(--rw-paper, #faf7f0);
+  --site-well: var(--rw-recessed, #e7e1d3);
+  --site-focus: var(--rw-focus, #a52c1e);
+}
+.ds-site .site-loading {
+  box-sizing: border-box; min-height: 100dvh; display: grid; place-items: center;
+  padding: var(--site-space-6);
+  background: var(--site-panel); color: var(--rw-ink, #191816);
+  font: var(--site-weight-medium) var(--site-text-md)/var(--site-leading-ui) var(--site-font-ui);
+}
+
+/* Readable static fallback before JS loads, and when JS is disabled. */
+.docs-static { min-block-size: 100dvh; font: var(--site-text-md)/var(--site-leading-copy) var(--site-font-ui); }
+.docs-static :is(header, main) { padding-inline: var(--site-gutter); }
+.docs-static header { background: var(--site-panel); border-bottom: 1px solid var(--site-rule); }
+.docs-static header nav, .docs-static main { max-inline-size: 56rem; margin-inline: auto; }
+.docs-static header nav { padding-block: var(--site-space-3); }
+.docs-static main { padding-block: var(--site-space-6) var(--site-space-12); }
+.docs-static main p { max-inline-size: var(--site-reading); }
+.docs-static h1 { font-size: var(--site-heading-1); line-height: var(--site-leading-display); }
+.docs-static h2 { font-size: var(--site-heading-2); line-height: var(--site-leading-display); }
+.docs-static a { color: var(--site-focus); text-underline-offset: .2em; }
+.docs-static pre {
+  max-inline-size: 100%; overflow: auto; padding: var(--site-space-4); background: var(--site-well);
+  border: 1px solid var(--site-edge); border-radius: var(--site-radius);
+  font: var(--site-text-xs)/var(--site-leading-copy) var(--site-font-code);
+}
+.docs-static dl { overflow-wrap: anywhere; }
+.docs-static dt { font-weight: var(--site-weight-strong); }
+.docs-static dd { margin-inline-start: 0; margin-block-end: var(--site-space-3); }

@@ -1,5 +1,6 @@
+import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Badge, Button, Card, Drawer, Pagination, Progress, Switch, TextField, Theme } from '../src';
+import { Badge, Button, Card, Drawer, Pagination, Progress, TextField, Theme } from '../src';
 import './task-queue.css';
 import { pageLabels } from './pagination-preview';
 
@@ -18,7 +19,7 @@ const seed: Task[] = [
 ];
 
 export function TaskQueueDemo() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useLegacyTheme();
   const [tasks, setTasks] = useState(seed);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [query, setQuery] = useState('');
@@ -64,11 +65,8 @@ export function TaskQueueDemo() {
   }
 
   return <Theme scheme={dark ? 'dark' : 'light'} wildness="wild" className="queue-page">
+    <LegacyNav dark={dark} onDark={setDark}/>
     <div className="queue-layout">
-      <header className="queue-bar">
-        <a href="#/" className="rw-pressable">返回组件手册</a>
-        <Switch label="暗色" checked={dark} onChange={event => setDark(event.currentTarget.checked)} />
-      </header>
       <main className="queue-content">
         <div className="queue-hero">
           <p className="docs-kicker">WORKING PATTERN / 002</p>

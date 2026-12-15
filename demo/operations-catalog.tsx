@@ -85,7 +85,33 @@ export const operationsCatalog:readonly Spec[]=[
   {id:'stat-card',name:'StatCard',title:'趋势指标卡',category:'展示',summary:'用等宽数字、环比和迷你趋势线展示指标。点击示例查看分类明细。',keyboard:'传入 onClick 后可用 Enter 或空格下钻。',controls:[],
     api:[['label / value','string / number | string','指标名称和显示值。'],['change / comparison','number / string','有符号的百分比数值和比较周期。'],['trend','readonly number[]','由早到晚排列的读数，也可单独使用 Sparkline 的 values 属性。'],['loading','boolean','显示骨架并禁用下钻。'],['onClick / pressed','function / boolean','下钻动作和当前选择状态。']],
     preview:()=> <StatCardPreview/>,code:()=> '<StatCard label="今日导出" value={112} comparison="较昨日" change={12} trend={[62,78,65,87,83,100,112]} />'},
-  {id:'trace',name:'Trace',title:'流程追踪',category:'展示',summary:'各阶段在同一时间轨道上显示偏移与耗时。展开可查看子阶段和详情。',keyboard:'Tab 到阶段，Enter 或空格展开。',controls:[],api:[['spans','readonly TraceSpan[]','阶段状态、偏移、持续时间和嵌套子阶段。']],preview:()=> <TracePreview/>,code:()=> '<Trace label="导出记录" spans={runs} />'},
-  {id:'questionnaire',name:'Questionnaire',title:'分步问卷',category:'表单',summary:'按已有答案决定后续问题，可返回修改，不提交已跳过的答案。',keyboard:'原生单选与必填校验；翻题时焦点回到问卷。',controls:[],api:[['questions / onSubmit','readonly Question[] / callback','问题及可见分支答案；when 根据答案决定问题是否可见。'],['defaultAnswers','Readonly<Record<string,string>>','初始回填。']],preview:()=> <QuestionnairePreview/>,code:()=> '<Questionnaire label="交付要求" questions={questions} onSubmit={save} />'},
-  {id:'native-select',name:'NativeSelect',title:'原生表单适配',category:'表单',summary:'兼容旧表单的原生字段值、必填校验和重置，视觉仍用 Wild 下拉。',keyboard:'只聚焦主题下拉；错误时回到可见入口，不打开系统菜单。',controls:[],api:[['name / form / required','string / string / boolean','字段名、表单关联和必填。'],['value / defaultValue / onNativeChange','controlled / initial / event','受控值、初始值与原生字段变更事件。']],preview:()=> <NativePreview/>,code:()=> '<NativeSelect label="导出格式" name="format" options={formats} required />'},
+  {id:'trace',name:'Trace',title:'流程追踪',category:'展示',summary:'各阶段在同一时间轨道上显示偏移与耗时。展开可查看子阶段和详情。',keyboard:'Tab 到阶段，Enter 或空格展开。',controls:[],api:[['spans','readonly TraceSpan[]','阶段状态、偏移、持续时间和嵌套子阶段。']],preview:()=> <TracePreview/>,code:()=> `<Trace label="导出过程记录" spans={[
+      { id: 'export', label: '导出封面', start: 0, duration: 460, status: 'error', children: [
+        { id: 'open', label: '读取原图', start: 0, duration: 160, status: 'ok' },
+        { id: 'encode', label: '编码预览', start: 180, duration: 280, status: 'error',
+          details: <p>缩略图尺寸超过设定值。</p> },
+      ] },
+      { id: 'save', label: '保存原始草稿', start: 470, duration: 35, status: 'ok' },
+    ]} />`},
+  {id:'questionnaire',name:'Questionnaire',title:'分步问卷',category:'表单',summary:'按已有答案决定后续问题，可返回修改，不提交已跳过的答案。',keyboard:'原生单选与必填校验；翻题时焦点回到问卷。',controls:[],api:[['questions / onSubmit','readonly Question[] / callback','问题及可见分支答案；when 根据答案决定问题是否可见。'],['defaultAnswers','Readonly<Record<string,string>>','初始回填。']],preview:()=> <QuestionnairePreview/>,code:()=> `<Questionnaire label="交付要求问卷" questions={[
+      { id: 'format', label: '需要哪种交付？', required: true, options: [
+        { value: 'video', label: '短片' }, { value: 'image', label: '封面' },
+      ] },
+      { id: 'captions', label: '短片需要字幕吗？', required: true,
+        when: answers => answers.format === 'video', options: [
+          { value: 'yes', label: '需要字幕' }, { value: 'no', label: '不需要字幕' },
+        ] },
+    ]} onSubmit={answers => console.info('本地演示：', answers)} />`},
+  {id:'native-select',name:'NativeSelect',title:'原生表单适配',category:'表单',summary:'兼容旧表单的原生字段值、必填校验和重置，视觉仍用 Wild 下拉。',keyboard:'只聚焦主题下拉；错误时回到可见入口，不打开系统菜单。',controls:[],api:[['name / form / required','string / string / boolean','字段名、表单关联和必填。'],['value / defaultValue / onNativeChange','controlled / initial / event','受控值、初始值与原生字段变更事件。']],preview:()=> <NativePreview/>,extraImports:['Button'],
+    code:()=> `<form onSubmit={event => {
+      event.preventDefault();
+      console.info(new FormData(event.currentTarget).get('format'));
+    }}>
+      <NativeSelect label="旧表单导出格式" name="format" required placeholder="选择格式" options={[
+        { value: 'png', label: 'PNG 图片' }, { value: 'webp', label: 'WebP 图片' },
+        { value: 'pdf', label: 'PDF（未开放）', disabled: true },
+      ]} />
+      <Button type="submit">保存格式</Button>
+      <Button type="reset" variant="secondary">重置表单</Button>
+    </form>`},
 ];

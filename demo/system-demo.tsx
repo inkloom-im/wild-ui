@@ -1,3 +1,4 @@
+import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useRef, useState } from 'react';
 import { Badge, Button, Card, CodeBlock, DataTable, Input, LocaleProvider, Pagination, Segmented, Switch, Theme,
   type Density, type Locale } from '../src';
@@ -16,7 +17,7 @@ export default function SystemDemo() {
   const style = config && themeStyle(config);
   const [locale, setLocale] = useState<Locale>('zh-CN');
   const [density, setDensity] = useState<Density>('comfortable');
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useLegacyTheme();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const input = useRef<HTMLInputElement>(null);
@@ -38,9 +39,9 @@ export default function SystemDemo() {
 
   return <LocaleProvider locale={locale}>
     <Theme style={style} className="system-page" scheme={scheme} wildness="wild" density={density}>
+      <LegacyNav en={en}/>
       <main>
-        <nav>
-          <a href="#/">{en ? '← Components' : '← 组件文档'}</a>
+        <nav className="lab-quick-nav" aria-label={en ? 'More demos' : '更多演示'}>
           <a href="#/patterns/model-admin">{en ? 'Model admin ↗' : '模型服务管理台 ↗'}</a>
         </nav>
         <header>

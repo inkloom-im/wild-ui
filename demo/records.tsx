@@ -1,5 +1,6 @@
+import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useRef, useState, type FormEvent } from 'react';
-import { Button, Card, Dialog, DropdownMenu, Field, Switch, Theme, Toast, useToast } from '../src';
+import { Button, Card, Dialog, DropdownMenu, Field, Theme, Toast, useToast } from '../src';
 
 function Records() {
   const [records, setRecords] = useState([{ id: 0, title: '素材清单 · 默认预设' }]);
@@ -79,12 +80,9 @@ function PresetRow({ title, onRemove }: { title: string; onRemove: (trigger: HTM
 }
 
 export function RecordsDemo() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useLegacyTheme();
   return <Theme scheme={dark ? 'dark' : 'light'} wildness="wild" className="records-page">
-    <header className="records-header">
-      <a href="#/" className="rw-pressable">返回组件手册</a>
-      <Switch label="暗色" checked={dark} onChange={event => setDark(event.currentTarget.checked)} />
-    </header>
+    <LegacyNav dark={dark} onDark={setDark}/>
     <Toast.Provider timeout={5500}>
       <Records />
       <Toast.Viewport closeLabel="关闭通知" />

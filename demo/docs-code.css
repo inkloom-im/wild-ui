@@ -1,0 +1,36 @@
+.docs-example {
+  min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box;
+  border: 1px solid var(--site-edge, var(--rw-outline)); border-radius: var(--site-radius, var(--rw-radius));
+  background: var(--site-panel, var(--rw-paper)); color: var(--rw-ink); box-shadow: var(--rw-panel-edge);
+}
+.docs-example [hidden] { display: none !important; }
+.docs-example-toolbar, .docs-example-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--site-space-2, .5rem); min-inline-size: 0;
+}
+.docs-example-toolbar {
+  justify-content: space-between; padding: var(--site-space-3, .75rem); border-block-end: 1px solid var(--site-rule, var(--rw-grid));
+  font: 740 var(--site-text-sm, .875rem)/var(--site-leading-ui, 1.5) var(--site-font-ui, var(--rw-font));
+}
+.docs-example-actions { margin-inline-start: auto; position: relative; }
+.docs-example-actions [role=status]:not(:empty) {
+  position: absolute; right: 0; z-index: 5; top: calc(100% + .55rem); white-space: nowrap;
+  padding: .4rem .65rem; background: var(--rw-ink); color: var(--site-panel, var(--rw-paper));
+  border-radius: var(--site-radius, var(--rw-radius)); font-size: var(--site-text-xs, .8125rem);
+}
+.docs-example-actions .rw-button {
+  min-height: var(--site-hit, 2.75rem); min-width: var(--site-hit, 2.75rem);
+  font: 650 var(--site-text-xs, .8125rem)/var(--site-leading-ui, 1.5) var(--site-font-code, var(--rw-mono));
+  gap: var(--site-space-1, .25rem); padding-inline: var(--site-space-2, .5rem);
+}
+.docs-example .docs-example-code {
+  margin: 0; font: var(--site-text-xs, .8125rem)/var(--site-leading-copy, 1.68) var(--site-font-code, var(--rw-mono)); tab-size: 2; max-block-size: 34rem;
+  overflow: auto; white-space: pre; padding: var(--site-space-4, 1rem); background: var(--rw-canvas);
+  border-end-start-radius: inherit; border-end-end-radius: inherit;
+}
+.docs-example-code code { font: inherit; }
+.docs-example-code:focus-visible { outline: 2px solid var(--rw-focus); outline-offset: -3px; }
+.docs-example-code .ds-comment { color: var(--rw-muted); }
+.docs-example-code .ds-tag { color: var(--rw-focus); }
+.docs-example-code .ds-keyword { color: var(--rw-danger); font-weight: 650; }
+.docs-example-code .ds-value { color: #116653; }
+[data-rw-theme=dark] .docs-example-code .ds-value { color: #90dcbf; }

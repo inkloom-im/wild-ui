@@ -1,3 +1,4 @@
+import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import {useMemo,useState} from 'react';
 import {Button,ColorPicker,StatCard,Switch,InsightChart,DiffView,StreamingMarkdown,Slider} from '../src';
 import {WildProvider,SharedEditor,StudioBuilder,BlueprintView,createRegistry,browserChannel,useSharedDocument,
@@ -45,13 +46,14 @@ function SharedPlan({author}:{author:string}){
 const validText=(v:unknown):v is string=>typeof v==='string'&&v.length<=100000;
 export default function Platform(){
   const [author]=useState(()=>'访客 '+crypto.randomUUID().slice(0,4));
-  const [tab,pick]=useState('shared'),[dark,night]=useState(false),[compact,dense]=useState(false);
+  const [tab,pick]=useState('shared'),[dark,night]=useLegacyTheme(),[compact,dense]=useState(false);
   const [brand,paint]=useState('#ad3924'),[shadow,depth]=useState(3);
   const channel=useMemo(()=>browserChannel('demo','prompt-2',author,'服务周报\n\n本周用量\n\n风险与建议',validText),[author]);
   const config:Partial<SystemConfig>={wildness:'wild',mode:dark?'dark':'light',density:compact?'compact':'comfortable',
     light:{brand,radius:4,shadow,font:'system'},dark:{brand,radius:4,shadow,font:'system'}};
   return <WildProvider system={config} className="wild-platform">
-    <main><nav><a href="#/">← 组件文档</a><a href="#/patterns/1.3">生产应用实验室</a>
+    <LegacyNav/>
+    <main><nav className="lab-quick-nav" aria-label="更多演示"><a href="#/patterns/1.3">生产应用实验室</a>
       <a href="#/patterns/2.0" target="_blank" rel="noopener">打开第二个窗口 ↗</a></nav>
       <header><small>WILD UI / 2.0 · RELEASE CANDIDATE</small><h1>共享工作空间</h1>
         <p>在同一浏览器打开两个窗口，分别修改不同段落，或一起调整服务看板。当前为本地演示。</p>

@@ -1,3 +1,4 @@
+import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useState } from 'react';
 import { Badge, Button, Card, Checkbox, Segmented, Slider, Skeleton, Switch, TextArea, TextField, Theme } from '../src';
 import type { ColorScheme, Wildness } from '../src';
@@ -15,7 +16,8 @@ const copy: Record<Scene, { index:string; name:string; title:string; body:string
 };
 
 export default function Examples() {
-  const [scheme, setScheme] = useState<ColorScheme>('light');
+  const [dark, setDark] = useLegacyTheme();
+  const scheme: ColorScheme = dark ? 'dark' : 'light';
   const [wildness, setWildness] = useState<Wildness>('wild');
   const [scene, setScene] = useState<Scene>('tools');
   const [error, setError] = useState('');
@@ -24,11 +26,8 @@ export default function Examples() {
   const changeScene = (next: string) => { setScene(next as Scene); setError(''); setNotice(''); setScale(16); };
   const c = copy[scene];
   return <Theme className="workbench" scheme={scheme} wildness={wildness}>
+    <LegacyNav homeDocs><a href="https://github.com/inkloom-im/wild-ui">GitHub ↗</a></LegacyNav>
     <div className="sheet">
-      <header className="masthead">
-        <div className="mast-brand">W<span aria-hidden="true"> ↘</span> <span className="mast-desc">WILD UI</span></div>
-        <div className="actions"><a className="rw-pressable" href="#/">组件文档</a><a className="rw-pressable" href="https://github.com/inkloom-im/wild-ui">GitHub ↗</a></div>
-      </header>
       <main>
         <section className="lead" aria-labelledby="lead-title">
           <div>
@@ -47,7 +46,7 @@ export default function Examples() {
           <Segmented label="演示场景" options={scenes} value={scene} onValueChange={changeScene} />
           <div className="mode">
             <Segmented label="界面张力" options={modes} value={wildness} onValueChange={v => setWildness(v as Wildness)} />
-            <Switch label="暗色" checked={scheme === 'dark'} onChange={e => setScheme(e.currentTarget.checked ? 'dark' : 'light')} />
+            <Switch label="暗色" checked={scheme === 'dark'} onChange={e => setDark(e.currentTarget.checked)} />
           </div>
         </div>
         <div className="work-grid">

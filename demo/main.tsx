@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useSyncExternalStore, type 
 import { createRoot } from 'react-dom/client';
 import '../src/styles.css';
 import './workbench.css';
+import './site-system.css';
 const DocsApp = lazy(() => import('./docs-app').then(module => ({ default: module.DocsApp })));
 const Examples = lazy(() => import('./examples'));
 const Reference = lazy(() => import('./reference'));
@@ -36,7 +37,7 @@ function SearchLoading() {
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
   }, []);
-  return <p role="status">正在加载示例…</p>;
+  return <p className="site-loading" role="status">正在加载示例…</p>;
 }
 
 function SearchRoute({ children }: { children: ReactNode }) {
@@ -60,27 +61,27 @@ const getRoute = () => window.location.hash;
 function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
   if (route === '#/patterns/api' || route.startsWith('#/patterns/api/')) {
-    return <Suspense fallback={<p role="status">正在加载 API…</p>}><Reference name={route.split('/')[3]}/></Suspense>;
+    return <Suspense fallback={<p className="site-loading" role="status">正在加载 API…</p>}><Reference name={route.split('/')[3]}/></Suspense>;
   }
   const Lab = route === '#/patterns/2.1' ? Editing : route==='#/patterns/2.0'?Platform:/^#\/patterns\/1\.3(\/|$)/.test(route) ? Workbench13 : route === '#/patterns/1.2' ? Workbench12 : route === '#/patterns/1.1' ? Workbench11 : route === '#/patterns/v1' ? Release : route === '#/patterns/studio' ? Studio : route === '#/patterns/business' ? Business : route === '#/patterns/ai-lab' ? AiLab :
     route === '#/patterns/playground' ? Playground : null;
-  if (Lab) return <Suspense fallback={<p role="status">正在加载示例…</p>}><Lab/></Suspense>;
+  if (Lab) return <Suspense fallback={<p className="site-loading" role="status">正在加载示例…</p>}><Lab/></Suspense>;
   if (route === '#/patterns/navigation') return <Suspense fallback={<SearchLoading/>}><SearchRoute><NavigationPattern /></SearchRoute></Suspense>;
   if (route === '#/patterns/ai-workbench' || route === '#/patterns/ai-workbench/code') {
-    return <Suspense fallback={<p role="status">正在加载工作台…</p>}><AIWorkbench codeMode={route.endsWith('/code')} /></Suspense>;
+    return <Suspense fallback={<p className="site-loading" role="status">正在加载工作台…</p>}><AIWorkbench codeMode={route.endsWith('/code')} /></Suspense>;
   }
   if (route === '#/patterns/model-admin' || route === '#/patterns/model-admin/virtual' || route === '#/patterns/model-admin/pagination') {
-    return <Suspense fallback={<p role="status">正在加载模型管理台。</p>}>
+    return <Suspense fallback={<p className="site-loading" role="status">正在加载模型管理台。</p>}>
       <ModelAdmin key={route} virtual={route.endsWith('/virtual')} large={route.endsWith('/pagination')} />
     </Suspense>;
   }
-  if (route === '#/patterns/task-queue') return <Suspense fallback={<p role='status'>正在加载后台任务队列…</p>}><TaskQueueDemo /></Suspense>;
-  if (route === '#/patterns/records') return <Suspense fallback={<p role='status'>正在加载预设工作台…</p>}><RecordsDemo /></Suspense>;
+  if (route === '#/patterns/task-queue') return <Suspense fallback={<p className="site-loading" role="status">正在加载后台任务队列…</p>}><TaskQueueDemo /></Suspense>;
+  if (route === '#/patterns/records') return <Suspense fallback={<p className="site-loading" role="status">正在加载预设工作台…</p>}><RecordsDemo /></Suspense>;
   if (route === '#/patterns/system' || route === '#/examples') {
-    return <Suspense fallback={<p role="status">正在加载示例…</p>}>
+    return <Suspense fallback={<p className="site-loading" role="status">正在加载示例…</p>}>
       {route === '#/patterns/system' ? <SystemDemo /> : <Examples />}
     </Suspense>;
   }
   return <Suspense fallback={<SearchLoading/>}><SearchRoute><DocsApp /></SearchRoute></Suspense>;
 }
-createRoot(document.getElementById('root')!).render(<Entry />);
+createRoot(document.getElementById('root')!).render(<div className="ds-site"><Entry /></div>);

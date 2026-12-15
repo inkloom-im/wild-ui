@@ -231,6 +231,7 @@ export function ReportSettings() {
 
 ```sh
 pnpm run check                   # 类型、单测、组件库与静态文档构建
+pnpm run docs:check-examples     # 用公开类型编译站点的复制示例
 pnpm exec playwright install chromium firefox webkit
 pnpm run test:browser            # 键盘、窄屏、主题和交互回归
 pnpm run test:engines            # 三个引擎的业务场景子集，WebKit 不等同于真机 Safari
@@ -239,7 +240,11 @@ pnpm run test:pack               # React 18 / 19 独立消费者的包验证，�
 
 Cloudflare Workers 的 Build command 使用 `pnpm run build:demo`；pnpm 版本取自 `packageManager`，现有 Wrangler 部署命令与静态产物目录不变。
 
-文档产物在 `site-dist/`，可用 `pnpm run preview` 预览。页面用哈希路由，不需要服务器重写；文档站不打入 npm 包。
+文档产物在 `site-dist/`，可用 `pnpm run preview` 预览。请将产物部署到站点根目录，并开启目录 `index.html` 支持。`/docs`、`/docs/components`、`/docs/ai-elements` 和每个组件详情均有独立静态 HTML；旧的 `/#/components/button`、`/#/patterns/*`、`/#/examples` 仍然可用。无需 SPA 重写，文档站不打入 npm 包。
+
+文档站的排版、明暗与移动触控约定见 [站点视觉规范](docs/site-visual-spec.md)。
+
+新增组件时，在 `demo/api-examples.tsx` 补齐真实预览，在 `server/docs-pages.ts` 选择目录分组。`demo/guides.ts` 同时提供客户端指南和对应的静态页面。
 
 ## AI 对话工作台
 
