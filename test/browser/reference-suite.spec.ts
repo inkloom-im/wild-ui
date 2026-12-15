@@ -1,6 +1,6 @@
-import { version as currentVersion } from '../../package.json';
 import {test,expect} from '@playwright/test';
 import { readFileSync } from 'node:fs';
+const currentVersion: string = JSON.parse(readFileSync('package.json','utf8')).version;
 const entries=JSON.parse(readFileSync('public/api.json','utf8')).entries as {name:string;kind:string}[];
 const names=entries.filter(e=>e.kind==='Component').map(e=>e.name);
 for(let i=0;i<names.length;i+=3){
