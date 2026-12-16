@@ -25,11 +25,14 @@
 .legacy-mast-actions > .rw-switch { min-block-size: var(--site-hit, 2.75rem); }
 @container (max-width: 47rem) {
   .legacy-mast nav {
-    order: 3; flex: 0 0 100%; border-block-start: 1px solid var(--site-rule, var(--rw-grid));
+    order: 3; flex: 0 0 100%; gap: 0 var(--site-space-1, .25rem);
   }
+  .legacy-mast nav > a { flex: 1 0 auto; }
 }
-@container (max-width: 24rem) {
+@container (max-width: 27rem) {
   .legacy-mast nav { justify-content: space-between; gap: 0; }
   .legacy-mast nav a { padding-inline: var(--site-space-1, .25rem); }
+}
+@container (max-width: 24rem) {
   .legacy-mast-actions > a { font-size: var(--site-text-xs, .8125rem); }
 }

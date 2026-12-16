@@ -122,7 +122,8 @@ for (const width of [390, 820]) {
       const mast = page.locator('.legacy-mast');
       const current = mast.getByRole('link',{name:'场景',exact:true});
       await expect(current).toHaveAttribute('aria-current','page');
-      await expect(current).toHaveCSS('text-decoration-line','underline');
+      await expect(current).toHaveCSS('text-decoration-line','none');
+      await expect.poll(() => current.evaluate(el=>getComputedStyle(el,'::after').borderBottomWidth)).toBe('2px');
       await touchMark(page,current);
       await expect(current).toHaveAttribute('aria-current','page');
       await touchMark(page,mast.getByRole('link',{name:/Wild UI/}));
