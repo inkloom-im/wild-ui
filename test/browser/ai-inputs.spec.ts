@@ -67,7 +67,7 @@ test('FileTree folders stay recessed and rims do not collide across nesting',asy
   await page.mouse.up();
   await expect(folder).toHaveAttribute('aria-expanded','true');
   await page.mouse.move(0,0);
-  await expect(folder).toHaveCSS('background-color','rgb(239, 236, 230)');
+  await expect(folder).toHaveCSS('background-color','rgb(244, 243, 238)');
   await expect(folder).toHaveCSS('box-shadow','none');
   await expect(folder.locator('.rw-file-tree-stem')).toHaveCSS('opacity','0');
   const rows=await Promise.all((await tree.getByRole('button').all()).map(button=>button.boundingBox()));

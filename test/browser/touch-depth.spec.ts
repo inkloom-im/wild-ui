@@ -19,7 +19,7 @@ for (const width of [390, 820]) {
     const rest = await key.evaluate(el => getComputedStyle(el).boxShadow);
     expect(rest).toMatch(/^rgb\([^)]+\) 2px 2px 0px 0px$/);
     await expect(key).toHaveCSS('border-top-width', '2px');
-    await expect(page.locator('.home-showcase .docs-example').first()).toHaveCSS('box-shadow', 'none');
+    await expect(page.locator('.home-showcase .docs-example').first()).toHaveCSS('box-shadow', / 4px 4px 0px 0px$/);
     expect(h).toBeGreaterThanOrEqual(44);
     await start();
     await expect(key).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, 2)');

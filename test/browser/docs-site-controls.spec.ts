@@ -172,3 +172,25 @@ test('all live Select examples offer the Wild UI menu while documenting the comp
   await expect(page.locator('pre:visible').first()).not.toContainText('<UI.Select ');
   await expect(page.getByText('兼容接口调用示例', { exact: true })).toBeVisible();
 });
+
+test('SPA navigation via sidebar keeps a single inline TOC without duplicate key warnings', async ({ page }) => {
+  const keyErrors: string[] = [];
+  page.on('console', msg => {
+    if (msg.type() === 'error' && /same key|Encountered two children/.test(msg.text())) {
+      keyErrors.push(msg.text());
+    }
+  });
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.goto('/docs/components');
+  await expect(page.locator('.ds-toc-inline')).toHaveCount(1);
+
+  const sidebar = page.getByRole('navigation', { name: '组件目录' });
+  await sidebar.getByRole('link', { name: 'AI Elements', exact: true }).click();
+  await expect(page).toHaveURL(/\/docs\/ai-elements$/);
+  await expect(page.locator('.ds-toc-inline')).toHaveCount(1);
+
+  await sidebar.getByRole('link', { name: /^AttachmentPreview\b/ }).click();
+  await expect(page).toHaveURL(/\/docs\/components\/attachment-preview$/);
+  await expect(page.locator('.ds-toc-inline')).toHaveCount(1);
+  expect(keyErrors).toEqual([]);
+});

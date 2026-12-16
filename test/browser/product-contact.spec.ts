@@ -224,14 +224,14 @@ test('AI citation trigger marks expanded state, then resets on Escape', async ({
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/#/patterns/ai-workbench');
   const trigger=page.getByRole('button',{name:'从列表引用稿件'});
-  await expect(trigger).not.toHaveCSS('background-color','rgb(255, 240, 235)');
+  await expect(trigger).not.toHaveCSS('background-color','rgb(255, 249, 219)');
   await trigger.press('ArrowDown');
   await expect(trigger).toHaveAttribute('aria-expanded','true');
-  await expect(trigger).toHaveCSS('background-color','rgb(255, 240, 235)');
+  await expect(trigger).toHaveCSS('background-color','rgb(255, 249, 219)');
   await expect(page.getByRole('menu',{name:'引用稿件'})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await expect(trigger).not.toHaveCSS('background-color','rgb(255, 240, 235)');
+  await expect(trigger).not.toHaveCSS('background-color','rgb(255, 249, 219)');
 });
 
 test('System colors retain an explicit contact line without moving calendar dates', async ({page})=>{

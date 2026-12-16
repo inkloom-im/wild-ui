@@ -1,5 +1,5 @@
 .navigation-specimen { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--site-group-gap); inline-size: 100%; }
-.navigation-specimen-page { padding: clamp(.9rem, 3vw, 1.65rem); border: 1px solid var(--rw-grid); background: var(--rw-surface); }
+.navigation-specimen-page { padding: clamp(.9rem, 3vw, 1.65rem); border: 2px solid var(--rw-strong); box-shadow: 4px 4px 0 var(--rw-strong); background: var(--rw-surface); }
 .navigation-specimen-page h2 { margin: .7rem 0 .3rem; font-family: var(--rw-serif); }
 .navigation-specimen-page output { font: 700 2.5rem var(--rw-mono); color: var(--rw-focus); }
 .navigation-specimen-page p { margin-block: .4rem 0; color: var(--rw-muted); }

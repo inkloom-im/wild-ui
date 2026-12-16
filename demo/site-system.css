@@ -53,21 +53,21 @@
   /* Resolve these at each local theme boundary so nested demos can differ. */
   --site-face-inline: var(--site-control-inline);
   --site-face-block: var(--site-control-block);
-  --site-rule: var(--rw-grid, #d7d5cf);
-  --site-edge: var(--rw-outline, #757b83);
+  --site-rule: var(--rw-grid, #bdbbb4);
+  --site-edge: var(--rw-outline, #111111);
   --site-radius: var(--rw-radius, 4px);
   --site-panel-stroke: 1px solid var(--site-edge);
   --site-panel-shadow: var(--rw-panel-edge, var(--rw-card-shadow, none));
   --site-float-shadow: var(--rw-overlay-shadow, var(--site-panel-shadow));
   --site-control-stroke: var(--rw-border, 1px) solid var(--rw-frame, var(--site-edge));
-  --site-panel: var(--rw-paper, #fffcf6);
-  --site-well: var(--rw-recessed, #e7e4dd);
-  --site-focus: var(--rw-focus, #2560a4);
+  --site-panel: var(--rw-paper, #ffffff);
+  --site-well: var(--rw-recessed, #f4f3ee);
+  --site-focus: var(--rw-focus, #111111);
   --site-key-rest: 0 1px 0 var(--rw-key-rim);
   --site-neighbor-rim: initial;
 }
 .ds-site [data-rw-theme][data-rw-recipe="product"] {
-  --site-panel-stroke: 1px solid var(--rw-divider);
+  --site-panel-stroke: var(--rw-frame-stroke, 1px solid var(--rw-divider));
   --site-key-rest: initial;
   --site-neighbor-rim: 0 1px 0 var(--rw-primary-edge);
 }
@@ -78,7 +78,7 @@
 .ds-site .site-loading {
   box-sizing: border-box; min-height: 100dvh; display: grid; place-items: center;
   padding: var(--site-space-6);
-  background: var(--site-panel); color: var(--rw-ink, #202634);
+  background: var(--site-panel); color: var(--rw-ink, #111111);
   font: var(--site-weight-medium) var(--site-text-md)/var(--site-leading-ui) var(--site-font-ui);
 }
 
@@ -301,18 +301,23 @@
 .ds-site .site-mast {
   background: var(--site-panel);
   color: var(--rw-ink);
-  border-block-end: 1px solid var(--site-rule);
+  border-block-end: 2px solid var(--rw-strong, var(--site-rule));
 }
 .ds-site .site-brand {
   display: inline-flex; align-items: center; gap: var(--site-space-2);
-  min-block-size: var(--site-hit); color: var(--rw-ink); text-decoration: none;
+  min-block-size: var(--site-hit); padding: var(--site-space-1) var(--site-space-2);
+  color: var(--rw-ink); text-decoration: none; box-shadow: none;
   font: 800 var(--site-text-lg)/1.2 var(--site-font-ui);
 }
+.ds-site .site-brand:hover { text-decoration: none; }
+.ds-site .site-brand:focus-visible { outline: 2px solid var(--site-focus); outline-offset: 2px; }
+.ds-site .site-brand:is(:active, [data-rw-contact]) { box-shadow: var(--rw-contact-shadow); }
 .ds-site .site-brand-mark {
   box-sizing: border-box; flex: none; display: grid; place-items: center;
   inline-size: 2.25rem; block-size: 2.25rem;
-  border: var(--site-control-stroke); border-radius: var(--site-radius);
-  color: var(--rw-canvas); background: var(--rw-ink);
+  border: 2px solid var(--rw-strong); border-radius: 0;
+  color: var(--rw-action-ink); background: var(--rw-action-face);
+  box-shadow: 2px 2px 0 var(--rw-strong);
   font: italic 900 1.3rem/1 var(--site-font-display);
 }
 .ds-site .site-brand small {
@@ -322,13 +327,19 @@
 .ds-site .site-mast nav > a {
   box-sizing: border-box; display: inline-flex; align-items: center;
   min-block-size: var(--site-hit); border-radius: var(--site-radius);
+  padding-inline: var(--site-nav-pad);
   color: inherit; text-decoration: none;
   font: 640 var(--site-text-sm)/var(--site-leading-ui) var(--site-font-ui);
 }
 /* The nav is a physical group, not five separately underlined keys. */
 .ds-site .site-mast nav {
+  position: relative; --site-nav-pad: var(--site-space-3);
   border-radius: var(--site-radius); background-color: var(--rw-role-face);
-  box-shadow: inset 0 0 0 1px var(--rw-role-edge);
+}
+.ds-site .site-mast nav::after {
+  content: ""; position: absolute; inset: 0; box-sizing: border-box;
+  border: 2px solid var(--rw-role-edge); border-radius: inherit;
+  pointer-events: none;
 }
 .ds-site .site-mast nav > .rw-nav-key {
   position: relative; justify-content: center; min-inline-size: var(--site-hit);
@@ -338,13 +349,13 @@
   color: var(--rw-selection-ink); background-color: var(--rw-selection); text-decoration: none;
 }
 .ds-site .site-mast nav > .rw-nav-key[aria-current="page"]::after {
-  content: ""; position: absolute; inset-inline: var(--site-space-1); inset-block-end: 3px;
+  content: ""; position: absolute; inset-inline: max(var(--site-space-1), var(--site-nav-pad)); inset-block-end: 5px;
   border-block-end: 2px solid var(--rw-selection-edge, currentColor);
   pointer-events: none;
 }
 @media (hover: hover) {
   .ds-site .site-mast nav > .rw-nav-key:hover:not([aria-current]) {
-    background-color: var(--site-well); text-decoration: none;
+    background-color: var(--rw-selection); color: var(--rw-selection-ink); text-decoration: none;
   }
 }
 .ds-site .site-mast nav > .rw-nav-key:is(:active, [data-rw-contact]) {

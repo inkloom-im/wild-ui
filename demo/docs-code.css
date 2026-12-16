@@ -10,7 +10,7 @@
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--site-field-gap) var(--site-action-gap); min-inline-size: 0;
 }
 .docs-example-toolbar {
-  justify-content: space-between; padding: var(--site-space-3, .75rem); border-block-end: 1px solid var(--site-rule, var(--rw-grid));
+  justify-content: space-between; padding: var(--site-space-3, .75rem); border-block-end: 2px solid var(--rw-strong);
   font: var(--rw-display-weight, 740) var(--site-text-sm, .875rem)/var(--site-leading-ui, 1.5) var(--site-font-ui, var(--rw-font));
 }
 .docs-example-actions { margin-inline-start: auto; position: relative; }

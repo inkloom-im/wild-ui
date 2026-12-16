@@ -4,7 +4,7 @@ test('docs preferences carry through site navigation, editing, and both playgrou
   await page.goto('/docs/installation');
   const shell = page.locator('.ds-site > [data-rw-theme]');
   const mark = page.locator('.site-brand-mark');
-  await expect(mark).toHaveCSS('box-shadow', 'none');
+  await expect(mark).toHaveCSS('box-shadow', 'rgb(17, 17, 17) 2px 2px 0px 0px');
   await page.getByRole('switch', { name: '暗色' }).press('Space');
   await page.getByRole('combobox', { name: '视觉强度' }).click();
   await page.getByRole('option', { name: '标准', exact: true }).click();
@@ -15,7 +15,7 @@ test('docs preferences carry through site navigation, editing, and both playgrou
     await expect(shell).toHaveAttribute('data-rw-theme', 'dark');
     await expect(shell).toHaveAttribute('data-rw-recipe', 'product');
     await expect(shell).toHaveAttribute('data-rw-wildness', 'standard');
-    await expect(mark).toHaveCSS('box-shadow', 'none');
+    await expect(mark).toHaveCSS('box-shadow', 'rgb(244, 243, 238) 2px 2px 0px 0px');
   }
 
   const live = page.locator('.lab-pair section > [data-rw-theme]');
@@ -35,9 +35,9 @@ test('editing panels and admin tables share the paper roles without overflowing 
   await page.goto('/#/patterns/2.1');
   const panel = page.locator('.ed-panel').first();
   await expect(panel).toBeVisible();
-  await expect(panel).toHaveCSS('border-top-width', '1px');
-  await expect(panel).toHaveCSS('border-top-left-radius', '2px');
-  await expect(panel).not.toHaveCSS('box-shadow', /[46]px [46]px/);
+  await expect(panel).toHaveCSS('border-top-width', '2px');
+  await expect(panel).toHaveCSS('border-top-left-radius', '0px');
+  await expect(panel).toHaveCSS('box-shadow', / 4px 4px 0px 0px$/);
   const key = page.getByRole('button', { name: '编辑草稿' });
   await key.click();
   await expect(page.getByRole('dialog')).toBeVisible();

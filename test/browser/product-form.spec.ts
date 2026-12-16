@@ -57,7 +57,7 @@ for (const [width, touch] of [[1440, false], [820, true], [390, true]] as const)
 
         await page.keyboard.press('Tab');
         await expect(title).toBeFocused();
-        const focus = scheme === 'light' ? 'rgb(166, 38, 16)' : 'rgb(255, 171, 143)';
+        const focus = scheme === 'light' ? 'rgb(17, 17, 17)' : 'rgb(255, 212, 59)';
         await expect(title).toHaveCSS('outline-color', focus);
         await expect(title).toHaveCSS('outline-width', '2px');
         await expect(title).toHaveCSS('outline-offset', '2px');
@@ -70,7 +70,7 @@ for (const [width, touch] of [[1440, false], [820, true], [390, true]] as const)
         expect(clips).toBeGreaterThanOrEqual(4);
         await page.keyboard.press('Tab');
         await expect(series).toBeFocused();
-        const danger = scheme === 'light' ? 'rgb(150, 46, 46)' : 'rgb(255, 170, 169)';
+        const danger = scheme === 'light' ? 'rgb(155, 28, 28)' : 'rgb(252, 165, 165)';
         await expect(series).toHaveCSS('border-top-color', danger);
         await expect(series).toHaveCSS('outline-color', danger);
         const group = section.locator('.form-compound');

@@ -27,7 +27,7 @@ test('one shared product palette drives the CTA across the three samples', async
   const theme = page.locator('.pd-scene');
   await expect(theme).not.toHaveAttribute('style', /--rw-product-brand/);
   const action = theme.locator('.rw-button[data-variant=primary]:visible');
-  for (const [toggle, color] of [['切换至深色', 'rgb(255, 90, 54)'], ['切换至浅色', 'rgb(255, 129, 95)']]) {
+  for (const [toggle, color] of [['切换至深色', 'rgb(255, 212, 59)'], ['切换至浅色', 'rgb(255, 212, 59)']]) {
     for (const name of ['工具目录', '助手工作台', '选题管理']) {
       await theme.getByRole('link', { name, exact: true }).click();
       await expect(action).toHaveCount(1);

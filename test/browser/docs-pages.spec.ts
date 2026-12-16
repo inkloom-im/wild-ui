@@ -55,7 +55,7 @@ test('View Code is independent per example, copies the displayed TSX and preserv
     await expect(code).toBeVisible();
     await expect(code).toContainText('export default function Example');
     await panel.getByRole('button', { name: /复制/ }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toEqual(await code.textContent());
+    expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')).toEqual(await code.textContent());
     await panel.getByRole('button', { name: 'Preview' }).click();
   }
   await expect(page.getByRole('button', { name: '保存设置' })).toHaveAttribute('data-variant', 'danger');

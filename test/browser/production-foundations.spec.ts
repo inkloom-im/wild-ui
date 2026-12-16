@@ -215,5 +215,5 @@ test('jumps to the code panel and copies the exact document', async ({ page }) =
   await expect(pre).toBeVisible();
   await page.getByRole('button', { name: 'Copy Production foundations code' }).click();
   await expect(page.getByText('Copied', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await pre.textContent());
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')).toBe(await pre.textContent());
 });

@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.2.0 · 2026-12-17
+
+- Product 配方（`recipe="product"`）全面升级为 Classic Neo-Brutalism（狂野风）视觉体系：采用 `#FFFFFF` / `#F4F3EE` / `#111111` / `#FFD43B` / `#FFF9DB` 明暗高对比色板、0px 锐利直角、`2px` 黑框与零模糊硬偏移投影，保留 Classic 配方向后兼容。
+- 全量核心组件与 AI 组件（`Button`、`Card`、`Alert`、`Toast`、`Progress`、`Bubble`、`Avatar`、`DataTable`、`Pagination`、`DateRangePicker`、`Accordion`、`Tabs`、`Segmented`、`NumberInput`、`InputGroup`、`Combobox`、`CodeBlock`、`DiffView`、`StatCard`、`Timeline`、`Empty`、`Kbd`、`Tooltip` 等）统一狂野风边框、圆角、交互反馈与复合输入焦点轨，同时保持 CSS 压缩体积在 40 KB 预算内。
+- 文档站与业务场景页统一顶栏、侧栏、页内目录与交互卡片规范，修复 SPA 导航时页内目录重复渲染及窄容器裁切问题。
+
 ## 2.1.0 · 2026-12-15
 
 - 受控 Composer 增加生成中排队、插话确认请求与自定义命令回调，原有交互保持默认。服务端渲染避免运行浏览器布局处理。

@@ -14,13 +14,14 @@
   min-inline-size: 0;
   flex-direction: column;
   background: var(--rw-surface);
-  border: 1px solid var(--rw-role-edge, var(--rw-divider));
-  box-shadow: none;
+  border: 2px solid var(--rw-strong);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--rw-strong);
 }
 .home-showcase .docs-example-toolbar {
-  background: var(--rw-paper);
-  border-color: var(--rw-divider);
-  border-radius: var(--rw-radius) var(--rw-radius) 0 0;
+  background: var(--rw-recessed);
+  border-bottom: 2px solid var(--rw-strong);
+  border-radius: 0;
   gap: var(--site-space-2, .5rem);
   padding: var(--site-space-3, .75rem) var(--site-space-4, 1rem);
 }
@@ -52,6 +53,7 @@
 .home-showcase .rw-plot {
   padding: 0;
   border: 0;
+  box-shadow: none;
   background: transparent;
 }
 .home-showcase .rw-plot figcaption strong {
@@ -95,4 +97,3 @@
   .home-showcase .docs-example-preview { padding: var(--site-space-6, 1.5rem); }
 }
 
-.home-showcase .docs-example:first-child { border: var(--rw-frame-stroke, 1px solid var(--rw-outline)); }

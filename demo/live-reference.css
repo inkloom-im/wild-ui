@@ -3,7 +3,7 @@
 .docs-live-props {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: var(--site-field-gap) var(--site-group-gap); align-items: end; padding: var(--site-group-gap);
-  border-radius: var(--rw-radius); background: var(--rw-recessed); box-shadow: var(--rw-well-shadow);
+  border: 2px solid var(--rw-strong); border-radius: var(--rw-radius); background: var(--rw-recessed); box-shadow: var(--rw-well-shadow);
 }
 .ds-site .docs-live-scenes { align-items: end; }
 .docs-live-pairing { flex: 1 1 10rem; max-inline-size: 16rem; }
@@ -19,7 +19,7 @@
   cursor: pointer;
 }
 .docs-live-playground .docs-example-preview > .rw-suite-panel {
-  border: none; border-start-start-radius: 0; border-start-end-radius: 0;
+  border: none; box-shadow: none; border-start-start-radius: 0; border-start-end-radius: 0;
   overflow-x: auto; max-inline-size: 100%; inline-size: 100%; box-sizing: border-box;
   padding: max(var(--site-field-gap), var(--rw-card-padding, 0px));
 }

@@ -320,15 +320,15 @@ export function DocsApp() {
             <span aria-hidden="true">← </span>{!location.hash.startsWith('#/') && index ? '开发指南' : '组件文档'}</a>
           <DemoSelect label="视觉强度" value={wildness} options={levels} onValueChange={value => { if (value) saveSiteWildness(value as Wildness); }}/>
         </div>}
-        {!home && !!toc.length && <Collapsible.Root key={path} className="ds-toc-inline">
+        {!home && !!toc.length && <Collapsible.Root key={'toc:' + path} className="ds-toc-inline">
           <Collapsible.Trigger>本页目录</Collapsible.Trigger>
           <Collapsible.Panel><nav aria-label="本页目录">{toc.map(section =>
             <a className="rw-nav-key" key={section.id} href={path + '#' + section.id}>{section.title}</a>)}</nav></Collapsible.Panel>
         </Collapsible.Root>}
         {home ? <Home scheme={scheme} wildness={wildness}/> :
           guide ? <GuidePage guide={guide}/> :
-          index ? <CatalogPage key={path} ai={ai}/> :
-          item ? <DetailPage key={item.name} item={item} scheme={scheme} wildness={wildness}/> :
+          index ? <CatalogPage key={'catalog:' + path} ai={ai}/> :
+          item ? <DetailPage key={'detail:' + item.name} item={item} scheme={scheme} wildness={wildness}/> :
           path === '/patterns/production-foundations' ? <ProductionFoundations/> :
           <div className="docs-intro"><h1>组件不存在</h1><p><a href="/docs/components">返回组件目录</a></p></div>}
         {!home && offset >= 0 && <nav className="ds-pager" aria-label="相邻文档">

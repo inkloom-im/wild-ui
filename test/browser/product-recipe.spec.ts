@@ -35,7 +35,7 @@ for (const scheme of ['light', 'dark'] as const) {
       h(Alert, { title: 'Saved', tone: 'success' }), h(Alert, { title: 'Failed', tone: 'danger' })));
     await page.setContent('<!doctype html>' + markup);
     for (const file of ['tokens', 'styles']) await page.addStyleTag({ path: 'src/' + file + '.css' });
-    const selected = scheme === 'light' ? 'rgb(255, 240, 235)' : 'rgb(67, 41, 33)';
+    const selected = scheme === 'light' ? 'rgb(255, 249, 219)' : 'rgb(56, 48, 14)';
     await expect(page.getByRole('button', { name: 'Submit' })).toHaveCSS('background-color', 'rgb(36, 85, 72)');
     const nav = page.locator('.rw-sidebar-links [aria-current=page]');
     await expect(nav).toHaveCSS('border-inline-start-width', '4px');
@@ -135,16 +135,16 @@ for (const scheme of ['light', 'dark'] as const) {
         const [card, primary, secondary, text, select] = samples;
         expect(primary.outline).toBe('2px');
         await expect(save).toHaveCSS('outline-offset', '4px');
-        expect(hex(primary.bg)).toBe(scheme === 'light' ? '#ff5a36' : '#ff815f');
-        expect(hex(primary.ink)).toBe(scheme === 'light' ? '#111111' : '#17110f');
+        expect(hex(primary.bg)).toBe('#ffd43b');
+        expect(hex(primary.ink)).toBe('#111111');
         expect(contrastRatio(hex(primary.focus), hex(card.bg))).toBeGreaterThanOrEqual(3);
         expect(contrastRatio(hex(primary.ink), hex(primary.bg))).toBeGreaterThanOrEqual(4.5);
         expect(primary.shadow).toMatch(touch ? / 2px 2px 0px 0px$/ : / 3px 3px 0px 0px$/);
         for (const item of [card, primary, secondary, text, select]) {
           expect(item.stroke).toBe('2px');
-          expect(item.radius).toBe('2px');
+          expect(item.radius).toBe('0px');
         }
-        expect(card.shadow).toBe('none');
+        expect(card.shadow).toMatch(touch ? / 3px 3px 0px 0px$/ : / 4px 4px 0px 0px$/);
         expect(secondary.shadow).toMatch(/ 1px 1px 0px 0px$/);
         await expect(page.locator('#inset')).toHaveCSS('border-top-width', '1px');
         await expect(page.getByRole('heading', { name: 'Collection' })).toHaveCSS('font-weight', '900');
