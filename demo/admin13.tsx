@@ -98,7 +98,7 @@ export function Admin13(){
     <h2>模型服务管理台</h2><small>100 万条模拟记录 · 每次加载 100 条。修改仅在当前演示中有效。</small>
     <StructuredQueryBuilder fields={fields} value={pending} onChange={filter}/>
     <SavedViews storageKey="wild:models:filters" value={pending} validate={valid} onApply={filter}/>
-    <div className="rw-pro-row"><Button disabled={busy||dirty} onClick={()=>apply(pending)}>应用筛选</Button>
+    <div className="rw-pro-row model-filter-actions"><Button disabled={busy||dirty} onClick={()=>apply(pending)}>应用筛选</Button>
       <Button variant="secondary" disabled={busy||dirty} onClick={()=>apply({join:'and',items:[]})}>清除筛选</Button>
       <Button variant="secondary" disabled={busy||dirty} onClick={()=>{source.invalidate();void load();}}>刷新</Button>
       <Button variant="secondary" disabled={busy||dirty} onClick={()=>void load('999901',false)}>末 100 条</Button>

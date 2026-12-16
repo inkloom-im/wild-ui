@@ -99,7 +99,7 @@ test('product fields retain quiet surfaces and clear outlines in every intensity
   await expect(mode).toHaveText('狂野');
   const select = page.getByRole('combobox', { name: '统计周期', exact: true });
   await expect(select).toHaveCSS('box-shadow', 'none');
-  await expect(select).toHaveCSS('border-top-color', 'rgb(117, 123, 131)');
+  await expect(select).toHaveCSS('border-top-color', 'rgb(92, 85, 75)');
   const arrow = await page.getByRole('region', { name: '交互预览' }).locator('.rw-select-arrow').boundingBox();
   const well = await select.boundingBox();
   expect(arrow!.y + arrow!.height).toBeLessThan(well!.y + well!.height);
@@ -116,7 +116,7 @@ test('product fields retain quiet surfaces and clear outlines in every intensity
   await page.goto('/#/components/text-field');
   const field = page.getByRole('textbox', { name: '项目名称' });
   await expect(field).toHaveCSS('box-shadow', 'none');
-  await expect(field).toHaveCSS('border-top-color', 'rgb(117, 123, 131)');
+  await expect(field).toHaveCSS('border-top-color', 'rgb(92, 85, 75)');
   await page.goto('/#/components/switch');
   const track = page.getByRole('region', { name: '交互预览' }).locator('.rw-switch-track');
   await expect(track).toHaveCSS('box-shadow', 'none');
@@ -161,7 +161,7 @@ test('documentation reserves visible depth for primary actions and honors reduce
   await expect(primary).toHaveCSS('box-shadow', /3px 3px 0px 0px$/);
   await expect(secondary).toHaveCSS('box-shadow', 'none');
   await expect(tile).toHaveCSS('box-shadow', 'none');
-  await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(primary).toHaveCSS('color', 'rgb(17, 17, 17)');
   const key = page.getByRole('button', { name: '试按键帽' });
   await key.hover();
   await expect(key).toHaveCSS('transform', 'none');
@@ -202,7 +202,7 @@ test('documentation reserves visible depth for primary actions and honors reduce
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   await expect(tile).toBeFocused();
-  await expect(tile).toHaveCSS('outline-color', 'rgb(37, 96, 164)');
+  await expect(tile).toHaveCSS('outline-color', 'rgb(166, 38, 16)');
   await tile.hover();
   await page.mouse.down();
   await expect(tile).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1.5)');
@@ -406,7 +406,7 @@ test('product Segmented tints only the selection without moving the hit targets'
     const css=getComputedStyle(e.nextElementSibling!, '::before');
     return {color:css.backgroundColor, shadow:css.boxShadow};
   };
-  expect(await checked.evaluate(plate)).toEqual({color:'rgb(229, 236, 246)',shadow:'none'});
+  expect(await checked.evaluate(plate)).toEqual({color:'rgb(255, 240, 235)',shadow:'none'});
   expect(await unchecked.evaluate(plate)).toEqual({color:'rgba(0, 0, 0, 0)',shadow:'none'});
   await expect(track).toHaveCSS('box-shadow', 'none');
   const firstValue=await unchecked.getAttribute('value');

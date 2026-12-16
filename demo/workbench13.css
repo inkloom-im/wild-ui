@@ -31,3 +31,5 @@
  .wild-cards[data-rw-theme] .rw-suite-panel{grid-template-rows:auto 7rem auto auto auto auto}
  .wild-cards[data-rw-theme] .rw-field{align-content:start}
 }
+
+[data-rw-recipe=product] .model-filter-actions > .rw-button[data-variant=secondary] { --rw-key-emphasis: none; }

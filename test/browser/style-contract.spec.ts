@@ -10,12 +10,23 @@ async function wrongActionDepth(container: Locator) {
     // Open disclosures settle into the panel. File rows and embedded controls share a frame.
     if (node.matches('.rw-file-tree-row:not([aria-pressed=true]),.rw-reasoning-trigger,.ai-review-reference *,.rw-range-trigger,[aria-expanded=true]:not([aria-pressed])')) return false;
     const shadow = getComputedStyle(node).boxShadow;
-    const hasRim = / 0px [1-9]\d*px 0px 0px(?:,|$)/.test(shadow);
-    if (node.closest('[data-rw-theme]')?.getAttribute('data-rw-recipe') !== 'product') return !hasRim;
-    // On Product a current page is navigation, not the primary action, and a
-    // disabled/dormant key must not look raised and clickable.
-    const isAction = node.matches('.rw-button[data-variant="primary"]:not(:disabled,[aria-disabled="true"],[aria-current])');
-    return isAction !== hasRim;
+    if (node.closest('[data-rw-theme]')?.getAttribute('data-rw-recipe') !== 'product') {
+      return !/ 0px [1-9]\d*px 0px 0px(?:,|$)/.test(shadow);
+    }
+    // An enabled Product CTA has exactly one crisp lip: 3x3 desktop or
+    // 2x2 coarse pointer. Beside other framed toolbar keys its lip is 0x1.
+    const rim = /^rgba?\([^)]*\) (\d+)px (\d+)px 0px 0px$/.exec(shadow);
+    const lip = rim ? rim[1] + 'x' + rim[2] : null;
+    const primary = node.matches('.rw-button[data-variant="primary"]:not(:disabled,[aria-disabled="true"],[aria-current])');
+    if (primary) {
+      const neighbors = node.parentElement?.matches(
+        '.site-toolbar:has(> .rw-button:not([data-variant="primary"],[data-variant="link"],[data-variant="ghost"],.rw-tab))');
+      return lip !== (neighbors ? '0x1' : matchMedia('(pointer: coarse)').matches ? '2x2' : '3x3');
+    }
+    // Secondary buttons may have one 1x1 printed edge; dense query commands
+    // deliberately stay flush at rest. Navigation and unavailable rows stay flat.
+    const secondary = node.matches('button.rw-button[data-variant="secondary"]:not(:disabled,[aria-disabled="true"],[aria-current],.rw-query-actions *,.model-filter-actions *)');
+    return shadow !== 'none' && !(secondary && lip === '1x1');
   }).map(node => node.outerHTML.slice(0,130)));
 }
 

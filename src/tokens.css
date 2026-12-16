@@ -245,23 +245,23 @@
   --rw-stack-gap: 1.1rem;
 }
 
-/* Product: exposed structure, an action lip, and quiet reading wells. */
+/* Product: paper, ink and ember. */
 [data-rw-theme][data-rw-recipe="product"] {
-  --rw-canvas: #f5f2ec;
-  --rw-paper: #fffcf6;
+  --rw-canvas: #faf8f4;
+  --rw-paper: #fff;
   --rw-surface: #fff;
-  --rw-sidebar: #edeae3;
-  --rw-recessed: #e7e4dd;
-  --rw-ink: #202634;
+  --rw-sidebar: #f2efe9;
+  --rw-recessed: #efece6;
+  --rw-ink: #111;
   --rw-strong: var(--rw-ink);
-  --rw-muted: #525a67;
-  --rw-grid: #d7d5cf;
-  --rw-outline: #757b83;
-  --rw-focus: #2560a4;
+  --rw-muted: #4d4d4d;
+  --rw-grid: #d9d4ca;
+  --rw-outline: #5c554b;
+  --rw-focus: #a62610;
   --rw-info: #335e91;
   --rw-success: #126347;
   --rw-warning: #765209;
-  --rw-danger: #963e36;
+  --rw-danger: #962e2e;
   --rw-table-edge: color-mix(in srgb, var(--rw-divider) 70%, var(--rw-outline));
   --rw-table-shell: 0;
   --rw-table-face: transparent;
@@ -270,15 +270,15 @@
   --rw-status-tint: 9%;
   --rw-status-rail: 3px;
   --rw-menu-danger: var(--rw-danger);
-  --rw-product-brand: #243d61;
-  --rw-product-brand-ink: #fff;
+  --rw-product-brand: #ff5a36;
+  --rw-product-brand-ink: #111;
   --rw-accent: var(--rw-product-brand);
   --rw-on-accent: var(--rw-product-brand-ink);
   --rw-action-face: var(--rw-accent);
   --rw-action-ink: var(--rw-on-accent);
-  --rw-selection: #e5ecf6;
-  --rw-selection-ink: #1c365a;
-  --rw-selection-edge: #3b587d;
+  --rw-selection: #fff0eb;
+  --rw-selection-ink: #87220f;
+  --rw-selection-edge: #a62610;
   --rw-selection-bar: linear-gradient(var(--rw-selection-edge) 0 0) center bottom / 100% var(--rw-selection-rail) no-repeat var(--rw-selection);
   --rw-selection-rail: 4px;
   --rw-frame: var(--rw-outline);
@@ -311,7 +311,7 @@
   --rw-switch-knob-size: 1.0625rem;
   --rw-switch-knob-gap: 2.5px;
   --rw-key-hover-decoration: none;
-  --rw-key-surface-hover: brightness(.96);
+  --rw-key-surface-hover: brightness(1.07);
   --rw-key-disabled-rest: none;
   --rw-key-disabled-opacity: .72;
   --rw-key-secondary-travel: 1px;
@@ -319,7 +319,7 @@
   --rw-control-padding: var(--rw-form-comfort-padding);
   --rw-region-border: var(--rw-divider);
   --rw-field-face: var(--rw-surface);
-  --rw-primary-edge: #101d30;
+  --rw-primary-edge: #111;
   --rw-key-rim: var(--rw-primary-edge);
   --rw-primary-shadow: var(--rw-primary-travel, 0px) var(--rw-primary-travel, 1px) 0 var(--rw-primary-edge);
   --rw-primary-focus-gap: 4px;
@@ -346,38 +346,38 @@
 }
 [data-rw-recipe="product"][data-rw-wildness="wild"] {
   --rw-primary-travel: 3px;
-  --rw-neutral-rim: 1px 1px 0 var(--rw-outline);
+  --rw-neutral-rim: 1px 1px 0 var(--rw-strong);
   --rw-frame-stroke: 2px solid var(--rw-strong);
   --rw-entry-stroke: 2px solid var(--rw-outline);
   --rw-form-comfort-padding: .375rem;
   --rw-form-compact-padding: .25rem;
 }
 [data-rw-theme="dark"][data-rw-recipe="product"] {
-  --rw-canvas: #151b23;
-  --rw-paper: #202a37;
-  --rw-surface: #242f40;
-  --rw-sidebar: #1c2431;
-  --rw-recessed: #273444;
-  --rw-ink: #f1f4fa;
-  --rw-muted: #b7c3d3;
-  --rw-grid: #415065;
-  --rw-outline: #99a9bd;
-  --rw-focus: #a5d3ff;
+  --rw-canvas: #1b1815;
+  --rw-paper: #26211e;
+  --rw-surface: #2b2522;
+  --rw-sidebar: #211d1a;
+  --rw-recessed: #332b25;
+  --rw-ink: #f8efe5;
+  --rw-muted: #ccbfb3;
+  --rw-grid: #594b41;
+  --rw-outline: #b8a99a;
+  --rw-focus: #ffab8f;
   --rw-info: #adcbf6;
   --rw-plot-comparison-ink: #8cc8cb;
-  --rw-key-surface-hover: brightness(1.14);
+  --rw-key-surface-hover: brightness(1.1);
   --rw-success: #93d7b4;
   --rw-warning: #e7c486;
-  --rw-danger: #ffad9e;
+  --rw-danger: #ffaaa9;
   --rw-status-tint: 12%;
-  --rw-product-brand: #a7beea;
-  --rw-product-brand-ink: #16243b;
-  --rw-selection: #293a55;
-  --rw-selection-ink: #dfebff;
-  --rw-selection-edge: #a5bee0;
-  --rw-primary-edge: #09101b;
+  --rw-product-brand: #ff815f;
+  --rw-product-brand-ink: #17110f;
+  --rw-selection: #432921;
+  --rw-selection-ink: #ffccb9;
+  --rw-selection-edge: #ffab8f;
+  --rw-primary-edge: #0f0d0b;
   --rw-strong: var(--rw-outline);
-  --rw-overlay-shadow: 2px 3px 0 #090e16;
+  --rw-overlay-shadow: 2px 3px 0 #0f0d0b;
 }
 [data-rw-theme][data-rw-recipe="product"][data-rw-density="comfortable"] {
   --rw-control-height: var(--rw-form-comfort-height);

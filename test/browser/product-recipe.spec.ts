@@ -35,7 +35,7 @@ for (const scheme of ['light', 'dark'] as const) {
       h(Alert, { title: 'Saved', tone: 'success' }), h(Alert, { title: 'Failed', tone: 'danger' })));
     await page.setContent('<!doctype html>' + markup);
     for (const file of ['tokens', 'styles']) await page.addStyleTag({ path: 'src/' + file + '.css' });
-    const selected = scheme === 'light' ? 'rgb(229, 236, 246)' : 'rgb(41, 58, 85)';
+    const selected = scheme === 'light' ? 'rgb(255, 240, 235)' : 'rgb(67, 41, 33)';
     await expect(page.getByRole('button', { name: 'Submit' })).toHaveCSS('background-color', 'rgb(36, 85, 72)');
     const nav = page.locator('.rw-sidebar-links [aria-current=page]');
     await expect(nav).toHaveCSS('border-inline-start-width', '4px');
@@ -135,8 +135,8 @@ for (const scheme of ['light', 'dark'] as const) {
         const [card, primary, secondary, text, select] = samples;
         expect(primary.outline).toBe('2px');
         await expect(save).toHaveCSS('outline-offset', '4px');
-        expect(hex(primary.bg)).toBe(scheme === 'light' ? '#243d61' : '#a7beea');
-        expect(hex(primary.ink)).toBe(scheme === 'light' ? '#ffffff' : '#16243b');
+        expect(hex(primary.bg)).toBe(scheme === 'light' ? '#ff5a36' : '#ff815f');
+        expect(hex(primary.ink)).toBe(scheme === 'light' ? '#111111' : '#17110f');
         expect(contrastRatio(hex(primary.focus), hex(card.bg))).toBeGreaterThanOrEqual(3);
         expect(contrastRatio(hex(primary.ink), hex(primary.bg))).toBeGreaterThanOrEqual(4.5);
         expect(primary.shadow).toMatch(touch ? / 2px 2px 0px 0px$/ : / 3px 3px 0px 0px$/);

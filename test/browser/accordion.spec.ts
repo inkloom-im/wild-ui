@@ -10,7 +10,7 @@ for (const width of [390, 1440]) {
     const original=(await root.boundingBox())!;
     const key=(await first.boundingBox())!;
     await expect(first).toHaveCSS('box-shadow','none');
-    await expect(first).not.toHaveCSS('background-color','rgb(231, 228, 221)');
+    await expect(first).not.toHaveCSS('background-color','rgb(239, 236, 230)');
     await page.mouse.move(key.x+key.width/2,key.y+key.height/2);
     await page.mouse.down();
     await expect(first).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 1.5)');
@@ -20,7 +20,7 @@ for (const width of [390, 1440]) {
     await expect.poll(async()=> (await root.boundingBox())!.height).toBeGreaterThan(original.height+25);
     expect((await root.boundingBox())!.width).toBeCloseTo(original.width,1);
     expect((await first.boundingBox())!.width).toBeCloseTo(key.width,1);
-    await expect(first).toHaveCSS('background-color','rgb(231, 228, 221)');
+    await expect(first).toHaveCSS('background-color','rgb(239, 236, 230)');
     await expect(first).toHaveCSS('box-shadow','none');
     await first.press('Tab');
     await expect(second).toBeFocused();

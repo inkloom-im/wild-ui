@@ -23,7 +23,7 @@ test('preset actions validate fields, restore focus, and announce deletion', asy
   const dialog = page.getByRole('dialog', { name: '删除预设？' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: '取消' })).toBeFocused();
-  await expect(dialog).toHaveCSS('border-top-width', '2px');
+  await expect(dialog).toHaveCSS('border-top-width', '4px');
   await expect(dialog).toHaveCSS('border-top-color', 'rgb(168, 177, 243)');
   expect(await dialog.evaluate(node => node.closest('[data-rw-theme]')?.getAttribute('data-rw-theme'))).toBe('dark');
   await page.keyboard.press('Escape');
