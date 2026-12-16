@@ -61,9 +61,9 @@ function subscribeRoute(update: () => void) {
 const getRoute = () => window.location.hash;
 function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
-  if (route === '#/patterns/product/tools' || route === '#/patterns/product/assistant') {
+  if (route === '#/patterns/product/tools' || route === '#/patterns/product/assistant' || route === '#/patterns/product/desk') {
     return <Suspense fallback={<p className="site-loading" role="status">正在加载业务样板…</p>}>
-      <ProductScenes scene={route.endsWith('/assistant') ? 'assistant' : 'tools'} />
+      <ProductScenes scene={route.endsWith('/assistant') ? 'assistant' : route.endsWith('/desk') ? 'desk' : 'tools'} />
     </Suspense>;
   }
   if (route === '#/patterns/api' || route.startsWith('#/patterns/api/')) {

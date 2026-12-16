@@ -9,7 +9,7 @@ it('keeps the product recipe opt-in and its brand local to the rendered surface'
   const recipe: ThemeRecipe = 'product';
   const html = renderToStaticMarkup(
     <Theme recipe={recipe} scheme="dark" density="compact"
-      style={{ '--rw-product-brand': '#c5b5ff', '--rw-product-brand-ink': '#16151a' }}>
+      style={{ '--rw-product-brand': '#245548', '--rw-product-brand-ink': '#ffffff' }}>
       <Theme />
     </Theme>
   );
@@ -17,9 +17,11 @@ it('keeps the product recipe opt-in and its brand local to the rendered surface'
   expect(root.dataset.rwRecipe).toBe('product');
   expect(root.hasAttribute('recipe')).toBe(false);
   expect(root.dataset.rwWildness).toBe('wild');
-  expect(root.style.getPropertyValue('--rw-product-brand')).toBe('#c5b5ff');
+  expect(root.style.getPropertyValue('--rw-product-brand')).toBe('#245548');
+  expect(root.style.getPropertyValue('--rw-product-brand-ink')).toBe('#ffffff');
   const nested = root.querySelector<HTMLElement>('[data-rw-theme]')!;
   expect(nested.dataset.rwRecipe).toBeUndefined();
+  expect(nested.style.getPropertyValue('--rw-product-brand')).toBe('');
   expect(nested.dataset.rwWildness).toBe('standard');
   expect(nested.dataset.rwTheme).toBe('light');
   expect(nested.dataset.rwDensity).toBe('compact');

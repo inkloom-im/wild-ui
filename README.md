@@ -229,13 +229,13 @@ export function ReportSettings() {
 
 ### 工作台与工具页
 
-在需要低干扰的区域使用 `<Theme recipe="product">`，不改变其他页面的默认外观。它沿用 Wild 的短行程按压；卡片和输入框不投影，主操作用实色和短硬边，选中项用淡色底，键盘焦点单独描边。触控下紧凑表单的常规按钮、输入框仍保留 44px 高度。
+从工作台的共同父级启用 `<Theme recipe="product">`。浅色用暖灰底、纸白面板和墨蓝主键，深色用蓝灰底和浅蓝主键。未指定 `recipe` 的主题仍用原有外观，嵌套的独立主题也不会沿用外层工作台的样式。
 
 ```tsx
 import { Button, Theme } from 'wild-ui';
 import 'wild-ui/styles.css';
 
-<Theme recipe="product" style={{ '--rw-product-brand': '#c5b5ff', '--rw-product-brand-ink': '#16151a' }}>
+<Theme recipe="product" scheme="light">
   <div className="rw-tool-row">
     <Button variant="secondary">取消</Button>
     <Button>保存</Button>
@@ -243,7 +243,12 @@ import 'wild-ui/styles.css';
 </Theme>
 ```
 
-不传 `style` 时使用明黄配墨黑。换色时成对指定背景与文字，复核明暗两种模式的对比度。自定义布局可复用 `--rw-sidebar`、`--rw-divider`、`--rw-control-border`、`--rw-selection` 和 `--rw-selection-ink`，无需覆盖组件内部选择器。
+- **操作**：同一组优先只留一个主操作。主键保留短硬边和按压反馈，次键只用轮廓，输入框、卡片不投影。触控下紧凑表单的常规按钮和输入框仍保留 44px 高度。
+- **定位**：标签页、侧栏、日期、表格和组合输入用浅底配合标记或勾选；焦点另用轮廓线。提示和徽标沿用各自的状态色和文字，不用品牌色表示成功或危险。
+- **换色**：浅色主键为 `#243D61` / `#FFFFFF`，深色为 `#A7BEEA` / `#16243B`。可在 Theme 上传 `style={{ '--rw-product-brand': '#245548', '--rw-product-brand-ink': '#fff' }}`。请成对指定并分别核验明暗模式；正文对比度至少 4.5:1，控件边界和焦点至少 3:1。
+- **复用**：布局使用 `--rw-sidebar`、`--rw-divider`、`--rw-control-border`。选中底色、文字、标记分别用 `--rw-selection`、`--rw-selection-ink`、`--rw-selection-edge`，焦点用 `--rw-focus`。它们与主键分开，可独立换色，无需覆盖组件选择器。
+
+本地运行 `pnpm dev`，试用 [工具目录](#/patterns/product/tools)、[对话助手](#/patterns/product/assistant) 和 [选题管理](#/patterns/product/desk)。
 
 ## 构建与验证
 

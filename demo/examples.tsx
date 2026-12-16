@@ -48,6 +48,7 @@ export default function Examples() {
           <strong>业务样板</strong>
           <Button asChild variant="outline"><a href="#/patterns/product/tools">创作工具目录</a></Button>
           <Button asChild variant="outline"><a href="#/patterns/product/assistant">助手工作台</a></Button>
+          <Button asChild variant="outline"><a href="#/patterns/product/desk">选题管理</a></Button>
         </nav>
         <div className="calibrator">
           <Segmented label="演示场景" options={scenes} value={scene} onValueChange={changeScene} />

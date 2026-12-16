@@ -7,7 +7,19 @@
   --rw-divider: var(--rw-grid);
   --rw-sidebar: var(--rw-surface);
   --rw-selection: initial;
-  --rw-selection-ink: var(--rw-ink);
+  --rw-selection-ink: initial;
+  --rw-selection-bar: initial;
+  --rw-selection-rail: initial;
+  --rw-table-edge: initial;
+  --rw-table-shell: initial;
+  --rw-table-face: initial;
+  --rw-dialog-accent: initial;
+  --rw-status-tint: initial;
+  --rw-status-rail: initial;
+  --rw-menu-danger: initial;
+  --rw-primary-focus-gap: initial;
+  --rw-product-brand: initial;
+  --rw-product-brand-ink: initial;
   --rw-region-border: initial;
   --rw-field-face: initial;
   --rw-primary-edge: initial;
@@ -194,38 +206,52 @@
   --rw-stack-gap: 1.1rem;
 }
 
-/* Product: reserve the printed edge for a primary action. Containers are paper,
-   controls use a legible keyline, and selection reads separately from focus. */
+/* Product: warm paper, a printed action key and quiet work surfaces. Keep
+   selection, focus and status independent of arbitrary consumer brand colors. */
 [data-rw-theme][data-rw-recipe="product"] {
-  --rw-canvas: #f7f7f3;
-  --rw-paper: #fffefa;
+  --rw-canvas: #f5f2ec;
+  --rw-paper: #fffcf6;
   --rw-surface: #fff;
-  --rw-sidebar: #f0f1eb;
-  --rw-recessed: #ecede7;
-  --rw-ink: #1c1d1a;
+  --rw-sidebar: #edeae3;
+  --rw-recessed: #e7e4dd;
+  --rw-ink: #202634;
   --rw-strong: var(--rw-ink);
-  --rw-muted: #5c6059;
-  --rw-grid: #d5d8cf;
-  --rw-outline: #797d73;
-  --rw-focus: #4439be;
-  --rw-product-brand: #ffdc54;
-  --rw-product-brand-ink: #191913;
+  --rw-muted: #525a67;
+  --rw-grid: #d7d5cf;
+  --rw-outline: #757b83;
+  --rw-focus: #2560a4;
+  --rw-info: #335e91;
+  --rw-success: #126347;
+  --rw-warning: #765209;
+  --rw-danger: #963e36;
+  --rw-table-edge: color-mix(in srgb, var(--rw-divider) 70%, var(--rw-outline));
+  --rw-table-shell: 0;
+  --rw-table-face: transparent;
+  --rw-dialog-accent: 2px;
+  --rw-status-tint: 9%;
+  --rw-status-rail: 3px;
+  --rw-menu-danger: var(--rw-danger);
+  --rw-product-brand: #243d61;
+  --rw-product-brand-ink: #fff;
   --rw-accent: var(--rw-product-brand);
   --rw-on-accent: var(--rw-product-brand-ink);
   --rw-action-face: var(--rw-accent);
   --rw-action-ink: var(--rw-on-accent);
-  --rw-selection-weight: 30%;
-  --rw-selection: color-mix(in srgb, var(--rw-accent) var(--rw-selection-weight), var(--rw-surface));
-  --rw-selection-edge: var(--rw-strong);
+  --rw-selection: #e5ecf6;
+  --rw-selection-ink: #1c365a;
+  --rw-selection-edge: #3b587d;
+  --rw-selection-bar: linear-gradient(var(--rw-selection-edge) 0 0) center bottom / 100% 3px no-repeat var(--rw-selection);
+  --rw-selection-rail: 3px;
   --rw-frame: var(--rw-outline);
   --rw-control-border: var(--rw-frame);
   --rw-region-border: var(--rw-divider);
   --rw-field-face: var(--rw-surface);
-  --rw-primary-edge: #1c1d1a;
+  --rw-primary-edge: #101d30;
   --rw-key-rim: var(--rw-primary-edge);
   --rw-primary-shadow: 0 var(--rw-key-travel, 1px) 0 var(--rw-primary-edge);
+  --rw-primary-focus-gap: calc(2px + var(--rw-key-travel, 1px));
   --rw-radius: 5px;
-  --rw-indicator-ink: var(--rw-focus);
+  --rw-indicator-ink: var(--rw-selection-edge);
   --rw-border: 1px;
   --rw-badge-label: var(--rw-ink);
   --rw-badge-face: var(--rw-recessed);
@@ -242,19 +268,31 @@
   --rw-card-shadow: none;
   --rw-well-shadow: none;
   --rw-shadow: none;
+  --rw-overlay-shadow: 0 3px 8px rgb(10 22 39 / 13%);
 }
 [data-rw-theme="dark"][data-rw-recipe="product"] {
-  --rw-canvas: #191a18;
-  --rw-paper: #21231f;
-  --rw-surface: #272925;
-  --rw-sidebar: #1e201c;
-  --rw-recessed: #30332d;
-  --rw-ink: #f5f6ee;
-  --rw-muted: #b7bdb0;
-  --rw-grid: #494d43;
-  --rw-outline: #9a9e93;
-  --rw-selection-weight: 16%;
-  --rw-focus: #bdb0ff;
+  --rw-canvas: #151b23;
+  --rw-paper: #202a37;
+  --rw-surface: #242f40;
+  --rw-sidebar: #1c2431;
+  --rw-recessed: #273444;
+  --rw-ink: #f1f4fa;
+  --rw-muted: #b7c3d3;
+  --rw-grid: #415065;
+  --rw-outline: #99a9bd;
+  --rw-focus: #a5d3ff;
+  --rw-info: #adcbf6;
+  --rw-success: #93d7b4;
+  --rw-warning: #e7c486;
+  --rw-danger: #ffad9e;
+  --rw-status-tint: 12%;
+  --rw-product-brand: #a7beea;
+  --rw-product-brand-ink: #16243b;
+  --rw-selection: #293a55;
+  --rw-selection-ink: #dfebff;
+  --rw-selection-edge: #a5bee0;
+  --rw-primary-edge: #09101b;
+  --rw-overlay-shadow: 0 3px 8px rgb(0 0 0 / 25%);
 }
 @media (pointer: coarse) {
   [data-rw-theme][data-rw-recipe="product"] {

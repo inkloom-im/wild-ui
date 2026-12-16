@@ -1,17 +1,39 @@
 import { expect, test } from '@playwright/test';
 
-test('examples expose both product scenes without changing the default theme', async ({ page }) => {
+test('examples expose all product scenes without changing the default theme', async ({ page }) => {
   await page.goto('/#/examples');
   const samples = page.getByRole('navigation', { name: '业务样板' });
-  await expect(samples.getByRole('link')).toHaveCount(2);
+  await expect(samples.getByRole('link')).toHaveCount(3);
   await expect(page.locator('[data-rw-recipe=product]')).toHaveCount(0);
   await samples.getByRole('link', { name: '创作工具目录' }).click();
   const theme = page.locator('[data-rw-recipe=product]');
   await expect(theme.getByRole('heading', { level: 1 })).toHaveText('创作工具');
   await theme.getByRole('link', { name: '助手工作台' }).click();
   await expect(theme.getByRole('heading', { level: 1 })).toHaveText('城市夜班的三个选题');
+  await theme.getByRole('link', { name: '选题管理' }).click();
+  await expect(theme.getByRole('heading', { level: 1 })).toHaveText('选题管理');
+  await theme.getByRole('button', { name: '新建选题' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.goBack();
+  await expect(theme.getByRole('heading', { level: 1 })).toHaveText('城市夜班的三个选题');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await theme.getByRole('link', { name: '返回 Wild UI 示例' }).click();
   await expect(samples).toBeVisible();
+});
+
+test('one shared product palette drives the CTA across the three samples', async ({ page }) => {
+  await page.goto('/#/patterns/product/tools');
+  const theme = page.locator('.pd-scene');
+  await expect(theme).not.toHaveAttribute('style', /--rw-product-brand/);
+  const action = theme.locator('.rw-button[data-variant=primary]:visible');
+  for (const [toggle, color] of [['切换至深色', 'rgb(36, 61, 97)'], ['切换至浅色', 'rgb(167, 190, 234)']]) {
+    for (const name of ['工具目录', '助手工作台', '选题管理']) {
+      await theme.getByRole('link', { name, exact: true }).click();
+      await expect(action).toHaveCount(1);
+      await expect(action).toHaveCSS('background-color', color);
+    }
+    await page.getByRole('button', { name: toggle }).click();
+  }
 });
 
 for (const [width, height] of [[1440, 900], [820, 1180], [390, 844], [320, 640]]) {
@@ -57,6 +79,56 @@ for (const [width, height] of [[1440, 900], [820, 1180], [390, 844], [320, 640]]
       await page.getByRole('button', { name: '切换至深色' }).click();
       await expect(page.locator('.pd-scene')).toHaveAttribute('data-rw-theme', 'dark');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+
+    test('editorial desk: compact cards, filters, validation and editable rows', async ({ page }) => {
+      await page.goto('/#/patterns/product/desk');
+      const table = page.getByRole('region', { name: '本期选题' });
+      await expect(table).toHaveAttribute('data-responsive', mobile ? 'cards' : 'scroll');
+      const edit = table.getByRole('button', { name: /^编辑/ });
+      await expect(edit).toHaveCount(6);
+      const search = page.getByRole('textbox', { name: '搜索选题' });
+      const filter = page.getByRole('combobox', { name: '筛选进度' });
+      const reset = page.getByRole('button', { name: '重置', exact: true });
+      const boxes = await Promise.all([search, filter, reset].map(control => control.boundingBox()));
+      const heights = boxes.map(box => box!.height);
+      expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes[1]!.y - boxes[2]!.y)).toBeLessThanOrEqual(1);
+      if (width <= 820) expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+      await search.fill('花市');
+      await expect(edit).toHaveCount(1);
+      await filter.click();
+      await page.getByRole('option', { name: '采访中' }).click();
+      await expect(table).toContainText('没有匹配的选题');
+      await reset.click();
+      await expect(edit).toHaveCount(6);
+      await page.getByRole('button', { name: '新建选题' }).click();
+      const dialog = page.getByRole('dialog');
+      const title = dialog.getByRole('textbox', { name: '选题标题' });
+      await title.fill('   ');
+      await dialog.getByRole('button', { name: '创建选题' }).click();
+      await expect(title).toHaveAttribute('aria-invalid', 'true');
+      await expect(title).toHaveAccessibleDescription('请填写选题标题。');
+      await expect(title).toBeFocused();
+      await title.fill('沿江慢行');
+      await dialog.getByRole('combobox', { name: '负责人' }).click();
+      await page.getByRole('option', { name: '林青' }).click();
+      await dialog.getByRole('button', { name: '创建选题' }).click();
+      await expect(edit).toHaveCount(7);
+      await search.fill('沿江慢行');
+      await expect(table).toContainText('林青');
+      await edit.click();
+      await title.fill('取消的改动');
+      await dialog.getByRole('button', { name: '取消' }).click();
+      await expect(table).toContainText('沿江慢行');
+      await edit.click();
+      await title.fill('沿江夜行');
+      await dialog.getByRole('button', { name: '保存修改' }).click();
+      await expect(search).toHaveValue('');
+      await expect(table).toContainText('沿江夜行');
+      await expect(edit).toHaveCount(7);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await table.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
     });
 
     test('assistant: use local suggestions, draft isolation, mobile rail and keyboard', async ({ page }) => {

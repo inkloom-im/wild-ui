@@ -10,7 +10,7 @@
 .pd-scene :is(h1,h2) { line-height: 1.28; text-wrap: balance; }
 .pd-scene :is(.pd-return,.pd-mobile) { display: none; }
 .pd-mast { border-block-end: 1px solid var(--rw-divider); background: var(--rw-surface); }
-.pd-mast nav, .pd-tools {
+.pd-mast nav, .pd-tools, .pd-desk {
   max-inline-size: calc(var(--pd-content) + 2 * var(--pd-gutter));
   margin-inline: auto;
   padding-inline: var(--pd-gutter);
@@ -32,6 +32,7 @@
   font-weight: 550;
   text-decoration: none;
 }
+.pd-mast a:not(.pd-mark) { gap: 0; min-inline-size: 2.75rem; justify-content: center; white-space: nowrap; }
 .pd-mast a:is(:hover,[aria-current]) { color: var(--rw-ink); }
 .pd-mast a:focus-visible, .pd-log:focus-visible { outline: 2px solid var(--rw-focus); outline-offset: -2px; }
 .pd-mast a[aria-current] { font-weight: 750; }
@@ -69,7 +70,7 @@
   flex-wrap: wrap;
   margin-block-end: 1.75rem;
 }
-.pd-heading h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -.04em; }
+.pd-heading h1, .pd-desk h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -.04em; }
 .pd-heading .pd-search { flex: 1 1 14rem; max-inline-size: 19rem; }
 .pd-filters, .pd-rail-title, .pd-thread-head { display: flex; align-items: center; gap: .5rem; }
 .pd-filters { margin-block-end: 1rem; flex-wrap: wrap; }
@@ -121,10 +122,13 @@
   place-items: center;
   inline-size: 2.875rem;
   aspect-ratio: 1;
-  color: #181c1b;
+  color: var(--rw-ink);
+  background: var(--rw-surface);
   border: 1.5px solid currentColor;
   border-radius: var(--rw-radius);
 }
+.pd-tile[data-kind="图像"] { background: color-mix(in srgb, #6dada5 24%, var(--rw-surface)); }
+.pd-tile[data-kind="文本"] { background: color-mix(in srgb, #cf8667 22%, var(--rw-surface)); }
 .pd-row .rw-button[data-size=icon][aria-pressed=false], .pd-item > svg { color: var(--rw-muted); }
 .pd-item span > span, .pd-detail > p, .pd-answer li p { text-wrap: balance; }
 .pd-row .pd-item:hover strong { text-decoration: underline; text-underline-offset: .18em; }
@@ -144,7 +148,7 @@
 .pd-detail > output { overflow-wrap: anywhere; white-space: pre-wrap; padding: 1rem; background: var(--rw-canvas); }
 .pd-meta { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-block-start: .75rem; font-size: .8125rem; }
 .pd-art { margin: 0; }
-.pd-art svg { display: block; inline-size: 100%; border: 2px solid #181c1b; border-radius: var(--rw-radius); }
+.pd-art svg { display: block; inline-size: 100%; border: 2px solid #1a2836; border-radius: var(--rw-radius); }
 .pd-art figcaption { display: flex; flex-wrap: wrap; margin-block-start: .75rem; }
 .pd-art figcaption span { text-align: center; padding: .75rem 0; font: 600 .75rem/1.25 var(--rw-mono); flex: 1 1 3.625rem; }
 
@@ -199,7 +203,7 @@
 }
 .pd-answer { margin-block-start: 2rem; }
 .pd-answer h2 { display: flex; align-items: center; gap: .625rem; margin-block-end: 1rem; font-size: 1.125rem; }
-.pd-answer h2 svg { box-sizing: content-box; padding: .3rem; background: var(--rw-accent); color: var(--rw-on-accent); border: 1.5px solid currentColor; border-radius: var(--rw-radius); }
+.pd-answer h2 svg { box-sizing: content-box; padding: .3rem; background: var(--rw-recessed); color: var(--rw-ink); border: 1px solid currentColor; border-radius: var(--rw-radius); }
 .pd-answer > p { white-space: pre-wrap; }
 .pd-answer ol { list-style: none; margin: 1.25rem 0 0; padding: 0; }
 .pd-answer li {
@@ -215,6 +219,28 @@
 .pd-compose { padding-block: 1rem max(1.5rem, env(safe-area-inset-bottom)); min-inline-size: 0; }
 .pd-compose .rw-input-group > textarea.rw-input { max-block-size: min(8lh + 1.5rem, 25dvh); }
 
+/* A compact editorial workflow uses the same controls on paper and on the dialog surface. */
+.pd-desk { padding-block: clamp(1.5rem, 4.2vw, 4rem); }
+.pd-desk-heading, .pd-desk-note { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.pd-desk-heading p { color: var(--rw-muted); margin-block-start: .375rem; }
+.pd-desk-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 13rem) auto;
+  justify-content: start;
+  align-items: end;
+  gap: 1rem;
+  margin-block: 2rem 1.5rem;
+}
+.pd-desk-note { margin-block-start: 1rem; color: var(--rw-muted); font-size: .875rem; overflow-wrap: anywhere; }
+.pd-table > table > :is(thead,tbody) > tr > :last-child:not([colspan]) { text-align: center; inline-size: 6rem; }
+.pd-table th[scope=row] { overflow-wrap: anywhere; }
+.pd-pitch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; gap: .375rem 1rem; }
+.pd-pitch > span:not(.rw-badge) { font-size: .875rem; color: var(--rw-muted); }
+.pd-pitch > .rw-button { justify-self: center; }
+.pd-editor form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; margin-block-start: 1.5rem; }
+.pd-editor .rw-dialog-actions { margin-block-start: .375rem; }
+.pd-editor-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; }
+
 @media (max-width: 60rem) {
   .pd-scene { --pd-gutter: 1.5rem; }
   .pd-row .pd-item { padding-inline: .875rem .25rem; gap: .75rem; }
@@ -224,6 +250,7 @@
 @media (max-width: 47rem) {
   .pd-scene { --pd-gutter: 1rem; --pd-mast: 3.625rem; }
   .pd-scene :is(.pd-return,.pd-mobile) { display: inline-flex; }
+  .pd-mast nav { gap: clamp(.5rem, 3.6vw, 1rem); }
   .pd-mast .pd-mark { min-inline-size: 2.75rem; margin: 0; }
   .pd-mast .pd-mark span { display: none; }
   .pd-mast a { font-size: .875rem; }
@@ -249,4 +276,13 @@
   .pd-answer { margin-block-start: 1.25rem; }
   .pd-answer li { grid-template-columns: 3.5rem minmax(0,1fr); padding-block: .75rem; gap: .5rem; }
   .pd-compose { padding-block: .75rem max(1rem, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 36rem) {
+  .pd-desk-filters { grid-template-columns: minmax(0, 1fr) auto; gap: .875rem; margin-block: 1.25rem; }
+  .pd-desk-filters > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 23rem) {
+  .pd-mast nav { gap: .5rem; }
+  .pd-mast a > span { display: none; }
+  .pd-editor-pair { grid-template-columns: minmax(0, 1fr); }
 }

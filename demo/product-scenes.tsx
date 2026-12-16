@@ -3,15 +3,16 @@ import { Button, Input, LocaleProvider, Textarea, Theme, WildIcon } from '../src
 import { saveSiteTheme, useSiteTheme } from './site-prefs';
 import { Harbour } from './product-art';
 import { ProductAssistant } from './product-assistant';
+import { ProductDesk } from './product-desk';
 import './product-scenes.css';
 
 const tools = [
-  { id: 'tiles', name: '九宫格切图', note: '一张图切成九张，按顺序发布。', category: '图像', icon: 'grid', color: '#ffdf6f', action: '预览切分', result: '九张切分预览' },
-  { id: 'clean', name: '段落清理', note: '删除空行和段落首尾空格。', category: '文本', icon: 'file', color: '#bcdfcf', action: '清理段落', result: '段落已整理' },
-  { id: 'palette', name: '提取配色', note: '从矢量插画中提取一组常用色。', category: '图像', icon: 'eye', color: '#d5c9ff', action: '查看配色', result: '5 个主题色' },
-  { id: 'count', name: '字数统计', note: '统计字数、段落和预计阅读时间。', category: '文本', icon: 'edit', color: '#ffb495', action: '统计字数', result: '已完成统计' },
-  { id: 'cover', name: '方形封面', note: '从横图中裁出正方形封面。', category: '图像', icon: 'expand', color: '#bcdfcf', action: '预览裁切', result: '正方形 · 1:1' },
-  { id: 'line', name: '逐行编号', note: '逐行编号，跳过空行。', category: '文本', icon: 'drag', color: '#ffdf6f', action: '添加序号', result: '已添加序号' },
+  { id: 'tiles', name: '九宫格切图', note: '一张图切成九张，按顺序发布。', category: '图像', icon: 'grid', action: '预览切分', result: '九张切分预览' },
+  { id: 'clean', name: '段落清理', note: '删除空行和段落首尾空格。', category: '文本', icon: 'file', action: '清理段落', result: '段落已整理' },
+  { id: 'palette', name: '提取配色', note: '从矢量插画中提取一组常用色。', category: '图像', icon: 'eye', action: '查看配色', result: '5 个主题色' },
+  { id: 'count', name: '字数统计', note: '统计字数、段落和预计阅读时间。', category: '文本', icon: 'edit', action: '统计字数', result: '已完成统计' },
+  { id: 'cover', name: '方形封面', note: '从横图中裁出正方形封面。', category: '图像', icon: 'expand', action: '预览裁切', result: '正方形 · 1:1' },
+  { id: 'line', name: '逐行编号', note: '逐行编号，跳过空行。', category: '文本', icon: 'drag', action: '添加序号', result: '已添加序号' },
 ] as const;
 
 type Tool = typeof tools[number];
@@ -103,7 +104,7 @@ function ToolDirectory() {
                 setSelected(tool);
                 if (window.matchMedia('(max-width: 47rem)').matches) setExpanded(true);
               }}>
-              <span className="pd-tile" style={{ background: tool.color }}><WildIcon name={tool.icon} size={20}/></span>
+              <span className="pd-tile" data-kind={tool.category}><WildIcon name={tool.icon} size={20}/></span>
               <span><strong>{tool.name}</strong><span>{tool.note}</span></span>
               <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="m7 4 6 6-6 6"/>
@@ -125,12 +126,11 @@ function ToolDirectory() {
   </main>;
 }
 
-export type ProductScene = 'tools' | 'assistant';
+export type ProductScene = 'tools' | 'assistant' | 'desk';
 export function ProductScenes({ scene = 'tools', examplesHref = '#/examples' }: { scene?: ProductScene; examplesHref?: string }) {
   const scheme = useSiteTheme();
   const dark = scheme === 'dark';
-  return <LocaleProvider locale="zh-CN"><Theme recipe="product" className="pd-scene" wildness="wild" scheme={scheme}
-    style={{ '--rw-product-brand': scene === 'tools' ? '#ffdb51' : '#c5b5ff', '--rw-product-brand-ink': '#16151a' }}>
+  return <LocaleProvider locale="zh-CN"><Theme recipe="product" className="pd-scene" wildness="wild" scheme={scheme}>
     <div className="pd-mast">
       <nav aria-label="业务样板">
         <a className="pd-mark" href={examplesHref} aria-label="返回 Wild UI 示例">
@@ -139,7 +139,8 @@ export function ProductScenes({ scene = 'tools', examplesHref = '#/examples' }: 
           </svg><span>Wild UI</span>
         </a>
         <a href="#/patterns/product/tools" aria-current={scene === 'tools' ? 'page' : undefined}>工具目录</a>
-        <a href="#/patterns/product/assistant" aria-current={scene === 'assistant' ? 'page' : undefined}>助手工作台</a>
+        <a href="#/patterns/product/assistant" aria-current={scene === 'assistant' ? 'page' : undefined} aria-label="助手工作台">助手<span>工作台</span></a>
+        <a href="#/patterns/product/desk" aria-current={scene === 'desk' ? 'page' : undefined}>选题管理</a>
         <Button size="icon" variant="ghost" aria-label={dark ? '切换至浅色' : '切换至深色'}
           onClick={() => saveSiteTheme(dark ? 'light' : 'dark')}>
           <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none" aria-hidden="true">
@@ -148,9 +149,10 @@ export function ProductScenes({ scene = 'tools', examplesHref = '#/examples' }: 
         </Button>
       </nav>
     </div>
-    {/* Keep local drafts and filters while comparing the two layouts. */}
+    {/* Keep local drafts and filters while comparing layouts. */}
     <div hidden={scene !== 'tools'}><ToolDirectory/></div>
     <div hidden={scene !== 'assistant'}><ProductAssistant/></div>
+    <ProductDesk active={scene === 'desk'}/>
   </Theme></LocaleProvider>;
 }
 export default ProductScenes;
