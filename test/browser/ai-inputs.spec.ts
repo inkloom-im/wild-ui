@@ -53,21 +53,47 @@ for (const width of [320, 640, 1440]) {
   });
 }
 
-test('FileTree folders stay recessed and rims do not collide across nesting',async({page},info)=>{
+test('FileTree uses distinct collapsed and recessed folder faces without clipping nested rows',async({page},info)=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/#/components/file-tree');
   const tree=page.getByRole('list',{name:'文件目录'});
   const folder=tree.getByRole('button',{name:'配图',exact:true});
+  // Let each engine resolve the tokens, including CSS Color 4 color-mix() serialization.
+  const palette=await folder.evaluate(button=>{
+    const swatch=document.createElement('span');
+    swatch.hidden=true;
+    button.append(swatch);
+    try {
+      const read=(paint:string)=>{
+        swatch.style.backgroundColor=paint;
+        return getComputedStyle(swatch).backgroundColor;
+      };
+      return {
+        collapsed:read('var(--rw-role-face, transparent)'),
+        expanded:read('var(--rw-recessed, transparent)'),
+        transparent:read('transparent'),
+        recipe:button.closest('[data-rw-theme]')?.getAttribute('data-rw-recipe'),
+      };
+    } finally {
+      swatch.remove();
+    }
+  });
+  expect(palette.recipe).toBe('product');
+  expect(palette.collapsed).not.toBe(palette.transparent);
+  expect(palette.expanded).not.toBe(palette.transparent);
+  expect(palette.expanded).not.toBe(palette.collapsed);
+  await expect(folder).toHaveAttribute('aria-expanded','false');
   await expect(folder).toHaveCSS('box-shadow','none');
-  await expect(folder).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(folder).toHaveCSS('background-color',palette.collapsed);
   const bounds=(await folder.boundingBox())!;
   await page.mouse.move(bounds.x+20,bounds.y+bounds.height/2);
   await page.mouse.down();
   await expect(folder).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 1.5)');
+  await expect(folder).toHaveCSS('box-shadow',/inset/);
   await page.mouse.up();
   await expect(folder).toHaveAttribute('aria-expanded','true');
   await page.mouse.move(0,0);
-  await expect(folder).toHaveCSS('background-color','rgb(239, 236, 230)');
+  await expect(folder).toHaveCSS('background-color',palette.expanded);
   await expect(folder).toHaveCSS('box-shadow','none');
   await expect(folder.locator('.rw-file-tree-stem')).toHaveCSS('opacity','0');
   const rows=await Promise.all((await tree.getByRole('button').all()).map(button=>button.boundingBox()));
