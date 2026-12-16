@@ -124,8 +124,8 @@ details[open] > .rw-disclosure::before { background-size: 100% 2px, 0 0; }
   margin: 0; padding: 0; border: 0; display: flex; flex-direction: column;
   box-sizing: border-box; block-size: 100%;
 }
-.rw-form-body { overflow: auto; overscroll-behavior: contain; padding: 4px; }
-.rw-form-section { border-block-start: 1px solid var(--rw-outline); padding-block: 1rem .5rem; }
+.rw-form-body { overflow: auto; overscroll-behavior: contain; padding: var(--rw-form-body-space, 4px); }
+.rw-form-section { border-block-start: 1px solid var(--rw-region-border, var(--rw-outline)); padding-block: 1rem .5rem; }
 /* Keep ordinary block sizing: a fixed-height drawer must scroll entire
    sections instead of shrinking their tracks and covering the previous row. */
 :is(.rw-form-body, .rw-form-section) > :where(* + *) { margin-block-start: var(--rw-flow-gap, .75rem); }
@@ -133,7 +133,9 @@ details[open] > .rw-disclosure::before { background-size: 100% 2px, 0 0; }
   margin: 0; color: var(--rw-muted); font: 700 .75rem/1.4 var(--rw-mono);
   letter-spacing: .08em; text-transform: uppercase;
 }
-.rw-form-field { grid-template-rows: auto auto minmax(1.15rem, auto); align-content: start; }
+/* Support text gets a natural third row only when it exists in Product.
+   Keep the reserved slot in legacy recipes for existing dense forms. */
+.rw-form-field { grid-template-rows: var(--rw-form-rows, auto auto minmax(1.15rem, auto)); align-content: start; }
 .rw-form-field .rw-label { font-size: .875rem; }
 .rw-form-field .rw-input { scroll-margin-block: 2rem; }
 .rw-form-field:has(> [type=checkbox]) {
@@ -143,9 +145,24 @@ details[open] > .rw-disclosure::before { background-size: 100% 2px, 0 0; }
 .rw-form-field:has(> [type=checkbox]) .rw-label { cursor: pointer; }
 .rw-form-field:has(> [type=checkbox]) :is(.rw-help,.rw-error) { grid-column: 1 / -1; }
 .rw-form-field :is(.rw-help, .rw-error) { font-size: .75rem; line-height: 1.4; overflow-wrap: anywhere; }
-.rw-form-field[data-rw-density="comfortable"] .rw-input { min-block-size: 44px; padding-block: .55rem; }
-.rw-form-field[data-rw-density="compact"] .rw-input { min-block-size: 32px; padding-block: .25rem; }
-.rw-form-field .rw-input:focus { border-color: var(--rw-ink); outline: 1.5px solid var(--rw-ink); outline-offset: -1px; }
+.rw-form-field[data-rw-density="comfortable"] .rw-input {
+  --rw-dense-form-inset: var(--rw-form-comfort-inset);
+  min-block-size: var(--rw-form-comfort-height, 44px);
+  padding-block: var(--rw-form-comfort-padding, .55rem);
+}
+.rw-form-field[data-rw-density="compact"] .rw-input {
+  --rw-dense-form-inset: var(--rw-form-compact-inset);
+  min-block-size: var(--rw-form-compact-height, 32px);
+  padding-block: var(--rw-form-compact-padding, .25rem);
+}
+.rw-form-field .rw-input:focus {
+  border-color: var(--rw-form-focus-edge, var(--rw-ink));
+  outline: var(--rw-form-focus-width, 1.5px) solid var(--rw-form-focus-edge, var(--rw-ink));
+  outline-offset: var(--rw-form-focus-offset, -1px);
+}
+.rw-form-field .rw-input[aria-invalid="true"]:focus {
+  border-color: var(--rw-field-error-focus, var(--rw-ink));
+}
 .rw-form-field .rw-input[aria-invalid="true"] {
   outline: var(--rw-form-error-rest, 1.5px solid var(--rw-danger));
   outline-offset: var(--rw-form-error-offset, -1px);
@@ -161,7 +178,7 @@ details[open] > .rw-disclosure::before { background-size: 100% 2px, 0 0; }
 .rw-form-failure { color: var(--rw-danger); padding: .6rem .25rem; font-size: .875rem; overflow-wrap: anywhere; }
 .rw-form-actions {
   flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: .75rem;
-  padding: 1rem .25rem .25rem; border-block-start: 1px solid var(--rw-outline);
+  padding: 1rem var(--rw-form-body-space, .25rem) .25rem; border-block-start: 1px solid var(--rw-region-border, var(--rw-outline));
 }
 .rw-form-actions .rw-button[aria-busy] { opacity: .85; }
 @media (prefers-reduced-motion: no-preference) {
@@ -170,7 +187,7 @@ details[open] > .rw-disclosure::before { background-size: 100% 2px, 0 0; }
 @keyframes rw-form-submit { to { transform: rotate(360deg); } }
 .rw-input {
   inline-size: 100%; min-block-size: var(--rw-control-height, 44px); border: var(--rw-border) solid var(--rw-control-border, var(--rw-frame));
-  border-radius: var(--rw-radius); padding: var(--rw-control-padding, .55rem) var(--rw-form-inset, .7rem); font: inherit; color: var(--rw-field-ink, var(--rw-ink)); background: var(--rw-field-face, var(--rw-recessed));
+  border-radius: var(--rw-radius); padding: var(--rw-control-padding, .55rem) var(--rw-dense-form-inset, var(--rw-form-inset, .7rem)); font: inherit; color: var(--rw-field-ink, var(--rw-ink)); background: var(--rw-field-face, var(--rw-recessed));
   box-shadow: var(--rw-well-shadow);
 }
 .rw-input::placeholder { color: var(--rw-muted); opacity: 1; }
@@ -1028,6 +1045,9 @@ input.rw-check-box:focus-visible { outline: 2px solid var(--rw-focus); outline-o
 .rw-input-group:has(> .rw-input:focus-visible, > .rw-field > .rw-input:focus-visible) {
   outline: 2px solid var(--rw-focus); outline-offset: 2px;
 }
+.rw-input-group:has(> .rw-input[aria-invalid="true"]:focus-visible, > .rw-field > .rw-input[aria-invalid="true"]:focus-visible) {
+  outline-color: var(--rw-field-error-focus, var(--rw-focus));
+}
 .rw-input-group > .rw-field {
   box-sizing: border-box; inline-size: 100%; padding: var(--rw-group-inset);
   gap: .45rem;
@@ -1053,7 +1073,8 @@ input.rw-check-box:focus-visible { outline: 2px solid var(--rw-focus); outline-o
 .rw-prompt-tools > * { min-width: 0; }
 .rw-prompt-actions { align-items: flex-end; }
 @media (forced-colors: active) {
-  .rw-input-group:has(> .rw-input:focus-visible, > .rw-field > .rw-input:focus-visible) { outline-color: Highlight; }
+  .rw-input-group:has(> .rw-input:focus-visible, > .rw-field > .rw-input:focus-visible),
+  .rw-input-group:has(> .rw-input[aria-invalid="true"]:focus-visible, > .rw-field > .rw-input[aria-invalid="true"]:focus-visible) { outline-color: Highlight; }
 }
 .rw-attachments ul { display: grid; gap: .45rem; }
 .rw-attachment-item { display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .45rem .55rem; border: 1px solid var(--rw-outline); border-radius: var(--rw-radius); background: var(--rw-surface); }

@@ -19,6 +19,15 @@
   --rw-menu-danger: initial;
   --rw-primary-focus-gap: initial;
   --rw-form-inset: initial;
+  --rw-form-rows: initial;
+  --rw-form-comfort-height: initial;
+  --rw-form-compact-height: initial;
+  --rw-form-comfort-inset: initial;
+  --rw-form-compact-inset: initial;
+  --rw-form-body-space: initial;
+  --rw-form-comfort-padding: initial;
+  --rw-form-compact-padding: initial;
+  --rw-form-focus-edge: initial;
   --rw-field-ink: initial;
   --rw-field-error-focus: initial;
   --rw-form-error-rest: initial;
@@ -275,7 +284,18 @@
   --rw-form-focus-offset: 2px;
   --rw-field-hover-edge: var(--rw-selection-edge);
   --rw-field-readonly-face: var(--rw-recessed);
-  --rw-form-inset: .875rem;
+  --rw-form-inset: var(--rw-form-comfort-inset);
+  /* Explicit FormField densities and same-density standalone controls
+     share height and inset. A touch pointer raises either to its hit floor. */
+  --rw-form-rows: none;
+  --rw-form-comfort-inset: .875rem;
+  --rw-form-compact-inset: .75rem;
+  --rw-form-body-space: calc(var(--rw-form-focus-width) + var(--rw-form-focus-offset) + 4px);
+  --rw-form-comfort-height: max(40px, var(--rw-tap-min, 0px));
+  --rw-form-compact-height: max(36px, var(--rw-tap-min, 0px));
+  --rw-form-comfort-padding: .4375rem;
+  --rw-form-compact-padding: .3125rem;
+  --rw-form-focus-edge: var(--rw-focus);
   --rw-label-weight: 700;
   --rw-tabs-pad-end: .375rem;
   --rw-plot-comparison-ink: #426b70;
@@ -291,7 +311,7 @@
   --rw-key-disabled-opacity: .72;
   --rw-key-secondary-travel: 1px;
   --rw-button-padding: .375rem .875rem;
-  --rw-control-padding: .4375rem;
+  --rw-control-padding: var(--rw-form-comfort-padding);
   --rw-region-border: var(--rw-divider);
   --rw-field-face: var(--rw-surface);
   --rw-primary-edge: #101d30;
@@ -345,12 +365,13 @@
   --rw-overlay-shadow: 0 3px 8px rgb(0 0 0 / 25%);
 }
 [data-rw-theme][data-rw-recipe="product"][data-rw-density="comfortable"] {
-  --rw-control-height: 40px;
+  --rw-control-height: var(--rw-form-comfort-height);
 }
 [data-rw-theme][data-rw-recipe="product"][data-rw-density="compact"] {
-  --rw-form-inset: .75rem;
+  --rw-control-height: var(--rw-form-compact-height);
+  --rw-form-inset: var(--rw-form-compact-inset);
   --rw-button-padding: .25rem .75rem;
-  --rw-control-padding: .3125rem;
+  --rw-control-padding: var(--rw-form-compact-padding);
 }
 [data-rw-theme][data-rw-recipe="product"][data-rw-density="spacious"] {
   --rw-form-inset: 1rem;
@@ -360,8 +381,5 @@
 @media (pointer: coarse) {
   [data-rw-theme][data-rw-recipe="product"] {
     --rw-tap-min: 44px;
-  }
-  [data-rw-theme][data-rw-recipe="product"]:is([data-rw-density="compact"], [data-rw-density="comfortable"]) {
-    --rw-control-height: 44px;
   }
 }
