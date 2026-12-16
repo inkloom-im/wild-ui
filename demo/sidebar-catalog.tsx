@@ -1,3 +1,4 @@
+import './sidebar-specimen.css';
 import { useState } from 'react';
 import { Badge, Command, Sidebar, type SidebarGroup } from '../src';
 import type { Spec } from './catalog';

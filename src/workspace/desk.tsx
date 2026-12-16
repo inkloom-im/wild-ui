@@ -109,7 +109,7 @@ export function EditorWorkspace({initial,onSave,storageKey,children,projects=[]}
               onClick={()=>open([f.id])}>{f.name}{dirty(f)?' *':''}</Button>
           </div>)}
         </details>)}
-        <label>{en?'Directory':'目标文件夹'}<Input value={folder} onChange={e=>path(e.target.value)}/></label>
+        <label className="rw-control-column">{en?'Directory':'目标文件夹'}<Input value={folder} onChange={e=>path(e.target.value)}/></label>
         <div className="rw-pro-row">
           <Button size="sm" variant="outline" onClick={()=>{
             const id=crypto.randomUUID(),list=[...files,{id,name:'draft-'+(files.length+1)+'.ts',folder,text:''}];set(list);open([id],0,undefined,list);

@@ -23,5 +23,5 @@
 @media(max-width:42rem){
  .wild-platform main>.rw-pro-row strong{flex:1 0 100%}
  .wild-platform > main > nav{gap:.6rem}
- .wild-platform .rw-pro-row{gap:.5rem}
+ .wild-platform .rw-pro-row{gap:var(--site-field-gap) var(--site-action-gap)}
 }

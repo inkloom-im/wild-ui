@@ -55,7 +55,7 @@
   gap: var(--site-space-4, 1rem);
 }
 .ds-site :is(.lab-quick-nav, .wild-nav, .model-admin-nav) {
-  justify-content: start; gap: var(--site-space-1, .25rem) var(--site-space-2, .5rem);
+  justify-content: start; gap: var(--site-field-gap) var(--site-action-gap);
   border-block: 0 1px solid var(--site-rule, var(--rw-grid));
   padding-block: var(--site-space-1, .25rem);
   font: 620 var(--site-text-sm, .875rem)/var(--site-leading-ui, 1.5) var(--site-font-ui, var(--rw-font));
@@ -64,6 +64,9 @@
   display: inline-flex; align-items: center; min-block-size: var(--site-hit, 2.75rem); box-sizing: border-box;
   padding-block: var(--site-space-1, .25rem); padding-inline: var(--site-space-2, .5rem);
   border-radius: var(--site-radius); color: inherit; text-underline-offset: .2em;
+}
+.ds-site :is(.lab-quick-nav, .wild-nav, .model-admin-nav) > a:focus-visible {
+  outline: 2px solid var(--site-focus); outline-offset: 2px;
 }
 @media (hover: hover) {
   .ds-site :is(.lab-quick-nav, .wild-nav, .model-admin-nav) > a:hover { background: var(--site-well); }
@@ -82,7 +85,13 @@
   box-sizing: border-box; overflow-wrap: anywhere;
   font: 580 var(--site-text-sm, .875rem)/var(--site-leading-ui, 1.5) var(--site-font-code, var(--rw-mono));
 }
-.ds-site .lab-reference-tools { min-width: 0; gap: var(--site-space-2, .5rem) var(--site-space-3, .75rem); }
+.ds-site .lab-reference aside nav a:focus-visible {
+  outline: 2px solid var(--site-focus); outline-offset: -2px;
+}
+.ds-site .lab-reference-tools { min-width: 0; gap: var(--site-field-gap) var(--site-action-gap); }
+.ds-site :is(.lab-reference-tools,.lab-actions) > a:focus-visible {
+  outline: 2px solid var(--site-focus); outline-offset: 2px;
+}
 .ds-site .lab-reference-tools label { display: flex; align-items: center; flex-wrap: wrap; gap: var(--site-space-2, .5rem); }
 .ds-site .lab-reference-tools select { inline-size: auto; }
 .ds-site :is(.lab-reference-tools, .docs-live-playground > .rw-pro-row) > :is(.rw-button, .rw-input, label .rw-input) {

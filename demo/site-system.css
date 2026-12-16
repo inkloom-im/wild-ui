@@ -74,6 +74,7 @@
   display: flex; align-items: center; flex-wrap: wrap; min-inline-size: 0;
   gap: var(--site-field-gap) var(--site-action-gap);
 }
+.ds-site .site-control-row > :where(.rw-button,.rw-pressable):focus-visible { outline-offset: 2px; }
 .ds-site .site-control-row > :where(.rw-button) {
   max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
 }

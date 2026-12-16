@@ -6,7 +6,7 @@
 .wild-lab .system-search select { width: auto; }
 .wild-lab :is(input, audio, img, .rw-input) { min-width: 0; max-width: 100%; }
 .wild-lab :where(label:not([class])) { display: grid; gap: .4rem; font-size: .9rem; min-width: 0; }
-.lab-actions { display: flex; align-items: center; gap: .65rem 1rem; flex-wrap: wrap; }
+.lab-actions { display: flex; align-items: center; gap: var(--site-field-gap) var(--site-action-gap); flex-wrap: wrap; }
 .lab-actions > select { width: auto; }
 .lab-recording { display: flex; align-items: center; flex-wrap: wrap; flex: 1 1 20rem; min-width: 0; gap: .6rem 1rem; }
 .lab-recording > .rw-field { flex: 1 1 9rem; gap: 0; font: .8rem var(--rw-mono); }

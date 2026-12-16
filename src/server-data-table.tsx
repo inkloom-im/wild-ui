@@ -58,7 +58,7 @@ export function ServerDataTable<T>({ load, filters = {}, initialPageSize = 20, i
       loading={!result && !failed} error={failed ? (en ? 'Request failed' : '请求失败') : undefined}
       onRetry={() => setQuery({ ...query, retry: query.retry + 1 })}
       sort={sort} onSortChange={next => setQuery({ ...query, page: 1, sort: next })}/>
-    {result && <Pagination total={result.total} page={page} pageSize={pageSize} pageSizeOptions={pageSizeOptions}
+    {result && <Pagination className="rw-server-table-paging" total={result.total} page={page} pageSize={pageSize} pageSizeOptions={pageSizeOptions}
       onPageChange={next => setQuery({ ...query, page: next })} showQuickJumper
       onPageSizeChange={size => setQuery({ ...query, page: 1, pageSize: size })}/>}
   </>;

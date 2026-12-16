@@ -122,7 +122,7 @@ export function WorkspaceNav({pages,storageKey}:{pages:DeskPage[];storageKey?:st
     const next=tabs.filter(k=>k!==from);next.splice(tabs.indexOf(to),0,from);set(next);
   }
   const shown=pages.filter(p=>(p.group+' '+p.label).toLowerCase().includes(query.toLowerCase()));
-  return <div className="rw-pro-stack">
+  return <div className="rw-pro-stack rw-workspace-nav">
     <div className="rw-pro-row"><Button variant="outline" aria-expanded={expanded} onClick={()=>toggle(!expanded)}>{en?'Browse':'浏览页面'}</Button>
       <Input type="search" aria-label={en?'Global search':'全局搜索'} value={query} onChange={e=>filter(e.target.value)}/>
       {!!conflicts.length&&<span role="alert">{en?'Shortcut conflict ':'快捷键冲突 '}{conflicts.join(', ')}</span>}

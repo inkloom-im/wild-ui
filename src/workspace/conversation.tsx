@@ -97,7 +97,7 @@ export function PromptStudio({initial,onApply}:{initial:string;onApply:(value:st
   return <div className="rw-pro-stack"><div className="rw-pro-row">{versions.map((v,i)=>
     <Button key={i} size="sm" variant="outline" onClick={()=>type(v)}>v{i+1}</Button>)}</div>
     <Textarea aria-label={en?'Instructions':'指令'} value={text} onChange={e=>type(e.target.value)}/>
-    {names.map(k=><label key={k}>{k}<Input value={Object.hasOwn(vars,k)?vars[k]:''} onChange={e=>set({...vars,[k]:e.target.value})}/></label>)}
+    {names.map(k=><label className="rw-control-column" key={k}>{k}<Input value={Object.hasOwn(vars,k)?vars[k]:''} onChange={e=>set({...vars,[k]:e.target.value})}/></label>)}
     {text!==versions.at(-1)&&<DiffView before={versions.at(-1)!} after={text} kind="text"/>}
     <div className="rw-pro-row">
       <Button variant="outline" disabled={versions.at(-1)===text} onClick={()=>save([...versions,text])}>{en?'Snapshot':'保存版本'}</Button>

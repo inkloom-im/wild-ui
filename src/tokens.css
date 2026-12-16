@@ -5,6 +5,9 @@
   --rw-button-padding: .5rem 1rem;
   --rw-card-padding: clamp(.9rem, 3vw, 1.5rem);
   --rw-stack-gap: .75rem;
+  --rw-label-gap: .5rem;
+  --rw-action-gap: .5rem;
+  --rw-flow-gap: .75rem;
   color-scheme: light;
   --rw-canvas: #f3efe6;
   --rw-paper: #faf7f0;

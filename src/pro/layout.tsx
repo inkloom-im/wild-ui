@@ -51,7 +51,7 @@ export function AppLayout({ title, pages, storageKey }: { title: string; storage
       <div role="group" aria-label={en ? 'Open pages' : '已打开页面'} className="rw-pro-row">
         {opened.map((key,i) => {
           const page = pages.find(p => p.id === key)!;
-          return <span key={key}>
+          return <span className="rw-app-page-actions" key={key}>
             <Button ref={el => { if (el) buttons.current.set(key,el); else buttons.current.delete(key); }}
               size="sm" variant="secondary" aria-pressed={key === current.id} onClick={() => select(key)}>{page.label}</Button>
             {storageKey && <Button size="sm" variant="quiet" aria-pressed={pins.includes(key)}
