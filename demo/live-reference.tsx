@@ -67,7 +67,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
   }).filter(Boolean);
 
   return <div className="rw-pro-stack docs-live-playground">
-    <div className="rw-pro-row docs-live-options">
+    <div className="rw-pro-row site-control-row docs-live-options">
       <strong>Playground</strong>
       <Button variant={dark ? 'secondary' : 'outline'} size="sm" aria-pressed={dark}
         onClick={() => setDark(!dark)}>{en ? 'Dark' : '深色'}</Button>
@@ -77,14 +77,14 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
         change({}); setDark(undefined); compact(false); choose('basic'); pair('Badge');
       }}>{en ? 'Reset' : '重置'}</Button>
     </div>
-    <div className="rw-pro-row docs-live-scenes" role="group" aria-label={en ? 'Example type' : '示例类型'}>
+    <div className="rw-pro-row site-control-row docs-live-scenes" role="group" aria-label={en ? 'Example type' : '示例类型'}>
       {(Object.keys(scenes) as Scene[]).map(key =>
         <Button size="sm" variant={key === scene ? 'primary' : 'outline'} key={key}
           aria-pressed={key === scene} onClick={() => choose(key)}>{scenes[key]}</Button>)}
       {scene !== 'basic' && <DemoSelect className="docs-live-pairing" label={en ? 'Pair with' : '组合组件'}
         value={other} options={pairings} onValueChange={value => { if (value !== null) pair(value); }} />}
     </div>
-    {controls.length > 0 && <div className="docs-live-props" role="group" aria-label={en ? 'Edit props' : '调节参数'}>
+    {controls.length > 0 && <div className="docs-live-props site-field-stack" role="group" aria-label={en ? 'Edit props' : '调节参数'}>
       {controls}
     </div>}
 

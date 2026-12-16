@@ -276,14 +276,16 @@ export function AgentStudio({initial,execute,advanced=false,draftKey,workflows,o
       {runs.length>1&&<details><summary className="rw-disclosure">{en?'Compare last two runs':'对比最近两次运行'}</summary><DiffView kind="code" before={JSON.stringify(runs[runs.length-2],null,2)} after={JSON.stringify(runs[runs.length-1],null,2)}/></details>}</div>}
     {inspector&&<ToolInspector key={id} node={inspector}/>}
     {!busy&&!!events.length&&<RunHistory events={events} onReplay={paint}/>}
-    <details><summary className="rw-disclosure">{en?'Versions and JSON':'工作流版本与 JSON'}</summary>
-      <Textarea rows={5} aria-label="Workflow JSON" value={source} onChange={e=>edit(e.target.value)}/>
-      <div className="rw-pro-row">
-        <Button variant="outline" onClick={()=>edit(format(nodes))}>{en?'Export':'导出 JSON'}</Button>
-        <Button variant="outline" disabled={busy} onClick={()=>{try{const list=JSON.parse(source);flowLayers(list);update(list);select(list[0]?.id);}catch{say(en?'Invalid graph':'工作流无效');}}}>{en?'Import':'导入 JSON'}</Button>
-        <Button onClick={()=>save(format(nodes))}>{en?'Snapshot':'保存当前基线'}</Button>
+    <details className="rw-disclosure-stack"><summary className="rw-disclosure">{en?'Versions and JSON':'工作流版本与 JSON'}</summary>
+      <div className="rw-disclosure-body">
+        <Textarea rows={5} aria-label="Workflow JSON" value={source} onChange={e=>edit(e.target.value)}/>
+        <div className="rw-pro-row">
+          <Button variant="outline" onClick={()=>edit(format(nodes))}>{en?'Export':'导出 JSON'}</Button>
+          <Button variant="outline" disabled={busy} onClick={()=>{try{const list=JSON.parse(source);flowLayers(list);update(list);select(list[0]?.id);}catch{say(en?'Invalid graph':'工作流无效');}}}>{en?'Import':'导入 JSON'}</Button>
+          <Button onClick={()=>save(format(nodes))}>{en?'Snapshot':'保存当前基线'}</Button>
+        </div>
+        <DiffView kind="code" before={baseline} after={format(nodes)}/>
       </div>
-      <DiffView kind="code" before={baseline} after={format(nodes)}/>
     </details>
     <span role="status">{notice}</span>
   </div>;

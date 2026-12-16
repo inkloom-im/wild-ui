@@ -193,7 +193,7 @@
 .ai-review-envelope[data-open] .ai-review-seal { background: var(--rw-recessed); color: var(--rw-success); box-shadow: var(--ai-review-well); }
 
 .ai-review-composer { padding: .75rem 1rem 1rem; border-block-start: 1px solid var(--ai-review-rule); }
-.ai-review-model-options { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-block-end: .9rem; }
+.ds-site .ai-review-model-options { align-items: end; margin-block-end: var(--site-group-gap); }
 .ai-review-composer .rw-input-group { --rw-group-inset: .75rem; border-radius: var(--site-radius); }
 .ai-review-composer .rw-input-group:focus-within {
   border-color: var(--rw-focus);
@@ -211,7 +211,7 @@
   border-color: var(--ai-review-rule);
 }
 .ai-review-composer .rw-prompt-tools { align-items: center; gap: .25rem .65rem; }
-.ai-review-cite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .28rem; }
+
 .ai-review-cite-menu { inline-size: min(17rem, var(--available-width, calc(100vw - 1rem))); }
 .ai-review-cite-menu .rw-menu-item { justify-content: space-between; gap: .6rem; }
 .ai-review-cite-menu .rw-menu-item > :first-child { min-inline-size: 0; overflow-wrap: anywhere; }

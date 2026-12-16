@@ -2,6 +2,26 @@
   --rw-space-1:.25rem; --rw-space-2:.5rem; --rw-space-3:.75rem; --rw-space-4:1rem; --rw-space-6:1.5rem;
   --rw-caption:.8rem; --rw-body:1rem; --rw-subtitle:1.25rem; --rw-leading:1.5; --rw-emphasis:650;
 }
+/* An interactive disclosure is a flow of controls, not a dense toggle row.
+   Keep its focus room even when the surrounding theme opts into compact density. */
+.rw-disclosure-stack { min-inline-size:0; }
+.rw-disclosure-body {
+  --rw-disclosure-flow: max(.75rem, var(--rw-stack-gap, .75rem), var(--rw-disclosure-gap, .75rem));
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:start;
+  gap:var(--rw-disclosure-flow); margin-block-start:var(--rw-disclosure-flow); min-inline-size:0;
+}
+.rw-disclosure-body > .rw-pro-row {
+  min-inline-size:0; gap:var(--rw-disclosure-flow) var(--rw-disclosure-action-gap, .5rem);
+}
+.rw-disclosure-body :where(.rw-input,.rw-button) { max-inline-size:100%; box-sizing:border-box; }
+.rw-disclosure-body :where(.rw-button) { min-inline-size:0; white-space:normal; overflow-wrap:anywhere; }
+.rw-disclosure-body > .rw-button { justify-self:start; }
+.rw-disclosure-notes { display:grid; gap:.5rem; min-inline-size:0; overflow-wrap:anywhere; }
+.rw-disclosure-notes > p { margin:0; }
+@media (pointer:coarse) {
+  .rw-disclosure-stack > .rw-disclosure,
+  .rw-disclosure-body :where(.rw-input,.rw-button) { min-block-size:44px; }
+}
 [data-rw-palette=contrast]{--rw-canvas:#fff;--rw-paper:#fff;--rw-surface:#fff;--rw-ink:#000;--rw-muted:#111;--rw-outline:#000;--rw-focus:#000}
 [data-rw-palette=contrast][data-rw-theme=dark]{--rw-canvas:#000;--rw-paper:#000;--rw-surface:#000;--rw-ink:#fff;--rw-muted:#eee;--rw-outline:#fff;--rw-focus:#fff}
 [data-rw-motion=none] *,[data-rw-motion=none] *::before,[data-rw-motion=none] *::after {

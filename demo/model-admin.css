@@ -84,11 +84,11 @@
   background: var(--site-panel); box-shadow: var(--site-panel-shadow);
 }
 .model-admin-filters .rw-filter-bar-row {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--site-space-4); align-items: stretch;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--site-group-gap); align-items: stretch;
 }
 .model-admin-filters .rw-filter-bar-fields {
   display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(13rem, max-content) minmax(9rem, max-content);
-  gap: var(--site-space-3); align-items: end;
+  gap: var(--site-field-gap); align-items: end;
 }
 .model-admin-filter-block { display: grid; min-inline-size: 0; gap: .35rem; }
 .model-admin-filters .rw-label { font-size: var(--site-text-sm); }

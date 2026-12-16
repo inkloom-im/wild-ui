@@ -1,11 +1,11 @@
-.docs-live-playground { gap: 1rem; }
+.docs-live-playground { gap: var(--site-group-gap); }
 .docs-live-options strong { margin-inline-end: auto; font: 700 .88rem var(--rw-mono); }
 .docs-live-props {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-  gap: .75rem 1rem; align-items: end; padding: .85rem;
+  gap: var(--site-field-gap) var(--site-group-gap); align-items: end; padding: var(--site-group-gap);
   border-radius: var(--rw-radius); background: var(--rw-recessed); box-shadow: var(--rw-well-shadow);
 }
-.docs-live-scenes { align-items: end; }
+.ds-site .docs-live-scenes { align-items: end; }
 .docs-live-pairing { flex: 1 1 10rem; max-inline-size: 16rem; }
 .docs-live-props :is(.rw-label, .rw-choice), .docs-live-pairing .rw-label {
   display: grid; min-width: 0; gap: .35rem;
@@ -21,8 +21,9 @@
 .docs-live-playground .docs-example-preview > .rw-suite-panel {
   border: none; border-start-start-radius: 0; border-start-end-radius: 0;
   overflow-x: auto; max-inline-size: 100%; inline-size: 100%; box-sizing: border-box;
+  padding: max(var(--site-field-gap), var(--rw-card-padding, 0px));
 }
-.docs-live-compare .rw-collapsible-panel > .rw-pro-pair { padding-block: var(--site-space-3, .75rem); }
+.docs-live-compare .rw-collapsible-panel > .rw-pro-pair { padding-block: var(--site-group-gap); }
 .lab-api-info .rw-collapsible-panel { overflow-wrap: anywhere; }
 .lab-reference-tools { align-items: end; }
 .lab-api-versions { min-inline-size: 8rem; }

@@ -38,7 +38,7 @@ function DraftEditor({ drawer = false }: { drawer?: boolean }) {
         onChange={e => edit(e.target.value)}/>
       <div role="status">{busy ? (en ? 'Waiting for a result' : '保存中') :
         status === 'failed' ? (en ? 'Save failed. Draft retained.' : '保存失败，已保留草稿。') : ''}</div>
-      <div className="ed-actions">
+      <div className="ed-actions site-control-row">
         <Panel.Close disabled={busy}>{en ? 'Close' : '关闭'}</Panel.Close>
         {busy ? <>
           <Button variant="secondary" onClick={() => setStatus('failed')}>{en ? 'Fail save' : '模拟失败'}</Button>
@@ -49,7 +49,7 @@ function DraftEditor({ drawer = false }: { drawer?: boolean }) {
         <AlertDialog.Content className="ed-editor" initialFocus={keep} finalFocus={input}>
           <AlertDialog.Title>{en ? 'Discard changes?' : '放弃修改？'}</AlertDialog.Title>
           <AlertDialog.Description>{en ? 'Your last saved draft will be kept.' : '关闭后只保留上次保存的内容。'}</AlertDialog.Description>
-          <div className="ed-actions">
+          <div className="ed-actions site-control-row">
             <Button ref={keep} onClick={() => ask(false)}>{en ? 'Keep editing' : '继续编辑'}</Button>
             <Button variant="danger" onClick={() => { ask(false); setOpen(false); }}>{en ? 'Discard' : '放弃修改'}</Button>
           </div>
@@ -113,7 +113,7 @@ function Session() {
         setQueue(q => [...q,entry]); edit({text:''});
       }}
       onInterruptRequest={ask}/>
-    <div className="ed-actions">
+    <div className="ed-actions site-control-row">
       {active && <>
         <Button disabled={stopping} onClick={next}>{en ? 'Complete' : '完成本轮'}</Button>
         <Button disabled={stopping} variant="secondary" onClick={() => hold(en ? 'Failed' : '生成失败')}>{en ? 'Fail' : '模拟失败'}</Button>
@@ -127,7 +127,7 @@ function Session() {
       <AlertDialog.Content className="ed-editor">
         <AlertDialog.Title>{en ? 'Interrupt this turn?' : '中断当前生成？'}</AlertDialog.Title>
         <AlertDialog.Description>{en ? 'Queued drafts will be kept.' : '停止当前生成后发送新指令，保留队列。'}</AlertDialog.Description>
-        <div className="ed-actions">
+        <div className="ed-actions site-control-row">
           <Button variant="secondary" onClick={() => ask(null)}>{en ? 'Cancel' : '取消'}</Button>
           <Button onClick={() => stop(true)}>{en ? 'Interrupt now' : '确认插话'}</Button>
         </div>
@@ -155,7 +155,7 @@ export default function Editing() {
             <h2 id="ed-review" tabIndex={-1}>{en ? 'Read-only preview' : '只读预览'}</h2>
             <DiffView kind="text" before={original} after={revised} readOnly/>
             <p>{en ? 'Edit a draft to try the close confirmation.' : '修改草稿后尝试关闭，体验未保存保护。'}</p>
-            <div className="ed-actions"><DraftEditor/><DraftEditor drawer/></div>
+            <div className="ed-actions site-control-row"><DraftEditor/><DraftEditor drawer/></div>
           </section>
         </div>
       </main>

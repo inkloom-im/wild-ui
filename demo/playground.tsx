@@ -39,13 +39,13 @@ export default function Playground() {
     view = <p role="alert">请检查标签、属性或字段格式。可重置为原始示例。</p>;
   }
   return <Lab appearance={appearance} title="组件 Playground" mark="LIVE PREVIEW">
-    <div className="lab-actions">
+    <div className="lab-actions site-control-row">
       {(Object.keys(samples) as (keyof typeof samples)[]).map(item => <Button variant={!catalog && mode === item ? 'primary' : 'secondary'}
         aria-pressed={!catalog && mode === item} key={item} onClick={() => { browse(false); select(item); show(''); }}>{item}</Button>)}
       <Button aria-pressed={catalog} variant={catalog ? 'primary' : 'secondary'} onClick={() => browse(true)}>组件目录</Button>
       {!catalog && <Button variant="quiet" onClick={() => { edit({ ...source, [mode]: samples[mode] }); show(''); }}>重置示例</Button>}
     </div>
-    <div className="lab-actions">
+    <div className="lab-actions site-control-row">
       <Button variant="secondary" size="sm" aria-pressed={compact} onClick={() => density(!compact)}>紧凑</Button>
       {!catalog && <Button variant="secondary" size="sm" onClick={async () => {
         try { await navigator.clipboard.writeText(source[mode]); show('已复制'); }
@@ -57,7 +57,7 @@ export default function Playground() {
       mode !== 'JSON' ? '支持嵌套标签和引号属性，不执行 JavaScript。可用组件包括 '+supported.join('、')
       : '修改 SchemaForm 字段数组，支持 text、number、date、select、checkbox、textarea 和 visibleWhen。'}</small>
     <div className="lab-pair">
-      <label>{mode} 源码<Textarea spellCheck={false} rows={18} className="lab-editor" resize="vertical" value={source[mode]}
+      <label className="site-field">{mode} 源码<Textarea spellCheck={false} rows={18} className="lab-editor" resize="vertical" value={source[mode]}
         maxLength={20000} onChange={e => { edit({ ...source, [mode]: e.target.value }); show(''); }}/></label>
       <section><h2>实时预览</h2><Theme scheme={dark ? 'dark' : 'light'} wildness={wildness} density={compact ? 'compact' : 'comfortable'}>{view}</Theme><output>{result}</output></section>
     </div>

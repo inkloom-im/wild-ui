@@ -42,10 +42,12 @@ export function MessageActions({text,starred,onStar,onQuote,onShare,onEdit}:{tex
 /** Inline discussion scoped to one parent message. */
 export function MessageThread({items,onReply}:{items:readonly string[];onReply:(s:string)=>void}){
   const [text,type]=useState(''),en=useLocale()==='en-US';
-  return <details><summary className="rw-disclosure">{en?'Replies':'讨论'} · {items.length}</summary>
-    {items.map((x,i)=><p key={i}>{x}</p>)}
-    <Textarea value={text} onChange={e=>type(e.target.value)} aria-label={en?'Reply':'回复'}/>
-    <Button disabled={!text.trim()} onClick={()=>{onReply(text);type('');}}>{en?'Reply':'回复'}</Button>
+  return <details className="rw-disclosure-stack"><summary className="rw-disclosure">{en?'Replies':'讨论'} · {items.length}</summary>
+    <div className="rw-disclosure-body">
+      {!!items.length && <div className="rw-disclosure-notes">{items.map((x,i)=><p key={i}>{x}</p>)}</div>}
+      <Textarea value={text} onChange={e=>type(e.target.value)} aria-label={en?'Reply':'回复'}/>
+      <Button disabled={!text.trim()} onClick={()=>{onReply(text);type('');}}>{en?'Reply':'回复'}</Button>
+    </div>
   </details>;
 }
 /** Virtualized preorder traversal retaining every branch and sibling, including old versions. */

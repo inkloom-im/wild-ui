@@ -25,8 +25,17 @@
   --site-space-8: 2rem;
   --site-space-10: 2.5rem;
   --site-space-12: 3rem;
+  --site-label-gap: var(--site-space-2);
+  --site-field-gap: var(--site-space-3);
+  --site-action-gap: var(--site-space-2);
+  --site-group-gap: var(--site-space-4);
+  --site-section-gap: var(--site-space-6);
+  --site-ring-clearance: var(--site-space-1);
+  --rw-disclosure-gap: var(--site-field-gap);
+  --rw-disclosure-action-gap: var(--site-action-gap);
   --site-hit: 2.75rem;
   --site-control: 2.5rem;
+  --site-toolbar-control: var(--site-control);
   --site-gutter: clamp(1rem, 3.25vw, 3.75rem);
   --site-content: 82.5rem;
   --site-reading: min(70ch, 45rem);
@@ -51,6 +60,28 @@
   padding: var(--site-space-6);
   background: var(--site-panel); color: var(--rw-ink, #191816);
   font: var(--site-weight-medium) var(--site-text-md)/var(--site-leading-ui) var(--site-font-ui);
+}
+
+/* Opt in where the site composes controls. Do not resize library specimens,
+   dense table cells, or composite controls with an enclosing focus ring. */
+.ds-site .site-field {
+  display: grid; gap: var(--site-label-gap); min-inline-size: 0;
+}
+.ds-site .site-field > :where(.rw-input) { box-sizing: border-box; max-inline-size: 100%; }
+.ds-site .site-field-stack { row-gap: var(--site-field-gap); }
+.ds-site .site-field-stack .rw-field { row-gap: var(--site-label-gap); }
+.ds-site .site-control-row {
+  display: flex; align-items: center; flex-wrap: wrap; min-inline-size: 0;
+  gap: var(--site-field-gap) var(--site-action-gap);
+}
+.ds-site .site-control-row > :where(.rw-button) {
+  max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .ds-site { --site-toolbar-control: var(--site-hit); }
+  .ds-site .site-control-row > :where(.rw-button) {
+    min-inline-size: var(--site-hit); min-block-size: var(--site-hit);
+  }
 }
 
 /* The docs and scene shells share these finishes, not their navigation layouts. */

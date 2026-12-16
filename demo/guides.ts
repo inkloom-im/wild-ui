@@ -207,6 +207,12 @@ export function Toolbar() {
 }`,
       },
       {
+        id: 'spacing-and-focus',
+        title: '控件间距与焦点留白',
+        text: '标签和字段留 8px，堆叠字段或字段与独立操作留 12px。同行按钮间隔 8px，放不下就换行，行间留 12px；控件组之间留 16px，主要分段留 24px。用 Tab 检查：从焦点环外沿到相邻控件或裁切边界至少 4px。窄屏不缩小触摸目标；密集表格和内置整体焦点的复合字段保留自身节奏。',
+        links: [{ title: '打开版本树，用 Tab 检查搜索焦点', href: '/docs/components/branch-navigator' }],
+      },
+      {
         id: 'tokens',
         title: '修改主按钮配色',
         text: '把覆盖规则写到实际的主题容器上，放在组件样式之后。主按钮使用 --rw-action-face 和 --rw-action-ink，焦点轮廓使用 --rw-focus。如果使用 DesignProvider，请通过它的 style 属性覆盖内联的 --rw-focus。分别检查明暗两种背景下的文字和焦点是否清晰。',

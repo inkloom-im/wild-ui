@@ -2,7 +2,7 @@
 .docs-production {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--site-space-6);
+  gap: var(--site-section-gap);
   min-inline-size: 0;
 }
 .ds-layout .docs-production .docs-production-intro { padding-block: var(--site-space-4) 0; }
@@ -24,13 +24,13 @@
   line-height: var(--site-leading-copy);
 }
 .docs-production .docs-production-fields {
-  gap: var(--site-space-3);
+  gap: var(--site-field-gap);
   min-inline-size: 0;
 }
 .docs-production-overview {
   display: grid;
   align-items: end;
-  gap: var(--site-space-3);
+  gap: var(--site-field-gap);
 }
 @media (min-width: 700px) {
   .docs-production-overview { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); }
@@ -62,11 +62,11 @@
   border-block-start: 1px solid var(--site-rule);
   padding-block-start: var(--site-space-3);
 }
-.docs-production-action-group {
+.ds-site .docs-production-action-group {
   display: flex;
-  /* The label can wrap in a narrow rail or with a wider fallback font. */
-  align-items: stretch;
-  gap: var(--site-space-2);
+  /* Paired label and notification key keep one shared row. The label may wrap
+     within its key at narrow widths; the neighboring key stays aligned. */
+  flex-wrap: nowrap; align-items: stretch;
   min-inline-size: 0;
   max-inline-size: 100%;
 }
@@ -80,7 +80,7 @@
 .docs-production .docs-production-api-link { padding-inline: var(--site-space-1); }
 .docs-production-inventory {
   display: grid;
-  gap: var(--site-space-3);
+  gap: var(--site-field-gap);
   min-inline-size: 0;
 }
 .docs-production-inventory-header {
@@ -88,7 +88,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--site-space-3);
+  gap: var(--site-field-gap);
 }
 .docs-production .docs-production-inventory-select {
   inline-size: min(100%, 13rem);

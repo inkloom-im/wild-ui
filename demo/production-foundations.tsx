@@ -34,7 +34,7 @@ export function ProductionFoundations() {
       <Card className="docs-production-card">
         <CardHeader className="docs-production-heading"><CardTitle as="h2">Image model configuration</CardTitle>
         <CardDescription>Set a budget and switch between prompt and model settings.</CardDescription></CardHeader>
-        <CardContent className="docs-production-fields">
+        <CardContent className="docs-production-fields site-field-stack">
           <div className="docs-production-overview">
             <Field label="Budget" className="docs-production-budget">
               {control => <NumberInput {...control} name="budget" min={0} max={20} step={1} defaultValue={0} unit="USD" incrementLabel="Increase budget" decrementLabel="Decrease budget" />}
@@ -67,12 +67,12 @@ export function ProductionFoundations() {
           </Tabs>
         </CardContent>
         <CardFooter className="docs-production-actions">
-          <div className="docs-production-action-group">
+          <div className="docs-production-action-group site-control-row">
             <Dialog.Root disablePointerDismissal>
               <Dialog.Trigger render={<Button />}>Review configuration</Dialog.Trigger>
               <Dialog.Content initialFocus={initial} mobileLayout="bottom" scrollBody>
                 <Dialog.Header><Dialog.Title>Review configuration</Dialog.Title></Dialog.Header>
-                <Dialog.Body>
+                <Dialog.Body className="site-field-stack">
                   <Dialog.Description>Review the local demo only. Nothing is submitted.</Dialog.Description>
                   <Field label="Configuration name">{control => <Input {...control} ref={initial} />}</Field>
                   <Dialog.Root><Dialog.Trigger>Open second confirmation</Dialog.Trigger><Dialog.Content>

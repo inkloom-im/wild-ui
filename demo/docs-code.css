@@ -5,7 +5,7 @@
 }
 .docs-example [hidden] { display: none !important; }
 .docs-example-toolbar, .docs-example-actions {
-  display: flex; align-items: center; flex-wrap: wrap; gap: var(--site-space-2, .5rem); min-inline-size: 0;
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--site-field-gap) var(--site-action-gap); min-inline-size: 0;
 }
 .docs-example-toolbar {
   justify-content: space-between; padding: var(--site-space-3, .75rem); border-block-end: 1px solid var(--site-rule, var(--rw-grid));

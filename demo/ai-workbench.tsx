@@ -392,7 +392,7 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
           </div>
 
           <div className="ai-review-composer" ref={composer}>
-            {!usingLiveReview && <div className="ai-review-model-options">
+            {!usingLiveReview && <div className="ai-review-model-options site-control-row site-field-stack">
               <ThemedSelect label="模型" options={models} value={model} onValueChange={next => { if (next) setModel(next); }} disabled={busy} />
               <ThemedSelect label="思考强度" options={effortOptions} value={effort} onValueChange={next => { if (next) setEffort(next); }} disabled={busy} />
               <Button size="sm" variant="quiet" aria-pressed={failNext} disabled={busy} onClick={() => setFailNext(current => !current)}>
@@ -401,7 +401,7 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
             </div>}
             <PromptInput value={value} onChange={setValue} onSend={send} busy={busy} onStop={stop} placeholder="描述任务、约束与交付形式…"
               toolbar={<>
-                <div className="ai-review-cite-actions">
+                <div className="ai-review-cite-actions site-control-row">
                   <Button size="sm" variant="quiet" disabled={!selected || selected.id === reference?.id}
                     onClick={() => { if (selected) citeFile(selected.id); }}>@ 引用文件</Button>
                   <DropdownMenu.Root modal={false}>

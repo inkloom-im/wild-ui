@@ -141,10 +141,14 @@ export function BranchNavigator({entries,current,onSelect}:{entries:ChatEntry[];
   const [q,filter]=useState('');
   const nodes=new Map(entries.map((e,i)=>[e.id,{...e,n:i+1}]));
   const filtered=entries.filter(e=>e.question.toLowerCase().includes(q.toLowerCase()));
-  return <details><summary className="rw-disclosure">{en?'Branches':'版本树'} · {entries.length}</summary>
-    <Input type="search" aria-label={en?'Search versions':'搜索版本'} value={q} onChange={e=>filter(e.target.value)}/>
-    <div className="rw-pro-row">{filtered.slice(-80).map(e=><Button size="sm" key={e.id} variant="outline" aria-pressed={current===e.id}
-      onClick={()=>onSelect(e.id)}>{e.parent?nodes.get(e.parent)?.n+' → ':''}{nodes.get(e.id)?.n} · {e.question.slice(0,16)}</Button>)}</div>
+  return <details className="rw-disclosure-stack"><summary className="rw-disclosure">{en?'Branches':'版本树'} · {entries.length}</summary>
+    <div className="rw-disclosure-body">
+      <Input type="search" aria-label={en?'Search versions':'搜索版本'} value={q} onChange={e=>filter(e.target.value)}/>
+      {!!filtered.length && <div className="rw-pro-row">
+        {filtered.slice(-80).map(e=><Button size="sm" key={e.id} variant="outline" aria-pressed={current===e.id}
+          onClick={()=>onSelect(e.id)}>{e.parent?nodes.get(e.parent)?.n+' → ':''}{nodes.get(e.id)?.n} · {e.question.slice(0,16)}</Button>)}
+      </div>}
+    </div>
   </details>;
 }
 export function historyFor(entries:ChatEntry[],head?:string){
