@@ -133,14 +133,14 @@ export function ProductScenes({ scene = 'tools', examplesHref = '#/examples' }: 
   return <LocaleProvider locale="zh-CN"><Theme recipe="product" className="pd-scene" wildness="wild" scheme={scheme}>
     <div className="pd-mast">
       <nav aria-label="业务样板">
-        <a className="pd-mark" href={examplesHref} aria-label="返回 Wild UI 示例">
+        <a className="pd-mark rw-nav-key" href={examplesHref} aria-label="返回 Wild UI 示例">
           <svg width="32" height="26" viewBox="0 0 32 26" fill="currentColor" aria-hidden="true">
             <path d="M0 2h6l3 13L14 2h4l4 13 4-13h6l-7 22h-6L16 13l-4 11H6Z"/>
           </svg><span>Wild UI</span>
         </a>
-        <a href="#/patterns/product/tools" aria-current={scene === 'tools' ? 'page' : undefined}>工具目录</a>
-        <a href="#/patterns/product/assistant" aria-current={scene === 'assistant' ? 'page' : undefined} aria-label="助手工作台">助手<span>工作台</span></a>
-        <a href="#/patterns/product/desk" aria-current={scene === 'desk' ? 'page' : undefined}>选题管理</a>
+        <a className="rw-nav-key" href="#/patterns/product/tools" aria-current={scene === 'tools' ? 'page' : undefined}>工具目录</a>
+        <a className="rw-nav-key" href="#/patterns/product/assistant" aria-current={scene === 'assistant' ? 'page' : undefined} aria-label="助手工作台">助手<span>工作台</span></a>
+        <a className="rw-nav-key" href="#/patterns/product/desk" aria-current={scene === 'desk' ? 'page' : undefined}>选题管理</a>
         <Button size="icon" variant="ghost" aria-label={dark ? '切换至浅色' : '切换至深色'}
           onClick={() => saveSiteTheme(dark ? 'light' : 'dark')}>
           <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none" aria-hidden="true">

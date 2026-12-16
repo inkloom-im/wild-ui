@@ -314,8 +314,8 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
     <header className="ai-review-bar">
       <div className="ai-review-frame ai-review-bar-inner">
         <nav aria-label="工作台模式" className="ai-workbench-modes">
-          <a href="#/patterns/ai-workbench" aria-current={codeMode ? undefined : 'page'}>文档审阅</a>
-          <a href="#/patterns/ai-workbench/code" aria-current={codeMode ? 'page' : undefined}>代码助手</a>
+          <a className="rw-nav-key" href="#/patterns/ai-workbench" aria-current={codeMode ? undefined : 'page'}>文档审阅</a>
+          <a className="rw-nav-key" href="#/patterns/ai-workbench/code" aria-current={codeMode ? 'page' : undefined}>代码助手</a>
         </nav>
         <div className="ai-review-controls">
           <Segmented label="界面强度" options={modes} value={wildness} onValueChange={next => saveSiteWildness(next as Wildness)} />

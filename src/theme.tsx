@@ -54,9 +54,10 @@ export function Theme({ scheme = 'light', recipe, wildness = recipe === 'product
       props.onPointerDownCapture?.(event);
       if (wildness !== 'wild' || !event.isPrimary || event.pointerType !== 'touch' || event.defaultPrevented) return;
       if (!(event.target instanceof Element)) return;
-      const node = event.target.closest('.rw-button, .rw-pressable, .rw-switch, .rw-segment, .rw-slider, .rw-card-rendered:is(a,button)');
+      const node = event.target.closest('.rw-button,.rw-pressable,.rw-switch,.rw-segment,.rw-slider,.rw-card-rendered:is(a,button)' +
+        (recipe === 'product' ? ',.rw-nav-key,.rw-sidebar-links a,.rw-navigation-links a,.rw-menu-item,.rw-calendar-day,.rw-choice,.rw-radio-option,input.rw-check-box,.rw-themed-select-trigger,.rw-combobox-trigger,.rw-cell-pencil,.rw-data-table [data-clickable],summary.rw-disclosure,.rw-upload summary,.rw-trace summary' : ''));
       if (!node || node.closest('[data-rw-theme]') !== event.currentTarget ||
-          node.matches(':disabled, [aria-disabled="true"]') || node.querySelector(':scope > input:disabled')) return;
+          node.matches(':disabled,[aria-disabled=true],[data-disabled]') || node.querySelector(':scope > input:disabled')) return;
       touch.current?.node.removeAttribute('data-rw-contact');
       touch.current = { node, id: event.pointerId, start: event.timeStamp };
       node.setAttribute('data-rw-contact', '');

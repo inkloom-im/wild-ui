@@ -7,8 +7,8 @@
 .docs-bar-inner, .docs-bar nav, .panel-cap, .docs-copy { display: flex; align-items: center; gap: 1rem; }
 .docs-bar-inner, .panel-cap { justify-content: space-between; }
 @media (hover: hover) { .docs-tiles a:hover { background: var(--site-well); } }
-.docs-shell .docs-tiles a.rw-pressable { --rw-action-shadow: var(--site-panel-shadow); border: var(--site-panel-stroke); }
-.docs-shell .docs-tiles a.rw-pressable:is(:active,[data-rw-contact]) { --rw-control-pressed-shadow: var(--rw-well-shadow); }
+.docs-shell .docs-tiles a.rw-pressable { --rw-action-shadow: var(--rw-neutral-rim,var(--site-panel-shadow)); border: var(--site-panel-stroke); border-color: var(--rw-contact-edge,var(--site-edge)); }
+.docs-shell .docs-tiles a.rw-pressable:is(:active,[data-rw-contact]) { --rw-control-pressed-shadow: var(--rw-contact-shadow,var(--rw-well-shadow)); }
 .docs-main { min-width: 0; padding-block: 1.3rem 4rem; }
 .docs-main:focus { outline: none; }
 .docs-intro { display: grid; gap: var(--site-space-3, .75rem); position: relative; padding-block: clamp(1.35rem, 4vw, 3rem) 1.6rem; }

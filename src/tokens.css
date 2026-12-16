@@ -1,6 +1,10 @@
 /* Public theme contract: semantic colors, then density-independent physical tokens. */
 [data-rw-theme] {
   /* Reset recipe-specific channels at each theme boundary, including a nested default Theme. */
+  --rw-contact-shadow: initial;
+  --rw-contact-line: initial;
+  --rw-contact-edge: initial;
+  --rw-contact-contrast: initial;
   --rw-indicator-ink: initial;
   --rw-tap-min: initial;
   --rw-control-border: initial;
@@ -247,6 +251,9 @@
 
 /* Product: paper, ink and ember. */
 [data-rw-theme][data-rw-recipe="product"] {
+  --rw-contact-shadow: inset 1px 1px 0 var(--rw-outline);
+  --rw-contact-line: inset 0 -1px 0 var(--rw-grid);
+  --rw-contact-edge: var(--rw-outline);
   --rw-canvas: #faf8f4;
   --rw-paper: #fff;
   --rw-surface: #fff;
@@ -399,3 +406,5 @@
   }
   [data-rw-recipe="product"][data-rw-wildness="wild"] { --rw-primary-travel: 2px; }
 }
+
+@media(forced-colors:active){[data-rw-recipe=product]{--rw-contact-contrast:2px dotted Highlight}}

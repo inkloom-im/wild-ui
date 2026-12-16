@@ -35,3 +35,7 @@ Keep the current density and field feedback contract: 36px compact, 40px comfort
 For Wild, adjust `--rw-key-travel` on the theme boundary to keep the action rim and travel paired. Explicit `--rw-action-key-shadow`, `--rw-panel-edge` or `ThemeConfig.shadow` still override their own roles. The Wild overlay shadow (`--rw-overlay-shadow`) is independent of paper panels so an open menu can separate from a flat card.
 
 The first release tests the shared primitives. Data tables, overlays, async widgets and framework adapters follow separately based on adoption evidence.
+
+### Product contact
+
+Only named interaction roles get structural key borders, rule lines or a short printed edge. Primary, secondary and compact actions keep their separate depths. Contact uses the inset mark rather than the static well, so release returns to the original face even on a selected item. Focus outlines, current-item marks, form validation and disabled states are independent. Touch mirrors pointer contact without taking over scrolling or activation; keep it clear on cancellation. On compact tables, preserve the existing pencil hit box and distinguish it from noninteractive rows. Prefer no motion but keep a visual contact cue in reduced-motion and forced-colors modes. Product-specific tokens reset at every Theme boundary.

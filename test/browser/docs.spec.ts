@@ -121,7 +121,7 @@ test('product fields retain quiet surfaces and clear outlines in every intensity
   const track = page.getByRole('region', { name: '交互预览' }).locator('.rw-switch-track');
   await expect(track).toHaveCSS('box-shadow', 'none');
   const keycap = await track.evaluate(node => getComputedStyle(node, '::after').boxShadow);
-  expect(keycap).toBe('none');
+  expect(keycap).toMatch(/ 1px 1px 0px 0px$/);
   await mode.click();
   await page.getByRole('listbox').getByRole('option', { name: '克制', exact: true }).click();
   await expect(track).toHaveCSS('box-shadow', 'none');
@@ -160,7 +160,7 @@ test('documentation reserves visible depth for primary actions and honors reduce
   const tile = page.locator('section[aria-labelledby=catalog-heading] a[href="#/components/button"]');
   await expect(primary).toHaveCSS('box-shadow', /3px 3px 0px 0px$/);
   await expect(secondary).toHaveCSS('box-shadow', 'none');
-  await expect(tile).toHaveCSS('box-shadow', 'none');
+  await expect(tile).toHaveCSS('box-shadow', / 1px 1px 0px 0px$/);
   await expect(primary).toHaveCSS('color', 'rgb(17, 17, 17)');
   const key = page.getByRole('button', { name: '试按键帽' });
   await key.hover();
@@ -206,14 +206,14 @@ test('documentation reserves visible depth for primary actions and honors reduce
   await tile.hover();
   await page.mouse.down();
   await expect(tile).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1.5)');
-  await expect(tile).toHaveCSS('box-shadow', 'none');
+  await expect(tile).toHaveCSS('box-shadow', /inset/);
   await page.mouse.move(2, 2);
   await page.mouse.up();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await tile.hover();
   await page.mouse.down();
   await expect(tile).toHaveCSS('transform', 'none');
-  await expect(tile).toHaveCSS('box-shadow', 'none');
+  await expect(tile).toHaveCSS('box-shadow', /inset/);
   await page.mouse.move(2, 2);
   await page.mouse.up();
   await tile.press('Enter');
@@ -437,7 +437,7 @@ test('wild switch slides, stops without overshoot, and respects motion preferenc
   });
   await expect(toggle).not.toBeChecked();
   const start=await thumb();
-  expect(start.shadow).toBe('none');
+  expect(start.shadow).toMatch(/ 1px 1px 0px 0px$/);
   expect(start.transition).toBe('inset-inline-start');
   expect(start.animation).toBe('none');
   await toggle.press('Space');

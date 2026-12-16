@@ -157,13 +157,13 @@ function Sidebar({ path, ai }: { path: string; ai: boolean }) {
   }, [path]);
   return <nav ref={ref} className="ds-sidebar" aria-label="组件目录" id="component-nav">
     <h2>快速上手</h2>
-    {guideLinks.map(link => <a key={link.href} href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.title}</a>)}
+    {guideLinks.map(link => <a className="rw-nav-key" key={link.href} href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.title}</a>)}
     <h2>参考</h2>
-    {mainLinks.slice(1).map(link => <a key={link.href} aria-label={link.title === '场景' ? '业务场景' : undefined} href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.title}</a>)}
-    <a href="/#/patterns/production-foundations">生产接入示例</a>
+    {mainLinks.slice(1).map(link => <a className="rw-nav-key" key={link.href} aria-label={link.title === '场景' ? '业务场景' : undefined} href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.title}</a>)}
+    <a className="rw-nav-key" href="/#/patterns/production-foundations">生产接入示例</a>
     {sections.filter(section => !ai || isAI(section.items[0])).map(section => <div key={section.id}>
       <h2>{section.title}</h2>
-      {section.items.map(item => <a key={item.id} className="ds-sidebar-item" href={componentPath(item)}
+      {section.items.map(item => <a key={item.id} className="ds-sidebar-item rw-nav-key" href={componentPath(item)}
         aria-current={path === componentPath(item) ? 'page' : undefined} aria-description={item.zh}>
         <span>{item.name}</span>{specimens.has(item.name) && <small>{specimens.get(item.name)!.title}</small>}
       </a>)}
@@ -209,7 +209,7 @@ function Search({ legacy }: { legacy: boolean }) {
     {!query && <kbd aria-hidden="true">Ctrl K</kbd>}
     {query.trim() && <nav className="ds-results" aria-label="搜索结果">
       <span role="status">{results.length ? results.length + ' 项匹配' : '暂无匹配'}</span>
-      {results.map((result, i) => <a key={result.href} id={'ds-result-' + i} data-active={i === index} href={href(result.href)} onClick={close}>
+      {results.map((result, i) => <a className="rw-nav-key" key={result.href} id={'ds-result-' + i} data-active={i === index} href={href(result.href)} onClick={close}>
         <strong>{result.title}</strong><small>{result.detail}</small>
       </a>)}
     </nav>}
@@ -301,11 +301,11 @@ export function DocsApp() {
         event.preventDefault(); main.current?.focus(); main.current?.scrollIntoView();
       }}>跳到正文</a>
       <div className="docs-frame docs-bar-inner">
-        <a href={location.pathname === '/' ? '#/' : '/'} className="site-brand docs-brand"><i className="site-brand-mark" aria-hidden="true">W</i><span>Wild UI<small>Inkloom 开源组件库</small></span></a>
+        <a href={location.pathname === '/' ? '#/' : '/'} className="site-brand docs-brand rw-nav-key"><i className="site-brand-mark" aria-hidden="true">W</i><span>Wild UI<small>Inkloom 开源组件库</small></span></a>
         <nav aria-label="站点导航">{mainLinks.map(link =>
-          <a key={link.href} href={link.href} aria-current={!home && active === link.href ? 'page' : undefined}>{link.title}</a>)}</nav>
+          <a className="rw-nav-key" key={link.href} href={link.href} aria-current={!home && active === link.href ? 'page' : undefined}>{link.title}</a>)}</nav>
         <Search legacy={location.pathname === '/'}/>
-        <a className="ds-github" href={repo}>GitHub ↗</a>
+        <a className="ds-github rw-nav-key" href={repo}>GitHub ↗</a>
         <span className="ds-theme"><Switch label="暗色" checked={scheme === 'dark'} onChange={e => saveSiteTheme(e.currentTarget.checked ? 'dark' : 'light')}/></span>
         <IconButton ref={opener} variant="secondary" className="ds-menu" aria-expanded={open}
           aria-controls={open || !home ? 'component-nav' : undefined} aria-label={(open ? '收起' : '展开') + '组件目录'}
@@ -316,14 +316,14 @@ export function DocsApp() {
       {(!home || open) && <Sidebar path={path} ai={ai}/>}
       <main id="main-docs" inert={open || undefined} ref={main} tabIndex={-1} className="docs-main">
         {!home && <div className="ds-tools">
-          <a href={location.hash.startsWith('#/') ? '#/' : index ? '/docs' : '/docs/components'} className="ds-back">
+          <a href={location.hash.startsWith('#/') ? '#/' : index ? '/docs' : '/docs/components'} className="ds-back rw-nav-key">
             <span aria-hidden="true">← </span>{!location.hash.startsWith('#/') && index ? '开发指南' : '组件文档'}</a>
           <DemoSelect label="视觉强度" value={wildness} options={levels} onValueChange={value => { if (value) saveSiteWildness(value as Wildness); }}/>
         </div>}
         {!home && !!toc.length && <Collapsible.Root key={path} className="ds-toc-inline">
           <Collapsible.Trigger>本页目录</Collapsible.Trigger>
           <Collapsible.Panel><nav aria-label="本页目录">{toc.map(section =>
-            <a key={section.id} href={path + '#' + section.id}>{section.title}</a>)}</nav></Collapsible.Panel>
+            <a className="rw-nav-key" key={section.id} href={path + '#' + section.id}>{section.title}</a>)}</nav></Collapsible.Panel>
         </Collapsible.Root>}
         {home ? <Home scheme={scheme} wildness={wildness}/> :
           guide ? <GuidePage guide={guide}/> :
@@ -338,7 +338,7 @@ export function DocsApp() {
       </main>
       {!widePreview && !!toc.length && <aside className="ds-toc">
         <h2>本页目录</h2>
-        {toc.map(section => <a key={section.id} href={path + '#' + section.id}>{section.title}</a>)}
+        {toc.map(section => <a className="rw-nav-key" key={section.id} href={path + '#' + section.id}>{section.title}</a>)}
         <a href={repo + '/issues'}>提交反馈 ↗</a>
       </aside>}
     </div>

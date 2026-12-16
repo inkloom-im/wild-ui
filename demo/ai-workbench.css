@@ -246,7 +246,8 @@
   font-size: 1rem;
 }
 .ai-review-reference .rw-button:hover { background: var(--rw-recessed); }
-.ai-review-reference:has(.rw-button:is(:active, [data-rw-contact])) { box-shadow: var(--rw-well-shadow); background: var(--rw-recessed); }
+.ai-review-cite-actions .rw-button[aria-expanded=true] { background: var(--rw-selection); border-color: var(--rw-selection-edge); }
+.ai-review-reference:has(.rw-button:is(:active, [data-rw-contact])) { box-shadow: var(--rw-contact-shadow,var(--rw-well-shadow)); background: var(--rw-recessed); }
 @media (pointer: coarse) {
   .ai-review-reference .rw-button { min-block-size: 32px; min-inline-size: 32px; }
 }
