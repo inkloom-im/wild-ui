@@ -1943,7 +1943,6 @@ margin-inline-start:.72rem;padding-inline-start:.6rem;border-inline-start:1px so
 }
 .rw-file-tree ul[hidden]{display:none}
 .rw-file-tree li{display:grid;gap:.45rem;min-inline-size:0}
-[data-rw-recipe=product] .rw-file-tree-row.rw-button{background:transparent}
 .rw-file-tree-row.rw-button{
 display:flex;inline-size:100%;min-inline-size:0;justify-content:start;gap:.55rem;
 min-block-size:32px;
