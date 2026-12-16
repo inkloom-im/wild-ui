@@ -85,6 +85,39 @@
   }
 }
 
+/* The framed face is the measuring line, not the height of a form label.
+   Only site-owned rows opt in; nested demos keep their own component sizes. */
+.ds-site .site-toolbar {
+  --site-toolbar-face: var(--site-toolbar-local, var(--site-toolbar-control));
+}
+.ds-site .site-toolbar > :where(.rw-button, .rw-choice, .site-toolbar-link, .rw-input:not(.rw-textarea)),
+.ds-site .site-toolbar :where(.site-toolbar-field) > :where(.rw-input:not(.rw-textarea), .rw-range-trigger) {
+  box-sizing: border-box;
+  min-block-size: var(--site-toolbar-face);
+}
+.ds-site .site-toolbar > :where(.rw-button, .rw-input:not(.rw-textarea)),
+.ds-site .site-toolbar :where(.site-toolbar-field) > :where(.rw-input:not(.rw-textarea), .rw-range-trigger) {
+  padding-block: var(--site-space-1);
+}
+.ds-site .site-toolbar :where(.site-toolbar-field) {
+  min-inline-size: 0;
+  row-gap: var(--site-label-gap);
+}
+.ds-site .site-toolbar > :where(.rw-button[data-size^="icon"]) {
+  min-inline-size: var(--site-toolbar-face);
+  padding-inline: 0;
+}
+.ds-site .site-toolbar > :where(.site-toolbar-link) { display: inline-flex; align-items: center; }
+.ds-site [data-rw-wildness="wild"] .site-toolbar > :where(.rw-button:not([data-variant="ghost"], [data-variant="link"], .rw-tab)) {
+  /* A quiet one-pixel rim at rest; keep physical press travel and its shadow. */
+  --rw-control-shadow: 0 1px 0 var(--rw-key-rim);
+  --rw-control-hover-shadow: var(--rw-control-shadow);
+}
+@media (pointer: coarse) {
+  .ds-site .site-toolbar > :where(.rw-button) { min-inline-size: var(--site-hit); }
+  .ds-site .site-toolbar :where(.site-toolbar-field) > :where(input.rw-input) { font-size: var(--site-text-md); }
+}
+
 /* The docs and scene shells share these finishes, not their navigation layouts. */
 .ds-site .site-mast {
   background: var(--site-panel);

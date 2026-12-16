@@ -49,7 +49,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
         onChange={e => update(e.currentTarget.checked)} />;
     }
     if (/^(label|title|placeholder|description)$/.test(key) && /string|ReactNode/.test(type)) {
-      return <TextField key={key} label={key} value={String(values[key] ?? '')}
+      return <TextField key={key} className="site-toolbar-field" label={key} value={String(values[key] ?? '')}
         placeholder={en ? 'Default' : '默认值'} onChange={e => update(e.currentTarget.value)} />;
     }
     const choices = [...type.matchAll(/"([\w-]+)"/g)].map(match => match[1]);
@@ -58,7 +58,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
     if (!choices.length || key === 'type' && !['Button', 'Input'].includes(name)) return null;
     const options = [{ value: defaultOption, label: en ? 'Default' : '默认值' },
       ...choices.map(choice => ({ value: choice, label: choice }))];
-    return <DemoSelect key={key} label={key} options={options}
+    return <DemoSelect key={key} className="site-toolbar-field" label={key} options={options}
       value={values[key] === undefined ? defaultOption : String(values[key])}
       onValueChange={value => {
         if (value === null) return;
@@ -67,7 +67,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
   }).filter(Boolean);
 
   return <div className="rw-pro-stack docs-live-playground">
-    <div className="rw-pro-row site-control-row docs-live-options">
+    <div className="rw-pro-row site-control-row site-toolbar docs-live-options">
       <strong>Playground</strong>
       <Button variant={dark ? 'secondary' : 'outline'} size="sm" aria-pressed={dark}
         onClick={() => setDark(!dark)}>{en ? 'Dark' : '深色'}</Button>
@@ -77,14 +77,14 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
         change({}); setDark(undefined); compact(false); choose('basic'); pair('Badge');
       }}>{en ? 'Reset' : '重置'}</Button>
     </div>
-    <div className="rw-pro-row site-control-row docs-live-scenes" role="group" aria-label={en ? 'Example type' : '示例类型'}>
+    <div className="rw-pro-row site-control-row site-toolbar docs-live-scenes" role="group" aria-label={en ? 'Example type' : '示例类型'}>
       {(Object.keys(scenes) as Scene[]).map(key =>
         <Button size="sm" variant={key === scene ? 'primary' : 'outline'} key={key}
           aria-pressed={key === scene} onClick={() => choose(key)}>{scenes[key]}</Button>)}
-      {scene !== 'basic' && <DemoSelect className="docs-live-pairing" label={en ? 'Pair with' : '组合组件'}
+      {scene !== 'basic' && <DemoSelect className="docs-live-pairing site-toolbar-field" label={en ? 'Pair with' : '组合组件'}
         value={other} options={pairings} onValueChange={value => { if (value !== null) pair(value); }} />}
     </div>
-    {controls.length > 0 && <div className="docs-live-props site-field-stack" role="group" aria-label={en ? 'Edit props' : '调节参数'}>
+    {controls.length > 0 && <div className="docs-live-props site-field-stack site-toolbar" role="group" aria-label={en ? 'Edit props' : '调节参数'}>
       {controls}
     </div>}
 

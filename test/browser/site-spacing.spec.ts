@@ -127,3 +127,98 @@ test('scrolling dialog retains the actual outline with room at its clipping edge
   });
   expect(room).toBeGreaterThanOrEqual(4);
 });
+
+async function toolbarFaces(row: Locator, selectors: string, count: number, target: number, exact = true) {
+  const faces = row.locator(selectors);
+  await expect(faces).toHaveCount(count);
+  await expect(faces.first()).toBeVisible();
+  const sizes = await faces.evaluateAll(items => items.map(node => {
+    const box = node.getBoundingClientRect(), style = getComputedStyle(node);
+    // The no-blur painted rim is part of the resting silhouette. Focus/press
+    // should not be mistaken for a permanently taller control.
+    const rim = Math.max(0, ...style.boxShadow.split(/,(?![^()]*\))/)
+      .filter(layer => !layer.includes('inset'))
+      .map(layer => (layer.match(/-?[\d.]+px/g) ?? []).map(parseFloat))
+      .filter(([, , blur]) => blur === 0)
+      .map(([, y, , spread]) => y + (spread || 0)));
+    return { h: box.height, w: box.width, top: box.top, bottom: box.bottom,
+      center: (box.top + box.bottom) / 2, visualBottom: box.bottom + rim,
+      motion: style.transform, contact: node.hasAttribute('data-rw-contact') };
+  }));
+  for (const [i, face] of sizes.entries()) {
+    expect(face.motion).toBe('none');
+    expect(face.contact).toBe(false);
+    if (exact) expect(face.h).toBeCloseTo(target, 1);
+    else expect(face.h).toBeGreaterThanOrEqual(target - .1);
+    for (const other of sizes.slice(i + 1)) {
+      // Wrapped controls belong to another row; compare only physical neighbors.
+      if (Math.min(face.bottom, other.bottom) - Math.max(face.top, other.top) < Math.min(face.h, other.h) / 2) continue;
+      expect(face.h).toBeCloseTo(other.h, 1);
+      expect(face.bottom).toBeCloseTo(other.bottom, 1);
+      expect(face.center).toBeCloseTo(other.center, 1);
+      expect(Math.abs(face.visualBottom - other.visualBottom)).toBeLessThanOrEqual(1.1);
+    }
+  }
+  return sizes;
+}
+for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,false]] as const) {
+  test('site toolbars share a resting face height and edge at '+width+'px',async({browser,browserName,baseURL})=>{
+    const ctx=await browser.newContext({baseURL,viewport:{width,height},hasTouch:touch,
+      isMobile:touch&&browserName!=='firefox',reducedMotion:'reduce'});
+    const page=await ctx.newPage();
+    try {
+      await page.goto('/docs/components/branch-navigator');
+      const scenes=page.getByRole('group',{name:'示例类型'});
+      const advanced=scenes.getByRole('button',{name:'进阶组合'});
+      await expect(advanced).toBeVisible();
+      const coarse=await page.evaluate(()=>matchMedia('(pointer: coarse)').matches);
+      if(browserName!=='firefox') expect(coarse).toBe(touch);
+      const standard=coarse ? 44 : 40;
+      await advanced.click();
+      await page.mouse.move(0,0);
+      const pairing=scenes.getByRole('combobox',{name:'组合组件'});
+      await expect(pairing).toBeVisible();
+      const faces=await toolbarFaces(scenes,'button',4,standard);
+      expect(faces[3].w).toBeGreaterThan(faces[1].w);
+      if (width===390) expect(faces[3].top).toBeGreaterThan(faces[0].bottom);
+      if (width===1440) expect(faces[3].center).toBeCloseTo(faces[0].center,1);
+      const labelSpace=await pairing.evaluate(node=>{
+        const label=node.ownerDocument.getElementById(node.getAttribute('aria-labelledby')!);
+        return node.getBoundingClientRect().top-label!.getBoundingClientRect().bottom;
+      });
+      expect(labelSpace).toBeGreaterThanOrEqual(7.9);
+      await pairing.press('Space');
+      await expect(page.getByRole('listbox').getByRole('option',{name:'Badge',exact:true})).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(pairing).toBeFocused();
+      await scenes.getByRole('button',{name:'业务场景'}).click();
+      await page.mouse.move(0,0);
+      await toolbarFaces(scenes,'button',4,standard);
+      await toolbarFaces(page.locator('.docs-live-options'),'button',3,standard);
+      const code=await toolbarFaces(page.locator('.docs-live-playground .docs-example-actions').first(),'button',2,standard);
+      expect(code[1].w).toBeCloseTo(code[1].h,1);
+      expect(await scrollWidth(page)).toBe(width);
+
+      await page.goto('/#/patterns/api');
+      await expect(page.getByRole('combobox',{name:'文档版本'})).toBeVisible();
+      await toolbarFaces(page.locator('.lab-reference-tools'),'button,a',4,standard);
+      await page.goto('/#/patterns/playground');
+      await expect(page.getByRole('button',{name:'JSX',exact:true})).toBeVisible();
+      await toolbarFaces(page.locator('.lab-actions').first(),'button',7,standard);
+      await toolbarFaces(page.locator('.lab-actions').nth(1),'button',2,standard);
+
+      await page.goto('/#/patterns/production-foundations');
+      await expect(page.getByRole('button',{name:'Review configuration',exact:true})).toBeVisible();
+      await toolbarFaces(page.locator('.docs-production-action-group'),'button',2,standard);
+      // Intentional tab specimen: its badge may set a taller intrinsic face.
+      await toolbarFaces(page.getByRole('tablist',{name:'Configuration'}),'button',2,40,false);
+      await page.goto('/#/patterns/model-admin');
+      await expect(page.getByRole('button',{name:'新增模型'})).toBeVisible();
+      const modelFace=coarse ? 52 : 44; // 8px frame around its 44px inner touch segment.
+      await toolbarFaces(page.locator('.model-admin-filters .rw-filter-bar-fields'),'.rw-input,.rw-range-trigger,.rw-segmented-track',3,modelFace);
+      await toolbarFaces(page.locator('.model-admin-action-keys'),'button',2,modelFace);
+      await toolbarFaces(page.getByRole('group',{name:'模拟表格状态'}),'button',4,standard);
+      expect(await scrollWidth(page)).toBe(width);
+    }finally{await ctx.close();}
+  });
+}

@@ -25,7 +25,7 @@ export function DiffPreview() {
   const [kind, setKind] = useState<DiffPart['kind']>('code');
   const part = modelDiff({ name: 'Atlas Chat', id: 'atlas', region: '华东 · 上海' }, kind);
   return <div className="rw-demo-suggestions">
-    <div className="site-control-row" role="group" aria-label="对比示例">
+    <div className="site-control-row site-toolbar" role="group" aria-label="对比示例">
       <Button variant="secondary" size="sm" aria-pressed={kind === 'code'} onClick={() => setKind('code')}>调用代码</Button>
       <Button variant="secondary" size="sm" aria-pressed={kind === 'text'} onClick={() => setKind('text')}>服务文案</Button>
     </div>

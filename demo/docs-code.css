@@ -18,7 +18,6 @@
   border-radius: var(--site-radius, var(--rw-radius)); font-size: var(--site-text-xs, .8125rem);
 }
 .docs-example-actions .rw-button {
-  min-height: var(--site-hit, 2.75rem); min-width: var(--site-hit, 2.75rem);
   font: 650 var(--site-text-xs, .8125rem)/var(--site-leading-ui, 1.5) var(--site-font-code, var(--rw-mono));
   gap: var(--site-space-1, .25rem); padding-inline: var(--site-space-2, .5rem);
 }

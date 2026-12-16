@@ -311,7 +311,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
           <p className="model-admin-kicker">WORKING PATTERN / DATA ADMIN</p>
           <div className="model-admin-title">
             <h1>模型服务管理台</h1>
-            <div className="model-admin-title-actions">
+            <div className="model-admin-title-actions site-toolbar">
               <Button asChild variant="secondary" className="model-admin-guide"><a href="#/patterns/v1">高级编辑与分步注册 <span aria-hidden="true">↗</span></a></Button>
               <Button size="sm" aria-haspopup="dialog" disabled={!ready || busy || !chatModel}
                 onClick={event => openPanel({ mode: 'chat', id: chatModel?.id, trigger: event.currentTarget })}>模型对话</Button>
@@ -323,7 +323,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
             <span aria-hidden={loading}>本地模拟数据。点击指标卡筛选模型，卡片显示近 7 天趋势，图表每 2 小时汇总一次。</span>
             {loading && <Skeleton variant="text" lines={1} />}
           </p>
-          <div role="group" aria-label="模拟表格状态">
+          <div className="site-toolbar" role="group" aria-label="模拟表格状态">
             <Button size="sm" variant="secondary" disabled={busy || !ready} onClick={() => simulate('loading')}>
               {loading ? '加载中…' : '模拟加载'}
             </Button>
@@ -343,7 +343,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
           restore(next.layout);
         }} columns={columns} page={virtual ? undefined : rows} visible={visible}
         selected={selectedModels}/>}
-      <FilterBar className="model-admin-filters" aria-label="模型筛选" filters={activeFilters}
+      <FilterBar className="model-admin-filters site-toolbar" aria-label="模型筛选" filters={activeFilters}
         labels={filterLabels} onClear={clearFilters} actions={<>
           <div className="model-admin-toggles" role="group" aria-label="视图选项">
           <Switch label="紧凑视图" checked={compact} onChange={event => setCompact(event.currentTarget.checked)} />
@@ -355,7 +355,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
             changeHiddenColumns(next);
           }}/>
           </div>
-          <div className="model-admin-action-keys">
+          <div className="model-admin-action-keys site-toolbar">
           <DataTableColumnSettings columns={columns} {...settingsProps}
             onHiddenColumnIdsChange={changeHiddenColumns}
             labels={{ title: '列配置', reset: '恢复默认', close: '完成', pinned: '固定',
@@ -364,13 +364,13 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
             onClick={event => openPanel({ mode: 'create', trigger: event.currentTarget })}>新增模型</Button>
           </div>
         </>}>
-        <TextField label="筛选模型" placeholder="按名称或用途搜索" value={query}
+        <TextField className="site-toolbar-field" label="筛选模型" placeholder="按名称或用途搜索" value={query}
           onChange={e => updateQuery(e.currentTarget.value)} />
-        <div className="model-admin-filter-block">
+        <div className="model-admin-filter-block site-toolbar-field">
           <span className="rw-label" aria-hidden="true">模型状态</span>
           <Segmented label="模型状态" options={statusFilters} value={status} onValueChange={updateStatus} />
         </div>
-        <div className="model-admin-filter-block">
+        <div className="model-admin-filter-block site-toolbar-field">
           <span className="rw-label" aria-hidden="true">时间范围</span>
           <DateRangePicker label="部署时间" value={deployment} timeZone={timeZone} onValueChange={updateDeployment}/>
         </div>

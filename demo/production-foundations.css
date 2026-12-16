@@ -94,7 +94,6 @@
   inline-size: min(100%, 13rem);
   font-size: var(--site-text-sm);
 }
-.docs-production-inventory-select .rw-themed-select-trigger { min-block-size: var(--site-hit); }
 .docs-production-inventory tbody th[scope="row"] > .rw-button { margin-inline-start: var(--site-space-2); }
 .docs-production-api { min-inline-size: 0; }
 .docs-production-api .rw-collapsible-trigger { scroll-margin-block-start: calc(var(--ds-top) + var(--site-space-4)); }

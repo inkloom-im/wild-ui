@@ -50,7 +50,7 @@ export function ModelTools({ current, apply, changeFilter, columns, page, visibl
       <Collapsible.Trigger>高级筛选{current.advanced.rules.length ? ' · ' + current.advanced.rules.length : ''}</Collapsible.Trigger>
       <Collapsible.Panel keepMounted>
       <AdvancedFilter fields={filters} value={draft} onChange={setDraft}/>
-      <div className="rw-tool-row">
+      <div className="rw-tool-row site-control-row site-toolbar">
         <Button size="sm" disabled={!validFilter(filters, draft)} onClick={() => changeFilter(draft)}>应用条件</Button>
         <Button size="sm" variant="quiet" onClick={() => { setDraft(noFilters); changeFilter(noFilters); }}>重置条件</Button>
       </div>
@@ -67,7 +67,7 @@ export function ModelTools({ current, apply, changeFilter, columns, page, visibl
       <Collapsible.Trigger>导出 CSV</Collapsible.Trigger>
       <Collapsible.Panel keepMounted>
       <p>仅导出可见数据列，选中行包含其他页和筛选外的记录。</p>
-      <div className="rw-tool-row">
+      <div className="rw-tool-row site-control-row site-toolbar">
         {page && <Button size="sm" variant="secondary" disabled={!page.length} onClick={() => exportRows(page, 'page')}>当前页 ({page.length})</Button>}
         <Button size="sm" variant="secondary" disabled={!selected.length} onClick={() => exportRows(selected, 'selected')}>选中行 ({selected.length})</Button>
         <Button size="sm" variant="secondary" disabled={!visible.length} onClick={() => exportRows(visible, 'filtered')}>筛选结果 ({visible.length})</Button>

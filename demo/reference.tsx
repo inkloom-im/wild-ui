@@ -36,11 +36,11 @@ export default function Reference({ name }: { name?: string }) {
   const matches = entries.filter(e => (!only||stars.includes(e.name))&&(e.name+' '+e.kind+' '+e.zh+' '+e.en+' '+e.description+' '+e.props.map(p=>p.name).join(' ')).toLowerCase().includes(q.trim().toLowerCase()));
   const selected = matches.find(e => e.name === (name || 'Button')) ?? matches[0];
   return <Lab en={en} appearance={appearance} mark="API REFERENCE" title={en?'API reference':'API 索引'}>
-    <div className="rw-pro-row lab-reference-tools">
+    <div className="rw-pro-row site-control-row site-toolbar lab-reference-tools">
       <Button size="sm" variant="outline" onClick={()=>english(!en)}>{en?'中文':'English'}</Button>
       <Button size="sm" variant="outline" aria-pressed={only} onClick={()=>toggle(!only)}>{en?'Favorites':'只看收藏'}</Button>
-      <a href="https://github.com/inkloom-im/wild-ui/blob/main/CHANGELOG.md">{currentVersion} · {en?'Changes':'更新记录'}</a>
-      <DemoSelect label={en ? 'API version' : '文档版本'} className="lab-api-versions" options={versions}
+      <a className="site-toolbar-link" href="https://github.com/inkloom-im/wild-ui/blob/main/CHANGELOG.md">{currentVersion} · {en?'Changes':'更新记录'}</a>
+      <DemoSelect label={en ? 'API version' : '文档版本'} className="lab-api-versions site-toolbar-field" options={versions}
         value={version} onValueChange={next => {
           if (next === null) return;
           switchVersion(next); filter(''); toggle(false);

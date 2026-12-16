@@ -63,13 +63,13 @@ export function ExamplePanel({ title, regionLabel, code, children, className = '
   return <div className={'docs-example ' + className} data-mode={reading ? 'code' : 'preview'}>
     <div className="docs-example-toolbar">
       <strong>{title}</strong>
-      <div className="docs-example-actions">
+      <div className="docs-example-actions site-toolbar">
         <span role="status">{notice}</span>
         {children && <Button type="button" size="sm" variant="quiet" aria-controls={id} aria-expanded={reading}
           title={reading ? '返回预览' : '查看代码'} onClick={() => { read(!reading); notify(''); }}>
           <span aria-hidden="true">{reading ? '◉' : '</>'}</span>{toggle}
         </Button>}
-        <Button type="button" size="sm" variant="quiet" onClick={copy}
+        <Button type="button" size="icon" variant="quiet" onClick={copy}
           aria-label={primary ? copyLabel : en ? 'Copy ' + title + ' code' : '复制「' + title + '」的代码'} title={copyLabel}>
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" width="16" height="16">
             <rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h1"/>
