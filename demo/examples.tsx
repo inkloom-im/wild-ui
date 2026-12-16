@@ -28,7 +28,7 @@ export default function Examples() {
   const changeScene = (next: string) => { setScene(next as Scene); setError(''); setNotice(''); setScale(16); };
   const c = copy[scene];
   return <Theme recipe="product" className="workbench workbench-examples" scheme={scheme} wildness={wildness}>
-    <LegacyNav homeDocs><a href="https://github.com/inkloom-im/wild-ui">GitHub ↗</a></LegacyNav>
+    <LegacyNav homeDocs><a className="rw-nav-key" href="https://github.com/inkloom-im/wild-ui">GitHub ↗</a></LegacyNav>
     <div className="sheet">
       <main>
         <section className="lead" aria-labelledby="lead-title">

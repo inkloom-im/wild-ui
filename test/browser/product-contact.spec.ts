@@ -105,6 +105,36 @@ for (const width of [390, 820]) {
       await mode.press('Enter');
       await expect(page).toHaveURL(/patterns\/ai-workbench\/code$/);
     });
+    test('shared scene masthead marks touch, preserves selection and cancels navigation', async ({page,browserName}) => {
+      test.skip(browserName !== 'chromium','CDP touch events');
+      for (const [route, label, href] of [
+        ['ai-workbench','文档','/docs'],
+        ['model-admin','组件','/docs/components'],
+      ]) {
+        await page.goto('/#/patterns/' + route);
+        const link = page.getByRole('navigation',{name:'站点导航',exact:true}).getByRole('link',{name:label,exact:true});
+        await expect(link).toHaveAttribute('href',href);
+        const url = page.url();
+        await touchMark(page,link);
+        await expect(page).toHaveURL(url);
+      }
+      await page.goto('/#/examples');
+      const mast = page.locator('.legacy-mast');
+      const current = mast.getByRole('link',{name:'场景',exact:true});
+      await expect(current).toHaveAttribute('aria-current','page');
+      await expect(current).toHaveCSS('text-decoration-line','underline');
+      await touchMark(page,current);
+      await expect(current).toHaveAttribute('aria-current','page');
+      await touchMark(page,mast.getByRole('link',{name:/Wild UI/}));
+      await touchMark(page,mast.getByRole('link',{name:/GitHub/}));
+      await expect(page).toHaveURL(/#\/examples$/);
+      const components = mast.getByRole('link',{name:'组件',exact:true});
+      const tap = await point(page,components);
+      await tap.down();
+      await expect(components).toHaveAttribute('data-rw-contact','');
+      await tap.up();
+      await expect(page).toHaveURL(/\/docs\/components$/);
+    });
     test('pagination uses 44px coarse pointer targets without horizontal overflow', async ({page}) => {
       for (const scheme of ['light','dark']) {
         await page.addInitScript(value => localStorage.setItem('wild-docs:theme',value),scheme);
@@ -150,6 +180,31 @@ test('Product desktop and reduced motion distinguish contact, focus, and disable
   await page.mouse.down();
   await expect(disabled.locator('.rw-check-box')).not.toHaveCSS('box-shadow',/inset/);
   await page.mouse.up();
+});
+
+test('shared scene masthead shows keyboard focus and mouse contact, then restores it on drag-off', async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  for (const [route,action,url] of [
+    ['ai-workbench','文档','/docs'],
+    ['model-admin','组件','/docs/components'],
+  ]) {
+    await page.goto('/#/patterns/' + route);
+    const link = page.getByRole('navigation',{name:'站点导航',exact:true}).getByRole('link',{name:action,exact:true});
+    await expect(link).toHaveAttribute('href',url);
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect(link).toHaveCSS('outline-width','2px');
+    const initial = await link.evaluate(el=>getComputedStyle(el).boxShadow);
+    const box = (await link.boundingBox())!;
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    await expect(link).toHaveCSS('box-shadow',/inset/);
+    expect(await link.evaluate(el=>getComputedStyle(el).boxShadow)).not.toBe(initial);
+    await page.mouse.move(0,200);
+    await page.mouse.up();
+    await expect(link).toHaveCSS('box-shadow',initial);
+    await expect(page).toHaveURL('/#/patterns/' + route);
+  }
 });
 
 test('Classic nested Theme does not inherit Product contact tokens', async ({page})=>{

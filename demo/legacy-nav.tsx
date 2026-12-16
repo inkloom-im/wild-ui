@@ -25,12 +25,12 @@ export function LegacyNav({ en = false, dark, onDark, homeDocs = false, children
   ];
   return <header className="site-mast legacy-mast">
     <div className="legacy-mast-inner">
-      <a href="/#/" className="site-brand legacy-brand">
+      <a href="/#/" className="site-brand legacy-brand rw-nav-key">
         <span className="site-brand-mark" aria-hidden="true">W</span>
         <span>Wild UI<small>{en ? 'Inkloom open-source library' : 'Inkloom 开源组件库'}</small></span>
       </a>
       <nav aria-label={en ? 'Site navigation' : '站点导航'}>
-        {links.map(link => <a key={link.href} href={link.href} aria-label={link.label}
+        {links.map(link => <a className="rw-nav-key" key={link.href} href={link.href} aria-label={link.label}
           aria-current={link.active ? 'page' : undefined}>{link.title}</a>)}
       </nav>
       {children || onDark ? <div className="legacy-mast-actions">
