@@ -66,7 +66,7 @@ export function TaskQueueDemo() {
     setNotice('已重新加入导出队列：' + task.name);
   }
 
-  return <Theme scheme={dark ? 'dark' : 'light'} wildness={wildness} className="queue-page">
+  return <Theme recipe="product" scheme={dark ? 'dark' : 'light'} wildness={wildness} className="queue-page">
     <LegacyNav dark={dark} onDark={setDark}/>
     <div className="queue-layout">
       <main className="queue-content">

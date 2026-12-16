@@ -309,7 +309,7 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
     focusPrompt();
   }
 
-  return <Theme className="ai-workbench-page" scheme={dark ? 'dark' : 'light'} wildness={wildness}>
+  return <Theme recipe="product" className="ai-workbench-page" scheme={dark ? 'dark' : 'light'} wildness={wildness}>
     <LegacyNav dark={dark} onDark={setDark}/>
     <header className="ai-review-bar">
       <div className="ai-review-frame ai-review-bar-inner">

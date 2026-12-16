@@ -32,7 +32,7 @@ export default function SystemDemo() {
     'import { LocaleProvider, Theme, Pagination } from "wild-ui";',
     'import "wild-ui/styles.css";', '',
     '<LocaleProvider locale="' + locale + '">',
-    '  <Theme' + (style ? ' style={' + JSON.stringify(style, null, 2) + '}' : '') + ' density="' + density + '" scheme="' + scheme + '" wildness="' + wildness + '">',
+    '  <Theme' + (config ? '' : ' recipe="product"') + (style ? ' style={' + JSON.stringify(style, null, 2) + '}' : '') + ' density="' + density + '" scheme="' + scheme + '" wildness="' + wildness + '">',
     '    <Pagination page={page} total={12} pageSize={5} onPageChange={setPage} />',
     '  </Theme>', '</LocaleProvider>',
   ].join('\n');
@@ -40,7 +40,7 @@ export default function SystemDemo() {
   function clear() { filter(''); input.current?.focus(); }
 
   return <LocaleProvider locale={locale}>
-    <Theme style={style} className="system-page" scheme={scheme} wildness={wildness} density={density}>
+    <Theme recipe={config ? undefined : "product"} style={style} className="system-page" scheme={scheme} wildness={wildness} density={density}>
       <LegacyNav en={en}/>
       <main>
         <nav className="lab-quick-nav" aria-label={en ? 'More demos' : '更多演示'}>

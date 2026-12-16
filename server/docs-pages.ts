@@ -53,7 +53,7 @@ export function docsPages(): Plugin {
         const nav = [link('/', 'Wild UI'), link('/docs', '文档'), link('/docs/components', '组件'), link('/docs/ai-elements', 'AI Elements')].join(' · ');
         const page = layout.replace(/<title>.*?<\/title>/, () => `<title>${escape(title)}</title><link rel="canonical" href="https://ui.inkloom.im${path}">`)
           .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}">`)
-          .replace('<div id="root"></div>', () => `<div id="root"><div class="ds-site"><div class="docs-static" data-rw-theme="light" data-rw-wildness="wild"><header><nav aria-label="站点导航">${nav}</nav></header><main><h1>${escape(title.split(' / ')[0])}</h1><p>${escape(description)}</p>${body}</main></div></div></div>`);
+          .replace('<div id="root"></div>', () => `<div id="root"><div class="ds-site"><div class="docs-static" data-rw-theme="light" data-rw-wildness="wild" data-rw-recipe="product" data-rw-density="comfortable"><header><nav aria-label="站点导航">${nav}</nav></header><main><h1>${escape(title.split(' / ')[0])}</h1><p>${escape(description)}</p>${body}</main></div></div></div>`);
         const dir = join(root, path);
         mkdirSync(dir, { recursive: true });
         writeFileSync(join(dir, 'index.html'), page);

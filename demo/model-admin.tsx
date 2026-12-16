@@ -295,7 +295,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
     setBusy(false);
   }
   const [dark, setDark] = useLegacyTheme();
-  return <Theme wildness={wildness} scheme={dark ? 'dark' : 'light'} className="model-admin">
+  return <Theme recipe="product" wildness={wildness} scheme={dark ? 'dark' : 'light'} className="model-admin">
     <LegacyNav dark={dark} onDark={setDark}/>
     <main className="model-admin-sheet">
       <nav className="model-admin-nav" aria-label="管理台示例">

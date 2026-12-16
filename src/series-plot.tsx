@@ -20,7 +20,7 @@ export interface SeriesPlotProps {
 
 const width = 600, height = 144;
 const ticks = [4, 3, 2, 1, 0];
-const inks = ['var(--rw-ink)', 'var(--rw-danger)', 'var(--rw-info)', 'var(--rw-success)'];
+const inks = ['var(--rw-ink)', 'var(--rw-plot-comparison-ink, var(--rw-danger))', 'var(--rw-info)', 'var(--rw-success)'];
 const dashes = ['none', '7 4', '2 3', '8 3 2 3'];
 const ink = (i: number) => inks[i % inks.length];
 

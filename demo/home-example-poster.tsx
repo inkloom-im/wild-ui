@@ -9,7 +9,7 @@ export function Sample() {
 
   return <div style={{ display: 'grid', gap: 'var(--site-space-4, 1rem)', minWidth: 0 }}>
     <svg viewBox="0 0 320 150" width="100%" role="img"
-      aria-label={'Wild 海报，' + rays + ' 道星芒，' + (reverse ? '红字白底' : '白字红底')}
+      aria-label={'Wild 海报，' + rays + ' 道星芒，' + (reverse ? '反色' : '标准配色')}
       style={{ borderRadius: 'var(--rw-radius)', background: reverse ? paper : ink }}
       fill={reverse ? ink : paper}>
       <text x="10" y="124" textLength="194" lengthAdjust="spacingAndGlyphs"

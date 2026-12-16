@@ -59,7 +59,7 @@ export function buttonSnippet(options: typeof sets[number]['options'], scheme: C
     '',
     'export default function Example() {',
     '  return (',
-    '    <Theme scheme="' + scheme + '" wildness="' + wildness + '">',
+    '    <Theme recipe="product" scheme="' + scheme + '" wildness="' + wildness + '">',
     "      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>",
     ...options.map(({ children, ...props }) => '        <Button ' + Object.entries(props).map(([key, val]) =>
       val === true ? key : key + '="' + val + '"').join(' ') + '>' + children + '</Button>'),

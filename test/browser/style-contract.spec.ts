@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 
-async function flatActions(container: Locator) {
+async function wrongActionDepth(container: Locator) {
   return container.locator([
     '.rw-button:is([data-variant=outline],[data-variant=secondary],[data-variant=primary],[data-variant=quiet],[data-variant=danger])',
     'button.rw-stat-card', '.rw-number-step', '.rw-tab[aria-selected=true]', '.rw-filter-bar-chip', '.rw-cell-pencil', '.model-tools summary',
@@ -10,11 +10,16 @@ async function flatActions(container: Locator) {
     // Open disclosures settle into the panel. File rows and embedded controls share a frame.
     if (node.matches('.rw-file-tree-row:not([aria-pressed=true]),.rw-reasoning-trigger,.ai-review-reference *,.rw-range-trigger,[aria-expanded=true]:not([aria-pressed])')) return false;
     const shadow = getComputedStyle(node).boxShadow;
-    return !/ 0px [1-9]\d*px 0px 0px(?:,|$)/.test(shadow);
+    const hasRim = / 0px [1-9]\d*px 0px 0px(?:,|$)/.test(shadow);
+    if (node.closest('[data-rw-theme]')?.getAttribute('data-rw-recipe') !== 'product') return !hasRim;
+    // On Product a current page is navigation, not the primary action, and a
+    // disabled/dormant key must not look raised and clickable.
+    const isAction = node.matches('.rw-button[data-variant="primary"]:not(:disabled,[aria-disabled="true"],[aria-current])');
+    return isAction !== hasRim;
   }).map(node => node.outerHTML.slice(0,130)));
 }
 
-test('selected actions retain their external rim after release and re-selection', async ({page}) => {
+test('selection preserves each action’s rest depth after release and re-selection', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce',forcedColors:'none'});
   for (const [route, selector, label] of [
     ['toggle-group','.rw-toggle-group','斜体'], ['sheet','.rw-button-group','左侧'],
@@ -29,7 +34,7 @@ test('selected actions retain their external rim after release and re-selection'
     await key.click();
     await expect(key).toHaveAttribute('aria-pressed','true');
     await expect(key).toHaveCSS('box-shadow',before);
-    expect.soft(await flatActions(group),route).toEqual([]);
+    expect.soft(await wrongActionDepth(group),route).toEqual([]);
   }
 });
 
@@ -61,7 +66,7 @@ test('Wild disabled and loading variants retain the same geometry when selected'
   expect(states).toEqual([]);
 });
 
-test('Wild action keys keep depth in compact layouts and nested workspaces',async({page})=>{
+test('compact layouts preserve action hierarchy in Product and Wild themes',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce',forcedColors:'none'});
   for(const [route,selector] of [
     ['1.1','.rw-window-grid'],['1.2','.rw-matrix'],['1.3/models','.rw-query'],
@@ -70,14 +75,14 @@ test('Wild action keys keep depth in compact layouts and nested workspaces',asyn
     await page.goto('/#/patterns/'+route);
     await expect(page.locator(selector).first()).toBeVisible();
     await expect(page.locator(selector).first().locator('button').first()).toBeAttached();
-    expect.soft(await flatActions(page.locator('body')),route).toEqual([]);
+    expect.soft(await wrongActionDepth(page.locator('body')),route).toEqual([]);
   }
   await expect(page.locator('.wild-platform')).toHaveAttribute('data-rw-wildness','wild');
   await page.getByRole('button',{name:'搭建工作台'}).click();
   await page.getByRole('switch',{name:'深色'}).press('Space');
   await page.getByRole('switch',{name:'紧凑'}).press('Space');
   await expect(page.locator('.rw-v2-builder')).toBeVisible();
-  expect(await flatActions(page.locator('.wild-platform'))).toEqual([]);
+  expect(await wrongActionDepth(page.locator('.wild-platform'))).toEqual([]);
 });
 
 // Check the rendered control, including inputs that are supplied by a render prop.
@@ -119,7 +124,7 @@ test('catalog previews keep browser-default controls behind themed faces', async
     expect(seen.has(id)).toBe(false);
     seen.add(id);
     expect.soft(await unstyled(panel),id).toEqual([]);
-    expect.soft(await flatActions(panel),id).toEqual([]);
+    expect.soft(await wrongActionDepth(panel),id).toEqual([]);
   }
 });
 

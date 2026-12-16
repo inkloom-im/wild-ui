@@ -2,13 +2,16 @@ import { test, expect } from '@playwright/test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from '../../src/button.js';
-import { Select, TextField } from '../../src/fields.js';
+import { Select, TextArea, TextField } from '../../src/fields.js';
 import { Card } from '../../src/surfaces.js';
 import { Alert } from '../../src/feedback.js';
 import { Calendar } from '../../src/calendar.js';
 import { DataTable } from '../../src/data-table.js';
 import { Tabs } from '../../src/navigation.js';
 import { Sidebar } from '../../src/sidebar.js';
+import { Checkbox, Switch, Segmented } from '../../src/selection.js';
+import { ThemedSelect } from '../../src/themed-select.js';
+import { Form } from '../../src/form.js';
 import { Theme } from '../../src/theme.js';
 import { contrastRatio } from '../../src/suite/design.js';
 
@@ -55,6 +58,58 @@ for (const scheme of ['light', 'dark'] as const) {
     for (const state of states) expect(state.edge).toBe(state.marker);
   });
 
+  for (const [width, touch] of [[1440, false], [820, true], [390, true]] as const) {
+    test.describe(`Product core controls: ${scheme} at ${width}px`, () => {
+      test.use({ hasTouch: touch, viewport: { width, height: 1000 } });
+      test('aligns the control baseline without site styles and preserves error/selection', async ({ page }) => {
+        const markup = renderToStaticMarkup(h(Theme, { scheme, recipe: 'product' },
+          h(Button, { disabled: true }, 'Disabled'),
+          h(Button, null, 'Primary'),
+          h(Button, { variant: 'secondary' }, 'Secondary'),
+          h(Button, { size: 'icon', 'aria-label': 'Search' }, '⌕'),
+          h(TextField, { label: 'Title', description: 'Give the story a unique title', error: 'Title is required' }),
+          h(TextField, { label: 'Search terms', type: 'search' }),
+          h(Select, { label: 'Format' }, h('option', null, 'Text')),
+          h(ThemedSelect, { label: 'Length', options: [{ value: 'short', label: 'Short' }], defaultValue: 'short' }),
+          h(TextArea, { label: 'Summary', rows: 3 }),
+          h(Form.Field, { name: 'series', label: 'Series', error: 'Choose a sequence',
+            children: control => h('input', { ...control, className: 'rw-input' }) }),
+          h(Tabs, { label: 'Kinds', items: [{ value: 'main', label: 'Overview', content: 'Notes' }] }),
+          h(Switch, { label: 'Pinned', defaultChecked: true }),
+          h(Checkbox, { label: 'Select all', defaultChecked: true }),
+          h(Segmented, { label: 'View', options: [{ value: 'grid', label: 'Grid' }, { value: 'list', label: 'List' }], defaultValue: 'grid' })));
+        await page.setContent('<!doctype html>' + markup);
+        for (const file of ['tokens', 'styles']) await page.addStyleTag({ path: 'src/' + file + '.css' });
+        const height = touch ? 44 : 40;
+        for (const item of await page.locator('.rw-button,.rw-input:not(.rw-textarea),.rw-choice,.rw-segment span').all()) {
+          expect((await item.boundingBox())?.height).toBe(height);
+        }
+        const title = page.getByRole('textbox', { name: 'Title' });
+        await expect(title).toHaveAttribute('aria-invalid', 'true');
+        await expect(title).toHaveAccessibleDescription('Give the story a unique title Title is required');
+        await page.keyboard.press('Tab');
+        await expect(page.getByRole('button', { name: 'Primary' })).toBeFocused();
+        await expect(page.getByRole('button', { name: 'Disabled' })).toHaveCSS('box-shadow', 'none');
+        await title.focus();
+        await expect(title).toBeFocused();
+        const error = await title.evaluate(node => [getComputedStyle(node).borderColor, getComputedStyle(node).outlineColor]);
+        expect(error[0]).toBe(error[1]);
+        await expect(title).toHaveCSS('outline-offset', '2px');
+        const series = page.getByRole('textbox', { name: 'Series' });
+        await series.focus();
+        await expect(series).toHaveAccessibleDescription('Choose a sequence');
+        await expect(series).toHaveCSS('outline-offset', '2px');
+        expect((await page.getByRole('textbox', { name: 'Summary' }).boundingBox())?.height).toBeGreaterThan(height);
+        await expect(page.getByRole('combobox', { name: 'Length' })).toHaveText('Short');
+        await expect(page.locator('.rw-switch-track')).toHaveCSS('width', '46px');
+        await expect(page.locator('.rw-check-box')).toHaveCSS('width', '18px');
+        await expect(page.getByRole('switch')).toBeChecked();
+        await page.getByRole('switch').focus();
+        await page.keyboard.press('Space');
+        await expect(page.getByRole('switch')).not.toBeChecked();
+      });
+    });
+  }
   for (const touch of [true, false]) {
     test.describe(`Product recipe: ${scheme}, ${touch ? 'coarse' : 'fine'} pointer`, () => {
       test.use({ hasTouch: touch, viewport: { width: touch ? 390 : 1280, height: 800 } });

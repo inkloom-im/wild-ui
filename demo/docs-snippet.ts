@@ -15,7 +15,7 @@ export function snippet(spec: Spec, state: PreviewState, scheme: ColorScheme = '
     ...(spec.setup ? [spec.setup(state), ''] : []),
     'export default function Example() {',
     '  return (',
-    '    <Theme scheme="' + scheme + '" wildness="' + wildness + '"' + (compact ? ' density="compact"' : '') + '>',
+    '    <Theme recipe="product" scheme="' + scheme + '" wildness="' + wildness + '"' + (compact ? ' density="compact"' : '') + '>',
     ...spec.code(state).split('\n').map(line => '      ' + line),
     '    </Theme>',
     '  );',

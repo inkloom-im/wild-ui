@@ -287,8 +287,31 @@ async function contents(face: Locator) {
     text.selectNodeContents(value ?? node);
     const textBox=value || node.localName==='button' ? text.getBoundingClientRect() : null;
     const arrow=glyph?.getBoundingClientRect();
+    const line=parseFloat(style.lineHeight);
+    let nativeLineFloor: number | null = null;
+    let inkRoom: number | null = null;
+    if (node instanceof HTMLInputElement && /^(text|search|url|email|tel|password)$/.test(node.type)) {
+      // Gecko can clamp a native single-line editor to its font's normal
+      // leading, even when appearance is none. Measure that control's
+      // actual minimum without granting a fixed cross-browser tolerance.
+      const previous=node.style.getPropertyValue('line-height');
+      const priority=node.style.getPropertyPriority('line-height');
+      try {
+        node.style.setProperty('line-height','1px','important');
+        nativeLineFloor=parseFloat(getComputedStyle(node).lineHeight);
+      } finally {
+        if(previous) node.style.setProperty('line-height',previous,priority);
+        else node.style.removeProperty('line-height');
+      }
+      const canvas=document.createElement('canvas').getContext('2d')!;
+      const restored=getComputedStyle(node);
+      canvas.font=restored.fontStyle+' '+restored.fontWeight+' '+restored.fontSize+' '+restored.fontFamily;
+      const ink=canvas.measureText(node.value || node.placeholder);
+      const inner=r.height-before-after-parseFloat(restored.borderBlockStartWidth)-parseFloat(restored.borderBlockEndWidth);
+      inkRoom=inner-Math.max(line,ink.actualBoundingBoxAscent+ink.actualBoundingBoxDescent);
+    }
     return { h:r.height,w:r.width, x:r.x, right:r.right, center:(r.top+r.bottom)/2,
-      start,end,before,after,font:parseFloat(style.fontSize),line:parseFloat(style.lineHeight),
+      start,end,before,after,font:parseFloat(style.fontSize),line,nativeLineFloor,inkRoom,
       gap:parseFloat(style.columnGap), hiddenValue:!!value&&value.scrollWidth>value.clientWidth+1,
       optical:textBox?.height ? Math.abs((textBox.top+textBox.bottom-r.top-r.bottom)/2) : 0,
       arrowInset:arrow ? r.right-arrow.right : null,
@@ -323,8 +346,13 @@ for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,fal
         expect(b.after).toBeCloseTo(a.after,1);
         expect(a.font).toBe(coarse?16:14);
         expect(b.font).toBe(a.font);
-        expect(a.line).toBeCloseTo(a.font*1.25,1);
-        expect(b.line).toBeCloseTo(a.line,1);
+        expect(b.line).toBeCloseTo(a.font*1.25,1);
+        if(a.nativeLineFloor===null) expect(a.line).toBeCloseTo(b.line,1);
+        else {
+          expect(a.nativeLineFloor).toBeGreaterThan(0);
+          expect(a.line).toBeCloseTo(Math.max(b.line,a.nativeLineFloor),1);
+          expect(a.inkRoom).toBeGreaterThanOrEqual(0);
+        }
         expect(a.optical).toBeLessThanOrEqual(1.5);
         expect(b.optical).toBeLessThanOrEqual(1.5);
         if(width===1440) expect(a.w).toBeCloseTo(384,1);

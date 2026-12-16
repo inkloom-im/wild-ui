@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, CardHeader, CardTitle, CardContent, CardFooter, Checkbox, Collapsible, DesignProvider, LocaleProvider, TextField, type Wildness } from '../src';
+import { Button, Card, CardHeader, CardTitle, CardContent, CardFooter, Checkbox, Collapsible, Theme, LocaleProvider, TextField, type Wildness } from '../src';
 import { createStandalone, type Scene, type Values } from './live-reference-source';
 import { examples } from './api-examples';
 import source from './api-examples.tsx?raw';
@@ -91,7 +91,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
     <ExamplePanel primary={primary} title={name + ' · ' + scenes[scene]} en={en}
       code={standalone(name, values, locale, mode, density, scene, other, wildness)}>
       <LocaleProvider locale={locale}>
-        <DesignProvider mode={mode} density={density} wildness={wildness} className="rw-suite-panel" data-example={name}>
+        <Theme recipe="product" scheme={mode} density={density} wildness={wildness} className="rw-suite-panel" data-example={name}>
           {scene === 'business' ? (
             <Card>
               <CardHeader><CardTitle>Atlas / {name}</CardTitle></CardHeader>
@@ -101,7 +101,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
           ) : scene === 'advanced' ? (
             <div className="rw-pro-stack"><Example {...values} /><Companion /></div>
           ) : <Example {...values} />}
-        </DesignProvider>
+        </Theme>
       </LocaleProvider>
     </ExamplePanel>
 
@@ -114,9 +114,9 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
           return <ExamplePanel key={key} title={key || (en ? 'Dark' : '深色')} en={en}
             code={standalone(name, state, locale, tone, density, 'basic', undefined, wildness)}>
             <LocaleProvider locale={locale}>
-              <DesignProvider mode={tone} density={density} wildness={wildness} className="rw-suite-panel">
+              <Theme recipe="product" scheme={tone} density={density} wildness={wildness} className="rw-suite-panel">
                 <Example {...state} />
-              </DesignProvider>
+              </Theme>
             </LocaleProvider>
           </ExamplePanel>;
         })}

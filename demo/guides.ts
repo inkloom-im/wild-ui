@@ -71,7 +71,7 @@ import 'wild-ui/styles.css';
 export default function App() {
   const [count, setCount] = useState(0);
   return (
-    <Theme scheme="light" wildness="wild">
+    <Theme recipe="product" scheme="light">
       <Button onClick={() => setCount(n => n + 1)}>
         已按下 {count} 次
       </Button>
@@ -183,7 +183,7 @@ import { Button, Theme } from 'wild-ui';
 export function ThemeSwitch() {
   const [dark, setDark] = useState(false);
   return (
-    <Theme scheme={dark ? 'dark' : 'light'} wildness="wild">
+    <Theme recipe="product" scheme={dark ? 'dark' : 'light'}>
       <Button aria-pressed={dark} onClick={() => setDark(!dark)}>
         深色模式
       </Button>
@@ -194,7 +194,7 @@ export function ThemeSwitch() {
       {
         id: 'system',
         title: '跟随系统与调整密度',
-        text: '跟随系统时改用 DesignProvider 的 mode="system"。用 wildness 选择 restrained、standard 或 wild；用 density 选择 compact、comfortable 或 spacious。密度影响控件尺寸与间距，视觉强度影响描边与投影。',
+        text: '跟随系统时改用 DesignProvider 的 mode="system"。用 wildness 选择 restrained、standard 或 wild；用 density 选择 compact、comfortable 或 spacious。密度影响控件尺寸与间距，视觉强度影响描边与投影。本站默认用 Product：鼠标下紧凑 36px、常规 40px；触屏不小于 44px。移除 recipe 可回到原版。',
         lang: 'tsx',
         code: `import { Button, DesignProvider } from 'wild-ui';
 

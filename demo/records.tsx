@@ -84,7 +84,7 @@ function PresetRow({ title, onRemove }: { title: string; onRemove: (trigger: HTM
 export function RecordsDemo() {
   const wildness = useSiteWildness();
   const [dark, setDark] = useLegacyTheme();
-  return <Theme scheme={dark ? 'dark' : 'light'} wildness={wildness} className="records-page">
+  return <Theme recipe="product" scheme={dark ? 'dark' : 'light'} wildness={wildness} className="records-page">
     <LegacyNav dark={dark} onDark={setDark}/>
     <Toast.Provider timeout={5500}>
       <Records />

@@ -53,16 +53,21 @@
   /* Resolve these at each local theme boundary so nested demos can differ. */
   --site-face-inline: var(--site-control-inline);
   --site-face-block: var(--site-control-block);
-  --site-rule: var(--rw-grid, #c8c0af);
-  --site-edge: var(--rw-outline, #777065);
+  --site-rule: var(--rw-grid, #d7d5cf);
+  --site-edge: var(--rw-outline, #757b83);
   --site-radius: var(--rw-radius, 4px);
   --site-panel-stroke: 1px solid var(--site-edge);
   --site-panel-shadow: var(--rw-panel-edge, var(--rw-card-shadow, none));
   --site-float-shadow: var(--rw-overlay-shadow, var(--site-panel-shadow));
   --site-control-stroke: var(--rw-border, 1px) solid var(--rw-frame, var(--site-edge));
-  --site-panel: var(--rw-paper, #faf7f0);
-  --site-well: var(--rw-recessed, #e7e1d3);
-  --site-focus: var(--rw-focus, #a52c1e);
+  --site-panel: var(--rw-paper, #fffcf6);
+  --site-well: var(--rw-recessed, #e7e4dd);
+  --site-focus: var(--rw-focus, #2560a4);
+  --site-key-rest: 0 1px 0 var(--rw-key-rim);
+}
+.ds-site [data-rw-theme][data-rw-recipe="product"] {
+  --site-panel-stroke: 1px solid var(--rw-divider);
+  --site-key-rest: initial;
 }
 .ds-site [data-rw-theme][data-rw-density="compact"] {
   --site-face-inline: var(--site-control-inline-compact);
@@ -71,7 +76,7 @@
 .ds-site .site-loading {
   box-sizing: border-box; min-height: 100dvh; display: grid; place-items: center;
   padding: var(--site-space-6);
-  background: var(--site-panel); color: var(--rw-ink, #191816);
+  background: var(--site-panel); color: var(--rw-ink, #202634);
   font: var(--site-weight-medium) var(--site-text-md)/var(--site-leading-ui) var(--site-font-ui);
 }
 
@@ -87,7 +92,7 @@
   display: flex; align-items: center; flex-wrap: wrap; min-inline-size: 0;
   gap: var(--site-field-gap) var(--site-action-gap);
 }
-.ds-site .site-control-row > :where(.rw-button,.rw-pressable):focus-visible { outline-offset: 2px; }
+.ds-site .site-control-row > :where(.rw-button,.rw-pressable):focus-visible { outline-offset: var(--rw-key-focus-gap, 2px); }
 .ds-site .site-control-row > :where(.rw-button) {
   max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
 }
@@ -127,7 +132,7 @@
 .ds-site .site-toolbar > :where(.site-toolbar-link) { display: inline-flex; align-items: center; }
 .ds-site [data-rw-wildness="wild"] .site-toolbar > :where(.rw-button:not([data-variant="ghost"], [data-variant="link"], .rw-tab)) {
   /* A quiet one-pixel rim at rest; keep physical press travel and its shadow. */
-  --rw-control-shadow: 0 1px 0 var(--rw-key-rim);
+  --rw-control-shadow: var(--site-key-rest, var(--rw-key-emphasis, var(--rw-action-key-shadow)));
   --rw-control-hover-shadow: var(--rw-control-shadow);
 }
 @media (pointer: coarse) {
@@ -175,7 +180,7 @@
   .rw-ai-feedback, .rw-input-actions, .rw-dashboard-toolbar, .rw-form-studio-toolbar)
   > :where(.rw-button:not([data-variant="ghost"], [data-variant="link"], .rw-tab)),
 .ds-site [data-rw-wildness="wild"] .rw-composer-model .rw-model-trigger {
-  --rw-control-shadow: 0 1px 0 var(--rw-key-rim);
+  --rw-control-shadow: var(--site-key-rest, var(--rw-key-emphasis, var(--rw-action-key-shadow)));
   --rw-control-hover-shadow: var(--rw-control-shadow);
 }
 @media (pointer: coarse) {
@@ -207,7 +212,7 @@
 }
 .ds-site [data-rw-wildness="wild"] .rw-pro-row:has(> .rw-button):has(> :is(.rw-input, .rw-field, .rw-select-shell), > label > .rw-input)
   > :where(.rw-button:not([data-variant="ghost"], [data-variant="link"])) {
-  --rw-control-shadow: 0 1px 0 var(--rw-key-rim);
+  --rw-control-shadow: var(--site-key-rest, var(--rw-key-emphasis, var(--rw-action-key-shadow)));
   --rw-control-hover-shadow: var(--rw-control-shadow);
 }
 .ds-site .rw-form-studio-toolbar {
@@ -224,7 +229,7 @@
   .ds-site .rw-form-studio-versions > .rw-form-studio-version { min-inline-size: var(--site-hit); }
 }
 .ds-site [data-rw-wildness="wild"] .model-tools .rw-collapsible-trigger {
-  box-shadow: 0 1px 0 var(--rw-key-rim);
+  box-shadow: var(--site-key-rest, var(--rw-key-shadow));
 }
 @media (pointer: coarse) {
   .ds-site .rw-range-fields input.rw-input { font-size: var(--site-text-md); }

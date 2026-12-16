@@ -59,7 +59,7 @@ export default function Playground() {
     <div className="lab-pair">
       <label className="site-field">{mode} 源码<Textarea spellCheck={false} rows={18} className="lab-editor" resize="vertical" value={source[mode]}
         maxLength={20000} onChange={e => { edit({ ...source, [mode]: e.target.value }); show(''); }}/></label>
-      <section><h2>实时预览</h2><Theme scheme={dark ? 'dark' : 'light'} wildness={wildness} density={compact ? 'compact' : 'comfortable'}>{view}</Theme><output>{result}</output></section>
+      <section><h2>实时预览</h2><Theme recipe="product" scheme={dark ? 'dark' : 'light'} wildness={wildness} density={compact ? 'compact' : 'comfortable'}>{view}</Theme><output>{result}</output></section>
     </div>
     </>}
   </Lab>;

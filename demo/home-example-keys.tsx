@@ -19,7 +19,7 @@ export function Sample() {
           font: '750 1.125rem/1.25 var(--rw-mono)',
         }} onClick={() => setText(value => value + key)}>{key}</Button>
       )}
-      <Button variant="secondary" style={{ paddingInline: 0, minHeight: 'var(--site-hit, 2.75rem)' }}
+      <Button variant="outline" style={{ paddingInline: 0, minHeight: 'var(--site-hit, 2.75rem)' }}
         onClick={() => { setText(''); setPresses(0); }}>清空</Button>
       <Button style={{ gridColumn: 'span 3', minHeight: 'var(--site-hit, 2.75rem)' }}
         onClick={() => setPresses(value => value + 1)}>

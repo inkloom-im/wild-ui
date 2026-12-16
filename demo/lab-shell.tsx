@@ -12,7 +12,7 @@ export function Lab({ title, mark, en = false, appearance, children }: {
   const defaults = useLegacyTheme();
   const [dark, choose] = appearance ?? defaults;
   return <LocaleProvider locale={en ? 'en-US' : 'zh-CN'}>
-    <Theme className="system-page wild-lab" scheme={dark ? 'dark' : 'light'} wildness={wildness}>
+    <Theme recipe="product" className="system-page wild-lab" scheme={dark ? 'dark' : 'light'} wildness={wildness}>
       <LegacyNav en={en} dark={dark} onDark={choose}/>
       <main>
         <header className="lab-intro"><p>WILD UI / {mark}</p><h1>{title}</h1></header>

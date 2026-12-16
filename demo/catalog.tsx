@@ -370,7 +370,7 @@ export const catalog = [
   },
   {
     id: 'switch', name: 'Switch', title: '开关', category: '选择',
-    summary: '状态立即切换；狂野模式用内凹轨道、凸起滑块和单次止挡反馈。减少动态效果时不播放。',
+    summary: '状态立即切换，滑块位置和刻度共同标出开关状态。狂野档有短行程反馈；减少动态效果时不播放。',
     keyboard: 'Tab 聚焦，空格切换。', controls: ['checked', 'disabled'],
     api: [labelApi, ['checked / defaultChecked', 'boolean', '受控状态或默认开关状态。'], disabledApi],
     preview: (s, report) => <Switch key={String(s.checked)} label="接收更新通知" defaultChecked={s.checked} disabled={s.disabled} onChange={e => report(e.currentTarget.checked ? '通知已开启' : '通知已关闭')} />,

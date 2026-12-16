@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
-import { Button, Collapsible, IconButton, Input, Switch, Theme, type ColorScheme, type Wildness } from '../src';
+import { Button, Collapsible, IconButton, Input, Switch, Theme, WildIcon, type ColorScheme, type Wildness } from '../src';
 import { version } from '../package.json';
 import { ProductionFoundations } from './production-foundations';
 import { DemoSelect } from './demo-select';
@@ -186,6 +186,7 @@ function Search({ legacy }: { legacy: boolean }) {
   }, []);
   return <form className="ds-search" role="search" onSubmit={e => e.preventDefault()}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}>
+    <span className="ds-search-icon"><WildIcon name="search" size={16}/></span>
     <Input ref={ref} type="search" aria-label="搜索组件" placeholder="搜索文档…" value={query}
       onChange={e => { setQuery(e.target.value); setIndex(0); }}
       onKeyDown={e => {
@@ -290,7 +291,7 @@ export function DocsApp() {
       window.scrollTo(0, 0);
     }
   }
-  return <Theme className="docs-shell" scheme={scheme} wildness={wildness} onClick={follow}>
+  return <Theme recipe="product" className="docs-shell" scheme={scheme} wildness={wildness} onClick={follow}>
     <header className="site-mast docs-bar">
       <a href={path + '#main-docs'} className="ds-skip" onClick={event => {
         event.preventDefault(); main.current?.focus(); main.current?.scrollIntoView();

@@ -15,7 +15,7 @@ test('preset actions validate fields, restore focus, and announce deletion', asy
 
   const trigger = page.getByRole('button', { name: '更多操作：独立验收预设' });
   await page.getByText('暗色', { exact: true }).click();
-  await page.locator('[data-rw-theme]').evaluate(node => (node as HTMLElement).style.setProperty('--rw-accent', '#a8b1f3'));
+  await page.locator('[data-rw-theme]').evaluate(node => (node as HTMLElement).style.setProperty('--rw-indicator-ink', '#a8b1f3'));
   await trigger.press('ArrowDown');
   await expect(page.getByRole('menu')).toBeVisible();
   await expect(page.locator('[data-rw-overlays]').getByRole('menu')).toBeVisible();
@@ -23,6 +23,7 @@ test('preset actions validate fields, restore focus, and announce deletion', asy
   const dialog = page.getByRole('dialog', { name: '删除预设？' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: '取消' })).toBeFocused();
+  await expect(dialog).toHaveCSS('border-top-width', '2px');
   await expect(dialog).toHaveCSS('border-top-color', 'rgb(168, 177, 243)');
   expect(await dialog.evaluate(node => node.closest('[data-rw-theme]')?.getAttribute('data-rw-theme'))).toBe('dark');
   await page.keyboard.press('Escape');

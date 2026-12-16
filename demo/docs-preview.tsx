@@ -42,7 +42,7 @@ export function PlaygroundCatalog({ dark, compact, wildness }: { dark: boolean; 
     <DemoSelect label={'交互示例 · ' + catalog.length} options={playgroundComponents} value={spec.id}
       onValueChange={id => { if (id !== null) select(id); }}/>
     <a href={'#/patterns/api/'+exportName(spec)}>查阅 {spec.name} 的类型和参数 ↗</a>
-    <Theme scheme={dark ? 'dark' : 'light'} wildness={wildness} density={compact ? 'compact' : 'comfortable'} className="rw-pro-stack">
+    <Theme recipe="product" scheme={dark ? 'dark' : 'light'} wildness={wildness} density={compact ? 'compact' : 'comfortable'} className="rw-pro-stack">
       <Suspense fallback={<p role="status">正在加载预览…</p>}>
         <ComponentPage key={spec.id} spec={spec} scheme={dark ? 'dark' : 'light'} wildness={wildness} embedded compact={compact}/>
       </Suspense>

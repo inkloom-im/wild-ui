@@ -13,6 +13,7 @@ test('docs preferences carry through site navigation, editing, and both playgrou
     '/#/patterns/model-admin', '/#/patterns/ai-workbench', '/#/patterns/production-foundations', '/#/patterns/playground']) {
     await page.goto(path);
     await expect(shell).toHaveAttribute('data-rw-theme', 'dark');
+    await expect(shell).toHaveAttribute('data-rw-recipe', 'product');
     await expect(shell).toHaveAttribute('data-rw-wildness', 'standard');
     await expect(mark).toHaveCSS('box-shadow', 'none');
   }
@@ -35,7 +36,7 @@ test('editing panels and admin tables share the paper roles without overflowing 
   const panel = page.locator('.ed-panel').first();
   await expect(panel).toBeVisible();
   await expect(panel).toHaveCSS('border-top-width', '1px');
-  await expect(panel).toHaveCSS('border-top-left-radius', '4px');
+  await expect(panel).toHaveCSS('border-top-left-radius', '5px');
   await expect(panel).not.toHaveCSS('box-shadow', /[46]px [46]px/);
   const key = page.getByRole('button', { name: '编辑草稿' });
   await key.click();

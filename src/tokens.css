@@ -18,6 +18,29 @@
   --rw-status-rail: initial;
   --rw-menu-danger: initial;
   --rw-primary-focus-gap: initial;
+  --rw-form-inset: initial;
+  --rw-field-ink: initial;
+  --rw-field-error-focus: initial;
+  --rw-form-error-rest: initial;
+  --rw-form-error-offset: initial;
+  --rw-form-focus-width: initial;
+  --rw-form-focus-offset: initial;
+  --rw-field-readonly-face: initial;
+  --rw-field-hover-edge: initial;
+  --rw-key-hover-decoration: initial;
+  --rw-key-surface-hover: initial;
+  --rw-key-disabled-rest: initial;
+  --rw-key-disabled-opacity: initial;
+  --rw-key-secondary-travel: initial;
+  --rw-label-weight: initial;
+  --rw-tabs-pad-end: initial;
+  --rw-plot-comparison-ink: initial;
+  --rw-choice-size: initial;
+  --rw-choice-radius: initial;
+  --rw-switch-size: initial;
+  --rw-switch-height: initial;
+  --rw-switch-knob-size: initial;
+  --rw-switch-knob-gap: initial;
   --rw-product-brand: initial;
   --rw-product-brand-ink: initial;
   --rw-region-border: initial;
@@ -244,6 +267,31 @@
   --rw-selection-rail: 3px;
   --rw-frame: var(--rw-outline);
   --rw-control-border: var(--rw-frame);
+  --rw-field-ink: var(--rw-ink);
+  --rw-field-error-focus: var(--rw-danger);
+  --rw-form-error-rest: none;
+  --rw-form-error-offset: 0px;
+  --rw-form-focus-width: 2px;
+  --rw-form-focus-offset: 2px;
+  --rw-field-hover-edge: var(--rw-selection-edge);
+  --rw-field-readonly-face: var(--rw-recessed);
+  --rw-form-inset: .875rem;
+  --rw-label-weight: 700;
+  --rw-tabs-pad-end: .375rem;
+  --rw-plot-comparison-ink: #426b70;
+  --rw-choice-size: 1.125rem;
+  --rw-choice-radius: 3px;
+  --rw-switch-size: 2.875rem;
+  --rw-switch-height: 1.5rem;
+  --rw-switch-knob-size: 1.0625rem;
+  --rw-switch-knob-gap: 2.5px;
+  --rw-key-hover-decoration: none;
+  --rw-key-surface-hover: brightness(.96);
+  --rw-key-disabled-rest: none;
+  --rw-key-disabled-opacity: .72;
+  --rw-key-secondary-travel: 1px;
+  --rw-button-padding: .375rem .875rem;
+  --rw-control-padding: .4375rem;
   --rw-region-border: var(--rw-divider);
   --rw-field-face: var(--rw-surface);
   --rw-primary-edge: #101d30;
@@ -282,6 +330,8 @@
   --rw-outline: #99a9bd;
   --rw-focus: #a5d3ff;
   --rw-info: #adcbf6;
+  --rw-plot-comparison-ink: #8cc8cb;
+  --rw-key-surface-hover: brightness(1.14);
   --rw-success: #93d7b4;
   --rw-warning: #e7c486;
   --rw-danger: #ffad9e;
@@ -294,11 +344,24 @@
   --rw-primary-edge: #09101b;
   --rw-overlay-shadow: 0 3px 8px rgb(0 0 0 / 25%);
 }
+[data-rw-theme][data-rw-recipe="product"][data-rw-density="comfortable"] {
+  --rw-control-height: 40px;
+}
+[data-rw-theme][data-rw-recipe="product"][data-rw-density="compact"] {
+  --rw-form-inset: .75rem;
+  --rw-button-padding: .25rem .75rem;
+  --rw-control-padding: .3125rem;
+}
+[data-rw-theme][data-rw-recipe="product"][data-rw-density="spacious"] {
+  --rw-form-inset: 1rem;
+  --rw-button-padding: .75rem 1.25rem;
+  --rw-control-padding: .7rem;
+}
 @media (pointer: coarse) {
   [data-rw-theme][data-rw-recipe="product"] {
     --rw-tap-min: 44px;
   }
-  [data-rw-recipe="product"][data-rw-density="compact"] {
+  [data-rw-theme][data-rw-recipe="product"]:is([data-rw-density="compact"], [data-rw-density="comfortable"]) {
     --rw-control-height: 44px;
   }
 }
