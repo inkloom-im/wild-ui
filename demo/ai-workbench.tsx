@@ -392,9 +392,9 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
           </div>
 
           <div className="ai-review-composer" ref={composer}>
-            {!usingLiveReview && <div className="ai-review-model-options site-control-row site-field-stack">
-              <ThemedSelect label="模型" options={models} value={model} onValueChange={next => { if (next) setModel(next); }} disabled={busy} />
-              <ThemedSelect label="思考强度" options={effortOptions} value={effort} onValueChange={next => { if (next) setEffort(next); }} disabled={busy} />
+            {!usingLiveReview && <div className="ai-review-model-options site-control-row site-field-stack site-toolbar">
+              <ThemedSelect className="site-toolbar-field" label="模型" options={models} value={model} onValueChange={next => { if (next) setModel(next); }} disabled={busy} />
+              <ThemedSelect className="site-toolbar-field" label="思考强度" options={effortOptions} value={effort} onValueChange={next => { if (next) setEffort(next); }} disabled={busy} />
               <Button size="sm" variant="quiet" aria-pressed={failNext} disabled={busy} onClick={() => setFailNext(current => !current)}>
                 {failNext ? '取消模拟失败' : '模拟下次失败'}
               </Button>
@@ -405,7 +405,7 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
                   <Button size="sm" variant="quiet" disabled={!selected || selected.id === reference?.id}
                     onClick={() => { if (selected) citeFile(selected.id); }}>@ 引用文件</Button>
                   <DropdownMenu.Root modal={false}>
-                    <DropdownMenu.Trigger aria-label="从列表引用稿件" render={<Button size="sm" variant="quiet" />}>▾</DropdownMenu.Trigger>
+                    <DropdownMenu.Trigger aria-label="从列表引用稿件" render={<Button size="icon-sm" variant="quiet" />}>▾</DropdownMenu.Trigger>
                     <DropdownMenu.Content side="top" className="ai-review-cite-menu" aria-label="引用稿件"
                       finalFocus={() => {
                         if (!citedFromMenu.current) return true;

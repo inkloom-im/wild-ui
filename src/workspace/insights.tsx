@@ -124,7 +124,7 @@ export function DashboardStudio({data,label,storageKey}:{data:Metric[];label:str
     setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }
   return <div className="rw-board rw-pro-stack" ref={board}>
-    <div className="rw-pro-row">
+    <div className="rw-pro-row rw-dashboard-toolbar">
       <ThemedSelect label={en?'Chart type':'图表类型'} value={kind}
         options={kinds.map((k,i)=>({value:k,label:en?k:titles[i]}))}
         onValueChange={next=>{const match=kinds.find(k=>k===next);if(match)mode(match);}}/>

@@ -91,12 +91,16 @@
   --site-toolbar-face: var(--site-toolbar-local, var(--site-toolbar-control));
 }
 .ds-site .site-toolbar > :where(.rw-button, .rw-choice, .site-toolbar-link, .rw-input:not(.rw-textarea)),
-.ds-site .site-toolbar :where(.site-toolbar-field) > :where(.rw-input:not(.rw-textarea), .rw-range-trigger) {
+.ds-site .site-toolbar :where(.site-toolbar-field) > :where(.rw-input:not(.rw-textarea), .rw-range-trigger),
+.ds-site .site-toolbar :where(.site-toolbar-field > .rw-select-shell) > :where(.rw-input),
+.ds-site .site-toolbar :where(.rw-input.site-toolbar-field) {
   box-sizing: border-box;
   min-block-size: var(--site-toolbar-face);
 }
 .ds-site .site-toolbar > :where(.rw-button, .rw-input:not(.rw-textarea)),
-.ds-site .site-toolbar :where(.site-toolbar-field) > :where(.rw-input:not(.rw-textarea), .rw-range-trigger) {
+.ds-site .site-toolbar :where(.site-toolbar-field) > :where(.rw-input:not(.rw-textarea), .rw-range-trigger),
+.ds-site .site-toolbar :where(.site-toolbar-field > .rw-select-shell) > :where(.rw-input),
+.ds-site .site-toolbar :where(.rw-input.site-toolbar-field) {
   padding-block: var(--site-space-1);
 }
 .ds-site .site-toolbar :where(.site-toolbar-field) {
@@ -116,6 +120,101 @@
 @media (pointer: coarse) {
   .ds-site .site-toolbar > :where(.rw-button) { min-inline-size: var(--site-hit); }
   .ds-site .site-toolbar :where(.site-toolbar-field) > :where(input.rw-input) { font-size: var(--site-text-md); }
+}
+
+/* These are the same site-owned action roles when produced by a reusable
+   app specimen rather than written at the top level by a page. Keep this list
+   semantic; never target every descendant button/input in a preview. */
+.ds-site :is(.site-toolbar-primary, .rw-form-actions, .rw-dialog-actions, .rw-range-footer, .rw-composer-bar) {
+  --site-toolbar-local: var(--site-hit);
+}
+.ds-site :is(.site-control-row, .lab-actions, .rw-form-actions, .rw-dialog-actions,
+  .rw-composer-bar, .rw-artifact-bar, .rw-filter-bar-actions, .rw-bulk-actions,
+  .rw-date-entry, .rw-range-time, .rw-range-presets, .rw-range-footer, .rw-range-nav,
+  .rw-range-fields > div, .rw-range-time-hours, .rw-filter-builder > .rw-tool-row,
+  .rw-ai-feedback, .rw-input-actions, .rw-dashboard-toolbar, .rw-form-studio-toolbar, .model-tools) {
+  --site-toolbar-face: var(--site-toolbar-local, var(--site-toolbar-control));
+}
+.ds-site :is(.site-control-row, .lab-actions, .rw-form-actions, .rw-dialog-actions, .rw-artifact-bar,
+  .rw-filter-bar-actions, .rw-bulk-actions, .rw-composer-bar, .rw-date-entry, .rw-range-time,
+  .rw-range-presets, .rw-range-footer, .rw-range-nav, .rw-range-fields > div, .rw-filter-builder > .rw-tool-row,
+  .rw-ai-feedback, .rw-input-actions, .rw-dashboard-toolbar, .rw-form-studio-toolbar)
+  > :where(.rw-button, .rw-input:not(.rw-textarea)),
+.ds-site :is(.rw-dashboard-toolbar, .rw-filter-builder > .rw-tool-row) > :where(.rw-field) > :where(.rw-input),
+.ds-site :is(.rw-composer-model .rw-model-trigger, .rw-range-time-hours .rw-themed-select-trigger,
+  .rw-form-studio-toolbar .rw-form-studio-layout .rw-input, .model-tools .rw-collapsible-trigger) {
+  box-sizing: border-box;
+  min-block-size: var(--site-toolbar-face, var(--site-toolbar-control));
+  padding-block: var(--site-space-1);
+}
+.ds-site :is(.rw-date-entry, .rw-range-time, .rw-range-presets, .rw-range-nav, .rw-range-footer)
+  > :where(.rw-button[data-size^="icon"], .rw-range-nav > .rw-button) {
+  min-inline-size: var(--site-toolbar-face);
+}
+.ds-site .rw-range-months > .rw-calendar > strong {
+  display: grid; place-items: center;
+  min-block-size: var(--site-toolbar-control);
+  padding-inline: calc(var(--site-toolbar-control) + var(--site-space-1));
+}
+.ds-site [data-rw-wildness="wild"] :is(.site-control-row, .lab-actions, .rw-form-actions,
+  .rw-dialog-actions, .rw-composer-bar, .rw-artifact-bar, .rw-range-presets, .rw-range-nav,
+  .rw-range-time, .rw-date-entry, .rw-range-footer, .rw-filter-builder > .rw-tool-row,
+  .rw-ai-feedback, .rw-input-actions, .rw-dashboard-toolbar, .rw-form-studio-toolbar)
+  > :where(.rw-button:not([data-variant="ghost"], [data-variant="link"], .rw-tab)),
+.ds-site [data-rw-wildness="wild"] .rw-composer-model .rw-model-trigger {
+  --rw-control-shadow: 0 1px 0 var(--rw-key-rim);
+  --rw-control-hover-shadow: var(--rw-control-shadow);
+}
+@media (pointer: coarse) {
+  .ds-site :is(.lab-actions, .rw-form-actions, .rw-dialog-actions, .rw-composer-bar,
+    .rw-artifact-bar, .rw-range-nav, .rw-range-time, .rw-date-entry, .rw-filter-builder > .rw-tool-row,
+    .rw-ai-feedback, .rw-input-actions, .rw-dashboard-toolbar, .rw-form-studio-toolbar) > :where(.rw-button) {
+    min-inline-size: var(--site-hit);
+  }
+}
+
+.ds-site :is(.rw-dashboard-toolbar,.business-table-tools,.rw-filter-builder > .rw-tool-row) { align-items: end; }
+.ds-site .business-table-tools > h2 { align-self: center; }
+/* In composed application specimens an independent framed input and an
+   adjacent key form a toolbar even when the library provides only a row.
+   Segmented rails, inline editor adornments and size galleries stay untouched. */
+.ds-site .rw-pro-row:has(> .rw-button):has(> :is(.rw-input:not(.rw-textarea), .rw-field, .rw-select-shell), > label > .rw-input)
+  :where(.rw-input:not(.rw-textarea)):not(:where(.rw-input-group *, .rw-number-rail *, .rw-textarea)) {
+  box-sizing: border-box;
+  min-block-size: var(--site-toolbar-face, var(--site-toolbar-control));
+  padding-block: var(--site-space-1);
+}
+.ds-site .rw-pro-row:has(> .rw-button):has(> :is(.rw-input:not(.rw-textarea), .rw-field, .rw-select-shell), > label > .rw-input)
+  > :where(.rw-button) {
+  min-block-size: var(--site-toolbar-face, var(--site-toolbar-control));
+  padding-block: var(--site-space-1);
+}
+.ds-site .rw-pro-row:has(> .rw-button):has(> .rw-field, > .rw-select-shell) {
+  align-items: end;
+}
+.ds-site [data-rw-wildness="wild"] .rw-pro-row:has(> .rw-button):has(> :is(.rw-input, .rw-field, .rw-select-shell), > label > .rw-input)
+  > :where(.rw-button:not([data-variant="ghost"], [data-variant="link"])) {
+  --rw-control-shadow: 0 1px 0 var(--rw-key-rim);
+  --rw-control-hover-shadow: var(--rw-control-shadow);
+}
+.ds-site .rw-form-studio-toolbar {
+  display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); align-items: center;
+}
+.ds-site .rw-form-studio-toolbar > .rw-form-studio-versions {
+  grid-column: 1/-1; justify-self: start; max-inline-size: 100%;
+  box-sizing: border-box; align-items: center;
+}
+.ds-site .rw-form-studio-versions > .rw-form-studio-version {
+  min-block-size: var(--site-toolbar-face, var(--site-toolbar-control));
+}
+@media (pointer: coarse) {
+  .ds-site .rw-form-studio-versions > .rw-form-studio-version { min-inline-size: var(--site-hit); }
+}
+.ds-site [data-rw-wildness="wild"] .model-tools .rw-collapsible-trigger {
+  box-shadow: 0 1px 0 var(--rw-key-rim);
+}
+@media (pointer: coarse) {
+  .ds-site .rw-range-fields input.rw-input { font-size: var(--site-text-md); }
 }
 
 /* The docs and scene shells share these finishes, not their navigation layouts. */

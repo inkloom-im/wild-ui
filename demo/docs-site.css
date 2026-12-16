@@ -34,7 +34,7 @@
 .ds-theme, .ds-github { font-size: var(--site-text-sm); white-space: nowrap; }
 .ds-search { flex: 0 1 16rem; margin-inline-start: auto; position: relative; min-inline-size: 0; }
 .ds-search .rw-input {
-  box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--site-hit);
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--site-hit); padding-block: var(--site-space-1);
   font: var(--site-weight-normal) var(--site-text-md)/var(--site-leading-ui) var(--site-font-ui);
 }
 .ds-search kbd {

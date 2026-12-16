@@ -195,7 +195,7 @@ for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,fal
       await page.mouse.move(0,0);
       await toolbarFaces(scenes,'button',4,standard);
       await toolbarFaces(page.locator('.docs-live-options'),'button',3,standard);
-      const code=await toolbarFaces(page.locator('.docs-live-playground .docs-example-actions').first(),'button',2,standard);
+      const code=await toolbarFaces(page.locator('.docs-live-playground .docs-example-actions').first(),'button',2,44);
       expect(code[1].w).toBeCloseTo(code[1].h,1);
       expect(await scrollWidth(page)).toBe(width);
 
@@ -209,7 +209,7 @@ for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,fal
 
       await page.goto('/#/patterns/production-foundations');
       await expect(page.getByRole('button',{name:'Review configuration',exact:true})).toBeVisible();
-      await toolbarFaces(page.locator('.docs-production-action-group'),'button',2,standard);
+      await toolbarFaces(page.locator('.docs-production-action-group'),'button',2,44);
       // Intentional tab specimen: its badge may set a taller intrinsic face.
       await toolbarFaces(page.getByRole('tablist',{name:'Configuration'}),'button',2,40,false);
       await page.goto('/#/patterns/model-admin');
@@ -222,3 +222,55 @@ for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,fal
     }finally{await ctx.close();}
   });
 }
+
+test('opened date, composer and saved-view controls use one face and keep the touch lanes usable',async({browser,browserName,baseURL})=>{
+  const ctx=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,
+    isMobile:browserName!=='firefox',reducedMotion:'reduce'});
+  const page=await ctx.newPage();
+  try{
+    await page.goto('/docs/components/composer');
+    const composer=page.locator('.specimen-stage .rw-composer-bar').first();
+    await expect(composer).toBeVisible();
+    const faces=composer.locator('button');
+    expect(await faces.count()).toBeGreaterThan(1);
+    await toolbarFaces(composer,'button',await faces.count(),44);
+
+    await page.goto('/#/patterns/model-admin');
+    await page.getByRole('button',{name:'高级筛选',exact:true}).press('Enter');
+    const filters=page.getByRole('group',{name:'高级筛选'}).locator('.rw-tool-row').first();
+    const auxiliary=await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)?44:40;
+    await toolbarFaces(filters,'button',2,auxiliary);
+    await page.getByRole('button',{name:'高级筛选',exact:true}).press('Enter');
+    await page.getByRole('button',{name:'保存视图',exact:true}).press('Enter');
+    const views=page.getByRole('group',{name:'保存视图'}).locator('.rw-tool-row').first();
+    await toolbarFaces(views,'input,button',2,auxiliary);
+    await page.getByRole('button',{name:'保存视图',exact:true}).press('Enter');
+
+    await page.locator('button.rw-range-trigger').first().press('Enter');
+    const dialog=page.locator('.rw-range-panel');
+    await expect(dialog).toBeVisible();
+    const time=dialog.locator('.rw-range-time').first();
+    const [clockInput,clockKey]=await toolbarFaces(time,'input,button',2,auxiliary);
+    expect(clockKey.w).toBeGreaterThanOrEqual(clockInput.h-.1);
+    await time.getByRole('button').press('Enter');
+    await expect(page.locator('.rw-range-time-menu')).toBeVisible();
+    await toolbarFaces(page.locator('.rw-range-time-hours'),'button',2,auxiliary);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.rw-range-time-menu')).toBeHidden();
+    await expect(dialog).toBeVisible();
+    expect(await scrollWidth(page)).toBe(390);
+
+    await page.goto('/docs/components/form-studio');
+    const studio=page.locator('.rw-form-studio-toolbar').first();
+    const versions=studio.getByRole('group',{name:'历史版本'});
+    const first=versions.getByRole('button',{name:'v1',exact:true});
+    await expect(first).toBeVisible();
+    const old=await first.boundingBox();
+    expect(old!.height).toBeGreaterThanOrEqual(auxiliary-.1);
+    if (auxiliary===44) expect(old!.width).toBeGreaterThanOrEqual(43.9);
+    await studio.getByRole('button',{name:'保存版本',exact:true}).press('Enter');
+    await expect(versions.getByRole('button',{name:'v2',exact:true})).toHaveAttribute('aria-pressed','true');
+    await first.press('Enter');
+    await expect(first).toHaveAttribute('aria-pressed','true');
+  }finally{await ctx.close();}
+});

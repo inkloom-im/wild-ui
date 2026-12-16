@@ -39,3 +39,11 @@
 .business-table-tools .rw-input { inline-size: 100%; }
 .system-theme .system-settings { padding-block-start: 1rem; border-block-start: 1px solid var(--rw-grid); }
 .system-theme .rw-button { text-decoration: none; }
+
+/* This is the actual density demonstration: change the whole row together,
+   not just the input, and leave pointer-coarse targets at the common 44px. */
+@media (pointer: fine) {
+  .system-page[data-rw-density="compact"] .system-search {
+    --site-toolbar-local: var(--rw-control-height, 2.25rem);
+  }
+}

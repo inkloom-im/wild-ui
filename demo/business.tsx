@@ -47,10 +47,10 @@ function Directory() {
     return result.json();
   }
   return <Card className="system-example">
-    <div className="system-search business-table-tools">
+    <div className="system-search business-table-tools site-toolbar">
       <h2>服务端表格</h2>
       <Input type="search" aria-label="搜索模型" placeholder="模型名称…" value={q} onChange={e => search(e.target.value)}/>
-      <DemoSelect label="筛选区域" value={region} onValueChange={value => setRegion(value ?? '')}
+      <DemoSelect className="site-toolbar-field" label="筛选区域" value={region} onValueChange={value => setRegion(value ?? '')}
         options={[{value:'',label:'所有区域'}, ...fields[1].options!.map(value => ({value,label:value}))]}/>
       <Button variant="secondary" onClick={() => refresh(reload+1)}>刷新</Button>
     </div>

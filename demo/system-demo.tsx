@@ -64,7 +64,7 @@ export default function SystemDemo() {
         </section>
         <ThemeEditor en={en} config={config} change={setConfig}/>
         <Card className="system-example">
-          <div className="system-search">
+          <div className="system-search site-toolbar">
             <h2>{title}</h2>
             <Input type="search" ref={input} value={query} onChange={e => filter(e.target.value)}
               aria-label={en ? 'Search models' : '搜索模型'} placeholder={en ? 'Search models' : '搜索模型'}/>

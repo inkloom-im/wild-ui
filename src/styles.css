@@ -110,8 +110,11 @@ details[open] > .rw-disclosure::before { background-size: 100% 2px, 0 0; }
   margin: 0; padding: 0; border: 0; display: flex; flex-direction: column;
   box-sizing: border-box; block-size: 100%;
 }
-.rw-form-body { display: grid; align-content: start; gap: var(--rw-flow-gap, .75rem); overflow: auto; overscroll-behavior: contain; padding: 4px; }
-.rw-form-section { display: grid; gap: var(--rw-flow-gap, .75rem); border-block-start: 1px solid var(--rw-outline); padding-block: 1rem .5rem; }
+.rw-form-body { overflow: auto; overscroll-behavior: contain; padding: 4px; }
+.rw-form-section { border-block-start: 1px solid var(--rw-outline); padding-block: 1rem .5rem; }
+/* Keep ordinary block sizing: a fixed-height drawer must scroll entire
+   sections instead of shrinking their tracks and covering the previous row. */
+:is(.rw-form-body, .rw-form-section) > :where(* + *) { margin-block-start: var(--rw-flow-gap, .75rem); }
 .rw-form-section > h3 {
   margin: 0; color: var(--rw-muted); font: 700 .75rem/1.4 var(--rw-mono);
   letter-spacing: .08em; text-transform: uppercase;

@@ -52,7 +52,7 @@ export function AIFeedback({ onFeedback, onRegenerate }: {
   const en = useLocale() === 'en-US';
   const [comment, edit] = useState('');
   const [rating, set] = useState('');
-  return <div className="rw-pro-row">
+  return <div className="rw-pro-row rw-ai-feedback">
     <input className="rw-input" aria-label={en ? 'Correction' : '纠错内容'} placeholder={en ? 'Optional correction' : '补充纠错内容'}
       value={comment} onChange={e => edit(e.target.value)}/>
     {(['up','down'] as const).map(key => <Button variant="secondary" size="sm" key={key}

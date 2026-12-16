@@ -18,14 +18,14 @@ function PreviewControl({ control, state, update }: {
   control: Control; state: PreviewState; update: (change: Partial<PreviewState>) => void;
 }) {
   const label = controlLabels[control];
-  if (control === 'skeleton') return <DemoSelect label={label} value={state.skeleton}
+  if (control === 'skeleton') return <DemoSelect className="site-toolbar-field" label={label} value={state.skeleton}
     options={Object.entries(skeletonLabels).map(([value, label]) => ({ value, label }))}
     onValueChange={value => { if (value) update({ skeleton: value as PreviewState['skeleton'] }); }} />;
   if (control === 'value') return <Slider label={label + ' · ' + state.value} min={12} max={32} value={state.value} onChange={e => update({ value: e.currentTarget.valueAsNumber })} />;
   if (control === 'variant' || control === 'size' || control === 'tone') {
     const choices = control === 'variant' ? ['primary', 'secondary', 'quiet', 'danger']
       : control === 'size' ? ['sm', 'md', 'lg'] : ['neutral', 'info', 'success', 'warning', 'danger'];
-    return <DemoSelect label={label} value={state[control]} options={choices.map(value => ({ value, label: value }))} onValueChange={v => {
+    return <DemoSelect className="site-toolbar-field" label={label} value={state[control]} options={choices.map(value => ({ value, label: value }))} onValueChange={v => {
       if (v === null) return;
       if (control === 'variant') update({ variant: v as PreviewState['variant'] });
       if (control === 'size') update({ size: v as PreviewState['size'] });
@@ -67,7 +67,7 @@ export function ComponentPage({ spec, scheme, wildness, embedded, compact }: { s
       <section aria-label="交互预览">
       <div className="docs-preview">
         <div className="specimen-stage"><div key={previewRevision}>{spec.preview(state, setEvent)}</div></div>
-        {spec.controls.length > 0 && <fieldset className="docs-controls">
+        {spec.controls.length > 0 && <fieldset className="docs-controls site-toolbar">
           <legend>调节参数</legend>
           {spec.controls.map(control => <PreviewControl key={control} control={control} state={state} update={change => {
             setState(current => ({ ...current, ...change })); setEvent('');

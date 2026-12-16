@@ -76,7 +76,7 @@ export function ButtonExamples({ scheme, wildness }: { scheme: ColorScheme; wild
     {sets.map(({ title, options }) => {
       const code = buttonSnippet(options, scheme, wildness);
       return <ExamplePanel key={title} title={title} code={code}>
-        <div className="docs-button-set">{options.map(props => <Button key={props.children} {...props} />)}</div>
+        <div className="docs-button-set" data-toolbar-policy="specimen">{options.map(props => <Button key={props.children} {...props} />)}</div>
       </ExamplePanel>;
     })}
   </section>;

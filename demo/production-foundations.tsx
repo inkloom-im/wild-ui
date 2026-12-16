@@ -66,8 +66,8 @@ export function ProductionFoundations() {
             </TabsContent>
           </Tabs>
         </CardContent>
-        <CardFooter className="docs-production-actions site-toolbar">
-          <div className="docs-production-action-group site-control-row site-toolbar">
+        <CardFooter className="docs-production-actions site-toolbar site-toolbar-primary">
+          <div className="docs-production-action-group site-control-row site-toolbar site-toolbar-primary">
             <Dialog.Root disablePointerDismissal>
               <Dialog.Trigger render={<Button />}>Review configuration</Dialog.Trigger>
               <Dialog.Content initialFocus={initial} mobileLayout="bottom" scrollBody>
@@ -99,7 +99,7 @@ export function ProductionFoundations() {
         </CardFooter>
       </Card>
       <section className="docs-production-inventory">
-        <div className="docs-production-inventory-header site-toolbar">
+        <div className="docs-production-inventory-header site-toolbar site-toolbar-primary">
           <h2>Model inventory</h2>
           <DemoSelect label="Inventory layout" className="docs-production-inventory-select site-toolbar-field" value={responsive}
             options={[{value:'cards',label:'Cards'},{value:'collapse',label:'Collapse'},{value:'scroll',label:'Scroll'}]}

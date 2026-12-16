@@ -63,7 +63,7 @@ export function ExamplePanel({ title, regionLabel, code, children, className = '
   return <div className={'docs-example ' + className} data-mode={reading ? 'code' : 'preview'}>
     <div className="docs-example-toolbar">
       <strong>{title}</strong>
-      <div className="docs-example-actions site-toolbar">
+      <div className="docs-example-actions site-toolbar site-toolbar-primary">
         <span role="status">{notice}</span>
         {children && <Button type="button" size="sm" variant="quiet" aria-controls={id} aria-expanded={reading}
           title={reading ? '返回预览' : '查看代码'} onClick={() => { read(!reading); notify(''); }}>

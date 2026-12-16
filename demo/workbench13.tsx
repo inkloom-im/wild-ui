@@ -41,9 +41,9 @@ function Document({file}:{file:string}){
     return()=>{window.removeEventListener('storage',sync);window.removeEventListener('keydown',handle);};
   });
   return <div className="rw-pro-stack">
-    <div className="rw-pro-row"><Switch label="源码模式" checked={source} onChange={()=>toggle(!source)}/>
+    <div className="rw-pro-row site-toolbar site-control-row"><Switch label="源码模式" checked={source} onChange={()=>toggle(!source)}/>
       <Button onClick={snapshot}>保存版本</Button>
-      <DemoSelect label="历史版本" placeholder="请选择版本" value={null} disabled={!versions.length}
+      <DemoSelect className="site-toolbar-field" label="历史版本" placeholder="请选择版本" value={null} disabled={!versions.length}
         options={versions.map((_,i)=>({value:String(i),label:'V'+(i+1)}))}
         onValueChange={value=>{if(value!==null)review(versions[Number(value)]);}}/><output>{note}</output></div>
     {external!==undefined&&<div role="alert">其他窗口已修改文档

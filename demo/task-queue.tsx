@@ -77,8 +77,8 @@ export function TaskQueueDemo() {
           <p className="queue-note">本页用演示数据模拟导出，不会读文件或生成真实文件。</p>
         </div>
         <Card>
-          <form className="queue-form" noValidate onSubmit={addTask}>
-            <TextField label="导出名称" name="export-name" value={name} required maxLength={60}
+          <form className="queue-form site-toolbar site-toolbar-primary" noValidate onSubmit={addTask}>
+            <TextField className="site-toolbar-field" label="导出名称" name="export-name" value={name} required maxLength={60}
               error={error ? '请输入导出名称。' : undefined}
               onChange={event => { setName(event.currentTarget.value); setError(false); }} />
             <Button type="submit">加入导出队列</Button>
