@@ -274,3 +274,122 @@ test('opened date, composer and saved-view controls use one face and keep the to
     await expect(first).toHaveAttribute('aria-pressed','true');
   }finally{await ctx.close();}
 });
+
+async function contents(face: Locator) {
+  await expect(face).toBeVisible();
+  return face.evaluate(node => {
+    const r=node.getBoundingClientRect(), style=getComputedStyle(node);
+    const start=parseFloat(style.paddingInlineStart), end=parseFloat(style.paddingInlineEnd);
+    const before=parseFloat(style.paddingBlockStart), after=parseFloat(style.paddingBlockEnd);
+    const value=node.querySelector('.rw-themed-select-value');
+    const glyph=node.querySelector('.rw-combobox-chevron');
+    const text=document.createRange();
+    text.selectNodeContents(value ?? node);
+    const textBox=value || node.localName==='button' ? text.getBoundingClientRect() : null;
+    const arrow=glyph?.getBoundingClientRect();
+    return { h:r.height,w:r.width, x:r.x, right:r.right, center:(r.top+r.bottom)/2,
+      start,end,before,after,font:parseFloat(style.fontSize),line:parseFloat(style.lineHeight),
+      gap:parseFloat(style.columnGap), hiddenValue:!!value&&value.scrollWidth>value.clientWidth+1,
+      optical:textBox?.height ? Math.abs((textBox.top+textBox.bottom-r.top-r.bottom)/2) : 0,
+      arrowInset:arrow ? r.right-arrow.right : null,
+      arrowClearance:arrow&&textBox?.width ? arrow.left-textBox.right : null };
+  });
+}
+
+for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,false]] as const) {
+  test('single-line toolbars align text, insets and arrow at 1x in '+width+'px',async({browser,browserName,baseURL})=>{
+    const ctx=await browser.newContext({baseURL,viewport:{width,height},hasTouch:touch,
+      isMobile:touch&&browserName!=='firefox',deviceScaleFactor:1,reducedMotion:'reduce'});
+    const page=await ctx.newPage();
+    try {
+      await page.goto('/#/patterns/model-admin');
+      const advanced=page.getByRole('button',{name:'高级筛选',exact:true});
+      await advanced.press('Enter');
+      const filters=page.getByRole('group',{name:'高级筛选'});
+      const select=filters.getByRole('combobox',{name:'条件组合',exact:true});
+      const add=filters.getByRole('button',{name:'添加条件',exact:true});
+      const coarse=await page.evaluate(()=>matchMedia('(pointer:coarse)').matches);
+      const effect=coarse?44:40;
+      const pair = async (first: Locator, second: Locator) => {
+        const [a,b]=await Promise.all([contents(first),contents(second)]);
+        expect(a.h).toBeCloseTo(effect,1);
+        expect(b.h).toBeCloseTo(effect,1);
+        expect(a.center).toBeCloseTo(b.center,1);
+        expect(a.start).toBeCloseTo(14,1);
+        expect(b.start).toBeCloseTo(14,1);
+        expect(b.end).toBeCloseTo(14,1);
+        expect(a.before).toBeCloseTo(4,1);
+        expect(b.before).toBeCloseTo(a.before,1);
+        expect(b.after).toBeCloseTo(a.after,1);
+        expect(a.font).toBe(coarse?16:14);
+        expect(b.font).toBe(a.font);
+        expect(a.line).toBeCloseTo(a.font*1.25,1);
+        expect(b.line).toBeCloseTo(a.line,1);
+        expect(a.optical).toBeLessThanOrEqual(1.5);
+        expect(b.optical).toBeLessThanOrEqual(1.5);
+        if(width===1440) expect(a.w).toBeCloseTo(384,1);
+        return a;
+      };
+      const a=await pair(select,add);
+      expect(a.arrowInset).toBeGreaterThanOrEqual(12);
+      expect(a.arrowInset).toBeLessThanOrEqual(19);
+      expect(a.arrowClearance).toBeGreaterThanOrEqual(8);
+      expect(a.hiddenValue).toBe(false);
+      await select.press('Enter');
+      await page.getByRole('option',{name:'任一满足 · OR',exact:true}).click();
+      await expect(select).toContainText('任一满足 · OR');
+      expect((await pair(select,add)).hiddenValue).toBe(false);
+      await advanced.press('Enter');
+
+      const saved=page.getByRole('button',{name:'保存视图',exact:true});
+      await saved.press('Enter');
+      const views=page.getByRole('group',{name:'保存视图',exact:true});
+      const name=views.getByRole('textbox',{name:'视图名称'});
+      const save=views.getByRole('button',{name:'保存当前视图',exact:true});
+      const sample='活跃模型 · Active view';
+      await name.fill(sample);
+      await pair(name,save);
+      await name.press('Tab');
+      await expect(save).toBeFocused();
+      await expect(name).toHaveValue(sample);
+      expect(await scrollWidth(page)).toBe(width);
+
+      await page.goto('/#/patterns/system');
+      const comfortable=page.getByRole('radio',{name:'舒适',exact:true});
+      await comfortable.press('ArrowRight');
+      await page.getByRole('radio',{name:'English',exact:true}).press('Space');
+      const search=page.getByRole('searchbox',{name:'Search models',exact:true});
+      const reset=page.getByRole('button',{name:'Reset',exact:true});
+      const [field,key]=await Promise.all([contents(search),contents(reset)]);
+      expect(field.h).toBe(coarse?44:36);
+      expect(key.h).toBeCloseTo(field.h,1);
+      expect(field.start).toBe(12);
+      expect(key.start).toBe(12);
+      expect(field.line).toBeCloseTo(key.line,1);
+      expect(key.gap).toBe(8);
+      expect(await scrollWidth(page)).toBe(width);
+
+      await page.goto('/#/patterns/production-foundations');
+      const notify=page.getByRole('button',{name:'Notify',exact:true});
+      const icon=await contents(notify);
+      expect(icon.h).toBe(44);
+      expect(icon.w).toBeCloseTo(44,1);
+      expect(icon.start).toBe(0);
+
+      await page.goto('/docs/components/branch-navigator');
+      const scenes=page.getByRole('group',{name:'示例类型'});
+      const advancedScene=scenes.getByRole('button',{name:'进阶组合',exact:true});
+      await advancedScene.press('Enter');
+      const badge=scenes.getByRole('combobox',{name:'组合组件',exact:true});
+      for(const toggle of ['紧凑','深色']){
+        await page.getByRole('button',{name:toggle,exact:true}).first().press('Enter');
+        const [action,selection]=await Promise.all([contents(advancedScene),contents(badge)]);
+        expect(selection.font).toBe(action.font);
+        expect(selection.line).toBeCloseTo(action.line,1);
+        expect(selection.start).toBeCloseTo(action.start,1);
+        expect(selection.hiddenValue).toBe(false);
+      }
+      expect(await scrollWidth(page)).toBe(width);
+    } finally { await ctx.close(); }
+  });
+}

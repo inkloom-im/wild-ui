@@ -31,3 +31,9 @@
   .docs-live-props .rw-input { font-size: 1rem; }
   .docs-live-options strong { flex-basis: 100%; }
 }
+
+/* Match this auxiliary scene selector to the three scene keys without
+   shrinking touch text or tying the label to the control's text baseline. */
+@media (pointer: fine) {
+  .docs-live-pairing .rw-themed-select-trigger { font-size: var(--site-text-sm); }
+}

@@ -204,3 +204,10 @@
 .model-tools .rw-collapsible-panel:not([hidden]) { margin-block-start: var(--site-space-3); }
 .model-tools .rw-collapsible-panel > p { font-size: var(--site-text-sm); color: var(--rw-muted); }
 .model-tools .rw-filter-builder + div { margin-top:.65rem; }
+/* These short names and match choices lead into one action; a long empty
+   desktop field must not push its key a whole panel away. */
+.model-tools .rw-filter-builder > .rw-tool-row:first-child > :is(.rw-input, .rw-field) {
+  flex: 1 1 9rem;
+  inline-size: auto;
+  max-inline-size: min(100%, var(--site-toolbar-short-field));
+}

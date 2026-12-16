@@ -36,6 +36,13 @@
   --site-hit: 2.75rem;
   --site-control: 2.5rem;
   --site-toolbar-control: var(--site-control);
+  --site-control-inline: .875rem;
+  --site-control-inline-compact: .75rem;
+  --site-control-block: var(--site-space-1);
+  --site-control-leading: 1.25;
+  --site-control-icon-gap: var(--site-space-2);
+  --site-control-icon-box: 1rem;
+  --site-toolbar-short-field: 24rem;
   --site-gutter: clamp(1rem, 3.25vw, 3.75rem);
   --site-content: 82.5rem;
   --site-reading: min(70ch, 45rem);
@@ -44,6 +51,8 @@
 }
 .ds-site :is([data-rw-theme], .site-loading) {
   /* Resolve these at each local theme boundary so nested demos can differ. */
+  --site-face-inline: var(--site-control-inline);
+  --site-face-block: var(--site-control-block);
   --site-rule: var(--rw-grid, #c8c0af);
   --site-edge: var(--rw-outline, #777065);
   --site-radius: var(--rw-radius, 4px);
@@ -54,6 +63,10 @@
   --site-panel: var(--rw-paper, #faf7f0);
   --site-well: var(--rw-recessed, #e7e1d3);
   --site-focus: var(--rw-focus, #a52c1e);
+}
+.ds-site [data-rw-theme][data-rw-density="compact"] {
+  --site-face-inline: var(--site-control-inline-compact);
+  --site-face-block: var(--site-control-block);
 }
 .ds-site .site-loading {
   box-sizing: border-box; min-height: 100dvh; display: grid; place-items: center;
@@ -215,6 +228,60 @@
 }
 @media (pointer: coarse) {
   .ds-site .rw-range-fields input.rw-input { font-size: var(--site-text-md); }
+}
+
+/* Align the content inside an independent, single-line toolbar face.
+   The compound/native field exceptions keep their own adornment clearance,
+   as do component galleries and size experiments outside these site rows. */
+.ds-site :where(.site-toolbar, .site-control-row, .lab-actions, .rw-form-actions, .rw-dialog-actions,
+  .rw-artifact-bar, .rw-filter-bar-actions, .rw-bulk-actions, .rw-composer-bar,
+  .rw-range-presets, .rw-range-footer, .rw-filter-builder > .rw-tool-row, .rw-ai-feedback,
+  .rw-input-actions, .rw-dashboard-toolbar, .rw-form-studio-toolbar)
+  > :is(.rw-button:not([data-size^="icon"], [data-variant="link"], .rw-range-nav *, .rw-tab),
+    input.rw-input:not([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"], [type="file"], [type="range"])),
+.ds-site :where(.site-toolbar-field) > input.rw-input:not([type="date"], [type="time"], [type="datetime-local"]),
+.ds-site input.rw-input.site-toolbar-field:not([type="date"], [type="time"], [type="datetime-local"]),
+.ds-site :where(.model-tools .rw-collapsible-trigger, .rw-composer-model .rw-model-trigger).rw-button {
+  padding-inline: var(--site-face-inline, var(--site-control-inline));
+  padding-block: var(--site-face-block, var(--site-control-block));
+  line-height: var(--site-control-leading);
+}
+.ds-site :where(.site-toolbar, .site-control-row, .lab-actions, .rw-form-actions, .rw-dialog-actions,
+  .rw-artifact-bar, .rw-filter-bar-actions, .rw-bulk-actions, .rw-composer-bar,
+  .rw-range-presets, .rw-range-footer, .rw-filter-builder > .rw-tool-row, .rw-ai-feedback,
+  .rw-input-actions, .rw-dashboard-toolbar, .rw-form-studio-toolbar) > .rw-button:not(.rw-tab),
+.ds-site .rw-composer-model .rw-model-trigger {
+  column-gap: var(--site-control-icon-gap);
+}
+.ds-site :where(.rw-filter-builder > .rw-tool-row, .rw-dashboard-toolbar, .rw-form-studio-layout,
+  .rw-range-time-hours) :is(.rw-themed-select-trigger),
+.ds-site :where(.site-toolbar,.site-control-row,.site-toolbar-field) > .rw-themed-select-trigger {
+  padding-inline-start: var(--site-face-inline, var(--site-control-inline));
+  padding-inline-end: calc(var(--site-face-inline, var(--site-control-inline)) + var(--site-control-icon-gap) + var(--site-control-icon-box));
+  padding-block: var(--site-face-block, var(--site-control-block));
+  line-height: var(--site-control-leading);
+}
+.ds-site :where(.site-toolbar,.site-control-row,.site-toolbar-field,.rw-filter-builder > .rw-tool-row,
+  .rw-dashboard-toolbar,.rw-form-studio-layout,.rw-range-time-hours) .rw-themed-select-trigger > .rw-select-arrow {
+  inline-size: var(--site-control-icon-box);
+  inset-inline-end: calc(var(--rw-border) + var(--site-face-inline, var(--site-control-inline)));
+}
+.ds-site :where(.site-toolbar,.site-control-row,.lab-actions,.rw-form-actions,.rw-dialog-actions,
+  .rw-composer-bar,.rw-artifact-bar,.rw-range-time,.rw-date-entry) > .rw-button[data-size^="icon"] {
+  padding-inline: 0;
+  justify-content: center;
+}
+@media (pointer: coarse) {
+  /* Keep form text at 16px on touch (including the unlabelled view-name
+     field); make labels on the neighboring text actions use its same scale. */
+  .ds-site :is(.rw-filter-builder > .rw-tool-row, .site-toolbar, .site-control-row) > :where(
+    input.rw-input:is(:not([type]),[type="text"],[type="search"],[type="url"],[type="email"],[type="tel"],[type="password"]),
+    .rw-button:not([data-size^="icon"], [data-variant="link"], .rw-tab), .rw-themed-select-trigger),
+  .ds-site :is(.rw-filter-builder > .rw-tool-row, .site-toolbar, .site-control-row) > :where(.site-toolbar-field,.rw-field)
+    > :where(input.rw-input:not([type="date"],[type="time"],[type="datetime-local"]), .rw-themed-select-trigger),
+  .ds-site input.rw-input.site-toolbar-field:not([type="date"],[type="time"],[type="datetime-local"]) {
+    font-size: var(--site-text-md);
+  }
 }
 
 /* The docs and scene shells share these finishes, not their navigation layouts. */

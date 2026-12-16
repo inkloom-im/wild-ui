@@ -18,8 +18,7 @@
   border-radius: var(--site-radius, var(--rw-radius)); font-size: var(--site-text-xs, .8125rem);
 }
 .docs-example-actions .rw-button {
-  font: 650 var(--site-text-xs, .8125rem)/var(--site-leading-ui, 1.5) var(--site-font-code, var(--rw-mono));
-  gap: var(--site-space-1, .25rem); padding-inline: var(--site-space-2, .5rem);
+  font: 650 var(--site-text-xs, .8125rem)/var(--site-control-leading, 1.25) var(--site-font-code, var(--rw-mono));
 }
 .docs-example .docs-example-code {
   margin: 0; font: var(--site-text-xs, .8125rem)/var(--site-leading-copy, 1.68) var(--site-font-code, var(--rw-mono)); tab-size: 2; max-block-size: 34rem;
