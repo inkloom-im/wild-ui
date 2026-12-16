@@ -6,8 +6,8 @@ export interface SystemConfig {
   locale:Locale;density:Density;wildness:Wildness;mode:'light'|'dark'|'system';
   light:ThemeConfig;dark:ThemeConfig;motion:'normal'|'none'|'subtle';
 }
-const base:ThemeConfig={font:'system',brand:'#af3422',radius:4,shadow:3};
 export function createSystem(options:Partial<SystemConfig>={}):SystemConfig{
+  const base:ThemeConfig={font:'system',brand:'#af3422',radius:4,shadow:options.wildness==='wild'?1:3};
   const config:SystemConfig={locale:'zh-CN',density:'comfortable',wildness:'standard',mode:'system',motion:'normal',
     light:{...base},dark:{...base,brand:'#ff9179'},...options};
   if(!['zh-CN','en-US'].includes(config.locale)||!['compact','comfortable','spacious'].includes(config.density)

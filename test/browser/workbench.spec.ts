@@ -69,7 +69,7 @@ test('wild status badges share a neutral frame and use a color marker without ac
     outlines.add(style.outline);
     textColors.add(style.text);
     colors.add(style.color);
-    await expect(badge).toHaveCSS('box-shadow', /inset/);
+    await expect(badge).toHaveCSS('box-shadow', 'none');
     await expect(badge).toHaveCSS('cursor', 'auto');
     expect(await badge.evaluate(node => node.tabIndex)).toBe(-1);
   }

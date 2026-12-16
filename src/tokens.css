@@ -93,6 +93,8 @@
   --rw-key-return-curve: initial;
   --rw-key-hover: initial;
   --rw-panel-edge: initial;
+  --rw-card-shadow: initial;
+  --rw-overlay-shadow: initial;
   --rw-layer-time: initial;
   --rw-layer-curve: initial;
   --rw-check-set-shadow: none;
@@ -110,46 +112,57 @@
   --rw-shadow: 0 1px 2px color-mix(in srgb, var(--rw-strong) 12%, transparent);
 }
 [data-rw-wildness="wild"] {
-  --rw-well-shadow: inset 2px 3px 3px color-mix(in srgb, var(--rw-depth) 80%, transparent),
-    inset -1px -1px 0 var(--rw-bevel);
-  --rw-rail-shadow: inset 1px 2px 0 color-mix(in srgb, var(--rw-depth) 85%, transparent);
-  --rw-selection-shadow: inset 0 1px 0 var(--rw-bevel), 0 2px 0 var(--rw-key-rim),
-    0 3px 5px color-mix(in srgb, var(--rw-depth) 45%, transparent);
-  --rw-select-shadow: var(--rw-ceramic-shadow), var(--rw-rail-shadow);
-  --rw-lip-shadow: inset 0 1px 0 var(--rw-bevel);
+  /* Depth follows function. Keep the edge crisp, not a bevel + rim + cast shadow. */
+  --rw-well-shadow: inset 0 1px 0 color-mix(in srgb, var(--rw-depth) 55%, transparent);
+  --rw-rail-shadow: var(--rw-well-shadow);
+  --rw-selection-shadow: 0 1px 0 var(--rw-rim);
+  --rw-select-shadow: var(--rw-selection-shadow);
+  --rw-lip-shadow: none;
   --rw-badge-edge: var(--rw-outline);
   --rw-badge-label: var(--rw-ink);
   --rw-badge-marker-display: block;
   --rw-badge-face: var(--rw-surface);
-  --rw-badge-imprint: inset 0 -1px 0 var(--rw-grid);
-  --rw-key-shadow: var(--rw-lip-shadow), 0 2px 0 var(--rw-rim);
-  --rw-check-set-shadow: var(--rw-lip-shadow), 2px 2px 0 var(--rw-strong);
+  --rw-badge-imprint: none;
+  --rw-key-shadow: var(--rw-selection-shadow);
+  --rw-check-set-shadow: var(--rw-selection-shadow);
   --rw-radius: 4px;
   --rw-border: 2px;
   --rw-frame: var(--rw-strong);
   --rw-key-rim: var(--rw-strong);
-  --rw-key-travel: 4px;
-  --rw-key-pressed-scale: .972;
+  --rw-key-travel: 2px;
+  --rw-key-pressed-scale: 1;
   --rw-key-down-time: 55ms;
   --rw-key-down-curve: cubic-bezier(.2,.85,.35,1);
-  --rw-key-return-time: 360ms;
+  --rw-key-return-time: 240ms;
   --rw-key-return-curve: cubic-bezier(.34,1.62,.64,1);
-  --rw-key-hover: translateY(-1.5px);
-  --rw-panel-edge: 3px 3px 0 var(--rw-key-rim);
+  --rw-key-hover: none;
+  --rw-card-shadow: 0 1px 0 color-mix(in srgb, var(--rw-key-rim) 23%, transparent);
+  --rw-panel-edge: var(--rw-card-shadow);
+  --rw-overlay-shadow: 0 3px 8px rgb(18 16 14 / 16%);
   --rw-layer-time: 280ms;
   --rw-layer-curve: var(--rw-key-return-curve);
-  --rw-action-key-shadow: inset 0 1px 0 color-mix(in srgb, var(--rw-bevel) 60%, transparent),
-    0 4px 0 var(--rw-key-rim), 0 6px 8px color-mix(in srgb, var(--rw-depth) 45%, transparent);
-  --rw-action-key-hover-shadow: inset 0 1px 0 var(--rw-bevel),
-    0 6px 0 var(--rw-key-rim), 0 9px 14px color-mix(in srgb, var(--rw-depth) 52%, transparent);
-  --rw-action-key-pressed-shadow: inset 0 2px 3px var(--rw-depth), 0 0 0 transparent, 0 0 0 transparent;
-  --rw-ceramic-shadow: 0 3px 0 var(--rw-rim), inset 0 1px 0 var(--rw-bevel);
+  --rw-action-key-shadow: 0 var(--rw-key-travel) 0 var(--rw-key-rim);
+  --rw-action-key-hover-shadow: var(--rw-action-key-shadow);
+  --rw-action-key-pressed-shadow: inset 0 1px 0 rgb(0 0 0 / 32%);
+  --rw-ceramic-shadow: var(--rw-key-shadow);
   --rw-shadow: var(--rw-ceramic-shadow);
-  --rw-card-shadow: 0 1px 2px color-mix(in srgb, var(--rw-strong) 10%, transparent);
 }
 
 @supports (animation-timing-function: linear(0, 1.1, 1)) {
   [data-rw-wildness="wild"] { --rw-key-return-curve: var(--rw-spring-curve); }
+}
+
+/* Coarse primary pointers, including larger tablets. Do not infer input from width. */
+@media (pointer: coarse) {
+  [data-rw-wildness="wild"] {
+    --rw-border: 1px;
+    --rw-press-distance: 1px;
+    --rw-key-travel: 1px;
+    --rw-key-return-time: 160ms;
+    --rw-key-return-curve: cubic-bezier(.2,.8,.35,1);
+    --rw-card-shadow: none;
+    --rw-overlay-shadow: 0 2px 5px rgb(18 16 14 / 14%);
+  }
 }
 
 [data-rw-theme="dark"][data-rw-wildness="wild"] {

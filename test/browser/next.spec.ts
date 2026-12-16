@@ -25,12 +25,15 @@ test('schema wizard retains values, validates selection, logs deployment and loa
   await expect(name).toBeFocused();
   await name.fill('TestModel');
   await selectChoice(page.getByRole('combobox',{name:'所属区域'}),'华南');
-  await page.getByLabel('启用限流').check();
+  // Checkboxes expose a clipped form proxy; actuate the visible label.
+  await page.getByText('启用限流', { exact: true }).click();
+  await expect(page.getByLabel('启用限流')).toBeChecked();
   await page.getByLabel('每分钟请求上限').fill('100');
   await button('下一步').click();
   await button('模拟部署').click();
   await expect(page.getByText('至少选择一个团队')).toBeVisible();
-  await page.getByLabel('研发', { exact: true }).check();
+  await page.getByText('研发', { exact: true }).click();
+  await expect(page.getByLabel('研发', { exact: true })).toBeChecked();
   await button('加入 · 1').click();
   await button('上一步').click();
   await expect(name).toHaveValue('TestModel');

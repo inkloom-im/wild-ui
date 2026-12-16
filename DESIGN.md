@@ -5,8 +5,8 @@ Rex Wild UI expresses editorial order and physical feedback without turning ever
 ## Foundations
 
 - Warm paper and brighter porcelain in light mode, charcoal paper and ceramic in dark mode. The grid belongs to the work surface. Reading panels sit on paper, raised keys use the ceramic face, and a recessed rail sits below both. Use ink for outlines and vermilion for the main action.
-- Three independent intensity settings: **restrained** uses 6px corners and shallow depth, **standard** uses 2px corners and a slight bevel, **wild** uses 4px corners, a confident 2px frame, and short bottom rims on actionable surfaces. Light/dark changes color, not intensity.
-- Wild mode uses a 4px rim on raised action keys and an inset shadow for inputs, tracks and the prompt composer. Use a single outer frame and keep idle segments flat. Wild status badges use a fine outline and a small square state marker.
+- Three independent intensity settings: **restrained** uses 6px corners and shallow depth, **standard** uses 2px corners and a slight bevel, **wild** uses 4px corners, a confident ink frame (2px, or 1px on coarse pointers), and short bottom rims on actionable surfaces. Light/dark changes color, not intensity.
+- Wild mode uses one hard 2px rim on raised action keys (1px on coarse pointers), a 1px rim on smaller controls, and one inset line for inputs, tracks and the prompt composer. Default paper panels use a muted 1px edge on desktop and just a border on touch; reserve a short, soft shadow for overlays. Use a single outer frame and keep idle segments flat. Flat Wild status badges use a fine outline and a small square state marker.
 - Use secondary and outline faces for ordinary actions, danger for destructive actions, and quiet faces for compact tools. Ordinary text keys share the same rim in Wild mode, whether selected, disabled, hovered, or opening a menu. Only active contact compresses the rim. Disabled keys keep their shape and communicate unavailability without movement. Shared toolbars use one minimum key height; icon-only keys, inset controls, and comparison demos can intentionally use another size. Reserve ghost and link variants for flat affordances.
 - Persistent selection on a standalone action changes the face while keeping its rim. Only contact depresses the key. Disabled action keys use a muted face and a short rim. Panel shadow offsets are independent of key travel.
 - In Wild, file trees and the documentation index use flat paper rows. Indent guides mark nesting. Selection receives a small rim and an expanded folder settles into the paper. Charts and traces use recessed, aligned rails with explicit ticks and values.
@@ -25,5 +25,7 @@ Rex Wild UI expresses editorial order and physical feedback without turning ever
 ## Boundaries
 
 `--rw-*` values are scoped CSS variables. `Theme` is a rendering boundary, not a global state store. `tokens.css` can also theme non-React surfaces. Product layouts, account flows, workbench state and billing must stay in applications. Do not copy an existing application's classes or font assets into the package.
+
+For Wild, adjust `--rw-key-travel` on the theme boundary to keep the action rim and travel paired. Explicit `--rw-action-key-shadow`, `--rw-panel-edge` or `ThemeConfig.shadow` still override their own roles. The Wild overlay shadow (`--rw-overlay-shadow`) is independent of paper panels so an open menu can separate from a flat card.
 
 The first release tests the shared primitives. Data tables, overlays, async widgets and framework adapters follow separately based on adoption evidence.

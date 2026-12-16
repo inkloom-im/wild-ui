@@ -98,7 +98,7 @@ test('initial Wild preview separates recessed controls from raised keycaps', asy
   const mode = page.getByRole('combobox', { name: '视觉强度' });
   await expect(mode).toHaveText('狂野');
   const select = page.getByRole('combobox', { name: '统计周期', exact: true });
-  await expect(select).toHaveCSS('box-shadow', /0px 3px 0px.*inset/);
+  await expect(select).toHaveCSS('box-shadow', /0px 1px 0px 0px$/);
   const arrow = await page.getByRole('region', { name: '交互预览' }).locator('.rw-select-arrow').boundingBox();
   const well = await select.boundingBox();
   expect(arrow!.y + arrow!.height).toBeLessThan(well!.y + well!.height);
@@ -113,12 +113,12 @@ test('initial Wild preview separates recessed controls from raised keycaps', asy
   await expect(select).toHaveCSS('border-top-width', '2px');
   await page.goto('/#/components/text-field');
   const field = page.getByRole('textbox', { name: '项目名称' });
-  await expect(field).toHaveCSS('box-shadow', /2px 3px.*inset/);
+  await expect(field).toHaveCSS('box-shadow', /0px 1px 0px 0px inset$/);
   await page.goto('/#/components/switch');
   const track = page.getByRole('region', { name: '交互预览' }).locator('.rw-switch-track');
-  await expect(track).toHaveCSS('box-shadow', /0px 2px 3px 0px inset/);
+  await expect(track).toHaveCSS('box-shadow', /0px 1px 0px 0px inset$/);
   const keycap = await track.evaluate(node => getComputedStyle(node, '::after').boxShadow);
-  expect(keycap).toMatch(/inset.*0px 2px 0px/);
+  expect(keycap).toMatch(/0px 1px 0px 0px$/);
   await mode.click();
   await page.getByRole('listbox').getByRole('option', { name: '克制', exact: true }).click();
   await expect(track).toHaveCSS('box-shadow', 'none');
@@ -155,16 +155,16 @@ test('documentation actions share ceramic depth and do not move with reduced mot
   const secondary = page.getByRole('link', { name: /浏览四个场景/ });
   const tile = page.locator('section[aria-labelledby=catalog-heading] a[href="#/components/button"]');
   for (const control of [primary, secondary]) {
-    await expect(control).toHaveCSS('box-shadow', /0px 4px 0px/);
+    await expect(control).toHaveCSS('box-shadow', /0px 2px 0px 0px$/);
   }
-  await expect(tile).toHaveCSS('box-shadow', /0px 3px 0px/);
+  await expect(tile).toHaveCSS('box-shadow', /0px 1px 0px 0px$/);
   await expect(primary).toHaveCSS('color', 'rgb(255, 249, 241)');
   const key = page.getByRole('button', { name: '试按键帽' });
   await key.hover();
   await expect(key).toHaveCSS('transform', 'none');
-  await expect(key).toHaveCSS('box-shadow', /0px 4px 0px/);
+  await expect(key).toHaveCSS('box-shadow', /0px 2px 0px 0px$/);
   await page.mouse.down();
-  await expect(key).toHaveCSS('transform', 'matrix(0.972, 0, 0, 0.972, 0, 4)');
+  await expect(key).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 2)');
   // Capture the release before a slow round trip can outlast the CSS transition.
   const release = await key.evaluateHandle(node => {
     const sample = { y: Number.NaN };
@@ -184,14 +184,15 @@ test('documentation actions share ceramic depth and do not move with reduced mot
   await expect(page.getByText('已试按 1 次')).toBeVisible();
   // Inspect the animation in the same click dispatch, after React has handled the key.
   const press = await key.evaluateHandle(node => {
-    const observation = { animated: false };
+    const observation = { duration: 0 };
     node.ownerDocument.addEventListener('click', event => {
-      observation.animated = event.detail === 0 && node.getAnimations().some(animation => animation.id === 'rw-keyboard-press');
+      const press = node.getAnimations().find(animation => animation.id === 'rw-keyboard-press');
+      if (event.detail === 0 && press?.effect) observation.duration = Number(press.effect.getTiming().duration);
     }, { once: true });
     return observation;
   });
   await key.press('Enter');
-  expect(await press.evaluate(result => result.animated)).toBe(true);
+  expect(await press.evaluate(result => result.duration)).toBe(295);
   await press.dispose();
   await expect(page.getByText('已试按 2 次')).toBeVisible();
   await tile.focus();
@@ -402,7 +403,7 @@ test('wild Segmented raises only the selection without moving the hit targets', 
   const raised=await checked.evaluate(plate);
   const sunk=await unchecked.evaluate(plate);
   expect(raised).not.toBe(sunk);
-  expect(raised).toContain('inset');
+  expect(raised).toMatch(/0px 1px 0px 0px$/);
   expect(sunk).toBe('none');
   await expect(track).toHaveCSS('box-shadow', /inset/);
   const firstValue=await unchecked.getAttribute('value');
@@ -433,7 +434,7 @@ test('wild switch slides, stops without overshoot, and respects motion preferenc
   });
   await expect(toggle).not.toBeChecked();
   const start=await thumb();
-  expect(start.shadow).toContain('inset');
+  expect(start.shadow).toMatch(/0px 1px 0px 0px$/);
   expect(start.transition).toBe('inset-inline-start');
   expect(start.animation).toBe('none');
   await toggle.press('Space');

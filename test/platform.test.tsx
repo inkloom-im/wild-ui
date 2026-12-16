@@ -101,6 +101,13 @@ it('inherits provider settings while scoping overrides',()=>{
   expect(screen.getByText('en-US / comfortable / dark')).toBeTruthy();
   expect(screen.getByText('en-US / spacious / dark')).toBeTruthy();
 });
+it('reduces only default Wild panel offsets and preserves custom theme depth',()=>{
+  const baseline = createSystem();
+  expect(baseline.light.shadow).toBe(3);
+  const wild = createSystem({wildness:'wild', dark:{...baseline.dark, shadow:6}});
+  expect(wild.light.shadow).toBe(1);
+  expect(systemTokens(wild,'dark')['--rw-panel-edge']).toBe('6px 6px 0 var(--rw-frame)');
+});
 it('creates a distinct token set with legacy variables for each mode',()=>{
   const theme=createSystem();
   expect(systemTokens(theme,'light')['--rw-accent']).not.toBe(systemTokens(theme,'dark')['--rw-accent']);

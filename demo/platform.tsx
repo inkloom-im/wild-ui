@@ -47,7 +47,7 @@ const validText=(v:unknown):v is string=>typeof v==='string'&&v.length<=100000;
 export default function Platform(){
   const [author]=useState(()=>'访客 '+crypto.randomUUID().slice(0,4));
   const [tab,pick]=useState('shared'),[dark,night]=useLegacyTheme(),[compact,dense]=useState(false);
-  const [brand,paint]=useState('#ad3924'),[shadow,depth]=useState(3);
+  const [brand,paint]=useState('#ad3924'),[shadow,depth]=useState(1);
   const channel=useMemo(()=>browserChannel('demo','prompt-2',author,'服务周报\n\n本周用量\n\n风险与建议',validText),[author]);
   const config:Partial<SystemConfig>={wildness:'wild',mode:dark?'dark':'light',density:compact?'compact':'comfortable',
     light:{brand,radius:4,shadow,font:'system'},dark:{brand,radius:4,shadow,font:'system'}};
@@ -73,7 +73,7 @@ export default function Platform(){
         <section className="rw-v2-block rw-pro-stack"><h2>品牌与触感</h2>
           <ColorPicker label="品牌色" value={brand} onChange={paint} presets={['#ad3924','#216443','#155079']}/>
           <Slider label={'面板投影 '+shadow+' px'} min={0} max={10} value={shadow} onChange={e=>depth(+e.target.value)}/>
-          <Button onClick={()=>{paint('#ad3924');depth(3);}}>恢复默认</Button>
+          <Button onClick={()=>{paint('#ad3924');depth(1);}}>恢复默认</Button>
         </section>
         <section className="rw-v2-block"><h2>嵌套主题</h2>
           <WildProvider system={{mode:dark?'light':'dark',density:'spacious',locale:'en-US'}} className="rw-v2-block">

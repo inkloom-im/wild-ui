@@ -11,7 +11,13 @@ export interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
   render?: useRender.RenderProp;
 }
 
+// A production CSS optimizer can serialize 240ms as .24s, including inside tokens.
+function milliseconds(value: string) {
+  return Number.parseFloat(value) * (/\ds\s*$/.test(value) ? 1000 : 1);
+}
+
 function pressWithKeyboard(button: HTMLButtonElement) {
+  if (button.closest('[data-rw-motion="none"]')) return;
   if (!button.animate || !matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches) return;
   const style = getComputedStyle(button);
   const travel = style.getPropertyValue('--rw-control-travel').trim();
@@ -19,8 +25,8 @@ function pressWithKeyboard(button: HTMLButtonElement) {
   const scale = style.getPropertyValue('--rw-control-pressed-scale').trim() || '1';
   const pressCurve = style.getPropertyValue('--rw-control-press-curve').trim() || style.getPropertyValue('--rw-press-curve').trim() || 'ease-out';
   const returnCurve = style.getPropertyValue('--rw-control-return-curve').trim() || pressCurve;
-  const down = Number.parseFloat(style.getPropertyValue('--rw-control-press-time'));
-  const duration = down + Number.parseFloat(style.getPropertyValue('--rw-control-return-time'));
+  const down = milliseconds(style.getPropertyValue('--rw-control-press-time'));
+  const duration = down + milliseconds(style.getPropertyValue('--rw-control-return-time'));
   if (!Number.isFinite(duration) || duration <= 0 || down < 0 || down > duration) return;
   button.getAnimations().find(animation => animation.id === 'rw-keyboard-press')?.cancel();
   const animation = button.animate([

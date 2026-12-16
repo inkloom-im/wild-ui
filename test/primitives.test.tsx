@@ -1,11 +1,57 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { Button, Checkbox, Segmented, Skeleton, Switch, TextArea, TextField, Theme } from '../src';
 
 afterEach(cleanup);
 describe('portable primitives', () => {
+  it.each(['240ms', '.24s'])('keeps the key return time after CSS bundling (%s)', release => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    try {
+      render(<Button>Press</Button>);
+      const key = screen.getByRole('button');
+      key.style.setProperty('--rw-control-travel', '2px');
+      key.style.setProperty('--rw-control-press-time', '55ms');
+      key.style.setProperty('--rw-control-return-time', release);
+      key.getAnimations = () => [];
+      const animate = vi.fn(() => ({} as Animation));
+      key.animate = animate;
+      key.click();
+      expect(animate).toHaveBeenCalledWith(expect.any(Array), 295);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('keeps the second quick touch independent and leaves nested themes alone', () => {
+    vi.useFakeTimers();
+    try {
+      const onDown = vi.fn();
+      render(<Theme wildness="wild" onPointerDownCapture={onDown}>
+        <Button>Wild</Button><Button disabled>Off</Button><Theme><Button>Standard</Button></Theme>
+      </Theme>);
+      const touch = (target: Element, type: string, pointerId: number) => fireEvent(target,
+        Object.assign(new Event(type, { bubbles: true }), { pointerType: 'touch', isPrimary: true, pointerId }));
+      const key = screen.getByText('Wild');
+      for (const label of ['Off', 'Standard']) {
+        const other = screen.getByText(label);
+        touch(other, 'pointerdown', 1);
+        expect(other.hasAttribute('data-rw-contact')).toBe(false);
+      }
+      touch(key, 'pointerdown', 2);
+      touch(key, 'pointerup', 2);
+      vi.advanceTimersByTime(40);
+      touch(key, 'pointerdown', 3);
+      touch(key, 'pointerup', 3);
+      vi.advanceTimersByTime(25);
+      expect(onDown).toHaveBeenCalledTimes(4);
+      expect(key.hasAttribute('data-rw-contact')).toBe(true);
+      vi.advanceTimersByTime(40);
+      expect(key.hasAttribute('data-rw-contact')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('does not submit parent forms unless requested', async () => {
     const submit = vi.fn(e => e.preventDefault());
     render(<form onSubmit={submit}><Button>Open</Button><Button type="submit">Save</Button></form>);

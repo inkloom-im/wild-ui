@@ -1,6 +1,6 @@
 # Motion contract
 
-Raised action keys in Wild lift 1.5px on pointer hover and travel to a 4px depressed position in 55ms. The rim collapses on contact and the face compresses to 97.2%. On release it follows the reference's damped spring (k=340, c=15) for 360ms, overshooting once and rebounding through rest before settling. Activating a shared Button with the keyboard plays the same press and release. Quiet actions, disclosures, and the other two intensity settings keep their short press and return. The pressed shadow remains visible with reduced motion. Forced colors use a highlighted border. Keep keyboard focus visible throughout.
+Wild action keys keep their position on hover. Contact replaces one bottom rim with a short inset line and travels the rim height without scaling the label: 2px on fine pointers, 1px on coarse pointers. Press takes 55ms. Desktop release uses a 240ms damped spring; touch layouts return over 160ms without overshoot. The Wild Theme mirrors touch contact when the browser defers :active, leaving scroll, focus and click to the browser. Cancellation clears it immediately. Keyboard activation uses the same press and release. Reduced motion keeps the inset without movement; forced colors highlight the border. Keep keyboard focus visible throughout.
 
 Switch, slider and segmented values change immediately. In Wild, the switch thumb compresses on contact, then slides within its rail in 145ms. A 190ms contact effect settles near the stop without crossing it. A slider thumb follows the pointer and rebounds vertically when released. A selected segment's face seats over 280ms while its hit target stays put. Reduced motion and forced colors omit this movement. Skeletons sweep twice (1.15s each) and then rest. Reduced motion, forced colors, and the explicit static option show the same placeholder without a sweep.
 
@@ -22,7 +22,7 @@ Popover and Tooltip fade and move at most 3px toward the anchor over 110ms. Only
 
 Dialog, Drawer, Sheet, menus and Toast settle into place on entry. In Wild, the layer uses the sampled spring over 280ms. Menus enter from their anchor, side panels enter from their open edge and Toast rises from below. Focus and interaction follow native and Base UI behavior throughout.
 
-Reasoning keeps the frame in place while the chevron rotates and its details settle over 280ms. A citation lifts briefly on hover and rests in the well while its source is open.
+Reasoning keeps the frame in place while the chevron rotates and its details settle over 280ms. A citation changes face on hover and rests in the well while its source is open.
 
 ## Chart and Trace
 
@@ -34,7 +34,7 @@ Only an active wait rotates the indicator. Reduced motion and forced colors keep
 
 ## File Tree
 
-Folders share the 1.5px press. Expanded folders remain recessed, and the plus stem settles out over 105ms. Children appear at their final size. The selected file rises over 345ms in Wild. Reduced motion and forced colors show selection and disclosure immediately.
+Folders share the 1.5px press (1px on coarse pointers). Expanded folders remain recessed, and the plus stem settles out over 105ms. Children appear at their final size. The selected file rises over 345ms in Wild. Reduced motion and forced colors show selection and disclosure immediately.
 
 ## AI workbench review
 

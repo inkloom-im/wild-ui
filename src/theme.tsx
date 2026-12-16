@@ -1,6 +1,6 @@
 'use client';
 import { useLocale } from './locale.js';
-import { createContext, useContext, useState, type ComponentPropsWithoutRef, type CSSProperties } from 'react';
+import { createContext, useContext, useRef, useState, type PointerEvent, type ComponentPropsWithoutRef, type CSSProperties } from 'react';
 import { OverlayHost } from './overlay-host.js';
 
 export type Density = 'comfortable' | 'compact' | 'spacious';
@@ -25,10 +25,43 @@ export interface ThemeProps extends Omit<ComponentPropsWithoutRef<'div'>, 'style
 
 export function Theme({ scheme = 'light', wildness = 'standard', density, children, ...props }: ThemeProps) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
+  // Touch browsers may defer :active until release. Mirror contact only: the browser
+  // still owns pointer capture, scrolling, focus, and activation (including cancellation).
+  const touch = useRef<{ node: Element; id: number; start: number; releasing?: boolean } | null>(null);
+  function release(event: PointerEvent<HTMLDivElement>) {
+    const contact = touch.current;
+    if (!contact || event.pointerId !== contact.id || contact.releasing) return;
+    const clear = () => {
+      if (touch.current !== contact) return; // A quick second tap owns its own release.
+      touch.current = null;
+      contact.node.removeAttribute('data-rw-contact');
+    };
+    // A quick tap can start and finish before the first paint. Never delay a cancel.
+    const remaining = 60 - (event.timeStamp - contact.start);
+    if (event.type === 'pointerup' && remaining > 0) {
+      contact.releasing = true;
+      setTimeout(clear, remaining);
+    } else clear();
+  }
   const inherited = useDensity(true);
   const resolved = density ?? inherited;
   const locale = useLocale();
-  return <div lang={locale} {...props} data-rw-density={resolved} data-rw-theme={scheme} data-rw-wildness={wildness}>
+  return <div lang={locale} {...props} data-rw-density={resolved} data-rw-theme={scheme} data-rw-wildness={wildness}
+    onPointerDownCapture={event => {
+      props.onPointerDownCapture?.(event);
+      if (wildness !== 'wild' || !event.isPrimary || event.pointerType !== 'touch' || event.defaultPrevented) return;
+      if (!(event.target instanceof Element)) return;
+      const node = event.target.closest('.rw-button, .rw-pressable, .rw-switch, .rw-segment, .rw-slider, .rw-card-rendered:is(a,button)');
+      if (!node || node.closest('[data-rw-theme]') !== event.currentTarget ||
+          node.matches(':disabled, [aria-disabled="true"]') || node.querySelector(':scope > input:disabled')) return;
+      touch.current?.node.removeAttribute('data-rw-contact');
+      touch.current = { node, id: event.pointerId, start: event.timeStamp };
+      node.setAttribute('data-rw-contact', '');
+    }}
+    onPointerUpCapture={event => { release(event); props.onPointerUpCapture?.(event); }}
+    onPointerCancelCapture={event => { release(event); props.onPointerCancelCapture?.(event); }}
+    onLostPointerCaptureCapture={event => { release(event); props.onLostPointerCaptureCapture?.(event); }}
+  >
     <DensityContext.Provider value={resolved}>
       <OverlayHost.Provider value={host}>{children}</OverlayHost.Provider>
     </DensityContext.Provider>

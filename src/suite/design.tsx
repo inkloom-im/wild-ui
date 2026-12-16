@@ -32,7 +32,7 @@ export function DesignProvider({palette='original',mode='system',motion='normal'
   },[mode]);
   const night=palette==='dark'||(mode==='system'?dark:mode==='dark');
   const brand=config?.brand??(palette==='contrast'&&night?'#ffffff':presets[palette]);
-  const tokens=themeStyle(config??{brand,radius:4,shadow:3,font:palette==='mono'?'mono':'system'});
+  const tokens=themeStyle(config??{brand,radius:4,shadow:props.wildness==='wild'?1:3,font:palette==='mono'?'mono':'system'});
   const bg=config?.canvas??(night?'#151513':'#f3efe6');
   return <Theme {...props} scheme={night?'dark':'light'} data-rw-motion={motion} data-rw-palette={palette}
     style={{...tokens,'--rw-focus':contrastRatio(brand,bg)>=4.5?brand:night?'#ffffff':'#111111',

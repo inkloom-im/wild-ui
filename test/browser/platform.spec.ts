@@ -9,7 +9,7 @@ test('selected workspace keys stay raised until contact, disabled Save keeps the
   await p.setViewportSize({width:834,height:807});
   await p.emulateMedia({reducedMotion:'no-preference',forcedColors:'none'});
   await open(p);
-  const rim=/ 0px 4px 0px 0px(?:,|$)/;
+  const rim=/ 0px 2px 0px 0px$/;
   const sync=button(p,'自动同步'),save=button(p,'保存文本');
   await expect(sync).toHaveAttribute('aria-pressed','true');
   for(const label of ['协作文本','搭建工作台','设计参数','重新读取','自动同步']){
@@ -21,7 +21,7 @@ test('selected workspace keys stay raised until contact, disabled Save keeps the
   await expect(sync).toHaveCSS('box-shadow',rim);
   await expect(sync).toHaveCSS('transform','none');
   await p.mouse.down();
-  await expect(sync).toHaveCSS('transform',/matrix\(.*?, 0, 4\)/);
+  await expect(sync).toHaveCSS('transform',/matrix\(.*?, 0, 2\)/);
   await expect(sync).not.toHaveCSS('box-shadow',rim);
   await p.mouse.up();
   await p.mouse.move(0,0);

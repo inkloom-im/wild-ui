@@ -52,7 +52,7 @@ test('Wild disabled and loading variants retain the same geometry when selected'
         else key.disabled=true;
         if(state==='loading')key.setAttribute('aria-busy','true');
         host.append(key);
-        if(!/ 0px 4px 0px 0px(?:,|$)/.test(getComputedStyle(key).boxShadow))failures.push(variant+' '+state);
+        if(!/ 0px 2px 0px 0px$/.test(getComputedStyle(key).boxShadow))failures.push(variant+' '+state);
       }
     }
     host.remove();
@@ -170,7 +170,7 @@ test('mixed action toolbars align menu, command and disabled keys in all densiti
     expect(new Set(row.heights).size,row.density).toBe(1);
     expect(new Set(row.borders).size,row.density).toBe(1);
     expect(new Set(row.shadows).size,row.density).toBe(1);
-    expect(row.shadows[0]).toMatch(/0px 4px 0px/);
+    expect(row.shadows[0]).toMatch(/0px 2px 0px 0px$/);
     expect(row.disabled).toBe('0.63');
   }
 });

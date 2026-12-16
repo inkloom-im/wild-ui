@@ -38,17 +38,17 @@ test('model actions keep their Wild key rims and depress on contact',async({page
   await open(p,'models');
   await expect(p.getByText('已载入 100 行')).toBeVisible();
   for(const name of ['添加条件','添加分组','清除筛选','刷新']){
-    await expect(button(p,name)).toHaveCSS('box-shadow',/0px 4px 0px/);
+    await expect(button(p,name)).toHaveCSS('box-shadow',/0px 2px 0px 0px$/);
   }
   const add=button(p,'添加条件');
   await add.hover();
   await p.mouse.down();
-  await expect(add).toHaveCSS('transform',/matrix\(.*?, 0, 4\)/);
-  await expect(add).not.toHaveCSS('box-shadow',/0px 4px 0px/);
+  await expect(add).toHaveCSS('transform',/matrix\(.*?, 0, 2\)/);
+  await expect(add).not.toHaveCSS('box-shadow',/0px 2px 0px 0px$/);
   await p.mouse.up();
   await p.mouse.move(0,0);
-  await expect(add).toHaveCSS('box-shadow',/0px 4px 0px/);
-  await expect(button(p,'移除条件')).toHaveCSS('box-shadow',/0px 2px 0px/);
+  await expect(add).toHaveCSS('box-shadow',/0px 2px 0px 0px$/);
+  await expect(button(p,'移除条件')).toHaveCSS('box-shadow',/0px 1px 0px 0px$/);
 });
 for(const width of [320,1280])test('nested filter controls '+width,async({page:p})=>{
   await p.setViewportSize({width,height:850});
