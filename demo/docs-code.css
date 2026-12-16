@@ -1,7 +1,7 @@
 .docs-example {
   min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box;
-  border: 1px solid var(--site-edge, var(--rw-outline)); border-radius: var(--site-radius, var(--rw-radius));
-  background: var(--site-panel, var(--rw-paper)); color: var(--rw-ink); box-shadow: var(--rw-panel-edge);
+  border: var(--site-panel-stroke, 1px solid var(--rw-outline)); border-radius: var(--site-radius, var(--rw-radius));
+  background: var(--site-panel, var(--rw-paper)); color: var(--rw-ink); box-shadow: var(--site-panel-shadow, var(--rw-panel-edge));
 }
 .docs-example [hidden] { display: none !important; }
 .docs-example-toolbar, .docs-example-actions {
@@ -13,7 +13,7 @@
 }
 .docs-example-actions { margin-inline-start: auto; position: relative; }
 .docs-example-actions [role=status]:not(:empty) {
-  position: absolute; right: 0; z-index: 5; top: calc(100% + .55rem); white-space: nowrap;
+  position: absolute; right: 0; z-index: 5; top: calc(100% + .55rem); white-space: nowrap; box-shadow: var(--site-float-shadow);
   padding: .4rem .65rem; background: var(--rw-ink); color: var(--site-panel, var(--rw-paper));
   border-radius: var(--site-radius, var(--rw-radius)); font-size: var(--site-text-xs, .8125rem);
 }
@@ -24,7 +24,7 @@
 }
 .docs-example .docs-example-code {
   margin: 0; font: var(--site-text-xs, .8125rem)/var(--site-leading-copy, 1.68) var(--site-font-code, var(--rw-mono)); tab-size: 2; max-block-size: 34rem;
-  overflow: auto; white-space: pre; padding: var(--site-space-4, 1rem); background: var(--rw-canvas);
+  overflow: auto; white-space: pre; padding: var(--site-space-4, 1rem); background: var(--site-well, var(--rw-recessed));
   border-end-start-radius: inherit; border-end-end-radius: inherit;
 }
 .docs-example-code code { font: inherit; }
@@ -32,5 +32,4 @@
 .docs-example-code .ds-comment { color: var(--rw-muted); }
 .docs-example-code .ds-tag { color: var(--rw-focus); }
 .docs-example-code .ds-keyword { color: var(--rw-danger); font-weight: 650; }
-.docs-example-code .ds-value { color: #116653; }
-[data-rw-theme=dark] .docs-example-code .ds-value { color: #90dcbf; }
+.docs-example-code .ds-value { color: var(--rw-success); }

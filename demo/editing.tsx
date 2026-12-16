@@ -1,3 +1,4 @@
+import { useSiteWildness } from './site-prefs';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -136,10 +137,11 @@ function Session() {
 }
 
 export default function Editing() {
+  const wildness = useSiteWildness();
   const [en, english] = useState(false);
   const [dark, night] = useLegacyTheme();
   return <LocaleProvider locale={en?'en-US':'zh-CN'}>
-    <Theme className="ed-page" scheme={dark?'dark':'light'} wildness="restrained">
+    <Theme className="ed-page" scheme={dark?'dark':'light'} wildness={wildness}>
       <LegacyNav en={en}>
           <Button size="sm" variant="secondary" onClick={() => english(!en)}>{en ? '中文' : 'English'}</Button>
           <Button size="sm" variant="secondary" onClick={() => night(!dark)}>{dark ? (en ? 'Light' : '浅色') : (en ? 'Dark' : '深色')}</Button>

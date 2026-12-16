@@ -1,3 +1,4 @@
+import { useSiteWildness } from './site-prefs';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ModelTools, filters, noFilters } from './model-tools';
@@ -96,6 +97,7 @@ const filterLabels: FilterBarLabels = {
   remove: (label, value) => `移除 ${label}: ${value}`,
 };
 export function ModelAdmin({ virtual = false, large = false }: { virtual?: boolean; large?: boolean }) {
+  const wildness = useSiteWildness();
   const [models, setModels] = useState(() => createModels(virtual || large));
   const [panel, setPanel] = useState<Panel>();
   const [open, setOpen] = useState(false);
@@ -293,7 +295,7 @@ export function ModelAdmin({ virtual = false, large = false }: { virtual?: boole
     setBusy(false);
   }
   const [dark, setDark] = useLegacyTheme();
-  return <Theme wildness="wild" scheme={dark ? 'dark' : 'light'} className="model-admin">
+  return <Theme wildness={wildness} scheme={dark ? 'dark' : 'light'} className="model-admin">
     <LegacyNav dark={dark} onDark={setDark}/>
     <main className="model-admin-sheet">
       <nav className="model-admin-nav" aria-label="管理台示例">

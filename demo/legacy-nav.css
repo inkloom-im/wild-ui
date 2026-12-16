@@ -1,8 +1,5 @@
 .legacy-mast {
   container-type: inline-size;
-  background: var(--site-panel, var(--rw-paper));
-  color: var(--rw-ink);
-  border-block-end: 1px solid var(--site-rule, var(--rw-grid));
 }
 .legacy-mast-inner {
   box-sizing: border-box; max-inline-size: var(--site-content, 82.5rem);
@@ -10,21 +7,6 @@
   min-block-size: 4.5rem;
   display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--site-space-2, .5rem) var(--site-space-5, 1.25rem);
-}
-.legacy-brand {
-  display: inline-flex; align-items: center; gap: var(--site-space-3, .75rem);
-  min-block-size: var(--site-hit, 2.75rem); color: inherit; text-decoration: none;
-  font: 770 var(--site-text-md, 1rem)/1.2 var(--site-font-ui, var(--rw-font));
-}
-.legacy-brand span:first-child {
-  display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem;
-  flex: none; border: var(--rw-border) solid var(--rw-frame); border-radius: var(--rw-radius);
-  background: var(--rw-action-face); color: var(--rw-action-ink); box-shadow: var(--rw-key-shadow);
-  font: italic 900 1.3rem var(--site-font-display, var(--rw-serif));
-}
-.legacy-brand small {
-  display: block; margin-block-start: .18rem; color: var(--rw-muted);
-  font-size: var(--site-text-xs, .8125rem); font-weight: 540;
 }
 .legacy-mast nav, .legacy-mast-actions {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--site-space-2, .5rem);
@@ -35,9 +17,6 @@
   padding-inline: var(--site-space-2, .5rem); color: inherit; text-decoration: none;
   font: 640 var(--site-text-sm, .875rem)/var(--site-leading-ui, 1.5) var(--site-font-ui, var(--rw-font));
   border-radius: var(--rw-radius);
-}
-.legacy-mast nav a:is(:hover, [aria-current=page]), .legacy-mast-actions > a:hover {
-  background: var(--site-well, var(--rw-recessed)); box-shadow: var(--rw-well-shadow);
 }
 .legacy-mast :where(a, input):focus-visible {
   outline: 2px solid var(--rw-focus); outline-offset: 2px;

@@ -123,7 +123,8 @@ test('initial Wild preview separates recessed controls from raised keycaps', asy
   await page.getByRole('listbox').getByRole('option', { name: '克制', exact: true }).click();
   await expect(track).toHaveCSS('box-shadow', 'none');
   await page.goto('/#/examples');
-  await expect(page.getByRole('radio', { name: '狂野' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: '克制' })).toBeChecked();
+  await page.getByRole('radio', { name: '狂野' }).press('Space');
   await page.getByRole('radio', { name: '表单台' }).press('Space');
   await expect(page.getByRole('slider', { name: '预览字号' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('wild-form-kit.png'), fullPage: true, animations: 'disabled' });

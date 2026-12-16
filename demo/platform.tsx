@@ -1,3 +1,4 @@
+import { useSiteWildness } from './site-prefs';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import {useMemo,useState} from 'react';
 import {Button,ColorPicker,StatCard,Switch,InsightChart,DiffView,StreamingMarkdown,Slider} from '../src';
@@ -47,10 +48,12 @@ const validText=(v:unknown):v is string=>typeof v==='string'&&v.length<=100000;
 export default function Platform(){
   const [author]=useState(()=>'访客 '+crypto.randomUUID().slice(0,4));
   const [tab,pick]=useState('shared'),[dark,night]=useLegacyTheme(),[compact,dense]=useState(false);
-  const [brand,paint]=useState('#ad3924'),[shadow,depth]=useState(1);
+  const wildness = useSiteWildness();
+  const [brand,paint]=useState<string>(),[shadow,depth]=useState<number>();
+  const layer = shadow ?? (wildness === 'wild' ? 1 : 3);
   const channel=useMemo(()=>browserChannel('demo','prompt-2',author,'服务周报\n\n本周用量\n\n风险与建议',validText),[author]);
-  const config:Partial<SystemConfig>={wildness:'wild',mode:dark?'dark':'light',density:compact?'compact':'comfortable',
-    light:{brand,radius:4,shadow,font:'system'},dark:{brand,radius:4,shadow,font:'system'}};
+  const config:Partial<SystemConfig>={wildness,mode:dark?'dark':'light',density:compact?'compact':'comfortable',
+    light:{brand:brand??'#af3422',radius:4,shadow:layer,font:'system'},dark:{brand:brand??'#ae3126',radius:4,shadow:layer,font:'system'}};
   return <WildProvider system={config} className="wild-platform">
     <LegacyNav/>
     <main><nav className="lab-quick-nav" aria-label="更多演示"><a href="#/patterns/1.3">生产应用实验室</a>
@@ -71,9 +74,9 @@ export default function Platform(){
       <div hidden={tab!=='builder'}><SharedPlan author={author}/></div>
       <div hidden={tab!=='system'} className="rw-v2-stage"><div className="rw-v2-grid">
         <section className="rw-v2-block rw-pro-stack"><h2>品牌与触感</h2>
-          <ColorPicker label="品牌色" value={brand} onChange={paint} presets={['#ad3924','#216443','#155079']}/>
-          <Slider label={'面板投影 '+shadow+' px'} min={0} max={10} value={shadow} onChange={e=>depth(+e.target.value)}/>
-          <Button onClick={()=>{paint('#ad3924');depth(1);}}>恢复默认</Button>
+          <ColorPicker label="品牌色" value={brand ?? (dark ? '#ae3126' : '#af3422')} onChange={paint} presets={['#ad3924','#216443','#155079']}/>
+          <Slider label={'面板投影 '+layer+' px'} min={0} max={10} value={layer} onChange={e=>depth(+e.target.value)}/>
+          <Button onClick={()=>{paint(undefined);depth(undefined);}}>恢复默认</Button>
         </section>
         <section className="rw-v2-block"><h2>嵌套主题</h2>
           <WildProvider system={{mode:dark?'light':'dark',density:'spacious',locale:'en-US'}} className="rw-v2-block">

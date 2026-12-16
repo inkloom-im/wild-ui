@@ -1,3 +1,5 @@
+import { useSiteWildness } from './site-prefs';
+import { useLegacyTheme } from './legacy-nav';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Button, GenerativeUI, SchemaForm, Textarea, parseFields, Theme } from '../src';
 import { preview, supported } from './preview-jsx';
@@ -21,7 +23,9 @@ const samples = {
 export default function Playground() {
   const [mode, select] = useState<keyof typeof samples>('JSX');
   const [source, edit] = useState(samples);
-  const [dark, toggle] = useState(false);
+  const appearance = useLegacyTheme();
+  const [dark] = appearance;
+  const wildness = useSiteWildness();
   const [compact, density] = useState(false);
   const [result, show] = useState('');
   const [catalog, browse] = useState(false);
@@ -34,7 +38,7 @@ export default function Playground() {
   } catch {
     view = <p role="alert">请检查标签、属性或字段格式。可重置为原始示例。</p>;
   }
-  return <Lab title="组件 Playground" mark="LIVE PREVIEW">
+  return <Lab appearance={appearance} title="组件 Playground" mark="LIVE PREVIEW">
     <div className="lab-actions">
       {(Object.keys(samples) as (keyof typeof samples)[]).map(item => <Button variant={!catalog && mode === item ? 'primary' : 'secondary'}
         aria-pressed={!catalog && mode === item} key={item} onClick={() => { browse(false); select(item); show(''); }}>{item}</Button>)}
@@ -42,21 +46,20 @@ export default function Playground() {
       {!catalog && <Button variant="quiet" onClick={() => { edit({ ...source, [mode]: samples[mode] }); show(''); }}>重置示例</Button>}
     </div>
     <div className="lab-actions">
-      <Button variant="secondary" size="sm" aria-pressed={dark} onClick={() => toggle(!dark)}>暗色</Button>
       <Button variant="secondary" size="sm" aria-pressed={compact} onClick={() => density(!compact)}>紧凑</Button>
       {!catalog && <Button variant="secondary" size="sm" onClick={async () => {
         try { await navigator.clipboard.writeText(source[mode]); show('已复制'); }
         catch { show('请选中源码手动复制'); }
       }}>复制代码</Button>}
     </div>
-    {catalog ? <Suspense fallback={<p role="status">正在加载目录…</p>}><Catalog dark={dark} compact={compact}/></Suspense> : <>
+    {catalog ? <Suspense fallback={<p role="status">正在加载目录…</p>}><Catalog dark={dark} compact={compact} wildness={wildness}/></Suspense> : <>
     <small>{mode === 'AI' ? '编辑结构化输出，支持 text、metric、chart。' :
       mode !== 'JSON' ? '支持嵌套标签和引号属性，不执行 JavaScript。可用组件包括 '+supported.join('、')
       : '修改 SchemaForm 字段数组，支持 text、number、date、select、checkbox、textarea 和 visibleWhen。'}</small>
     <div className="lab-pair">
       <label>{mode} 源码<Textarea spellCheck={false} rows={18} className="lab-editor" resize="vertical" value={source[mode]}
         maxLength={20000} onChange={e => { edit({ ...source, [mode]: e.target.value }); show(''); }}/></label>
-      <section><h2>实时预览</h2><Theme scheme={dark ? 'dark' : 'light'} density={compact ? 'compact' : 'comfortable'}>{view}</Theme><output>{result}</output></section>
+      <section><h2>实时预览</h2><Theme scheme={dark ? 'dark' : 'light'} wildness={wildness} density={compact ? 'compact' : 'comfortable'}>{view}</Theme><output>{result}</output></section>
     </div>
     </>}
   </Lab>;

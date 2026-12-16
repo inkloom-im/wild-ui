@@ -1,3 +1,4 @@
+import { useSiteTheme, useSiteWildness } from './site-prefs';
 import { DemoSelect } from './demo-select';
 import {lazy,Suspense,useEffect,useMemo,useState} from 'react';
 import {createChatStream,Collapsible,DesignProvider,Input,InputActions,Button,Card,CardHeader,CardTitle,CardContent,MultiSelect,TagInput,TreeSelect,
@@ -21,13 +22,14 @@ const ThemeExamples=lazy(async()=>{
 const items=[{id:'a',label:'Atlas',detail:'文本 · 128K'},{id:'b',label:'Orion',detail:'图像 · 32K'}];
 const samples=Array.from({length:1000},(_,i)=>({id:'r'+i,label:'Service '+(i+1),detail:'Edge · '+(i+1)}));
 export function Controls12(){
+  const siteScheme = useSiteTheme(), wildness = useSiteWildness();
   const [tags,tag]=useState(['Wild']),[chosen,pick]=useState<string[]>(['a']),[tree,leaf]=useState('b');
   const [date,schedule]=useState('2026-12-13T09:30'),[open,start]=useState(false),[name,type]=useState('Atlas');
   const [brand,tint]=useState('#af3422'),[palette,choose]=useState<PaletteName>('original'),[density,scale]=useState<Density>('comfortable');
-  const [mode,scheme]=useState<'light'|'dark'>('light'),[font,face]=useState('Inter, "Microsoft YaHei", sans-serif'),[radius,round]=useState(4);
+  const [mode,scheme]=useState<'light'|'dark'>(siteScheme),[font,face]=useState('Inter, "Microsoft YaHei", sans-serif'),[radius,round]=useState(4);
   const [note,say]=useState('');
   const [examples,preview]=useState(false);
-  const config={brand,radius,shadow:3,font:'system' as const};
+  const config={brand,radius,shadow:wildness==='wild'?1:3,font:'system' as const};
   return <div className="rw-pro-stack">
     <div className="rw-pro-row">
       <DemoSelect label="配色" value={palette} options={Object.keys(presets).map(value=>({value,label:value}))}
@@ -38,7 +40,7 @@ export function Controls12(){
       <Input aria-label="中英文字体" value={font} onChange={e=>face(e.target.value)}/>
       <Button variant="outline" onClick={()=>start(true)}>使用引导</Button>
     </div>
-    <DesignProvider className="rw-suite-panel rw-pro-stack samples12" style={{'--rw-font':font,fontFamily:'var(--rw-font)',color:'var(--rw-ink)'}}
+    <DesignProvider wildness={wildness} className="rw-suite-panel rw-pro-stack samples12" style={{'--rw-font':font,fontFamily:'var(--rw-font)',color:'var(--rw-ink)'}}
       palette={palette} mode={mode} density={density} config={config}>
       <div className="rw-pro-row"><Button onClick={()=>{
         const blob=new Blob([JSON.stringify({config,palette,density,mode,style:{'--rw-font':font}},null,2)],{type:'application/json'});

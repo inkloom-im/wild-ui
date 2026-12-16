@@ -1,3 +1,4 @@
+import { useSiteWildness, saveSiteWildness } from './site-prefs';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useState } from 'react';
 import { Badge, Button, Card, Checkbox, Segmented, Slider, Skeleton, Switch, TextArea, TextField, Theme } from '../src';
@@ -19,7 +20,7 @@ const copy: Record<Scene, { index:string; name:string; title:string; body:string
 export default function Examples() {
   const [dark, setDark] = useLegacyTheme();
   const scheme: ColorScheme = dark ? 'dark' : 'light';
-  const [wildness, setWildness] = useState<Wildness>('wild');
+  const wildness = useSiteWildness();
   const [scene, setScene] = useState<Scene>('tools');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -46,7 +47,7 @@ export default function Examples() {
         <div className="calibrator">
           <Segmented label="演示场景" options={scenes} value={scene} onValueChange={changeScene} />
           <div className="mode">
-            <Segmented label="界面张力" options={modes} value={wildness} onValueChange={v => setWildness(v as Wildness)} />
+            <Segmented label="界面张力" options={modes} value={wildness} onValueChange={v => saveSiteWildness(v as Wildness)} />
             <Switch label="暗色" checked={scheme === 'dark'} onChange={e => setDark(e.currentTarget.checked)} />
           </div>
         </div>

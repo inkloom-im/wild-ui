@@ -1,3 +1,4 @@
+import { useSiteWildness } from './site-prefs';
 import type { ReactNode } from 'react';
 import { LocaleProvider, Theme } from '../src';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
@@ -7,10 +8,11 @@ import './labs.css';
 export function Lab({ title, mark, en = false, appearance, children }: {
   title: string; mark: string; en?: boolean; appearance?: ReturnType<typeof useLegacyTheme>; children: ReactNode;
 }) {
+  const wildness = useSiteWildness();
   const defaults = useLegacyTheme();
   const [dark, choose] = appearance ?? defaults;
   return <LocaleProvider locale={en ? 'en-US' : 'zh-CN'}>
-    <Theme className="system-page wild-lab" scheme={dark ? 'dark' : 'light'} wildness="wild">
+    <Theme className="system-page wild-lab" scheme={dark ? 'dark' : 'light'} wildness={wildness}>
       <LegacyNav en={en} dark={dark} onDark={choose}/>
       <main>
         <header className="lab-intro"><p>WILD UI / {mark}</p><h1>{title}</h1></header>

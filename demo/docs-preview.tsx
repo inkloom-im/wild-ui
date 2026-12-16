@@ -35,16 +35,16 @@ function PreviewControl({ control, state, update }: {
   return <Checkbox label={label} checked={state[control]} onChange={e => update({ [control]: e.currentTarget.checked })} />;
 }
 
-export function PlaygroundCatalog({ dark, compact }: { dark: boolean; compact: boolean }) {
+export function PlaygroundCatalog({ dark, compact, wildness }: { dark: boolean; compact: boolean; wildness: Wildness }) {
   const [id, select] = useState('button');
   const spec = catalog.find(entry => entry.id === id) ?? catalog[0];
   return <div className="rw-pro-stack">
     <DemoSelect label={'交互示例 · ' + catalog.length} options={playgroundComponents} value={spec.id}
       onValueChange={id => { if (id !== null) select(id); }}/>
     <a href={'#/patterns/api/'+exportName(spec)}>查阅 {spec.name} 的类型和参数 ↗</a>
-    <Theme scheme={dark ? 'dark' : 'light'} wildness="wild" density={compact ? 'compact' : 'comfortable'} className="rw-pro-stack">
+    <Theme scheme={dark ? 'dark' : 'light'} wildness={wildness} density={compact ? 'compact' : 'comfortable'} className="rw-pro-stack">
       <Suspense fallback={<p role="status">正在加载预览…</p>}>
-        <ComponentPage key={spec.id} spec={spec} scheme={dark ? 'dark' : 'light'} wildness="wild" embedded compact={compact}/>
+        <ComponentPage key={spec.id} spec={spec} scheme={dark ? 'dark' : 'light'} wildness={wildness} embedded compact={compact}/>
       </Suspense>
     </Theme>
   </div>;

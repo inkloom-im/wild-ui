@@ -1,3 +1,4 @@
+import { useSiteWildness, saveSiteWildness } from './site-prefs';
 import { Collapsible } from '../src/collapsible';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -81,7 +82,7 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
   const [value, setValue] = useState('');
   const [model, setModel] = useState('fast');
   const [effort, setEffort] = useState('standard');
-  const [wildness, setWildness] = useState<Wildness>('wild');
+  const wildness = useSiteWildness();
   const [dark, setDark] = useLegacyTheme();
   const [selectedId, setSelectedId] = useState<string>();
   const [referenceId, setReferenceId] = useState<string>();
@@ -317,7 +318,7 @@ export default function AIWorkbench({ codeMode = false }: { codeMode?: boolean }
           <a href="#/patterns/ai-workbench/code" aria-current={codeMode ? 'page' : undefined}>代码助手</a>
         </nav>
         <div className="ai-review-controls">
-          <Segmented label="界面强度" options={modes} value={wildness} onValueChange={next => setWildness(next as Wildness)} />
+          <Segmented label="界面强度" options={modes} value={wildness} onValueChange={next => saveSiteWildness(next as Wildness)} />
         </div>
       </div>
     </header>

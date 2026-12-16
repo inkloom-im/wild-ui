@@ -1,3 +1,4 @@
+import { useSiteTheme, useSiteWildness } from './site-prefs';
 import { DemoSelect } from './demo-select';
 import {useMemo,useState} from 'react';
 import {BuilderLab,ChatLab,StudioLab,DockLab,MetricLab,MobileLab} from './suite-labs';
@@ -59,9 +60,10 @@ function ArchiveLab(){
 }
 const palettes:PaletteName[]=['original','dark','mono','industrial','forest','ocean','contrast'];
 function DesignLab(){
+  const siteScheme = useSiteTheme(), wildness = useSiteWildness();
   const [palette,pick]=useState<PaletteName>('original'),[config,apply]=useState<ThemeConfig>();
   const [tokens,edit]=useState(''),[message,say]=useState('');
-  const [mode,change]=useState<'light'|'dark'|'system'>('system');
+  const [mode,change]=useState<'light'|'dark'|'system'>(siteScheme);
   const [motion,animate]=useState<'normal'|'subtle'|'none'>('normal');
   return <div className="rw-pro-stack">
     <div className="rw-pro-row">{palettes.map(p=><Button key={p} size="sm" variant="secondary"
@@ -70,16 +72,16 @@ function DesignLab(){
       <DemoSelect label="动效强度" value={motion}
         options={[{value:'normal',label:'标准动效'},{value:'subtle',label:'轻动效'},{value:'none',label:'无动效'}]}
         onValueChange={value=>{if(value!==null)animate(value as typeof motion);}}/></div>
-    <DesignProvider palette={palette} mode={mode} config={config} motion={motion} className="rw-suite-panel rw-pro-stack">
+    <DesignProvider wildness={wildness} palette={palette} mode={mode} config={config} motion={motion} className="rw-suite-panel rw-pro-stack">
       <h2>交互状态 · {palette}</h2>
       <div className="rw-pro-row"><Button><WildIcon name="check"/> 保存更改</Button><Button variant="outline">取消</Button>
         <Button disabled>禁用</Button><Button loading>保存中</Button></div><Input placeholder="字段内容" aria-label="字段内容"/>
       <Input invalid placeholder="校验失败" aria-label="校验失败"/>
-      <DesignProvider palette="mono" mode="light" className="rw-suite-panel"><Button>独立局部主题</Button></DesignProvider>
+      <DesignProvider wildness={wildness} palette="mono" mode="light" className="rw-suite-panel"><Button>独立局部主题</Button></DesignProvider>
     </DesignProvider>
     <Textarea aria-label="设计变量 JSON" rows={5} value={tokens} onChange={e=>edit(e.target.value)}/>
     <div className="rw-pro-row">
-      <Button variant="outline" onClick={()=>edit(JSON.stringify(exportTokens(config??{brand:palette==='contrast'&&(mode==='dark'||mode==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'#ffffff':presets[palette],radius:4,shadow:3,font:palette==='mono'?'mono':'system'}),null,2))}>导出变量</Button>
+      <Button variant="outline" onClick={()=>edit(JSON.stringify(exportTokens(config??{brand:palette==='contrast'&&(mode==='dark'||mode==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'#ffffff':presets[palette],radius:4,shadow:wildness==='wild'?1:3,font:palette==='mono'?'mono':'system'}),null,2))}>导出变量</Button>
       <Button onClick={()=>{try{const next=importTokens(JSON.parse(tokens));apply(next);say('与白色对比度 '+contrastRatio(next.brand,'#ffffff').toFixed(2));}catch{say('变量格式无效');}}}>导入预览</Button>
       <span role="status">{message}</span>
     </div>

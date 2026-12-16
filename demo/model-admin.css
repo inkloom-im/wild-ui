@@ -1,5 +1,5 @@
 .model-admin{min-height:100dvh;background:var(--rw-canvas);color:var(--rw-ink);padding:clamp(1rem,4vw,3.5rem)}
-.model-admin-sheet{max-inline-size:64rem;margin-inline:auto;display:grid;gap:1rem;min-inline-size:0}
+.model-admin-sheet{max-inline-size:64rem;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;min-inline-size:0}
 .model-admin-nav, .model-admin-window, .model-admin-window > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .model-admin-nav > a:first-child { margin-inline-end: auto; }
 .model-admin-nav > a { color: inherit; font-size: .875rem; padding: .35rem .45rem; }
@@ -80,8 +80,8 @@
 .model-admin .model-admin-filters {
   --model-toolbar-hit: var(--site-hit, 2.75rem);
   padding: var(--site-space-4);
-  border: 1px solid var(--site-edge); border-radius: var(--rw-radius);
-  background: var(--site-panel); box-shadow: var(--rw-panel-edge);
+  border: var(--site-panel-stroke); border-radius: var(--site-radius);
+  background: var(--site-panel); box-shadow: var(--site-panel-shadow);
 }
 .model-admin-filters .rw-filter-bar-row {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--site-space-4); align-items: stretch;

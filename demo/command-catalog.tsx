@@ -1,11 +1,13 @@
+import { useSiteWildness } from './site-prefs';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { Badge, Button, Theme } from '../src';
 import { SidebarExample } from './sidebar-catalog';
 import type { Spec } from './catalog';
 
 export function NavigationPattern() {
+  const wildness = useSiteWildness();
   const [dark, setDark] = useLegacyTheme();
-  return <Theme className="navigation-page" scheme={dark ? 'dark' : 'light'} wildness="wild">
+  return <Theme className="navigation-page" scheme={dark ? 'dark' : 'light'} wildness={wildness}>
     <LegacyNav dark={dark} onDark={setDark}/>
     <main className="navigation-pattern">
     <header><Badge>工作区 · 导航</Badge><h1>导航工作台</h1><p>侧栏与命令面板操作同一组页面。搜索 “jobs” 或 “任务”，直接打开后台队列。</p></header>

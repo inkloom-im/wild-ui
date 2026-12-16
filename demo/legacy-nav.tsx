@@ -1,13 +1,12 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Switch } from '../src';
-import { readSiteTheme, saveSiteTheme } from './site-prefs';
+import { useSiteTheme, saveSiteTheme } from './site-prefs';
 import './legacy-nav.css';
 import './legacy-layout.css';
 
 export function useLegacyTheme() {
-  const [dark, setDark] = useState(() => readSiteTheme() === 'dark');
+  const dark = useSiteTheme() === 'dark';
   function choose(next: boolean) {
-    setDark(next);
     saveSiteTheme(next ? 'dark' : 'light');
   }
   return [dark, choose] as const;
@@ -24,10 +23,10 @@ export function LegacyNav({ en = false, dark, onDark, homeDocs = false, children
     { title: en ? 'Examples' : '场景', href: '/#/examples', active: path === '#/examples' },
     { title: 'API', href: '/#/patterns/api', active: /^#\/patterns\/api(?:\/|$)/.test(path) },
   ];
-  return <header className="legacy-mast">
+  return <header className="site-mast legacy-mast">
     <div className="legacy-mast-inner">
-      <a href="/#/" className="legacy-brand">
-        <span aria-hidden="true">W</span>
+      <a href="/#/" className="site-brand legacy-brand">
+        <span className="site-brand-mark" aria-hidden="true">W</span>
         <span>Wild UI<small>{en ? 'Inkloom open-source library' : 'Inkloom 开源组件库'}</small></span>
       </a>
       <nav aria-label={en ? 'Site navigation' : '站点导航'}>

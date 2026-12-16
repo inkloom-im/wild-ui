@@ -1,3 +1,4 @@
+import { useSiteTheme, useSiteWildness } from './site-prefs';
 import { DemoSelect } from './demo-select';
 import {useEffect,useState} from 'react';
 import {Button,Checkbox,CodeEditor,Collapsible,DesignProvider,DiffView,InsightChart,MatrixGrid,Slider,Switch,TextField,WritingStudio,type PaletteName} from '../src';
@@ -90,16 +91,18 @@ function Monitor(){
 }
 const states=['常规','禁用','校验异常','加载中'];
 function Design(){
-  const [palette,choose]=useState<PaletteName>('original'),[dark,night]=useState(false),[density,set]=useState<'compact'|'comfortable'|'spacious'>('comfortable');
+  const scheme = useSiteTheme(), wildness = useSiteWildness();
+  const [palette,choose]=useState<PaletteName>('original'),[theme,night]=useState<"light"|"dark">(),[density,set]=useState<'compact'|'comfortable'|'spacious'>('comfortable');
+  const dark = (theme ?? scheme) === "dark";
   return <section className="rw-pro-stack"><h2>组件设计实验室</h2>
     <div className="rw-pro-row">
       <DemoSelect label="配色" value={palette} options={Object.keys(presets).map(value=>({value,label:value}))}
         onValueChange={value=>{if(value!==null)choose(value as PaletteName);}}/>
       <DemoSelect label="密度" value={density} options={['compact','comfortable','spacious'].map(value=>({value,label:value}))}
         onValueChange={value=>{if(value!==null)set(value as typeof density);}}/>
-      <Switch label="深色" checked={dark} onChange={()=>night(!dark)}/>
+      <Switch label="深色" checked={dark} onChange={e=>night(e.currentTarget.checked?"dark":"light")}/>
     </div>
-    <DesignProvider mode={dark?'dark':'light'} density={density} palette={palette} className="wild-cards">
+    <DesignProvider wildness={wildness} mode={dark?'dark':'light'} density={density} palette={palette} className="wild-cards">
       {states.map((label,i)=><section key={label} className="rw-suite-panel rw-pro-stack" aria-label={label}>
         <strong>{label}</strong>
         <TextField label="模型名" defaultValue="Atlas" error={i===2?'名称已存在':undefined} disabled={i===1}/>

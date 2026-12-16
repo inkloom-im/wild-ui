@@ -1,3 +1,4 @@
+import { useSiteWildness } from './site-prefs';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Badge, Button, Card, Drawer, Pagination, Progress, TextField, Theme } from '../src';
@@ -19,6 +20,7 @@ const seed: Task[] = [
 ];
 
 export function TaskQueueDemo() {
+  const wildness = useSiteWildness();
   const [dark, setDark] = useLegacyTheme();
   const [tasks, setTasks] = useState(seed);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -64,7 +66,7 @@ export function TaskQueueDemo() {
     setNotice('已重新加入导出队列：' + task.name);
   }
 
-  return <Theme scheme={dark ? 'dark' : 'light'} wildness="wild" className="queue-page">
+  return <Theme scheme={dark ? 'dark' : 'light'} wildness={wildness} className="queue-page">
     <LegacyNav dark={dark} onDark={setDark}/>
     <div className="queue-layout">
       <main className="queue-content">

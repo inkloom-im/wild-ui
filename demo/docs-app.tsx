@@ -8,7 +8,7 @@ import { ApiExample } from './docs-detail';
 import { ExamplePanel } from './docs-code';
 import { HomeShowcase } from './home-showcase';
 import { guides, type Guide } from './guides';
-import { readSiteTheme, readSiteWildness, saveSiteTheme, saveSiteWildness } from './site-prefs';
+import { useSiteTheme, useSiteWildness, saveSiteTheme, saveSiteWildness } from './site-prefs';
 import {
   components, componentPath, sections, specimens, isAI, links,
   guideLinks, guidePath, findDocs, type Item,
@@ -221,8 +221,8 @@ function currentPath() {
 export function DocsApp() {
   const [path, navigate] = useState(currentPath);
   const previousPath = useRef(path);
-  const [scheme, setScheme] = useState<ColorScheme>(readSiteTheme);
-  const [wildness, setWildness] = useState<Wildness>(readSiteWildness);
+  const scheme = useSiteTheme();
+  const wildness = useSiteWildness();
   const [open, menu] = useState(false);
   const main = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -242,10 +242,6 @@ export function DocsApp() {
     { title: '常用参数', id: 'api' },
     { title: '安装与使用', id: 'usage' },
   ] : []);
-  useEffect(() => {
-    saveSiteTheme(scheme);
-    saveSiteWildness(wildness);
-  }, [scheme, wildness]);
   useEffect(() => {
     const change = () => { navigate(currentPath()); menu(false); };
     const escape = (event: KeyboardEvent) => {
@@ -295,17 +291,17 @@ export function DocsApp() {
     }
   }
   return <Theme className="docs-shell" scheme={scheme} wildness={wildness} onClick={follow}>
-    <header className="docs-bar">
+    <header className="site-mast docs-bar">
       <a href={path + '#main-docs'} className="ds-skip" onClick={event => {
         event.preventDefault(); main.current?.focus(); main.current?.scrollIntoView();
       }}>跳到正文</a>
       <div className="docs-frame docs-bar-inner">
-        <a href={location.pathname === '/' ? '#/' : '/'} className="docs-brand"><i aria-hidden="true">W</i><span>Wild UI<small>Inkloom 开源组件库</small></span></a>
+        <a href={location.pathname === '/' ? '#/' : '/'} className="site-brand docs-brand"><i className="site-brand-mark" aria-hidden="true">W</i><span>Wild UI<small>Inkloom 开源组件库</small></span></a>
         <nav aria-label="站点导航">{mainLinks.map(link =>
           <a key={link.href} href={link.href} aria-current={!home && active === link.href ? 'page' : undefined}>{link.title}</a>)}</nav>
         <Search legacy={location.pathname === '/'}/>
         <a className="ds-github" href={repo}>GitHub ↗</a>
-        <span className="ds-theme"><Switch label="暗色" checked={scheme === 'dark'} onChange={e => setScheme(e.currentTarget.checked ? 'dark' : 'light')}/></span>
+        <span className="ds-theme"><Switch label="暗色" checked={scheme === 'dark'} onChange={e => saveSiteTheme(e.currentTarget.checked ? 'dark' : 'light')}/></span>
         <IconButton ref={opener} variant="secondary" className="ds-menu" aria-expanded={open}
           aria-controls={open || !home ? 'component-nav' : undefined} aria-label={(open ? '收起' : '展开') + '组件目录'}
           onClick={() => menu(!open)}><span aria-hidden="true">{open ? '×' : '☰'}</span></IconButton>
@@ -317,7 +313,7 @@ export function DocsApp() {
         {!home && <div className="ds-tools">
           <a href={location.hash.startsWith('#/') ? '#/' : index ? '/docs' : '/docs/components'} className="ds-back">
             <span aria-hidden="true">← </span>{!location.hash.startsWith('#/') && index ? '开发指南' : '组件文档'}</a>
-          <DemoSelect label="视觉强度" value={wildness} options={levels} onValueChange={value => { if (value) setWildness(value as Wildness); }}/>
+          <DemoSelect label="视觉强度" value={wildness} options={levels} onValueChange={value => { if (value) saveSiteWildness(value as Wildness); }}/>
         </div>}
         {!home && !!toc.length && <Collapsible.Root key={path} className="ds-toc-inline">
           <Collapsible.Trigger>本页目录</Collapsible.Trigger>

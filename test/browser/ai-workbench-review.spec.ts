@@ -54,25 +54,38 @@ test('the Wild key travels down and overshoots on release', async ({ page }) => 
   const bounds = (await unseal.boundingBox())!;
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
-  await expect.poll(() => unseal.evaluate(node => new DOMMatrixReadOnly(getComputedStyle(node).transform).m42)).toBeCloseTo(4, 1);
+  const travel = await unseal.evaluate(node => parseFloat(getComputedStyle(node).getPropertyValue('--rw-key-travel')));
+  expect(travel).toBe(2);
+  await expect.poll(() => unseal.evaluate(node => new DOMMatrixReadOnly(getComputedStyle(node).transform).m42)).toBeCloseTo(travel, 1);
 
-  await page.mouse.up();
-  const opened = page.getByRole('button', { name: '查看差异' });
-  const displacement = await opened.evaluate(node => {
-    const release = node.getAnimations().find(animation => animation instanceof CSSTransition && animation.transitionProperty === 'transform');
-    if (!release) throw new Error('The key did not transition on release.');
-    release.pause();
-    const sample = (time: number) => {
-      release.currentTime = time;
-      return new DOMMatrixReadOnly(getComputedStyle(node).transform).m42;
-    };
-    const overshoot = sample(90);
-    const rebound = sample(180);
-    release.finish();
-    return { overshoot, rebound, rest: new DOMMatrixReadOnly(getComputedStyle(node).transform).m42 };
+  // Sample the actual CSS transition at spring phases, not absolute timestamps
+  // from the previous 360ms travel profile. Record the whole return in one frame.
+  const capture = await unseal.evaluateHandle(node => {
+    const result = { duration: 0, overshoot: 0, rebound: 0, rest: NaN };
+    node.ownerDocument.addEventListener('click', () => {
+      const release = node.getAnimations().find(animation => animation instanceof CSSTransition && animation.transitionProperty === 'transform');
+      const duration = release?.effect?.getComputedTiming().duration;
+      if (!release || typeof duration !== 'number') return;
+      result.duration = duration;
+      release.pause();
+      const measure = () => new DOMMatrixReadOnly(getComputedStyle(node).transform).m42;
+      release.currentTime = duration * .25;
+      result.overshoot = measure();
+      release.currentTime = duration * .50;
+      result.rebound = measure();
+      release.finish();
+      result.rest = measure();
+    }, { once: true });
+    return result;
   });
-  expect(displacement.overshoot).toBeLessThan(displacement.rest - 0.3);
-  expect(displacement.rebound).toBeGreaterThan(displacement.rest + 0.1);
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: '查看差异' })).toBeVisible();
+  const displacement = await capture.jsonValue();
+  await capture.dispose();
+  expect(displacement.duration).toBe(240);
+  expect(displacement.overshoot).toBeLessThan(-.25);
+  expect(displacement.rebound).toBeGreaterThan(.05);
+  expect(displacement.rest).toBeCloseTo(0, 2);
 });
 
 test('the cited file rebounds above the editor, with citation and send in the toolbar', async ({ page }) => {

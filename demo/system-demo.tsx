@@ -1,3 +1,4 @@
+import { useSiteWildness } from './site-prefs';
 import { LegacyNav, useLegacyTheme } from './legacy-nav';
 import { useRef, useState } from 'react';
 import { Badge, Button, Card, CodeBlock, DataTable, Input, LocaleProvider, Pagination, Segmented, Switch, Theme,
@@ -14,6 +15,7 @@ const pageSize = 5;
 
 export default function SystemDemo() {
   const [config, setConfig] = useState<ThemeConfig>();
+  const wildness = useSiteWildness();
   const style = config && themeStyle(config);
   const [locale, setLocale] = useState<Locale>('zh-CN');
   const [density, setDensity] = useState<Density>('comfortable');
@@ -30,7 +32,7 @@ export default function SystemDemo() {
     'import { LocaleProvider, Theme, Pagination } from "wild-ui";',
     'import "wild-ui/styles.css";', '',
     '<LocaleProvider locale="' + locale + '">',
-    '  <Theme' + (style ? ' style={' + JSON.stringify(style, null, 2) + '}' : '') + ' density="' + density + '" scheme="' + scheme + '" wildness="wild">',
+    '  <Theme' + (style ? ' style={' + JSON.stringify(style, null, 2) + '}' : '') + ' density="' + density + '" scheme="' + scheme + '" wildness="' + wildness + '">',
     '    <Pagination page={page} total={12} pageSize={5} onPageChange={setPage} />',
     '  </Theme>', '</LocaleProvider>',
   ].join('\n');
@@ -38,7 +40,7 @@ export default function SystemDemo() {
   function clear() { filter(''); input.current?.focus(); }
 
   return <LocaleProvider locale={locale}>
-    <Theme style={style} className="system-page" scheme={scheme} wildness="wild" density={density}>
+    <Theme style={style} className="system-page" scheme={scheme} wildness={wildness} density={density}>
       <LegacyNav en={en}/>
       <main>
         <nav className="lab-quick-nav" aria-label={en ? 'More demos' : '更多演示'}>

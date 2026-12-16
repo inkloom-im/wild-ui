@@ -29,7 +29,6 @@
   --site-control: 2.5rem;
   --site-gutter: clamp(1rem, 3.25vw, 3.75rem);
   --site-content: 82.5rem;
-  --site-radius: .5rem;
   --site-reading: min(70ch, 45rem);
   min-inline-size: 0;
   min-block-size: 100dvh;
@@ -38,6 +37,11 @@
   /* Resolve these at each local theme boundary so nested demos can differ. */
   --site-rule: var(--rw-grid, #c8c0af);
   --site-edge: var(--rw-outline, #777065);
+  --site-radius: var(--rw-radius, 4px);
+  --site-panel-stroke: 1px solid var(--site-edge);
+  --site-panel-shadow: var(--rw-panel-edge, var(--rw-card-shadow, none));
+  --site-float-shadow: var(--rw-overlay-shadow, var(--site-panel-shadow));
+  --site-control-stroke: var(--rw-border, 1px) solid var(--rw-frame, var(--site-edge));
   --site-panel: var(--rw-paper, #faf7f0);
   --site-well: var(--rw-recessed, #e7e1d3);
   --site-focus: var(--rw-focus, #a52c1e);
@@ -47,6 +51,41 @@
   padding: var(--site-space-6);
   background: var(--site-panel); color: var(--rw-ink, #191816);
   font: var(--site-weight-medium) var(--site-text-md)/var(--site-leading-ui) var(--site-font-ui);
+}
+
+/* The docs and scene shells share these finishes, not their navigation layouts. */
+.ds-site .site-mast {
+  background: var(--site-panel);
+  color: var(--rw-ink);
+  border-block-end: 1px solid var(--site-rule);
+}
+.ds-site .site-brand {
+  display: inline-flex; align-items: center; gap: var(--site-space-2);
+  min-block-size: var(--site-hit); color: var(--rw-ink); text-decoration: none;
+  font: 800 var(--site-text-lg)/1.2 var(--site-font-ui);
+}
+.ds-site .site-brand-mark {
+  box-sizing: border-box; flex: none; display: grid; place-items: center;
+  inline-size: 2.25rem; block-size: 2.25rem;
+  border: var(--site-control-stroke); border-radius: var(--site-radius);
+  color: var(--rw-action-ink); background: var(--rw-action-face);
+  font: italic 900 1.3rem/1 var(--site-font-display);
+}
+.ds-site .site-brand small {
+  display: block; margin-block-start: .18rem; color: var(--rw-muted);
+  font: 540 var(--site-text-xs)/1.25 var(--site-font-ui);
+}
+.ds-site .site-mast nav > a {
+  box-sizing: border-box; display: inline-flex; align-items: center;
+  min-block-size: var(--site-hit); border-radius: var(--site-radius);
+  color: inherit; text-decoration: none;
+  font: 640 var(--site-text-sm)/var(--site-leading-ui) var(--site-font-ui);
+}
+.ds-site .site-mast nav > a[aria-current="page"] {
+  color: var(--site-focus); text-decoration: underline; text-underline-offset: .45rem;
+}
+@media (hover: hover) {
+  .ds-site .site-mast nav > a:hover { color: var(--site-focus); }
 }
 
 /* Readable static fallback before JS loads, and when JS is disabled. */
@@ -62,7 +101,7 @@
 .docs-static a { color: var(--site-focus); text-underline-offset: .2em; }
 .docs-static pre {
   max-inline-size: 100%; overflow: auto; padding: var(--site-space-4); background: var(--site-well);
-  border: 1px solid var(--site-edge); border-radius: var(--site-radius);
+  border: var(--site-panel-stroke); border-radius: var(--site-radius);
   font: var(--site-text-xs)/var(--site-leading-copy) var(--site-font-code);
 }
 .docs-static dl { overflow-wrap: anywhere; }

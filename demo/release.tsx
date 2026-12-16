@@ -1,3 +1,4 @@
+import { useSiteTheme, useSiteWildness } from './site-prefs';
 import { DemoSelect } from './demo-select';
 import {useEffect,useMemo,useState} from 'react';
 import {Lab} from './lab-shell';
@@ -136,7 +137,8 @@ function Metrics(){
   </div>;
 }
 function States(){
-  const [dark,scheme]=useState(false),[compact,density]=useState(false),[mode,set]=useState<Wildness>('wild');
+  const schemePreference = useSiteTheme(), wildness = useSiteWildness();
+  const [dark,scheme]=useState(schemePreference === 'dark'),[compact,density]=useState(false),[mode,set]=useState<Wildness>(wildness);
   const [caption,rename]=useState('部署');
   return <Theme scheme={dark?'dark':'light'} density={compact?'compact':'comfortable'} wildness={mode} className="rw-pro-stack" style={{padding:'1rem'}}>
     <div className="rw-pro-row"><Button variant="outline" onClick={()=>scheme(!dark)}>明暗主题</Button>
