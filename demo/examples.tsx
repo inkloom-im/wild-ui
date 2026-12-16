@@ -44,6 +44,11 @@ export default function Examples() {
           <Button asChild variant="secondary"><a href="#/patterns/task-queue">后台任务队列 <span aria-hidden="true">↗</span></a></Button>
           <Button asChild variant="secondary"><a href="#/patterns/model-admin">模型服务管理台 <span aria-hidden="true">↗</span></a></Button>
         </nav>
+        <nav className="examples-live-samples" aria-label="业务样板">
+          <strong>业务样板</strong>
+          <Button asChild variant="outline"><a href="#/patterns/product/tools">创作工具目录</a></Button>
+          <Button asChild variant="outline"><a href="#/patterns/product/assistant">助手工作台</a></Button>
+        </nav>
         <div className="calibrator">
           <Segmented label="演示场景" options={scenes} value={scene} onValueChange={changeScene} />
           <div className="mode">

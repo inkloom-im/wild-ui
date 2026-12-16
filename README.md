@@ -227,6 +227,24 @@ export function ReportSettings() {
 
 按钮有短行程按压，主题下拉轻移淡入、快速收起；尊重系统的「减弱动态效果」。详情见 [设计原则](DESIGN.md)、[动效规范](MOTION.md) 和 [跨项目接入](docs/adoption.md)。
 
+### 工作台与工具页
+
+在需要低干扰的区域使用 `<Theme recipe="product">`，不改变其他页面的默认外观。它沿用 Wild 的短行程按压；卡片和输入框不投影，主操作用实色和短硬边，选中项用淡色底，键盘焦点单独描边。触控下紧凑表单的常规按钮、输入框仍保留 44px 高度。
+
+```tsx
+import { Button, Theme } from 'wild-ui';
+import 'wild-ui/styles.css';
+
+<Theme recipe="product" style={{ '--rw-product-brand': '#c5b5ff', '--rw-product-brand-ink': '#16151a' }}>
+  <div className="rw-tool-row">
+    <Button variant="secondary">取消</Button>
+    <Button>保存</Button>
+  </div>
+</Theme>
+```
+
+不传 `style` 时使用明黄配墨黑。换色时成对指定背景与文字，复核明暗两种模式的对比度。自定义布局可复用 `--rw-sidebar`、`--rw-divider`、`--rw-control-border`、`--rw-selection` 和 `--rw-selection-ink`，无需覆盖组件内部选择器。
+
 ## 构建与验证
 
 ```sh

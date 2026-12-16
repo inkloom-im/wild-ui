@@ -5,6 +5,7 @@ import './workbench.css';
 import './site-system.css';
 const DocsApp = lazy(() => import('./docs-app').then(module => ({ default: module.DocsApp })));
 const Examples = lazy(() => import('./examples'));
+const ProductScenes = lazy(() => import('./product-scenes'));
 const Reference = lazy(() => import('./reference'));
 const Studio = lazy(() => import('./studio'));
 const Business = lazy(() => import('./business'));
@@ -60,6 +61,11 @@ function subscribeRoute(update: () => void) {
 const getRoute = () => window.location.hash;
 function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
+  if (route === '#/patterns/product/tools' || route === '#/patterns/product/assistant') {
+    return <Suspense fallback={<p className="site-loading" role="status">正在加载业务样板…</p>}>
+      <ProductScenes scene={route.endsWith('/assistant') ? 'assistant' : 'tools'} />
+    </Suspense>;
+  }
   if (route === '#/patterns/api' || route.startsWith('#/patterns/api/')) {
     return <Suspense fallback={<p className="site-loading" role="status">正在加载 API…</p>}><Reference name={route.split('/')[3]}/></Suspense>;
   }

@@ -1,5 +1,18 @@
 /* Public theme contract: semantic colors, then density-independent physical tokens. */
 [data-rw-theme] {
+  /* Reset recipe-specific channels at each theme boundary, including a nested default Theme. */
+  --rw-indicator-ink: initial;
+  --rw-tap-min: initial;
+  --rw-control-border: initial;
+  --rw-divider: var(--rw-grid);
+  --rw-sidebar: var(--rw-surface);
+  --rw-selection: initial;
+  --rw-selection-ink: var(--rw-ink);
+  --rw-region-border: initial;
+  --rw-field-face: initial;
+  --rw-primary-edge: initial;
+  --rw-primary-shadow: initial;
+  --rw-selection-edge: initial;
   --rw-control-height: 44px;
   --rw-control-padding: .55rem;
   --rw-button-padding: .5rem 1rem;
@@ -179,4 +192,75 @@
   --rw-button-padding: .8rem 1.3rem;
   --rw-card-padding: clamp(1rem, 4vw, 2rem);
   --rw-stack-gap: 1.1rem;
+}
+
+/* Product: reserve the printed edge for a primary action. Containers are paper,
+   controls use a legible keyline, and selection reads separately from focus. */
+[data-rw-theme][data-rw-recipe="product"] {
+  --rw-canvas: #f7f7f3;
+  --rw-paper: #fffefa;
+  --rw-surface: #fff;
+  --rw-sidebar: #f0f1eb;
+  --rw-recessed: #ecede7;
+  --rw-ink: #1c1d1a;
+  --rw-strong: var(--rw-ink);
+  --rw-muted: #5c6059;
+  --rw-grid: #d5d8cf;
+  --rw-outline: #797d73;
+  --rw-focus: #4439be;
+  --rw-product-brand: #ffdc54;
+  --rw-product-brand-ink: #191913;
+  --rw-accent: var(--rw-product-brand);
+  --rw-on-accent: var(--rw-product-brand-ink);
+  --rw-action-face: var(--rw-accent);
+  --rw-action-ink: var(--rw-on-accent);
+  --rw-selection-weight: 30%;
+  --rw-selection: color-mix(in srgb, var(--rw-accent) var(--rw-selection-weight), var(--rw-surface));
+  --rw-selection-edge: var(--rw-strong);
+  --rw-frame: var(--rw-outline);
+  --rw-control-border: var(--rw-frame);
+  --rw-region-border: var(--rw-divider);
+  --rw-field-face: var(--rw-surface);
+  --rw-primary-edge: #1c1d1a;
+  --rw-key-rim: var(--rw-primary-edge);
+  --rw-primary-shadow: 0 var(--rw-key-travel, 1px) 0 var(--rw-primary-edge);
+  --rw-radius: 5px;
+  --rw-indicator-ink: var(--rw-focus);
+  --rw-border: 1px;
+  --rw-badge-label: var(--rw-ink);
+  --rw-badge-face: var(--rw-recessed);
+  --rw-badge-edge: transparent;
+  --rw-badge-marker-display: block;
+  --rw-action-key-shadow: none;
+  --rw-action-key-hover-shadow: none;
+  --rw-action-key-pressed-shadow: inset 0 1px 0 #0003;
+  --rw-key-shadow: none;
+  --rw-selection-shadow: none;
+  --rw-select-shadow: none;
+  --rw-rail-shadow: none;
+  --rw-panel-edge: none;
+  --rw-card-shadow: none;
+  --rw-well-shadow: none;
+  --rw-shadow: none;
+}
+[data-rw-theme="dark"][data-rw-recipe="product"] {
+  --rw-canvas: #191a18;
+  --rw-paper: #21231f;
+  --rw-surface: #272925;
+  --rw-sidebar: #1e201c;
+  --rw-recessed: #30332d;
+  --rw-ink: #f5f6ee;
+  --rw-muted: #b7bdb0;
+  --rw-grid: #494d43;
+  --rw-outline: #9a9e93;
+  --rw-selection-weight: 16%;
+  --rw-focus: #bdb0ff;
+}
+@media (pointer: coarse) {
+  [data-rw-theme][data-rw-recipe="product"] {
+    --rw-tap-min: 44px;
+  }
+  [data-rw-recipe="product"][data-rw-density="compact"] {
+    --rw-control-height: 44px;
+  }
 }

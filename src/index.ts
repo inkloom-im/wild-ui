@@ -1,5 +1,5 @@
 export { LocaleProvider, useLocale, type Locale } from './locale.js';
-export { Theme, useDensity, type Density, type ThemeProps, type WildThemeStyle, type Wildness, type ColorScheme } from './theme.js';
+export { Theme, useDensity, type Density, type ThemeProps, type WildThemeStyle, type Wildness, type ColorScheme, type ThemeRecipe } from './theme.js';
 export { Button, IconButton, type ButtonProps, type IconButtonProps } from './button.js';
 export { Select, Slider, TextArea, TextField, type SelectProps, type SliderProps, type TextAreaProps, type TextFieldProps } from './fields.js';
 export { Checkbox, Switch, Segmented, type CheckboxProps, type SwitchProps, type SegmentedProps, type SegmentedOption } from './selection.js';

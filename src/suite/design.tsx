@@ -20,7 +20,7 @@ export function contrastRatio(a:string,b:string){
   const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 }
 /** Scoped palettes with optional system mode. A nested theme can use an independent palette. */
-export function DesignProvider({palette='original',mode='system',motion='normal',config,style,...props}:Omit<ThemeProps,'scheme'>&{
+export function DesignProvider({palette='original',mode='system',motion='normal',config,style,...props}:Omit<ThemeProps,'scheme'|'recipe'>&{
   palette?:PaletteName;mode?:'light'|'dark'|'system';motion?:'none'|'subtle'|'normal';config?:ThemeConfig
 }){
   const [dark,set]=useState(false);
