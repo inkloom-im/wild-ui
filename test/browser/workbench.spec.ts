@@ -78,7 +78,18 @@ test('wild status badges share a neutral frame and use a color marker without ac
   expect(colors.size).toBe(5);
   await page.getByRole('complementary', {name:'组件样板'}).locator('.tags').screenshot({path:testInfo.outputPath('wild-status-badges.png')});
   await page.getByText('标准', {exact:true}).click();
-  await expect(badges.first()).toHaveCSS('border-inline-start-width', '1px');
-  await expect(badges.first()).toHaveCSS('box-shadow', 'none');
-  expect(await badges.first().evaluate(node => getComputedStyle(node, '::before').display)).toBe('none');
+  const standard = page.locator('[data-rw-recipe="product"][data-rw-wildness="standard"]').filter({ has: page.getByRole('complementary', { name: '组件样板' }) });
+  await expect(standard).toHaveCount(1);
+  const standardColors = new Set<string>();
+  for (const badge of await badges.all()) {
+    await expect(badge).toHaveCSS('border-inline-start-width', '1px');
+    await expect(badge).toHaveCSS('box-shadow', 'none');
+    const marker = await badge.evaluate(node => {
+      const before = getComputedStyle(node, '::before');
+      return { display: before.display, color: before.backgroundColor };
+    });
+    expect(marker.display).toBe('block');
+    standardColors.add(marker.color);
+  }
+  expect(standardColors).toEqual(colors);
 });
