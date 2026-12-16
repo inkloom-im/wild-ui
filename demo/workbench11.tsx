@@ -92,7 +92,7 @@ export default function Workbench11(){
   const [index,select]=useState(0);
   const Panel=panels[index][1];
   return <Lab title="应用工作台" mark="1.1 · APPLICATIONS">
-    <nav className="rw-pro-row" aria-label="功能区">{panels.map(([name],i)=><Button size="sm" variant={index===i?'primary':'outline'}
+    <nav className="rw-pro-row" aria-label="功能区">{panels.map(([name],i)=><Button size="sm" variant="outline"
       key={name} aria-pressed={index===i} onClick={()=>select(i)}>{name}</Button>)}</nav>
     <section className="rw-suite-panel rw-arrive" key={index} aria-label={panels[index][0]}><Panel/></section>
   </Lab>;

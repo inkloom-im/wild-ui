@@ -40,9 +40,9 @@ export default function Playground() {
   }
   return <Lab appearance={appearance} title="组件 Playground" mark="LIVE PREVIEW">
     <div className="lab-actions site-control-row site-toolbar">
-      {(Object.keys(samples) as (keyof typeof samples)[]).map(item => <Button variant={!catalog && mode === item ? 'primary' : 'secondary'}
+      {(Object.keys(samples) as (keyof typeof samples)[]).map(item => <Button variant="secondary"
         aria-pressed={!catalog && mode === item} key={item} onClick={() => { browse(false); select(item); show(''); }}>{item}</Button>)}
-      <Button aria-pressed={catalog} variant={catalog ? 'primary' : 'secondary'} onClick={() => browse(true)}>组件目录</Button>
+      <Button aria-pressed={catalog} variant="secondary" onClick={() => browse(true)}>组件目录</Button>
       {!catalog && <Button variant="quiet" onClick={() => { edit({ ...source, [mode]: samples[mode] }); show(''); }}>重置示例</Button>}
     </div>
     <div className="lab-actions site-control-row site-toolbar">

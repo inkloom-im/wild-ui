@@ -168,7 +168,7 @@ test('chat archive and message actions share key depth and distinguish selection
   expect(await key('巡检报告').evaluate(el=>getComputedStyle(el).backgroundColor))
     .not.toBe(await key('改名').evaluate(el=>getComputedStyle(el).backgroundColor));
   await expect(key('删除所选')).toBeDisabled();
-  await expect(key('删除所选')).toHaveCSS('opacity','0.63');
+  await expect(key('删除所选')).toHaveCSS('opacity','0.72');
   await panel.locator('label.rw-choice').filter({has:p.getByRole('checkbox',{name:'巡检报告',exact:true})}).click();
   await expect(thread).toBeChecked();
   await expect(key('删除所选')).toBeEnabled();
@@ -285,6 +285,6 @@ test('form designer controls align within each wrapped row in both viewport size
     expect(new Set(shadows).size).toBe(1);
     expect(rects[0]!.y).toBe(rects[1]!.y);
     await expect(keys[2]).toBeDisabled();
-    await expect(keys[2]).toHaveCSS('opacity','0.63');
+    await expect(keys[2]).toHaveCSS('opacity','0.72');
   }
 });

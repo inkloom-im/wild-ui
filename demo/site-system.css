@@ -64,10 +64,12 @@
   --site-well: var(--rw-recessed, #e7e4dd);
   --site-focus: var(--rw-focus, #2560a4);
   --site-key-rest: 0 1px 0 var(--rw-key-rim);
+  --site-neighbor-rim: initial;
 }
 .ds-site [data-rw-theme][data-rw-recipe="product"] {
   --site-panel-stroke: 1px solid var(--rw-divider);
   --site-key-rest: initial;
+  --site-neighbor-rim: 0 1px 0 var(--rw-primary-edge);
 }
 .ds-site [data-rw-theme][data-rw-density="compact"] {
   --site-face-inline: var(--site-control-inline-compact);
@@ -130,6 +132,12 @@
   padding-inline: 0;
 }
 .ds-site .site-toolbar > :where(.site-toolbar-link) { display: inline-flex; align-items: center; }
+/* The face of a Product CTA aligns with adjacent flat keys in a toolbar.
+   Keep the short printed edge and the normal press travel; standalone CTAs keep both pixels. */
+.ds-site .site-toolbar:has(> .rw-button:not([data-variant="primary"], [data-variant="link"], [data-variant="ghost"], .rw-tab))
+  > .rw-button[data-variant="primary"] {
+  --rw-key-emphasis: var(--site-neighbor-rim, var(--rw-primary-shadow));
+}
 .ds-site [data-rw-wildness="wild"] .site-toolbar > :where(.rw-button:not([data-variant="ghost"], [data-variant="link"], .rw-tab)) {
   /* A quiet one-pixel rim at rest; keep physical press travel and its shadow. */
   --rw-control-shadow: var(--site-key-rest, var(--rw-key-emphasis, var(--rw-action-key-shadow)));

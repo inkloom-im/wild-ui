@@ -28,19 +28,20 @@ test('sources expand and collapse without horizontal overflow on mobile', async 
   await expect(list).toBeHidden();
 });
 
-test('Wild source keycap presses, settles recessed, and does not frame every source', async ({page}, info) => {
+test('Product source key presses and settles on a quieter face without framing every source', async ({page}, info) => {
   await page.goto('/#/components/sources');
   const trigger = page.getByRole('button',{name:'来源 (3)'});
-  const raised = await trigger.evaluate(el=>getComputedStyle(el).boxShadow);
+  await expect(page.locator('.docs-shell')).toHaveAttribute('data-rw-recipe','product');
+  await expect(trigger).toHaveCSS('box-shadow','none');
+  const closedFace = await trigger.evaluate(el=>getComputedStyle(el).backgroundColor);
   const box = (await trigger.boundingBox())!;
   await page.mouse.move(box.x + box.width/2, box.y + box.height/2);
   await page.mouse.down();
   await expect(trigger).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 1.5)');
   await page.mouse.up();
   await expect(trigger).toHaveAttribute('aria-expanded','true');
-  const recessed = await trigger.evaluate(el=>getComputedStyle(el).boxShadow);
-  expect(recessed).toContain('inset');
-  expect(recessed).not.toBe(raised);
+  await expect(trigger).toHaveCSS('box-shadow','none');
+  await expect(trigger).not.toHaveCSS('background-color',closedFace);
   const message = page.locator('.rw-chat-log > ol > li');
   await expect(message.getByText('助手',{exact:true})).toBeVisible();
   await expect(message).toHaveCSS('border-inline-start-width','0px');

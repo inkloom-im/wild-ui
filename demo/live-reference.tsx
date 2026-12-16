@@ -79,7 +79,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
     </div>
     <div className="rw-pro-row site-control-row site-toolbar docs-live-scenes" role="group" aria-label={en ? 'Example type' : '示例类型'}>
       {(Object.keys(scenes) as Scene[]).map(key =>
-        <Button size="sm" variant={key === scene ? 'primary' : 'outline'} key={key}
+        <Button size="sm" variant="outline" key={key}
           aria-pressed={key === scene} onClick={() => choose(key)}>{scenes[key]}</Button>)}
       {scene !== 'basic' && <DemoSelect className="docs-live-pairing site-toolbar-field" label={en ? 'Pair with' : '组合组件'}
         value={other} options={pairings} onValueChange={value => { if (value !== null) pair(value); }} />}

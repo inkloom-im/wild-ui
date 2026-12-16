@@ -48,14 +48,15 @@ test('opens from the docs and completes a review by keyboard', async ({ page }) 
   await expect(preview).toContainText('新版本已经上线');
 });
 
-test('the Wild key travels down and overshoots on release', async ({ page }) => {
+test('the secondary Wild key has a short press and still overshoots on release', async ({ page }) => {
   await page.goto('/#/patterns/ai-workbench');
   const unseal = await sendDraft(page);
   const bounds = (await unseal.boundingBox())!;
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
-  const travel = await unseal.evaluate(node => parseFloat(getComputedStyle(node).getPropertyValue('--rw-key-travel')));
-  expect(travel).toBe(2);
+  await expect(unseal).toHaveAttribute('data-variant', 'secondary');
+  const travel = await unseal.evaluate(node => parseFloat(getComputedStyle(node).getPropertyValue('--rw-control-travel')));
+  expect(travel).toBe(1);
   await expect.poll(() => unseal.evaluate(node => new DOMMatrixReadOnly(getComputedStyle(node).transform).m42)).toBeCloseTo(travel, 1);
 
   // Sample the actual CSS transition at spring phases, not absolute timestamps
@@ -83,8 +84,8 @@ test('the Wild key travels down and overshoots on release', async ({ page }) => 
   const displacement = await capture.jsonValue();
   await capture.dispose();
   expect(displacement.duration).toBe(240);
-  expect(displacement.overshoot).toBeLessThan(-.25);
-  expect(displacement.rebound).toBeGreaterThan(.05);
+  expect(displacement.overshoot / travel).toBeLessThan(-.125);
+  expect(displacement.rebound / travel).toBeGreaterThan(.025);
   expect(displacement.rest).toBeCloseTo(0, 2);
 });
 

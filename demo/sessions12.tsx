@@ -118,7 +118,7 @@ export function Chat12(){
 export function Agent12(){
   const [kind,choose]=useState<Parameters<typeof agentTemplate>[0]>('research'),[audit,append]=useState<string[]>([]),[local,persist]=useState(false);
   return <div className="rw-pro-stack"><div className="rw-pro-row"><strong>Wild Agent · 本地执行器</strong>
-    {(['research','coding','content','multi'] as const).map(k=><Button size="sm" variant={kind===k?'primary':'outline'} key={k} onClick={()=>choose(k)}>{k} Agent</Button>)}
+    {(['research','coding','content','multi'] as const).map(k=><Button size="sm" variant="outline" aria-pressed={kind===k} key={k} onClick={()=>choose(k)}>{k} Agent</Button>)}
     <Button variant="outline" aria-pressed={local} onClick={()=>persist(!local)}>本地草稿</Button></div>
     <AgentStudio key={kind+local} initial={agentTemplate(kind)} advanced draftKey={local?'agent.12.'+kind:undefined}
       workflows={new Map([['Review',async input=>({text:'Reviewed · '+input})]])}

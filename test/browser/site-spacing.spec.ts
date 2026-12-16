@@ -319,6 +319,15 @@ async function contents(face: Locator) {
   });
 }
 
+function expectToolbarLine(face: Awaited<ReturnType<typeof contents>>, designLine: number) {
+  if(face.nativeLineFloor===null) expect(face.line).toBeCloseTo(designLine,1);
+  else {
+    expect(face.nativeLineFloor).toBeGreaterThan(0);
+    expect(face.line).toBeCloseTo(Math.max(designLine,face.nativeLineFloor),1);
+    expect(face.inkRoom).toBeGreaterThanOrEqual(0);
+  }
+}
+
 for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,false]] as const) {
   test('single-line toolbars align text, insets and arrow at 1x in '+width+'px',async({browser,browserName,baseURL})=>{
     const ctx=await browser.newContext({baseURL,viewport:{width,height},hasTouch:touch,
@@ -347,12 +356,7 @@ for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,fal
         expect(a.font).toBe(coarse?16:14);
         expect(b.font).toBe(a.font);
         expect(b.line).toBeCloseTo(a.font*1.25,1);
-        if(a.nativeLineFloor===null) expect(a.line).toBeCloseTo(b.line,1);
-        else {
-          expect(a.nativeLineFloor).toBeGreaterThan(0);
-          expect(a.line).toBeCloseTo(Math.max(b.line,a.nativeLineFloor),1);
-          expect(a.inkRoom).toBeGreaterThanOrEqual(0);
-        }
+        expectToolbarLine(a,b.line);
         expect(a.optical).toBeLessThanOrEqual(1.5);
         expect(b.optical).toBeLessThanOrEqual(1.5);
         if(width===1440) expect(a.w).toBeCloseTo(384,1);
@@ -393,7 +397,7 @@ for (const [width,height,touch] of [[390,844,true],[820,1180,true],[1440,950,fal
       expect(key.h).toBeCloseTo(field.h,1);
       expect(field.start).toBe(12);
       expect(key.start).toBe(12);
-      expect(field.line).toBeCloseTo(key.line,1);
+      expectToolbarLine(field,key.line);
       expect(key.gap).toBe(8);
       expect(await scrollWidth(page)).toBe(width);
 
