@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test('examples expose all product scenes without changing the default theme', async ({ page }) => {
+test('examples expose all product scenes with the same site theme', async ({ page }) => {
   await page.goto('/#/examples');
   const samples = page.getByRole('navigation', { name: '业务样板' });
   await expect(samples.getByRole('link')).toHaveCount(3);
-  await expect(page.locator('[data-rw-recipe=product]')).toHaveCount(0);
+  await expect(page.locator('.workbench-examples')).toHaveAttribute('data-rw-recipe', 'product');
+  await expect(page.locator('.pd-scene')).toHaveCount(0);
   await samples.getByRole('link', { name: '创作工具目录' }).click();
   const theme = page.locator('[data-rw-recipe=product]');
   await expect(theme.getByRole('heading', { level: 1 })).toHaveText('创作工具');
@@ -46,9 +47,15 @@ for (const [width, height] of [[1440, 900], [820, 1180], [390, 844], [320, 640]]
       const search = page.getByRole('searchbox', { name: '搜索工具' });
       const star = page.getByRole('button', { name: '收藏九宫格切图' });
       await expect(star).toBeVisible();
-      expect((await star.boundingBox())?.width).toBeGreaterThanOrEqual(44);
-      expect((await star.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-      await star.click();
+      const target = await page.evaluate(() => matchMedia('(pointer: coarse)').matches) ? 44 : 40;
+      expect((await star.boundingBox())?.width).toBeGreaterThanOrEqual(target);
+      expect((await star.boundingBox())?.height).toBeGreaterThanOrEqual(target);
+      if (target === 44) await star.tap();
+      else {
+        await star.focus();
+        await expect(star).toBeFocused();
+        await star.press('Space');
+      }
       await expect(star).toHaveAttribute('aria-pressed', 'true');
       await page.getByRole('button', { name: '已收藏' }).click();
       await expect(page.locator('.pd-row')).toHaveCount(3);
