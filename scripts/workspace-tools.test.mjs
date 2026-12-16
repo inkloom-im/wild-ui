@@ -41,7 +41,7 @@ test('CLI exposes API additions and flags new required fields',()=>{
   assert.equal(result.to, JSON.parse(readFileSync('package.json','utf8')).version);
   assert.deepEqual(result.removed, []);
   assert.deepEqual(result.added.sort(), [
-    'Composer.onCommandSelect', 'Composer.onEnqueue', 'Composer.onInterruptRequest', 'DiffView.readOnly',
+    'Composer.onCommandSelect', 'Composer.onEnqueue', 'Composer.onInterruptRequest', 'DiffView.readOnly', 'Theme.recipe',
   ]);
   assert.deepEqual(result.breaking,[]);
   const component={name:'Form',members:[],props:[]};
