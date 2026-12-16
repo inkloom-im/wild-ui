@@ -407,7 +407,10 @@ test('product Segmented tints only the selection without moving the hit targets'
     return {color:css.backgroundColor, shadow:css.boxShadow};
   };
   expect(await checked.evaluate(plate)).toEqual({color:'rgb(255, 240, 235)',shadow:'none'});
-  expect(await unchecked.evaluate(plate)).toEqual({color:'rgba(0, 0, 0, 0)',shadow:'none'});
+  const idle = await unchecked.evaluate(plate);
+  expect(idle.color).not.toBe('rgba(0, 0, 0, 0)');
+  expect(idle.color).not.toBe('rgb(255, 240, 235)');
+  expect(idle.shadow).toBe('none');
   await expect(track).toHaveCSS('box-shadow', 'none');
   const firstValue=await unchecked.getAttribute('value');
   await unchecked.locator('xpath=..').click();

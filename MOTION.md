@@ -1,8 +1,14 @@
 # Motion contract
 
-Wild action keys keep their position on hover. Contact replaces one bottom rim with a short inset line and travels the rim height without scaling the label: 2px on fine pointers, 1px on coarse pointers. Press takes 55ms. Desktop release uses a 240ms damped spring; touch layouts return over 160ms without overshoot. The Wild Theme mirrors touch contact when the browser defers :active, leaving scroll, focus and click to the browser. Cancellation clears it immediately. Keyboard activation uses the same press and release. Reduced motion keeps the inset without movement; forced colors highlight the border. Keep keyboard focus visible throughout.
+## Classic Wild
+
+Classic Wild action keys keep their position on hover. Contact replaces one bottom rim with a short inset line and travels the rim height without scaling the label: 2px on fine pointers, 1px on coarse pointers. Press takes 55ms. Desktop release uses a 240ms damped spring; touch layouts return over 160ms without overshoot. The Wild Theme mirrors touch contact when the browser defers :active, leaving scroll, focus and click to the browser. Cancellation clears it immediately. Keyboard activation uses the same press and release. Reduced motion keeps the inset without movement; forced colors highlight the border. Keep keyboard focus visible throughout.
 
 Switch, slider and segmented values change immediately. In Wild, the switch thumb compresses on contact, then slides within its rail in 145ms. A 190ms contact effect settles near the stop without crossing it. A slider thumb follows the pointer and rebounds vertically when released. A selected segment's face seats over 280ms while its hit target stays put. Reduced motion and forced colors omit this movement. Skeletons sweep twice (1.15s each) and then rest. Reduced motion, forced colors, and the explicit static option show the same placeholder without a sweep.
+
+## Product Wild
+
+Product does not use the Classic 2px/1px primary-key rim. Its primary action travels the 3px desktop / 2px touch rim; ordinary physical keys use a 1px lip and shorter press. Controls that should not shift layout (navigation, table rows, file trees, menu items and selection rails) change their complete face and inset contact mark without reflowing the layout. Focus, selection, expansion and error do not come from motion; preserve their indications when contact is interrupted or cancelled. In reduced motion, change paint only; in forced colors keep a visible outline. The shared interaction behaviors below remain in effect unless a recipe opts out of their animation.
 
 ## Dropdowns
 

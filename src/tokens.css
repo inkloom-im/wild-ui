@@ -5,6 +5,12 @@
   --rw-contact-line: initial;
   --rw-contact-edge: initial;
   --rw-contact-contrast: initial;
+  --rw-key-disabled-face: initial;
+  --rw-key-disabled-ink: initial;
+  --rw-key-disabled-edge: initial;
+  --rw-role-face: initial;
+  --rw-role-edge: initial;
+  --rw-role-press: initial;
   --rw-indicator-ink: initial;
   --rw-tap-min: initial;
   --rw-control-border: initial;
@@ -251,9 +257,12 @@
 
 /* Product: paper, ink and ember. */
 [data-rw-theme][data-rw-recipe="product"] {
-  --rw-contact-shadow: inset 1px 1px 0 var(--rw-outline);
+  --rw-contact-shadow: inset 1px 1px 0 var(--rw-outline), inset 0 0 0 1px var(--rw-role-edge);
   --rw-contact-line: inset 0 -1px 0 var(--rw-grid);
   --rw-contact-edge: var(--rw-outline);
+  --rw-role-face: color-mix(in srgb, var(--rw-surface) 72%, var(--rw-recessed));
+  --rw-role-edge: color-mix(in srgb, var(--rw-grid) 66%, var(--rw-outline));
+  --rw-role-press: color-mix(in srgb, var(--rw-recessed) 84%, var(--rw-ink));
   --rw-canvas: #faf8f4;
   --rw-paper: #fff;
   --rw-surface: #fff;
@@ -320,12 +329,15 @@
   --rw-key-hover-decoration: none;
   --rw-key-surface-hover: brightness(1.07);
   --rw-key-disabled-rest: none;
+  --rw-key-disabled-face: var(--rw-recessed);
+  --rw-key-disabled-ink: var(--rw-muted);
+  --rw-key-disabled-edge: var(--rw-role-edge);
   --rw-key-disabled-opacity: .72;
   --rw-key-secondary-travel: 1px;
   --rw-button-padding: .375rem .875rem;
   --rw-control-padding: var(--rw-form-comfort-padding);
   --rw-region-border: var(--rw-divider);
-  --rw-field-face: var(--rw-surface);
+  --rw-field-face: #f7f4ef;
   --rw-primary-edge: #111;
   --rw-key-rim: var(--rw-primary-edge);
   --rw-primary-shadow: var(--rw-primary-travel, 0px) var(--rw-primary-travel, 1px) 0 var(--rw-primary-edge);
@@ -365,6 +377,7 @@
   --rw-surface: #2b2522;
   --rw-sidebar: #211d1a;
   --rw-recessed: #332b25;
+  --rw-field-face: #2e2824;
   --rw-ink: #f8efe5;
   --rw-muted: #ccbfb3;
   --rw-grid: #594b41;

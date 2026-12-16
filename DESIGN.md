@@ -2,7 +2,7 @@
 
 Rex Wild UI expresses editorial order and physical feedback without turning every screen into a control panel. Pages should still look like what they are: a tool, an article, or a reading surface.
 
-## Foundations
+## Foundations · Classic recipe
 
 - Warm paper and brighter porcelain in light mode, charcoal paper and ceramic in dark mode. The grid belongs to the work surface. Reading panels sit on paper, raised keys use the ceramic face, and a recessed rail sits below both. Use ink for outlines and vermilion for the main action.
 - Three independent intensity settings: **restrained** uses 6px corners and shallow depth, **standard** uses 2px corners and a slight bevel, **wild** uses 4px corners, a confident ink frame (2px, or 1px on coarse pointers), and short bottom rims on actionable surfaces. Light/dark changes color, not intensity.
@@ -17,11 +17,36 @@ Rex Wild UI expresses editorial order and physical feedback without turning ever
 
 - Use spacing and role labels to group chat prose; do not add an ornamental side rail. Use lines only when they communicate a real boundary or state.
 
-## Product recipe
+## Product recipe · the Wild UI website
 
-The opt-in Product recipe (and the default on the Wild UI site) exposes structure with ink rules, squared control edges and a bold display tier; it is not the legacy vermilion Wild palette. Use the stronger outline for the first enclosing surface, not every nested card or table cell. The primary key has a single short, offset lip and travels in the same two axes (3px on desktop, 2px on touch); neutral physical buttons have a one-pixel lip; links and quiet tools stay flat. Single-line entries use a firmer stroke without a cast shadow; long writing surfaces and nested regions stay quiet. Persistent selection uses a distinct tint and a 4px structural marker, unrelated to the main action or the keyboard focus ring.
+**Design principle: paper stays quiet; things you can operate feel physical.** Product is the public site's default recipe and can also be explicitly selected by consumers. The Classic recipe still follows the foundations above. Both honor the chosen scheme, density and intensity; the rules below describe Product at Wild intensity unless stated otherwise.
 
-Keep the current density and field feedback contract: 36px compact, 40px comfortable, at least 44px on a coarse pointer. Override the Product brand and on-brand ink together, check them against each other in both schemes, and do not change error or selection to the brand color.
+### Color, type and rhythm
+
+- Use warm paper, lightly differentiated porcelain and recesses, and visible ink rules. In light mode the defaults are paper `#FAF8F4`, porcelain `#FFF`, recess `#EFECE6`, and ink `#111`. In dark mode use `#1B1815`, `#2B2522`, `#332B25`, and `#F8EFE5` respectively. Brand `#FF5A36` (dark: `#FF815F`) with dark on-brand ink belongs to the main action. Current items get a pale tinted face and shape, not another primary button. Danger, warning, success, links, and focus have their own roles.
+- Use the editorial/display face for page and section headlines, the system UI face for controls and reading, and tabular monospace for counts, labels and code. Do not shrink text or yank baselines to squeeze in a control. Label icon-only actions. Keep body copy around the site's 70-character measure.
+- Align a toolbar to one height: 36px compact, 40px comfortable, at least 44px on coarse pointers. Use 4/8/12/16/24px spacing steps (ink, label/field, control group, panel interior, section), not ad-hoc offsets. Keep field labels and helpers attached. Allow wrapping by intact groups when narrow, especially in translated navigation. Keep the dense-cell pencil and calendar-day sizes when growing them would collide with adjacent targets.
+
+### Voice
+
+A short product line: **有棱角的 React 组件，按下有回弹。** Lead with what the page lets someone do (browse components, inspect code, send a draft); use compact nouns for headings and direct verbs for actions. Keep UI prose measured and concrete. Name the result and the way forward in empty, error and disabled states rather than shouting with color. Avoid decorative claims about power or “brutalism” where a description of the real interaction is clearer.
+
+### Surface and interaction roles
+
+| Role | At rest | Response and persistent state |
+| --- | --- | --- |
+| **Reading surface / static card / data** | Neutral paper; one evident enclosing rule, thin dividers only where information needs grouping. No action rims on cards, figures or noninteractive table rows. | Do not respond to hover or look disabled just because there is no action. |
+| **Primary action** | Saturated brand face, black ink and one hard, short directional lip. Prefer one primary action per task area. | Travels with its lip: 3px desktop / 2px touch at Product Wild. When unavailable use a muted stable shape and no travel. |
+| **Secondary / compact action / entry card** | Porcelain or a restrained neutral key face, a readable edge; ordinary keys up to a 1px rim. Compact tools or icon controls use a border or recognizably shaped icon, not a decorative shadow. A linked card carries an intentional action cue; a static card never borrows it. | Show the full face on hover and an inset contact edge on press. Return to the prior face on release. |
+| **Navigation / tabs / filters / pagination / toggle** | A shared rail or group outlines the controls; show individual faces or icons where a rail is not enough. Do not underline every link in a top navigation band or make each a primary key. | Current gets a tint and a bar, check, thumb position or equivalent shape; hover is a neutral lift in contrast, contact a complete face and inset cue, focus a separate visible ring. Track state, the pressed pointer and focus are independent. |
+| **Clickable list / tree / table actions** | Signal only the real action: a row face, disclosure glyph, handle or pencil. Preserve columns, indentation and layout. | Hover and contact never reflow the row or move its neighbors. Use a shallow inset edge across the interactive surface. Keep selection legible and recovery stable while scrolling or cancelling. |
+| **Editable fields** | A shallow neutral well and a clear edge, never a cast shadow. Long writing surfaces are quieter. Readonly and disabled look different from editable. | Keep visible labels, a 2px focus ring and independent error border / message. Do not keep an orange halo on a blurred field or erase the error to show focus. |
+| **Menus / dialogs / drawers / notifications** | A distinguishable raised plane with one short shadow, never a nest of shadows. | A menu item can use a shallow inset; an open trigger remains distinguishable from a focused or depressed trigger. Put focus inside the right surface and restore it on close. |
+| **Ordinary text links** | Recognizable underlined copy links, no key face. | Keep conventional link behavior and focus. Do not restyle prose links as buttons. |
+
+**Do not flatten every control into dark text. Do not put a heavy cast shadow on every card, row or link.** State cannot depend on hue, hover, or animation alone. Keyboard focus stays distinguishable from selection and errors; disabled controls do not depress. Finger contact mirrors pointer contact without committing on touch start or interfering with scroll; cancellation restores the prior face. Reduced-motion users still see a state change without travel; forced colors keeps borders, marks and focus visible.
+
+Calibrate on real existing routes: the home and docs index, a component specimen, AI Elements, and table, toolbar and tree patterns. Compare the same content in light/dark and at mobile/tablet/desktop, checking alignment, clipping, distinctly styled rest/hover/contact/selected/focus/disabled, and click/cancel/keyboard behavior. A single component screenshot is not site acceptance.
 
 ## Structured forms
 

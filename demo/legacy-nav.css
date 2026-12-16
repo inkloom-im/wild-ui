@@ -30,8 +30,18 @@
   .legacy-mast nav > a { flex: 1 0 auto; }
 }
 @container (max-width: 27rem) {
-  .legacy-mast nav { justify-content: space-between; gap: 0; }
-  .legacy-mast nav a { padding-inline: var(--site-space-1, .25rem); }
+  .legacy-mast nav { display: grid; align-items: stretch; grid-template-columns: 44px minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr) 44px; gap: 0; }
+  .legacy-mast nav:lang(en) { grid-template-columns: max-content max-content minmax(44px,1fr) max-content max-content; }
+  .legacy-mast nav a { padding-inline: 2px; text-align: center; }
+  .legacy-mast nav a:not(:nth-child(3)) { white-space: nowrap; }
+}
+@container (max-width: 23.25rem) {
+  .legacy-mast nav:not(:lang(en)) { grid-template-columns: 44px 44px minmax(44px,1fr) 44px 44px; }
+  .legacy-mast nav:lang(en) { grid-template-columns: repeat(12,minmax(0,1fr)); }
+  .legacy-mast nav:lang(en) a:nth-child(1) { grid-column: span 3; }
+  .legacy-mast nav:lang(en) a:nth-child(2) { grid-column: span 5; }
+  .legacy-mast nav:lang(en) a:nth-child(3) { grid-column: span 4; }
+  .legacy-mast nav:lang(en) a:nth-child(n+4) { grid-column: span 6; }
 }
 @container (max-width: 24rem) {
   .legacy-mast-actions > a { font-size: var(--site-text-xs, .8125rem); }

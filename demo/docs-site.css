@@ -100,7 +100,7 @@
 .ds-hero em { font: inherit; font-family: var(--site-font-code); letter-spacing: -.075em; position: relative; isolation: isolate; }
 .ds-hero em::after {
   content: ''; position: absolute; z-index: -1; inset-inline: 0 .04em; inset-block-end: .08em;
-  block-size: .1em; background: var(--rw-action-face); transform: rotate(-3deg);
+  block-size: .1em; background: var(--rw-outline); transform: rotate(-3deg);
 }
 .ds-hero p {
   margin: 0; max-width: var(--site-reading);
@@ -117,7 +117,7 @@
   display: flex; flex-wrap: wrap; gap: var(--site-space-2) var(--site-space-5);
   align-items: baseline; font-size: var(--site-text-sm); margin-block-end: var(--site-space-4);
 }
-.ds-demo-bar strong { font-size: var(--site-heading-3); font-weight: var(--rw-display-weight, 740); padding-bottom: var(--site-space-2); border-bottom: 3px solid var(--rw-strong); }
+.ds-demo-bar h2 { margin: 0; font: var(--rw-display-weight, 740) var(--site-heading-2)/var(--site-leading-display) var(--site-font-display); padding-bottom: var(--site-space-2); border-bottom: 3px solid var(--rw-strong); }
 .ds-demo-bar a { color: var(--rw-muted); }
 .ds-demo-bar a:last-child { margin-inline-start: auto; }
 .ds-featured { margin-block: var(--site-space-12); }
@@ -147,7 +147,8 @@
   border-radius: var(--site-radius); min-height: var(--site-space-8); padding: var(--site-space-1) var(--site-space-2);
   box-sizing: border-box; overflow-wrap: anywhere;
 }
-.ds-sidebar a { min-height: var(--site-hit); padding: var(--site-space-2); }
+.ds-sidebar a { min-height: var(--site-hit); padding: var(--site-space-2); background-color: var(--rw-role-face); }
+.ds-sidebar a:is(:active,[data-rw-contact]):not([aria-current]) { background-color: var(--rw-role-press); }
 .ds-sidebar a + a { margin-block-start: var(--site-space-1); }
 .docs-shell .ds-sidebar a:focus-visible { outline-offset: -2px; }
 .ds-sidebar .ds-sidebar-item {
@@ -205,10 +206,14 @@
   gap: var(--site-field-gap) var(--site-space-4); list-style: none; margin: 0; padding: 0;
 }
 .ds-group a {
-  display: grid; gap: var(--site-space-1); padding: var(--site-space-2);
-  overflow-wrap: anywhere; border-radius: var(--site-radius);
+  position: relative; display: grid; gap: var(--site-space-1); padding: var(--site-space-2);
+  padding-inline-end: var(--site-space-6); overflow-wrap: anywhere; border-radius: var(--site-radius);
+  background-color: var(--rw-role-face); border: 1px solid var(--rw-role-edge);
 }
-.ds-group a:hover { background: var(--site-well); }
+.ds-group a::after { content: "→" / ""; position: absolute; inset-block-start: var(--site-space-2); inset-inline-end: var(--site-space-2); color: var(--rw-muted); }
+.ds-group a:focus-visible { outline: 2px solid var(--site-focus); outline-offset: 2px; }
+.ds-group a:hover { background-color: var(--site-well); text-decoration: none; }
+.ds-group a:is(:active,[data-rw-contact]) { background-color: var(--rw-role-press); }
 .ds-group a strong { font: var(--site-weight-strong) var(--site-text-md)/var(--site-leading-ui) var(--site-font-ui); }
 .ds-group a span { color: var(--rw-muted); font-size: var(--site-text-sm); line-height: var(--site-leading-ui); }
 .ds-pager, .ds-footer, .ds-crosslinks {
@@ -231,7 +236,9 @@
   background: var(--site-panel);
   border-block-end: var(--rw-frame-stroke, 1px solid var(--site-rule));
 }
-.docs-primary .specimen-stage { background-color: var(--rw-canvas); }
+.docs-primary .specimen-stage { background-color: var(--rw-canvas); --rw-plot-line: color-mix(in srgb, var(--rw-grid) 34%, transparent); }
+.docs-primary .docs-preview:has(.docs-controls) { grid-template-columns: minmax(0,1fr) minmax(14rem,35%); }
+.docs-primary .docs-controls { background-color: var(--rw-role-face); }
 .docs-primary .specimen-stage > div { min-width: 0; }
 .docs-primary .specimen-stage > div > .rw-button:only-child { justify-self: center; }
 .docs-primary[data-component=button] .specimen-stage > div { border: 0; background: transparent; }
@@ -250,7 +257,7 @@
 .docs-api dl > div { line-height: var(--site-leading-ui); padding: var(--site-space-3) var(--site-space-1); }
 .docs-api dl { border-top-color: var(--site-rule); }
 @container specimen (max-width: 36rem) {
-  .docs-preview:has(.docs-controls) { grid-template-columns: minmax(0,1fr); }
+  .docs-primary .docs-preview:has(.docs-controls), .docs-preview:has(.docs-controls) { grid-template-columns: minmax(0,1fr); }
   .docs-controls { border-left: 0; border-top-color: var(--site-rule); }
 }
 @media (max-width: 1130px) {

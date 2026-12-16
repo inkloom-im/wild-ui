@@ -56,7 +56,7 @@ function Home(props: ThemeProps) {
       </div>
     </section>
     <div className="ds-demo-bar">
-      <strong>交互示例</strong>
+      <h2>交互示例</h2>
       <a href="/#/examples">更多场景 ↗</a>
       <a href="/#/patterns/records">试用预设工作台 ↗</a>
       <a href="/#/patterns/playground">Playground ↗</a>
@@ -119,7 +119,7 @@ function CatalogPage({ ai }: { ai: boolean }) {
     }}>清除筛选</Button></p>}
     {lists.map(({ title, id, items }) => items.length ? <section key={id} id={id} className="ds-group">
       <h2>{title} <small>{items.length}</small></h2>
-      <ul>{items.map(item => <li key={item.id}><a href={componentPath(item)}>
+      <ul>{items.map(item => <li key={item.id}><a className="rw-nav-key" href={componentPath(item)}>
         <strong>{item.name}</strong><span>{specimens.get(item.name)?.title ?? item.zh}</span>
       </a></li>)}</ul>
     </section> : null)}

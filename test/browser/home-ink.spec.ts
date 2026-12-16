@@ -12,7 +12,7 @@ for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
       const copy = hero.locator('.ds-hero-copy');
       await expect(cover).toHaveCSS('background-color', 'rgb(250, 248, 244)');
       const marker = () => hero.locator('h1 em').evaluate(node => getComputedStyle(node,'::after').backgroundColor);
-      expect(await marker()).toBe('rgb(255, 90, 54)');
+      expect(await marker()).toBe('rgb(92, 85, 75)');
       await expect(hero.getByRole('heading', { level: 1 })).toHaveCSS('font-weight', '900');
       await expect(hero).toHaveCSS('border-top-width', '2px');
       const [coverBox, copyBox] = [(await cover.boundingBox())!, (await copy.boundingBox())!];
@@ -62,7 +62,7 @@ for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
       await page.getByRole('switch', { name: '暗色' }).press('Space');
       await expect(theme).toHaveAttribute('data-rw-theme', 'dark');
       await expect(cover).toHaveCSS('background-color', 'rgb(27, 24, 21)');
-      expect(await marker()).toBe('rgb(255, 129, 95)');
+      expect(await marker()).toBe('rgb(184, 169, 154)');
       await expect(hero.getByRole('link', { name: '开始使用' })).toHaveCSS('background-color', 'rgb(255, 129, 95)');
       await expect(press).toHaveCSS('background-color', 'rgb(255, 129, 95)');
       await expect(poster).toHaveCSS('background-color', 'rgb(248, 239, 229)');

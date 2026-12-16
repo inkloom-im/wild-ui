@@ -312,7 +312,7 @@
   box-sizing: border-box; flex: none; display: grid; place-items: center;
   inline-size: 2.25rem; block-size: 2.25rem;
   border: var(--site-control-stroke); border-radius: var(--site-radius);
-  color: var(--rw-action-ink); background: var(--rw-action-face);
+  color: var(--rw-canvas); background: var(--rw-ink);
   font: italic 900 1.3rem/1 var(--site-font-display);
 }
 .ds-site .site-brand small {
@@ -325,13 +325,17 @@
   color: inherit; text-decoration: none;
   font: 640 var(--site-text-sm)/var(--site-leading-ui) var(--site-font-ui);
 }
-/* One masthead rail; only its current link gets an individual marker. */
+/* The nav is a physical group, not five separately underlined keys. */
+.ds-site .site-mast nav {
+  border-radius: var(--site-radius); background-color: var(--rw-role-face);
+  box-shadow: inset 0 0 0 1px var(--rw-role-edge);
+}
 .ds-site .site-mast nav > .rw-nav-key {
   position: relative; justify-content: center; min-inline-size: var(--site-hit);
   box-shadow: none;
 }
 .ds-site .site-mast nav > .rw-nav-key[aria-current="page"] {
-  color: var(--site-focus); text-decoration: none;
+  color: var(--rw-selection-ink); background-color: var(--rw-selection); text-decoration: none;
 }
 .ds-site .site-mast nav > .rw-nav-key[aria-current="page"]::after {
   content: ""; position: absolute; inset-inline: var(--site-space-1); inset-block-end: 3px;
@@ -339,14 +343,15 @@
   pointer-events: none;
 }
 @media (hover: hover) {
-  .ds-site .site-mast nav > .rw-nav-key:hover {
+  .ds-site .site-mast nav > .rw-nav-key:hover:not([aria-current]) {
     background-color: var(--site-well); text-decoration: none;
   }
 }
 .ds-site .site-mast nav > .rw-nav-key:is(:active, [data-rw-contact]) {
-  background-color: var(--rw-selection, var(--site-well)); text-decoration: none;
-  box-shadow: var(--rw-contact-shadow, inset 0 1px 0 var(--site-rule)),
-    inset 0 0 0 1px var(--rw-contact-edge, var(--site-rule));
+  text-decoration: none; box-shadow: var(--rw-contact-shadow, inset 0 1px 0 var(--site-rule));
+}
+.ds-site .site-mast nav > .rw-nav-key:is(:active, [data-rw-contact]):not([aria-current]) {
+  background-color: var(--rw-role-press, var(--site-well));
 }
 .ds-site .site-mast nav > .rw-nav-key:focus-visible {
   z-index: 1; outline: 2px solid var(--site-focus); outline-offset: 2px;

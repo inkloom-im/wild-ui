@@ -23,8 +23,9 @@
 
 .ai-review-main { padding-block: 1.15rem 3.5rem; container: ai-review / inline-size; }
 .ai-workbench-modes { display: flex; flex-wrap: wrap; gap: 1rem; font: 650 .9rem var(--rw-font); }
-.ai-workbench-modes a { color: var(--rw-muted); padding-block: .5rem; text-decoration: none; }
-.ai-workbench-modes a[aria-current] { color: var(--rw-ink); box-shadow: inset 0 -2px var(--rw-accent); }
+.ai-workbench-modes a { color: var(--rw-ink); padding: .5rem .65rem; text-decoration: none; background: var(--rw-role-face); border-radius: var(--rw-radius); }
+.ai-workbench-modes a[aria-current] { color: var(--rw-selection-ink); background: var(--rw-selection-bar); }
+.ai-workbench-modes a:is(:active,[data-rw-contact]):not([aria-current]) { background: var(--rw-role-press); }
 .ai-code-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
 .ai-code-grid .ai-review-panel-heading h1 { font: 750 1.25rem/1.35 var(--rw-serif); margin: 0; }
 .ai-code-grid .rw-ai-chat { --rw-ai-chat-height: clamp(26rem, 72dvh, 54rem); box-sizing: border-box; padding: .8rem; }
@@ -78,6 +79,8 @@
   border-radius: var(--site-radius);
   box-shadow: var(--site-panel-shadow);
 }
+.ai-review-panel.ai-review-conversation { border: var(--rw-frame-stroke, var(--site-panel-stroke)); }
+.ai-review-panel:is(.ai-review-files,.ai-review-canvas) { background-color: var(--rw-role-face); }
 .ai-review-panel-heading {
   display: flex;
   flex-wrap: wrap;
