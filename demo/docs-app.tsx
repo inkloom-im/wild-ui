@@ -41,14 +41,18 @@ type ThemeProps = { scheme: ColorScheme; wildness: Wildness };
 function Home(props: ThemeProps) {
   return <>
     <section className="ds-hero">
-      <a className="ds-release" href="/#/patterns/2.1">
-        <b>v{version}</b> 在线试用稿件审阅工作台 <span aria-hidden="true">→</span>
-      </a>
-      <h1>有手感的 <em>React</em> 组件<span>。</span></h1>
-      <p>从按下会回弹的按钮，到完整的 AI 对话界面。<br/>在线试用 {components.length} 个组件，复制示例代码，搭出自己的界面。</p>
-      <div className="docs-cover-actions">
-        <Button asChild><a href="/docs">开始使用 <span aria-hidden="true">→</span></a></Button>
-        <Button variant="secondary" asChild><a href="/docs/components">浏览组件</a></Button>
+      <div className="ds-hero-cover">
+        <a className="ds-release" href="/#/patterns/2.1">
+          <b>v{version}</b> 在线试用稿件审阅工作台 <span aria-hidden="true">→</span>
+        </a>
+        <h1>有手感的 <span><em>React</em> 组件。</span></h1>
+      </div>
+      <div className="ds-hero-copy">
+        <p>从按下会回弹的按钮，到完整的 AI 对话界面。<br/>在线试用 {components.length} 个组件，复制示例代码，搭出自己的界面。</p>
+        <div className="docs-cover-actions">
+          <Button asChild><a href="/docs">开始使用 <span aria-hidden="true">→</span></a></Button>
+          <Button variant="secondary" asChild><a href="/docs/components">浏览组件</a></Button>
+        </div>
       </div>
     </section>
     <div className="ds-demo-bar">

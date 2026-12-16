@@ -13,7 +13,7 @@
   min-inline-size: 0;
   flex-direction: column;
   background: var(--rw-surface);
-  border-color: var(--rw-divider);
+  border: var(--rw-frame-stroke, 1px solid var(--rw-divider));
   box-shadow: none;
 }
 .home-showcase .docs-example-toolbar {

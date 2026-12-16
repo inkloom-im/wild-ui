@@ -46,8 +46,8 @@ test('column controls inherit page Wildness and act on a real table', async ({ p
   const trigger = toolbar.getByRole('button', { name: '列配置', exact: true });
   await expect(toolbar).toHaveAttribute('data-rw-wildness', 'wild');
   await expect(toolbar).toHaveAttribute('data-rw-recipe', 'product');
-  await expect(trigger).toHaveCSS('border-top-width', '1px');
-  await expect(trigger).toHaveCSS('box-shadow', 'none');
+  await expect(trigger).toHaveCSS('border-top-width', '2px');
+  await expect(trigger).toHaveCSS('box-shadow', / 1px 1px 0px 0px$/);
   await trigger.click();
   const panel = page.getByRole('dialog', { name: '列配置', exact: true });
   await expect(panel).toBeVisible();

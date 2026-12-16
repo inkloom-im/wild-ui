@@ -36,7 +36,7 @@ test('editing panels and admin tables share the paper roles without overflowing 
   const panel = page.locator('.ed-panel').first();
   await expect(panel).toBeVisible();
   await expect(panel).toHaveCSS('border-top-width', '1px');
-  await expect(panel).toHaveCSS('border-top-left-radius', '5px');
+  await expect(panel).toHaveCSS('border-top-left-radius', '2px');
   await expect(panel).not.toHaveCSS('box-shadow', /[46]px [46]px/);
   const key = page.getByRole('button', { name: '编辑草稿' });
   await key.click();

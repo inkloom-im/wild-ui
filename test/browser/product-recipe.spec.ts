@@ -3,7 +3,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from '../../src/button.js';
 import { Select, TextArea, TextField } from '../../src/fields.js';
-import { Card } from '../../src/surfaces.js';
+import { Card, CardTitle } from '../../src/surfaces.js';
 import { Alert } from '../../src/feedback.js';
 import { Calendar } from '../../src/calendar.js';
 import { DataTable } from '../../src/data-table.js';
@@ -38,7 +38,7 @@ for (const scheme of ['light', 'dark'] as const) {
     const selected = scheme === 'light' ? 'rgb(229, 236, 246)' : 'rgb(41, 58, 85)';
     await expect(page.getByRole('button', { name: 'Submit' })).toHaveCSS('background-color', 'rgb(36, 85, 72)');
     const nav = page.locator('.rw-sidebar-links [aria-current=page]');
-    await expect(nav).toHaveCSS('border-inline-start-width', '3px');
+    await expect(nav).toHaveCSS('border-inline-start-width', '4px');
     await expect(nav).toHaveCSS('background-color', selected);
     for (const locator of [page.locator('.rw-tab[aria-selected=true]'), page.locator('.rw-calendar-day[data-selected]')]) {
       await expect(locator).toHaveCSS('background-color', selected);
@@ -116,8 +116,9 @@ for (const scheme of ['light', 'dark'] as const) {
       test('reserves depth for primary actions and keeps controls readable', async ({ page }) => {
         const legacy = h(Theme, { density: 'compact' }, h(Button, null, 'Default'));
         const markup = renderToStaticMarkup(h(Theme, { scheme, recipe: 'product', density: 'compact' },
-          h(Card, null, h(Button, null, 'Save'), h(Button, { variant: 'secondary' }, 'Back'),
-            h(TextField, { label: 'Title' }), h(Select, { label: 'Format' }, h('option', null, 'Text'))),
+          h(Card, { id: 'outer' }, h(CardTitle, null, 'Collection'), h(Button, null, 'Save'), h(Button, { variant: 'secondary' }, 'Back'),
+            h(TextField, { label: 'Title' }), h(Select, { label: 'Format' }, h('option', null, 'Text')),
+            h(TextArea, { label: 'Manuscript' }), h(Card, { id: 'inset' }, 'Supporting detail')),
           legacy));
         for (const file of ['tokens', 'styles']) await page.addStyleTag({ path: 'src/' + file + '.css' });
         await page.evaluate(html => { document.body.innerHTML = html; }, markup + renderToStaticMarkup(legacy));
@@ -125,21 +126,30 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.keyboard.press('Tab');
         await expect(save).toBeFocused();
         const control = page.locator('.rw-input').first();
-        const samples = await page.locator('.rw-card, .rw-card .rw-button, .rw-input').evaluateAll(nodes =>
+        const samples = await page.locator('#outer, #outer .rw-button, .rw-input:not(.rw-textarea)').evaluateAll(nodes =>
           nodes.map(el => {
             const cs = getComputedStyle(el);
-            return { bg: cs.backgroundColor, ink: cs.color, edge: cs.borderColor, shadow: cs.boxShadow,
+            return { bg: cs.backgroundColor, ink: cs.color, edge: cs.borderColor, shadow: cs.boxShadow, stroke: cs.borderTopWidth, radius: cs.borderTopLeftRadius,
               height: el.getBoundingClientRect().height, focus: cs.outlineColor, outline: cs.outlineWidth };
           }));
         const [card, primary, secondary, text, select] = samples;
         expect(primary.outline).toBe('2px');
-        await expect(save).toHaveCSS('outline-offset', touch ? '3px' : '4px');
+        await expect(save).toHaveCSS('outline-offset', '4px');
         expect(hex(primary.bg)).toBe(scheme === 'light' ? '#243d61' : '#a7beea');
         expect(hex(primary.ink)).toBe(scheme === 'light' ? '#ffffff' : '#16243b');
         expect(contrastRatio(hex(primary.focus), hex(card.bg))).toBeGreaterThanOrEqual(3);
         expect(contrastRatio(hex(primary.ink), hex(primary.bg))).toBeGreaterThanOrEqual(4.5);
-        expect(primary.shadow).toContain(touch ? '0px 1px' : '0px 2px');
-        for (const item of [card, secondary, text, select]) expect(item.shadow).toBe('none');
+        expect(primary.shadow).toMatch(touch ? / 2px 2px 0px 0px$/ : / 3px 3px 0px 0px$/);
+        for (const item of [card, primary, secondary, text, select]) {
+          expect(item.stroke).toBe('2px');
+          expect(item.radius).toBe('2px');
+        }
+        expect(card.shadow).toBe('none');
+        expect(secondary.shadow).toMatch(/ 1px 1px 0px 0px$/);
+        await expect(page.locator('#inset')).toHaveCSS('border-top-width', '1px');
+        await expect(page.getByRole('heading', { name: 'Collection' })).toHaveCSS('font-weight', '900');
+        await expect(page.getByRole('textbox', { name: 'Manuscript' })).toHaveCSS('box-shadow', 'none');
+        for (const item of [text, select]) expect(item.shadow).toBe('none');
         for (const item of [primary, secondary, text, select]) expect(item.height).toBe(touch ? 44 : 36);
         for (const item of [text, select]) {
           expect(contrastRatio(hex(item.edge), hex(card.bg))).toBeGreaterThanOrEqual(3);
@@ -147,7 +157,7 @@ for (const scheme of ['light', 'dark'] as const) {
         }
         await save.hover();
         await page.mouse.down();
-        await expect(save).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, ' + (touch ? 1 : 2) + ')');
+        await expect(save).toHaveCSS('transform', 'matrix(1, 0, 0, 1, ' + (touch ? '2, 2' : '3, 3') + ')');
         await page.mouse.up();
         await control.fill('News');
         await expect(control).toHaveValue('News');

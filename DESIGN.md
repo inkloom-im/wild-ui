@@ -17,6 +17,12 @@ Rex Wild UI expresses editorial order and physical feedback without turning ever
 
 - Use spacing and role labels to group chat prose; do not add an ornamental side rail. Use lines only when they communicate a real boundary or state.
 
+## Product recipe
+
+The opt-in Product recipe (and the default on the Wild UI site) exposes structure with ink rules, squared control edges and a bold display tier; it is not the legacy vermilion Wild palette. Use the stronger outline for the first enclosing surface, not every nested card or table cell. The primary key has a single short, offset lip and travels in the same two axes (3px on desktop, 2px on touch); neutral physical buttons have a one-pixel lip; links and quiet tools stay flat. Single-line entries use a firmer stroke without a cast shadow; long writing surfaces and nested regions stay quiet. Persistent selection uses a distinct tint and a 4px structural marker, unrelated to the main action or the keyboard focus ring.
+
+Keep the current density and field feedback contract: 36px compact, 40px comfortable, at least 44px on a coarse pointer. Override the Product brand and on-brand ink together, check them against each other in both schemes, and do not change error or selection to the brand color.
+
 ## Structured forms
 
 - Separate stacked fields and supporting actions with at least .75rem of breathing room. Keep helper text with the field it explains. Dialog headers, scroll bodies and footers are separate readable groups, with room for the focus ring at the scroll edge.

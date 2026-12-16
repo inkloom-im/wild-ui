@@ -17,12 +17,12 @@ for (const width of [390, 820]) {
     const start = () => session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
     const finish = (type: 'touchCancel' | 'touchEnd') => session.send('Input.dispatchTouchEvent', { type, touchPoints: [] });
     const rest = await key.evaluate(el => getComputedStyle(el).boxShadow);
-    expect(rest).toMatch(/^rgb\([^)]+\) 0px 1px 0px 0px$/);
-    await expect(key).toHaveCSS('border-top-width', '1px');
+    expect(rest).toMatch(/^rgb\([^)]+\) 2px 2px 0px 0px$/);
+    await expect(key).toHaveCSS('border-top-width', '2px');
     await expect(page.locator('.home-showcase .docs-example').first()).toHaveCSS('box-shadow', 'none');
     expect(h).toBeGreaterThanOrEqual(44);
     await start();
-    await expect(key).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)');
+    await expect(key).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, 2)');
     await expect(key).toHaveCSS('box-shadow', /inset/);
     await finish('touchCancel');
     await expect(key).toHaveCSS('transform', 'none');

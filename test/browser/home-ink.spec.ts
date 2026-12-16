@@ -8,6 +8,14 @@ for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
       const theme = page.locator('.docs-shell');
       await expect(theme).toHaveAttribute('data-rw-recipe', 'product');
       const hero = theme.locator('.ds-hero');
+      const cover = hero.locator('.ds-hero-cover');
+      const copy = hero.locator('.ds-hero-copy');
+      await expect(cover).toHaveCSS('background-color', 'rgb(36, 61, 97)');
+      await expect(hero.getByRole('heading', { level: 1 })).toHaveCSS('font-weight', '900');
+      await expect(hero).toHaveCSS('border-top-width', '2px');
+      const [coverBox, copyBox] = [(await cover.boundingBox())!, (await copy.boundingBox())!];
+      if (width === 390) expect(copyBox.y).toBeCloseTo(coverBox.y + coverBox.height, 0);
+      else expect(copyBox.x).toBeCloseTo(coverBox.x + coverBox.width, 0);
       await expect(hero.getByRole('link', { name: '开始使用' })).toHaveCSS('background-color', 'rgb(36, 61, 97)');
       await expect(hero.getByRole('link', { name: '浏览组件' })).toHaveAttribute('href', '/docs/components');
       const area = theme.getByRole('region', { name: '交互示例' });
@@ -51,6 +59,7 @@ for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
       await expect(plot.getByRole('tooltip')).toBeVisible();
       await page.getByRole('switch', { name: '暗色' }).press('Space');
       await expect(theme).toHaveAttribute('data-rw-theme', 'dark');
+      await expect(cover).toHaveCSS('background-color', 'rgb(167, 190, 234)');
       await expect(hero.getByRole('link', { name: '开始使用' })).toHaveCSS('background-color', 'rgb(167, 190, 234)');
       await expect(press).toHaveCSS('background-color', 'rgb(167, 190, 234)');
       await expect(poster).toHaveCSS('background-color', 'rgb(22, 36, 59)');

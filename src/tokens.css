@@ -14,6 +14,7 @@
   --rw-table-shell: initial;
   --rw-table-face: initial;
   --rw-dialog-accent: initial;
+  --rw-dialog-radius: initial;
   --rw-status-tint: initial;
   --rw-status-rail: initial;
   --rw-menu-danger: initial;
@@ -56,6 +57,12 @@
   --rw-field-face: initial;
   --rw-primary-edge: initial;
   --rw-primary-shadow: initial;
+  --rw-primary-travel: initial;
+  --rw-neutral-rim: initial;
+  --rw-frame-stroke: initial;
+  --rw-card-inset-stroke: initial;
+  --rw-entry-stroke: initial;
+  --rw-display-weight: initial;
   --rw-selection-edge: initial;
   --rw-control-height: 44px;
   --rw-control-padding: .55rem;
@@ -238,8 +245,7 @@
   --rw-stack-gap: 1.1rem;
 }
 
-/* Product: warm paper, a printed action key and quiet work surfaces. Keep
-   selection, focus and status independent of arbitrary consumer brand colors. */
+/* Product: exposed structure, an action lip, and quiet reading wells. */
 [data-rw-theme][data-rw-recipe="product"] {
   --rw-canvas: #f5f2ec;
   --rw-paper: #fffcf6;
@@ -259,7 +265,8 @@
   --rw-table-edge: color-mix(in srgb, var(--rw-divider) 70%, var(--rw-outline));
   --rw-table-shell: 0;
   --rw-table-face: transparent;
-  --rw-dialog-accent: 2px;
+  --rw-dialog-accent: 4px;
+  --rw-dialog-radius: var(--rw-radius);
   --rw-status-tint: 9%;
   --rw-status-rail: 3px;
   --rw-menu-danger: var(--rw-danger);
@@ -272,8 +279,8 @@
   --rw-selection: #e5ecf6;
   --rw-selection-ink: #1c365a;
   --rw-selection-edge: #3b587d;
-  --rw-selection-bar: linear-gradient(var(--rw-selection-edge) 0 0) center bottom / 100% 3px no-repeat var(--rw-selection);
-  --rw-selection-rail: 3px;
+  --rw-selection-bar: linear-gradient(var(--rw-selection-edge) 0 0) center bottom / 100% var(--rw-selection-rail) no-repeat var(--rw-selection);
+  --rw-selection-rail: 4px;
   --rw-frame: var(--rw-outline);
   --rw-control-border: var(--rw-frame);
   --rw-field-ink: var(--rw-ink);
@@ -285,8 +292,6 @@
   --rw-field-hover-edge: var(--rw-selection-edge);
   --rw-field-readonly-face: var(--rw-recessed);
   --rw-form-inset: var(--rw-form-comfort-inset);
-  /* Explicit FormField densities and same-density standalone controls
-     share height and inset. A touch pointer raises either to its hit floor. */
   --rw-form-rows: none;
   --rw-form-comfort-inset: .875rem;
   --rw-form-compact-inset: .75rem;
@@ -316,9 +321,10 @@
   --rw-field-face: var(--rw-surface);
   --rw-primary-edge: #101d30;
   --rw-key-rim: var(--rw-primary-edge);
-  --rw-primary-shadow: 0 var(--rw-key-travel, 1px) 0 var(--rw-primary-edge);
-  --rw-primary-focus-gap: calc(2px + var(--rw-key-travel, 1px));
-  --rw-radius: 5px;
+  --rw-primary-shadow: var(--rw-primary-travel, 0px) var(--rw-primary-travel, 1px) 0 var(--rw-primary-edge);
+  --rw-primary-focus-gap: 4px;
+  --rw-display-weight: 900;
+  --rw-radius: 2px;
   --rw-indicator-ink: var(--rw-selection-edge);
   --rw-border: 1px;
   --rw-badge-label: var(--rw-ink);
@@ -327,7 +333,7 @@
   --rw-badge-marker-display: block;
   --rw-action-key-shadow: none;
   --rw-action-key-hover-shadow: none;
-  --rw-action-key-pressed-shadow: inset 0 1px 0 #0003;
+  --rw-action-key-pressed-shadow: inset 0 2px 0 #0003;
   --rw-key-shadow: none;
   --rw-selection-shadow: none;
   --rw-select-shadow: none;
@@ -336,7 +342,15 @@
   --rw-card-shadow: none;
   --rw-well-shadow: none;
   --rw-shadow: none;
-  --rw-overlay-shadow: 0 3px 8px rgb(10 22 39 / 13%);
+  --rw-overlay-shadow: 2px 3px 0 color-mix(in srgb, var(--rw-strong) 42%, transparent);
+}
+[data-rw-recipe="product"][data-rw-wildness="wild"] {
+  --rw-primary-travel: 3px;
+  --rw-neutral-rim: 1px 1px 0 var(--rw-outline);
+  --rw-frame-stroke: 2px solid var(--rw-strong);
+  --rw-entry-stroke: 2px solid var(--rw-outline);
+  --rw-form-comfort-padding: .375rem;
+  --rw-form-compact-padding: .25rem;
 }
 [data-rw-theme="dark"][data-rw-recipe="product"] {
   --rw-canvas: #151b23;
@@ -362,7 +376,8 @@
   --rw-selection-ink: #dfebff;
   --rw-selection-edge: #a5bee0;
   --rw-primary-edge: #09101b;
-  --rw-overlay-shadow: 0 3px 8px rgb(0 0 0 / 25%);
+  --rw-strong: var(--rw-outline);
+  --rw-overlay-shadow: 2px 3px 0 #090e16;
 }
 [data-rw-theme][data-rw-recipe="product"][data-rw-density="comfortable"] {
   --rw-control-height: var(--rw-form-comfort-height);
@@ -382,4 +397,5 @@
   [data-rw-theme][data-rw-recipe="product"] {
     --rw-tap-min: 44px;
   }
+  [data-rw-recipe="product"][data-rw-wildness="wild"] { --rw-primary-travel: 2px; }
 }

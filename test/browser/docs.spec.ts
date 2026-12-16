@@ -112,7 +112,7 @@ test('product fields retain quiet surfaces and clear outlines in every intensity
   await mode.click();
   await page.getByRole('listbox').getByRole('option', { name: '狂野', exact: true }).click();
   await expect(mode).toHaveText('狂野');
-  await expect(select).toHaveCSS('border-top-width', '1px');
+  await expect(select).toHaveCSS('border-top-width', '2px');
   await page.goto('/#/components/text-field');
   const field = page.getByRole('textbox', { name: '项目名称' });
   await expect(field).toHaveCSS('box-shadow', 'none');
@@ -158,16 +158,16 @@ test('documentation reserves visible depth for primary actions and honors reduce
   const primary = page.getByRole('link', { name: /试用 Button/ });
   const secondary = page.getByRole('link', { name: /浏览四个场景/ });
   const tile = page.locator('section[aria-labelledby=catalog-heading] a[href="#/components/button"]');
-  await expect(primary).toHaveCSS('box-shadow', /0px 2px 0px 0px$/);
+  await expect(primary).toHaveCSS('box-shadow', /3px 3px 0px 0px$/);
   await expect(secondary).toHaveCSS('box-shadow', 'none');
   await expect(tile).toHaveCSS('box-shadow', 'none');
   await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)');
   const key = page.getByRole('button', { name: '试按键帽' });
   await key.hover();
   await expect(key).toHaveCSS('transform', 'none');
-  await expect(key).toHaveCSS('box-shadow', /0px 2px 0px 0px$/);
+  await expect(key).toHaveCSS('box-shadow', /3px 3px 0px 0px$/);
   await page.mouse.down();
-  await expect(key).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 2)');
+  await expect(key).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 3, 3)');
   // Capture the release before a slow round trip can outlast the CSS transition.
   const release = await key.evaluateHandle(node => {
     const sample = { y: Number.NaN };
