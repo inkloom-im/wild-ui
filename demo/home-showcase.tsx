@@ -3,6 +3,7 @@ import { Button, Card, type ColorScheme, type Wildness } from '../src';
 import { standaloneSource } from './live-reference-source';
 import { saveSiteWildness } from './site-prefs';
 import { agentScenes } from './agent-scenes';
+import { flagshipExamples } from './showcase-data';
 import './home-showcase.css';
 
 export type DirectoryStats = { totalExports: number; componentCount: number; agentComponentCount: number };
@@ -10,12 +11,6 @@ export type DirectoryStats = { totalExports: number; componentCount: number; age
 export function standalone(source: string, scheme: ColorScheme = 'light', wildness: Wildness = 'wild') {
   return standaloneSource(source, 'Sample', scheme, wildness);
 }
-
-const examples = [
-  { id: 'coding-agent', href: '/examples/coding-agent', title: 'Coding Agent 审批工作台', body: '从修复构建报错到批准 Diff，完整走一遍工程任务。', tags: 'FileTree · AssistantTurn · DiffView · Terminal' },
-  { id: 'research-editorial', href: '/examples/research-editorial', title: '深度研究与稿件审阅台', body: '在纸面秩序里追踪来源、改写段落并采纳差异。', tags: 'Plan · Sources · AICanvas · InlineCitation' },
-  { id: 'model-operations', href: '/examples/model-operations', title: '模型路由与 Token 运营台', body: '用密集数据查看模型状态、预算告警与请求耗时。', tags: 'StatCard · TokenBudget · ModelRouter · DataTable' },
-] as const;
 
 const wildnessLevels: readonly { value: Wildness; label: string }[] = [
   { value: 'restrained', label: '克制' },
@@ -124,7 +119,7 @@ function MiniAgentDemo({ wildness }: { scheme: ColorScheme; wildness: Wildness }
           ))}
         </div>
       </div>
-      <strong>{labels[step]}</strong>
+      <strong data-state={step === 2 ? 'awaiting' : step === 3 ? 'done' : step === 4 ? 'rejected' : 'idle'}>{labels[step]}</strong>
     </div>
     <div className="home-agent-demo-body">
       <p className="home-agent-message">{preset.prompt}</p>
@@ -173,7 +168,7 @@ export function HomeShowcase({ scheme = 'light', wildness = 'standard', stats }:
     <section className="home-screen home-screen-hero" data-home-screen="hero">
       <div className="home-hero-copy">
         <p className="home-kicker">WILD UI 2.2 · AGENT APPLICATION UI</p>
-        <h1>为 Agent 应用打造的触觉 React UI。</h1>
+        <h1>为 Agent 应用打造的<br />触觉 React UI。</h1>
         <p className="home-hero-lede">零 Tailwind 依赖，纯 CSS 变量与三档陶瓷回弹手感。覆盖流式对话、思考链、工具审批、多 Agent 编排与 Artifact 审阅。</p>
         <div className="home-install-tabs" role="group" aria-label="快速接入">
           <div className="home-install-tab">
@@ -237,7 +232,32 @@ export function HomeShowcase({ scheme = 'light', wildness = 'standard', stats }:
           <h2 id="home-examples-title">三个可直接打开的产品级方向。</h2>
         </div>
       </div>
-      <div className="home-example-grid">{examples.map(example => <Card key={example.id} className="home-example-card"><span className="home-example-preview" aria-hidden="true">{example.id === 'coding-agent' ? '⌘→✓' : example.id === 'research-editorial' ? 'A↗B' : '▦↕$'}</span><strong>{example.title}</strong><p>{example.body}</p><small>{example.tags}</small><Button variant="secondary" asChild><a href={example.href}>全屏体验 →</a></Button></Card>)}</div>
+      <div className="home-example-grid">{flagshipExamples.map(example => (
+        <Card key={example.id} className="home-example-card">
+          <div className="site-shot-frame">
+            <div className="site-shot-bar" aria-hidden="true">
+              <span className="site-shot-dots"><i /><i /><i /></span>
+              <span className="site-shot-url">{example.browserLabel ?? example.href}</span>
+            </div>
+            <div className="site-shot-viewport">
+              {example.screenshot && (
+                <img
+                  src={example.screenshot}
+                  alt={example.screenshotAlt ?? example.title}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+            </div>
+          </div>
+          <div className="home-example-body">
+            <strong>{example.title}</strong>
+            <p>{example.summary}</p>
+            <small>{example.components.slice(0, 4).join(' · ')}</small>
+            <Button variant="secondary" asChild><a href={example.href}>全屏体验 →</a></Button>
+          </div>
+        </Card>
+      ))}</div>
       <a className="home-showcase-strip" href="/examples#showcase">
         <span>正在使用 Wild UI：Rex AI Tools · AIOS · AIOS Pro · Rex AI · CiyunArt</span>
         <strong>查看展示墙 →</strong>

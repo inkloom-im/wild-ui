@@ -75,7 +75,7 @@ test('homepage exposes 5-item shell, dual install copy tracks, 6 scenes, 4 scree
 
   await expectUnifiedHeader(page);
 
-  await expect(page.getByRole('heading', { name: '为 Agent 应用打造的触觉 React UI。' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /为 Agent 应用打造的\s*触觉 React UI。/ })).toBeVisible();
   await expect(page.getByText('npm i wild-ui', { exact: true })).toBeVisible();
   await expect(page.getByText('https://ui.inkloom.im/llms.txt', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: '查看 Agent 接入指南 →' })).toHaveAttribute('href', '/docs/for-agents');
@@ -177,7 +177,7 @@ test('examples hub displays 3 flagship cards and showcase projects with CiyunArt
   await expect(page.locator('.examples-flagship-card')).toHaveCount(3);
 
   const showcase = page.locator('#showcase');
-  for (const domain of ['tool.rexai.top', 'aios.rexai.top', 'aios-pro.rexai.top', 'rexai.top']) {
+  for (const domain of ['tool.rexai.top', 'aios.rexai.top', 'aios-pro.rexai.top', 'www.rexai.top']) {
     await expect(showcase.locator(`a[href="https://${domain}"]`)).toBeVisible();
   }
 

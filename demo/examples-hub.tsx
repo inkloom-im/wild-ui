@@ -73,9 +73,22 @@ export function ExamplesHubPage() {
         <div className="examples-flagship-grid">
           {flagshipExamples.map((item) => (
             <Card key={item.id} className="examples-flagship-card">
-              <div className="examples-flagship-mark" data-example={item.id} aria-hidden="true">
-                <span>{item.mark}</span>
-                <small>{item.components.length} COMPONENTS</small>
+              <div className="site-shot-frame">
+                <div className="site-shot-bar" aria-hidden="true">
+                  <span className="site-shot-dots"><i /><i /><i /></span>
+                  <span className="site-shot-url">{item.browserLabel ?? item.href}</span>
+                  <span className="site-shot-meta">{item.components.length} COMPONENTS</span>
+                </div>
+                <div className="site-shot-viewport">
+                  {item.screenshot && (
+                    <img
+                      src={item.screenshot}
+                      alt={item.screenshotAlt ?? item.title}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                </div>
               </div>
               <div className="examples-flagship-body">
                 <p className="examples-flagship-subtitle">{item.subtitle}</p>
@@ -119,39 +132,79 @@ export function ExamplesHubPage() {
         <div className="examples-showcase-grid">
           {showcaseProjects.map((project) => (
             <Card key={project.id} className="examples-showcase-card">
-              <div className="examples-showcase-head">
-                <div>
-                  <h3>{project.name}</h3>
-                  <p className="examples-showcase-mode">{project.mode}</p>
+              <div className="site-shot-frame">
+                <div className="site-shot-bar" aria-hidden="true">
+                  <span className="site-shot-dots"><i /><i /><i /></span>
+                  <span className="site-shot-url">{project.browserLabel ?? project.domain ?? 'ciyunart / canvas preview'}</span>
                 </div>
-                {project.url && project.domain ? (
-                  <Badge tone="success">已上线</Badge>
-                ) : (
-                  <Badge tone="warning">试点接入</Badge>
-                )}
+                <div className="site-shot-viewport">
+                  {project.screenshot ? (
+                    <img
+                      src={project.screenshot}
+                      alt={project.screenshotAlt ?? project.name}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div className="examples-wireframe" aria-hidden="true">
+                      <div className="examples-wf-toolbar">
+                        <span className="examples-wf-pill" />
+                        <span className="examples-wf-pill" />
+                        <span className="examples-wf-pill examples-wf-accent" />
+                      </div>
+                      <div className="examples-wf-body">
+                        <div className="examples-wf-rail">
+                          <span /><span /><span /><span />
+                        </div>
+                        <div className="examples-wf-stage">
+                          <div className="examples-wf-marquee">
+                            <span />
+                          </div>
+                        </div>
+                        <div className="examples-wf-inspector">
+                          <b />
+                          <span /><span /><span className="examples-wf-bar" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-              <p className="examples-showcase-summary">{project.summary}</p>
-              <div className="examples-tag-list" aria-label="接入能力">
-                {project.tags.map((tag) => (
-                  <span key={tag} className="examples-chip">{tag}</span>
-                ))}
-              </div>
-              <div className="examples-showcase-foot">
-                {project.url && project.domain ? (
-                  <a
-                    className="examples-external-link"
-                    href={project.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span className="examples-domain">{project.domain}</span>
-                    <span>访问站点 ↗</span>
-                  </a>
-                ) : (
-                  <span className="examples-pending-status">
-                    {project.status ?? '线上地址待补充'}
-                  </span>
-                )}
+              <div className="examples-showcase-body">
+                <div className="examples-showcase-head">
+                  <div>
+                    <h3>{project.name}</h3>
+                    <p className="examples-showcase-mode">{project.mode}</p>
+                  </div>
+                  {project.url && project.domain ? (
+                    <Badge tone="success">已上线</Badge>
+                  ) : (
+                    <Badge tone="warning">试点接入</Badge>
+                  )}
+                </div>
+                <p className="examples-showcase-summary">{project.summary}</p>
+                <div className="examples-tag-list" aria-label="接入能力">
+                  {project.tags.map((tag) => (
+                    <span key={tag} className="examples-chip">{tag}</span>
+                  ))}
+                </div>
+                <div className="examples-showcase-foot">
+                  {project.url && project.domain ? (
+                    <a
+                      className="examples-external-link"
+                      href={project.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span className="examples-domain">{project.domain}</span>
+                      <span>访问站点 ↗</span>
+                    </a>
+                  ) : (
+                    <span className="examples-pending-status">
+                      {project.status ?? '线上地址待补充'}
+                    </span>
+                  )}
+                </div>
               </div>
             </Card>
           ))}
