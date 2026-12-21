@@ -12,6 +12,8 @@ playwright-report/
 
 /public/api.json
 /public/llms.txt
+/public/llms-full.txt
+/public/llms/
 
 /public/changes.json
 /.pilot-builds/

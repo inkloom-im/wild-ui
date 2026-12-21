@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../src/styles.css';
 import './workbench.css';
@@ -23,6 +23,22 @@ const AIWorkbench = lazy(() => import('./ai-workbench'));
 const ModelAdmin = lazy(() => import('./model-admin').then(module => ({ default: module.ModelAdmin })));
 const TaskQueueDemo = lazy(() => import('./task-queue').then(module => ({ default: module.TaskQueueDemo })));
 const RecordsDemo = lazy(() => import('./records').then(module => ({ default: module.RecordsDemo })));
+
+function slugify(name: string) {
+  return name.replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+function legacyPath(hash: string) {
+  if (!hash) return undefined;
+  if (hash === '#/examples') return '/examples';
+  if (hash === '#/patterns/api') return '/docs/components';
+  if (hash.startsWith('#/patterns/api/')) return '/docs/components/' + slugify(hash.slice('#/patterns/api/'.length));
+  if (hash.startsWith('#/components/')) return '/docs/components/' + hash.slice('#/components/'.length);
+  if (hash === '#/patterns/ai-workbench' || hash === '#/patterns/ai-workbench/code') return '/examples/coding-agent';
+  if (hash === '#/patterns/2.1') return '/examples/research-editorial';
+  if (hash === '#/patterns/model-admin' || hash === '#/patterns/task-queue') return '/examples/model-operations';
+  return undefined;
+}
 
 // The keyboard shortcut is available while a route chunk is still in flight.
 // Keep only the intent for the current route, never the original key event.
@@ -61,6 +77,15 @@ function subscribeRoute(update: () => void) {
 const getRoute = () => window.location.hash;
 function Entry() {
   const route = useSyncExternalStore(subscribeRoute, getRoute);
+  const redirect = legacyPath(route);
+  const [redirected, setRedirected] = useState(false);
+  useEffect(() => {
+    if (!redirect) { setRedirected(false); return; }
+    history.replaceState(null, '', redirect);
+    setRedirected(true);
+  }, [redirect]);
+  if (redirect && !redirected) return <p className="site-loading" role="status">正在打开页面…</p>;
+  if (redirect) return <Suspense fallback={<p className="site-loading" role="status">正在加载页面…</p>}><DocsApp /></Suspense>;
   if (route === '#/patterns/product/tools' || route === '#/patterns/product/assistant' || route === '#/patterns/product/desk') {
     return <Suspense fallback={<p className="site-loading" role="status">正在加载业务样板…</p>}>
       <ProductScenes scene={route.endsWith('/assistant') ? 'assistant' : route.endsWith('/desk') ? 'desk' : 'tools'} />

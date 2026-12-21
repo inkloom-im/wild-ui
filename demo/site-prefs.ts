@@ -37,7 +37,7 @@ export function saveSiteTheme(scheme: ColorScheme) {
 }
 export function readSiteWildness(): Wildness {
   const value = read(levelKey);
-  return value === 'restrained' || value === 'standard' ? value : 'wild';
+  return value === 'restrained' || value === 'wild' ? value : 'standard';
 }
 export function saveSiteWildness(value: Wildness) {
   save(levelKey, value);
@@ -47,5 +47,5 @@ export function useSiteTheme() {
   return useSyncExternalStore(subscribe, readSiteTheme, () => 'light' as const);
 }
 export function useSiteWildness() {
-  return useSyncExternalStore(subscribe, readSiteWildness, () => 'wild' as const);
+  return useSyncExternalStore(subscribe, readSiteWildness, () => 'standard' as const);
 }

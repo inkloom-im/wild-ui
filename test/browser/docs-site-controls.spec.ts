@@ -109,30 +109,42 @@ for (const [width, height] of [[300, 740], [390, 844], [768, 1024], [834, 1194],
 for (const [width, height] of [[320, 780], [390, 844], [768, 1024], [834, 1194], [1194, 834], [1440, 960]]) {
   test('scenario introduction and its actions have separate measured space at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto('/#/examples');
-    const intro = page.locator('.workbench-examples .lead .intro');
-    await expect(intro).toContainText('纸面的秩序');
-    const links = page.getByRole('navigation', { name: '业务场景' }).getByRole('link');
+    await page.goto('/examples');
+    const hub = page.locator('.examples-hub');
+    const heading = hub.locator('.examples-hub-intro h1');
+    const intro = hub.locator('.examples-hub-lede');
+    await expect(heading).toHaveText('示例与案例');
+    await expect(intro).toContainText('官方实战样板');
+    const cards = hub.locator('.examples-flagship-card');
+    await expect(cards).toHaveCount(3);
+    const links = hub.locator('.examples-flagship-actions a.rw-button');
     await expect(links).toHaveCount(3);
-    const layout = await links.evaluateAll(nodes => {
-      const paragraph = document.querySelector('.workbench-examples .lead .intro')!.getBoundingClientRect();
-      const separator = document.querySelector('.workbench-examples .lead')!.getBoundingClientRect();
-      const boxes = nodes.map(node => node.getBoundingClientRect().toJSON() as DOMRect);
-      return { introGap: separator.bottom - paragraph.bottom, ctaGap: boxes[0].top - separator.bottom, boxes };
+    const layout = await page.evaluate(() => {
+      const headingBox = document.querySelector('.examples-hub-intro h1')!.getBoundingClientRect();
+      const introBox = document.querySelector('.examples-hub-intro .examples-hub-lede')!.getBoundingClientRect();
+      const sectionBox = document.querySelector('#flagships')!.getBoundingClientRect();
+      const cardBoxes = Array.from(document.querySelectorAll('.examples-flagship-card')).map(node => node.getBoundingClientRect().toJSON() as DOMRect);
+      const linkBoxes = Array.from(document.querySelectorAll('.examples-flagship-actions a.rw-button')).map(node => node.getBoundingClientRect().toJSON() as DOMRect);
+      return {
+        headingToIntro: introBox.top - headingBox.bottom,
+        introToSection: sectionBox.top - introBox.bottom,
+        cardBoxes,
+        linkBoxes,
+      };
     });
-    expect(layout.introGap).toBeGreaterThanOrEqual(24);
-    expect(layout.ctaGap).toBeGreaterThanOrEqual(24);
-    for (const [i, box] of layout.boxes.entries()) {
+    expect(layout.headingToIntro).toBeGreaterThanOrEqual(8);
+    expect(layout.introToSection).toBeGreaterThanOrEqual(24);
+    for (const [i, box] of layout.linkBoxes.entries()) {
       await expect(links.nth(i)).toHaveClass(/rw-button/);
       expect(box.height).toBeGreaterThanOrEqual(44);
-      if (i === 0) continue;
-      const previous = layout.boxes[i - 1];
-      if (width <= 544) {
-        expect(box.top - previous.bottom).toBeGreaterThanOrEqual(12);
-        expect(box.left).toEqual(previous.left);
+    }
+    for (let i = 1; i < layout.cardBoxes.length; i++) {
+      const previous = layout.cardBoxes[i - 1];
+      const current = layout.cardBoxes[i];
+      if (width <= 680 || (width <= 960 && i === 2)) {
+        expect(current.top - previous.bottom).toBeGreaterThanOrEqual(12);
       } else {
-        expect(box.left - previous.right).toBeGreaterThanOrEqual(12);
-        expect(box.top).toEqual(previous.top);
+        expect(current.left - previous.right).toBeGreaterThanOrEqual(12);
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -153,24 +165,20 @@ test('all live Select examples offer the Wild UI menu while documenting the comp
   await expect(combined.locator('select')).toHaveCount(0);
 
   await page.goto('/#/patterns/api/Select');
-  await expect(page.getByText('原 Select 继续兼容旧项目', { exact: false })).toBeVisible();
-  const example = page.locator('[data-example=Select]').first();
-  for (const scene of ['基础示例', '进阶组合', '业务场景']) {
-    await page.getByRole('button', { name: scene, exact: true }).click();
-    const trigger = example.getByRole('combobox', { name: '统计周期' });
-    await expect(trigger).toHaveClass(/rw-themed-select-trigger/);
-    await expect(example.locator('select')).toHaveCount(0);
-    await trigger.press('Enter');
-    const menu = page.getByRole('listbox');
-    await expect(menu).toBeVisible();
-    await menu.getByRole('option', { name: '每月', exact: true }).click();
-    await expect(trigger).toContainText('每月');
-    await expect(trigger).toBeFocused();
-  }
-  await page.getByRole('button', { name: /View Code/ }).first().click();
-  await expect(page.locator('pre:visible').first()).toContainText('<UI.ThemedSelect');
-  await expect(page.locator('pre:visible').first()).not.toContainText('<UI.Select ');
-  await expect(page.getByText('兼容接口调用示例', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/docs\/components\/select$/);
+  const trigger = page.locator('#preview').getByRole('combobox', { name: '统计周期' });
+  await expect(trigger).toHaveClass(/rw-themed-select-trigger/);
+  await expect(page.locator('#preview select')).toHaveCount(0);
+  await trigger.press('Enter');
+  const menu = page.getByRole('listbox');
+  await expect(menu).toBeVisible();
+  await menu.getByRole('option', { name: '每月', exact: true }).click();
+  await expect(trigger).toContainText('每月');
+  await expect(trigger).toBeFocused();
+  await page.locator('#preview').getByRole('button', { name: /View Code/ }).click();
+  const code = page.locator('#preview pre:visible').first();
+  await expect(code).toContainText('ThemedSelect');
+  await expect(code).not.toContainText('<UI.Select ');
 });
 
 test('SPA navigation via sidebar keeps a single inline TOC without duplicate key warnings', async ({ page }) => {
@@ -184,13 +192,14 @@ test('SPA navigation via sidebar keeps a single inline TOC without duplicate key
   await page.goto('/docs/components');
   await expect(page.locator('.ds-toc-inline')).toHaveCount(1);
 
-  const sidebar = page.getByRole('navigation', { name: '组件目录' });
-  await sidebar.getByRole('link', { name: 'AI Elements', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/ai-elements$/);
+  const nav = page.getByRole('navigation', { name: '站点导航' });
+  await nav.getByRole('link', { name: 'Agent UI', exact: true }).click();
+  await expect(page).toHaveURL(/\/docs\/agent$/);
   await expect(page.locator('.ds-toc-inline')).toHaveCount(1);
 
-  await sidebar.getByRole('link', { name: /^AttachmentPreview\b/ }).click();
-  await expect(page).toHaveURL(/\/docs\/components\/attachment-preview$/);
+  const sidebar = page.getByRole('navigation', { name: '组件目录' });
+  await sidebar.getByRole('link', { name: /^Composer\b/ }).click();
+  await expect(page).toHaveURL(/\/docs\/components\/composer$/);
   await expect(page.locator('.ds-toc-inline')).toHaveCount(1);
   expect(keyErrors).toEqual([]);
 });

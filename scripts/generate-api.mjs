@@ -198,15 +198,174 @@ for(const x of entries){
   const old=previous.find(e=>e.name===x.name);
   x.delta=!old?'added':old.signature!==x.signature||JSON.stringify(old.props)!==JSON.stringify(x.props)?'changed':'same';
 }
-const llms = ['# Wild UI '+version, '', '> React 18/19 · ESM. Import wild-ui/styles.css once. Place Theme inside LocaleProvider.',
-  '', '## Public API', ...entries.map(e => '- ['+e.name+'](https://ui.inkloom.im/#/patterns/api/'+e.name+') · '+
-    (e.props.filter(p => p.required).map(p => p.name).join(', ') || e.kind))].join('\n')+'\n';
+const slug = name => name.replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+const externalDeps = deps => (deps ?? []).filter(dep => !dep.startsWith('./') && !dep.startsWith('../'));
+const mdCell = text => String(text ?? '').replaceAll('\\', '\\\\').replaceAll('|', '\\|').replaceAll('\r\n', ' ').replaceAll('\n', ' ').trim();
+function readAgentScenes() {
+  const source = ts.createSourceFile('demo/agent-scenes.ts', readFileSync('demo/agent-scenes.ts', 'utf8'), ts.ScriptTarget.Latest, true);
+  const scenes = [];
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(source) === 'agentScenes' && node.initializer) {
+      let expr = node.initializer;
+      while (ts.isAsExpression(expr) || ts.isParenthesizedExpression(expr)) expr = expr.expression;
+      if (ts.isArrayLiteralExpression(expr)) {
+        for (const el of expr.elements) {
+          if (!ts.isObjectLiteralExpression(el)) continue;
+          const scene = {};
+          for (const prop of el.properties) {
+            if (!ts.isPropertyAssignment(prop)) continue;
+            const key = prop.name.getText(source);
+            if (ts.isStringLiteralLike(prop.initializer)) scene[key] = prop.initializer.text;
+            else if (ts.isArrayLiteralExpression(prop.initializer)) {
+              scene[key] = prop.initializer.elements.filter(ts.isStringLiteralLike).map(item => item.text);
+            }
+          }
+          if (scene.id && scene.title && Array.isArray(scene.components)) scenes.push(scene);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  if (scenes.length !== 6) throw Error('Expected 6 agent scenes in demo/agent-scenes.ts, got ' + scenes.length);
+  return scenes;
+}
+const SITE = 'https://ui.inkloom.im';
+const entryMap = new Map(entries.map(e => [e.name, e]));
+const agentScenes = readAgentScenes();
+const requiredProps = e => e.props.filter(p => p.required).map(p => p.name).join(', ');
+const componentLine = e => {
+  const id = slug(e.name);
+  const req = requiredProps(e);
+  return '- [' + e.name + '](' + SITE + '/docs/components/' + id + ') · [md](' + SITE + '/llms/components/' + id + '.md) · ' + (req ? 'required: ' + req : e.en);
+};
+const helperEntries = entries.filter(e => e.kind !== 'Component');
+const componentEntries = entries.filter(e => e.kind === 'Component');
+const llms = [
+  '# Wild UI ' + version,
+  '',
+  '> Tactile Editorial & Classic Neo-Brutalism React UI component library for Agent applications. React 18/19 · ESM · zero Tailwind dependency.',
+  '',
+  'Import `wild-ui/styles.css` once (or `wild-ui/styles.layered.css` with Tailwind v4 `@layer`). Place `Theme` inside `LocaleProvider`. Supports `recipe="product"` (Classic Neo-Brutalism) and `wildness="restrained"|"standard"|"wild"`.',
+  '',
+  '## Docs & Guides',
+  '- [Introduction](' + SITE + '/docs): Overview and first tactile control.',
+  '- [Installation](' + SITE + '/docs/installation): React 18/19 setup, CSS entry, and first render.',
+  '- [Usage](' + SITE + '/docs/usage): Action variants, controlled values, and `LocaleProvider`.',
+  '- [Theming](' + SITE + '/docs/theming): `recipe="product"`, `wildness`, light/dark schemes, tokens, and Tailwind v4 `@layer`.',
+  '- [Accessibility](' + SITE + '/docs/accessibility): Labels, icon naming, dialog focus return, and reduced motion.',
+  '- [For Agents](' + SITE + '/docs/for-agents): Skill install, machine-readable index, MCP config, and coding rules.',
+  '- [Design System](' + SITE + '/design): Tokens, density, typography, and motion specification.',
+  '- [Agent UI](' + SITE + '/docs/agent): Agent-native components grouped by 6 capability scenes.',
+  '- [Component Directory](' + SITE + '/docs/components): Full interactive catalog.',
+  '- [Examples](' + SITE + '/examples): End-to-end Agent workbench examples.',
+  '- [Archive](' + SITE + '/docs/archive): Historical prototypes for reference.',
+  '',
+  '## Machine-Readable & MCP',
+  '- [Full API Reference](' + SITE + '/llms-full.txt): Complete Markdown reference with quick start, tokens, recipes, signatures, props, and examples.',
+  '- Per-Component Markdown: `' + SITE + '/llms/components/<slug>.md` (example: [Button](' + SITE + '/llms/components/button.md))',
+  '- Agent Skill: `skills/wild-ui/SKILL.md` (included in the npm package and repo)',
+  '- Local MCP Server: `npx wild-ui mcp` — 8 tools: `audit_source`, `recommend_components`, `generate_page`, `get_recipe`, `search_components`, `get_component`, `validate_props`, `release_changes`',
+  '',
+  '## Agent UI (6 Scenes)',
+  ...agentScenes.flatMap(scene => [
+    '',
+    '### ' + scene.title + ' (`' + scene.id + '`)',
+    scene.body,
+    ...scene.components.map(name => entryMap.has(name) ? componentLine(entryMap.get(name)) : '- `' + name + '`'),
+  ]),
+  '',
+  '## All Public Exports',
+  '',
+  '### Components',
+  ...componentEntries.map(componentLine),
+  '',
+  '### Hooks & Utilities',
+  ...helperEntries.map(e => '- `' + e.name + '` (' + e.kind + ') · ' + e.en),
+].join('\n') + '\n';
+const fullSection = entry => {
+  const props = entry.props.length
+    ? entry.props.map(p => '- `' + p.name + '` · ' + p.type + (p.required ? ' · required' : ' · optional') + (p.description ? ' · ' + p.description : '')).join('\n')
+    : '- No documented props.';
+  const deps = externalDeps(entry.deps);
+  const example = entry.example?.code ? '\n### Example\n\n```tsx\n' + entry.example.code + '\n```' : '';
+  return ['## ' + entry.name, entry.description || entry.zh || '', '### Signature', '```ts', entry.signature, '```', '### Props', props,
+    '### Usage', '```ts', entry.usage, '```', '### Dependencies', deps.length ? deps.map(dep => '- `' + dep + '`').join('\n') : '- None', example].join('\n\n');
+};
+const llmsFull = [
+  '# Wild UI ' + version,
+  '',
+  '> Full public API reference generated from the same TypeScript metadata as `llms.txt`.',
+  '',
+  '## Quick Start & Design Rules',
+  '',
+  '- **Compatibility**: React 18.2+ or 19.x, ESM named exports, TypeScript declarations included, zero Tailwind dependency.',
+  '- **CSS entry**: Import `wild-ui/styles.css` once. For Tailwind v4, declare `@layer theme, base, wild-ui, components, utilities;` before `@import "tailwindcss";` and use `wild-ui/styles.layered.css` instead (never load both full entries). For tokens only, import `wild-ui/tokens.css`.',
+  '- **Provider order**: Place `Theme` (or `DesignProvider`) inside `LocaleProvider`.',
+  '- **Recipes & intensity**: Use `recipe="product"` for Classic Neo-Brutalism (square corners, `2px` ink frame, hard offset shadows, brand yellow `#FFD43B`) or omit `recipe` for the Classic Tactile Editorial recipe. Set `wildness="restrained" | "standard" | "wild"`, `scheme="light" | "dark"`, and `density="compact" | "comfortable" | "spacious"`.',
+  '- **Accessibility**: Prefer native elements, provide visible labels or `aria-label` on `IconButton`, preserve focus outlines and dialog focus return, verify both light/dark schemes, `390px` narrow screens, and `prefers-reduced-motion`.',
+  '- **Security**: Keep provider credentials, approvals, tool execution, billing, and authorization in the host application.',
+  '',
+  '## Core CSS Tokens',
+  '',
+  '- **Surface & border**: `--rw-canvas`, `--rw-paper`, `--rw-surface`, `--rw-recessed`, `--rw-sidebar`, `--rw-divider`, `--rw-ink`, `--rw-muted`, `--rw-grid`, `--rw-outline`, `--rw-strong`, `--rw-frame`, `--rw-control-border`.',
+  '- **Actions & states**: `--rw-accent`, `--rw-on-accent`, `--rw-accent-secondary`, `--rw-action-face`, `--rw-action-ink`, `--rw-product-brand`, `--rw-product-brand-ink`, `--rw-selection`, `--rw-selection-ink`, `--rw-selection-edge`, `--rw-focus`, `--rw-danger`, `--rw-info`, `--rw-success`, `--rw-warning`.',
+  '- **Size & typography**: `--rw-radius`, `--rw-border`, `--rw-shadow`, `--rw-panel-edge`, `--rw-action-key-shadow`, `--rw-overlay-shadow`, `--rw-key-travel`, `--rw-control-height`, `--rw-stack-gap`, `--rw-font`, `--rw-serif`, `--rw-mono`.',
+  '',
+  '## Agent Product Recipes',
+  '',
+  '- **Coding Agent**: `ChatWorkspace`, `AssistantTurn`, `ToolInspector`, `Confirmation`, `DiffView`, `Terminal`',
+  '- **Deep Research**: `Plan`, `Sources`, `AICanvas`, `InlineCitation`, `DiffView`',
+  '- **Multi-Agent**: `AgentGraph`, `Subagent`, `Trace`, `RunHistory`',
+  '- **AI Operations**: `StatCard`, `ModelRouter`, `TokenBudget`, `Trace`, `DataTable`',
+  '',
+  ...entries.map(fullSection),
+].join('\n\n') + '\n';
+const componentDoc = entry => {
+  const id = slug(entry.name);
+  const propsBlock = entry.props.length
+    ? ['| Prop | Type | Required | Description |', '| --- | --- | --- | --- |',
+      ...entry.props.map(p => '| `' + mdCell(p.name) + '` | `' + mdCell(p.type) + '` | ' + (p.required ? 'Yes' : 'No') + ' | ' + mdCell(p.description || '') + ' |')].join('\n')
+    : '- No documented props.';
+  const sections = [
+    '# ' + entry.name,
+    '',
+    entry.zh + ' / ' + entry.en,
+    '',
+    'Canonical URL: ' + SITE + '/docs/components/' + id,
+    '',
+    '## Import',
+    '',
+    '```ts',
+    entry.usage,
+    'import "wild-ui/styles.css";',
+    '```',
+    '',
+    '## Signature',
+    '',
+    '```ts',
+    entry.signature,
+    '```',
+    '',
+    '## Props',
+    '',
+    propsBlock,
+  ];
+  if (entry.example?.code) {
+    sections.push('', '## Example', '', '```tsx', entry.example.code, '```');
+  }
+  return sections.join('\n') + '\n';
+};
 const diff=changes(baseline,{version,entries});
 if(diff.removed.length||diff.breaking.length)throw Error('Check public contract '+JSON.stringify(diff));
 for (const dir of ['dist','public']) {
-  mkdirSync(dir,{recursive:true});
+  mkdirSync(dir+'/llms/components',{recursive:true});
   writeFileSync(dir+'/changes.json',JSON.stringify(diff,null,2)+'\n');
   writeFileSync(dir+'/api.json',JSON.stringify({ version, entries }));
   writeFileSync(dir+'/llms.txt',llms);
+  writeFileSync(dir+'/llms-full.txt',llmsFull);
+  for (const entry of componentEntries) {
+    writeFileSync(dir+'/llms/components/'+slug(entry.name)+'.md',componentDoc(entry));
+  }
 }
-console.log('API entries',entries.length,'demo snippets',entries.filter(e => e.example).length);
+console.log('API entries',entries.length,'components',componentEntries.length,'demo snippets',entries.filter(e => e.example).length);

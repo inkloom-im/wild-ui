@@ -4,7 +4,115 @@ import { ExamplePanel } from './docs-code';
 import type { Item } from './docs-directory';
 
 const LiveReference = lazy(() => import('./live-reference').then(m => ({ default: m.LiveReference })));
-type Api = { name: string; props: { name: string; type: string; required: boolean; description: string }[] };
+type Api = {
+  name: string;
+  zh?: string;
+  description?: string;
+  gzip?: number;
+  usage?: string;
+  example?: { code?: string };
+  props: { name: string; type: string; required: boolean; description: string }[];
+};
+
+let apiCachePromise: Promise<Api[]> | undefined;
+function loadApiEntries() {
+  if (!apiCachePromise) {
+    apiCachePromise = fetch('/api.json')
+      .then(response => response.json())
+      .then((data: { entries: Api[] }) => data.entries);
+  }
+  return apiCachePromise;
+}
+
+function formatGzip(bytes?: number) {
+  if (!bytes || !Number.isFinite(bytes)) return null;
+  return (bytes / 1024).toFixed(1) + ' KB gzip';
+}
+
+function buildAgentMarkdown(item: Item, api?: Api) {
+  const summary = api?.description || item.zh;
+  const usage = api?.usage || `import { ${item.name} } from 'wild-ui';`;
+  const propsLines = api?.props.length
+    ? api.props.slice(0, 14).map(p => `- \`${p.name}\`${p.required ? ' (required)' : ''}: \`${p.type}\`${p.description ? ' — ' + p.description : ''}`)
+    : ['- No standalone props (see full type signature).'];
+  const exampleCode = api?.example?.code?.trim() || `<${item.name} />`;
+  return [
+    `# ${item.name}`,
+    '',
+    summary,
+    '',
+    '## Import',
+    '```tsx',
+    usage,
+    "import 'wild-ui/styles.css';",
+    '```',
+    '',
+    '## Props',
+    ...propsLines,
+    '',
+    '## Minimal Example',
+    '```tsx',
+    exampleCode,
+    '```',
+    '',
+    `Docs: https://ui.inkloom.im/llms/components/${item.id}.md`,
+  ].join('\n');
+}
+
+export function ComponentAgentBar({ item }: { item: Item }) {
+  const [entry, setEntry] = useState<Api>();
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+
+  useEffect(() => {
+    let active = true;
+    loadApiEntries()
+      .then(entries => {
+        if (!active) return;
+        setEntry(entries.find(x => x.name === item.name));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [item.name]);
+
+  useEffect(() => {
+    if (status === 'idle') return;
+    const timer = window.setTimeout(() => setStatus('idle'), 2600);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  async function copySpec() {
+    const markdown = buildAgentMarkdown(item, entry);
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setStatus('copied');
+    } catch {
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = markdown;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        const ok = document.execCommand('copy');
+        helper.remove();
+        setStatus(ok ? 'copied' : 'failed');
+      } catch {
+        setStatus('failed');
+      }
+    }
+  }
+
+  const sizeLabel = formatGzip(entry?.gzip);
+  return <div className="ds-agent-bar">
+    {sizeLabel && <span className="ds-gzip-badge" title="单组件打包估算体积">{sizeLabel}</span>}
+    <Button type="button" size="sm" variant="secondary" onClick={copySpec}>
+      {status === 'copied' ? '已复制 Markdown' : status === 'failed' ? '复制失败，请查看原文' : 'Copy for Agent'}
+    </Button>
+    <a className="ds-agent-md-link rw-nav-key" href={`/llms/components/${item.id}.md`}>查看 Markdown ↗</a>
+    {status !== 'idle' && <span className="ds-sr-status" role="status">{status === 'copied' ? '已复制给 Agent 使用的 Markdown 规范' : '浏览器拒绝剪贴板访问，请打开 Markdown 原文复制'}</span>}
+  </div>;
+}
 
 export function ApiExample({ item, scheme, wildness, withTable }: { item: Item; scheme: ColorScheme; wildness?: Wildness; withTable?: boolean }) {
   const [entry, setEntry] = useState<Api>();

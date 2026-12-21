@@ -3,28 +3,79 @@ name: wild-ui
 description: Build React forms, tables, dashboards and AI workspaces with the installed Wild UI component library. Use when a project requests Wild UI or imports wild-ui.
 ---
 
-# Wild UI
+# Wild UI 2.2
 
-## Wild UI 1.2 for Codex and Claude Code
+Build tactile React forms, tables, dashboards, and Agent workspaces with the installed `wild-ui` library (React 18.2+/19.x, ESM, zero Tailwind dependency).
 
-Read the installed version before suggesting an API. Use `wild-ui search` and `wild-ui examples` locally. Run `wild-ui audit` from the consuming project and confirm hints with its type checker. Send only user-authorized snippets to the local MCP audit_source tool. Prefer the generate_page response's types and code fields as starting points.
+## 1. Check Version & Consult Machine-Readable Docs
 
-Use MatrixGrid for variable-height trees and a host transaction for edits. Pass enhanced to ChatWorkspace or advanced to AgentStudio only when needed. Isolate indexedChatStorage by account. Keep provider credentials, approvals, tool execution and billing in the host. For interactive Next.js modules add a client boundary. Load one style entry and verify keyboard, touch, focus return, contrast and reduced motion.
+Read the installed version with `wild-ui doctor` before suggesting APIs. Consult the generated references instead of guessing props:
 
-Read the installed package version and its dist/api.json before writing component code. When the Wild UI MCP server is configured, search with search_components and inspect get_component for each selected export. Match the installed API, including required props and compound members. Demo snippets can depend on local state and imports.
+- Compact directory & 6 Agent UI scenes: `https://ui.inkloom.im/llms.txt` (`public/llms.txt`)
+- Full reference (quick start, CSS tokens, recipes, signatures, props, examples): `https://ui.inkloom.im/llms-full.txt` (`public/llms-full.txt`)
+- Single component Markdown: `https://ui.inkloom.im/llms/components/<slug>.md` (e.g. `button.md`, `chat-workspace.md`)
+- Local CLI helpers: `wild-ui search <query>`, `wild-ui examples <Component>`, `wild-ui audit`, `wild-ui changes`
 
-Import wild-ui/styles.css once. Place Theme inside LocaleProvider. Prefer native controls for keyboard input and real links for navigation. Use stable row IDs, pass AbortSignal to loaders, and keep draft storage opt-in for sensitive data.
+## 2. Styling, Recipes & Provider Order
 
-Use SchemaForm for validated JSON fields. Use ServerDataTable for remote results. Use DataTablePro for grouped reporting. Pass structured output to GenerativeUI only after validation. Keep provider keys and authorization on the server.
+- Place `Theme` (or `DesignProvider`) inside `LocaleProvider`.
+- **Zero Tailwind by default**: import `wild-ui/styles.css` once. Do not add Tailwind classes unless the host explicitly uses Tailwind.
+- **Tailwind v4 `@layer` mode**: remove `wild-ui/styles.css`, declare layer order before Tailwind, and import `wild-ui/styles.layered.css`:
+  ```css
+  @layer theme, base, wild-ui, components, utilities;
+  @import "tailwindcss";
+  @import "wild-ui/styles.layered.css";
+  ```
+- **Recipes**:
+  - `recipe="product"` — Classic Neo-Brutalism (pure white paper, newsprint recess, `2px` ink rules, `0px` corners, hard offset shadows, brand yellow `#FFD43B`). Default on the docs site.
+  - Omit `recipe` for the **Classic** Tactile Editorial recipe (warm paper, porcelain controls, vermilion action).
+- **Intensity & scheme**: set `wildness="restrained" | "standard" | "wild"`, `scheme="light" | "dark"`, and `density="compact" | "comfortable" | "spacious"`. Light/dark changes color, not intensity.
+- Override `--rw-*` tokens on `[data-rw-theme]` containers so portaled overlays inherit the theme. Use `wild-ui/tokens.css` only when theming non-React surfaces.
 
-Run the consuming project's type checks and tests. Check narrow screens, keyboard navigation, empty, loading and retry states. Report any provider or deployment setup that has not been verified.
+## 3. Agent UI Capability Scenes (6)
 
-Use get_recipe with management, agents or workspace for coordinated examples. Pass stable row IDs. Make editor callbacks immutable, exclude secrets from serialized drafts, and define a resume adapter only for services with a real continuation cursor. Keep write authority outside the run viewer. Use the provider's actual accounting data for billing.
+- **Conversation & multimodal input** (`conversation`): `ChatWorkspace`, `AssistantTurn`, `Composer`, `VirtualThread`
+- **Reasoning, planning & execution** (`execution`): `Reasoning`, `ChainOfThought`, `Plan`, `Checkpoint`
+- **Tool calls & human approval** (`approval`): `Tool`, `ToolInspector`, `Confirmation`, `Terminal`
+- **Multi-agent orchestration & tracing** (`orchestration`): `AgentGraph`, `Subagent`, `Trace`, `RunHistory`
+- **Artifacts & collaborative canvas** (`artifact`): `StreamingMarkdown`, `Artifact`, `DiffView`, `AICanvas`
+- **Context & model governance** (`governance`): `InlineCitation`, `ContextWindow`, `MemoryPanel`, `TokenBudget`
 
-## Wild UI 1.1
+Starter product recipes:
+- **Coding Agent**: `ChatWorkspace`, `AssistantTurn`, `ToolInspector`, `Confirmation`, `DiffView`, `Terminal`
+- **Deep Research**: `Plan`, `Sources`, `AICanvas`, `InlineCitation`, `DiffView`
+- **Multi-Agent**: `AgentGraph`, `Subagent`, `Trace`, `RunHistory`
+- **AI Operations**: `StatCard`, `ModelRouter`, `TokenBudget`, `Trace`, `DataTable`
 
-- Read the installed version with `wild-ui doctor`. Start with `recommend_components` or `generate_page` and pass a query describing the page. Templates use an admin, AI or editor workspace.
-- Use `get_component` to inspect required props. Run `validate_props` with the export name and a JSON props object to flag missing keys, undocumented names and simple enum mistakes. Confirm union types, callbacks and native prop forwarding with the host TypeScript compiler.
-- Pick `DataGrid virtualized` for large fixed-height editable data. Preserve immutable rows and reject failed commits. Use ordinary DataGrid for merged cells.
-- Keep secrets and authorization in the application. Scope drafts and layouts by user. Use a same-origin chat adapter, return deltas on resume and cancel work via the signal.
-- Keep the full stylesheet or import base, advanced and suite in order. Test keyboard input, reduced motion, both color schemes and the 390px layout.
+## 4. `wild-ui mcp` Workflow
+
+When `npx wild-ui mcp` is configured, follow this loop:
+
+1. `recommend_components` or `generate_page` with a page-requirement `query` to pick a starter composition (`admin`, `editor`, or `ai` workspace).
+2. `get_recipe` with `management`, `agents`, or `workspace` for coordinated examples.
+3. `search_components` to discover exact public exports for sub-features.
+4. `get_component` for every selected export to verify signature, required props, compound members, and example.
+5. `validate_props` with `{ name, props }` to catch missing required keys, undocumented props, enum mistakes, and deprecations.
+6. `audit_source` on user-authorized TSX/CSS snippets (no files opened) to flag migrations, props, and token issues.
+7. `release_changes` when upgrading or checking public contract diffs.
+
+Confirm union types, callbacks, and native prop forwarding with the host TypeScript compiler.
+
+## 5. Host Boundaries & Component Rules
+
+- Keep provider credentials, approvals, tool execution, billing, and authorization in the host application.
+- Add `'use client'` for interactive Next.js modules. Pass `AbortSignal` to loaders and keep draft storage opt-in and scoped per account (`indexedChatStorage`).
+- Use stable row IDs and immutable updates for `DataGrid`, `MatrixGrid`, `DataTablePro`, and `ServerDataTable`.
+- Use `SchemaForm` for validated JSON fields, and pass structured output to `GenerativeUI` only after validation.
+- For busy `Composer`, handle `onEnqueue` and `onInterruptRequest` explicitly in the host without silently overwriting drafts.
+
+## 6. Verification Checklist
+
+Before finishing, run the host type checker and tests, then verify:
+
+- [ ] **Accessibility**: visible labels on inputs, `aria-label` on `IconButton`, invalid states via `aria-describedby`, contrast ≥ 4.5:1 (text) / 3:1 (controls & focus).
+- [ ] **Keyboard**: full Tab / Shift+Tab / Enter / Space / Esc flow, visible focus rings (≥ 4px clearance from adjacent edges), dialog focus trap and focus return.
+- [ ] **Narrow screens**: 320px / 390px layouts with no horizontal overflow and ≥ 44px touch targets on coarse pointers.
+- [ ] **Light & dark**: both schemes checked across surfaces, borders, selection wash, overlays, and disabled states.
+- [ ] **Reduced motion**: `prefers-reduced-motion` preserves clear state cues without relying on travel animations or color alone.
+- [ ] **States**: empty, loading, error, retry, and disabled states all handled explicitly.

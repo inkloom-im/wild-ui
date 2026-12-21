@@ -364,4 +364,49 @@ export function DraftPreview() {
       },
     ],
   },
+  {
+    id: 'for-agents',
+    title: '给 Agent 使用（For Agents）',
+    summary: '让 Claude Code、Cursor 和 Codex 先查 Wild UI 的机器可读目录与 MCP 工具，再生成符合项目约束的 React 界面。',
+    sections: [
+      {
+        id: 'install-skill',
+        title: '安装与使用 skills/wild-ui',
+        text: '把仓库或已安装包中的 skills/wild-ui/SKILL.md 提供给 Coding Agent。它会先读取当前版本、recipe="product" 约束和 API 元数据，再选择组件并用类型检查确认 Props。',
+        lang: 'sh',
+        code: 'pnpm exec wild-ui doctor\npnpm exec wild-ui search Agent\npnpm exec wild-ui examples ChatWorkspace',
+      },
+      {
+        id: 'machine-readable',
+        title: '机器可读文档（llms.txt）',
+        text: 'llms.txt 遵循 llmstxt.org 规范，包含文档导航、MCP 工具与六大 Agent UI 场景；llms-full.txt 汇集快速上手、核心 CSS 变量、产品配方和全部导出详情；单个组件可直接读取 /llms/components/<slug>.md（例如 button.md）。',
+        links: [
+          { title: '打开 llms.txt', href: '/llms.txt' },
+          { title: '打开 llms-full.txt', href: '/llms-full.txt' },
+          { title: '查看 button.md 示例', href: '/llms/components/button.md' },
+        ],
+      },
+      {
+        id: 'mcp-server',
+        title: '接入本地 MCP 服务',
+        text: '把下面配置加入客户端的 MCP 设置即可启动本地 stdio 服务。内置 8 个工具：recommend_components、search_components、get_component、get_recipe、validate_props、audit_source、generate_page 和 release_changes。',
+        lang: 'json',
+        code: `{
+  "mcpServers": {
+    "wild-ui": {
+      "command": "npx",
+      "args": ["wild-ui", "mcp"]
+    }
+  }
+}`,
+      },
+      {
+        id: 'rules',
+        title: '规则模板与产品配方',
+        text: '把下方约束粘贴到 CLAUDE.md 或 .cursorrules。常用组合配方：Coding Agent（ChatWorkspace、AssistantTurn、ToolInspector、Confirmation、DiffView、Terminal）；Deep Research（Plan、Sources、AICanvas、InlineCitation、DiffView）；Multi-Agent（AgentGraph、Subagent、Trace、RunHistory）；AI Operations（StatCard、ModelRouter、TokenBudget、Trace、DataTable）。',
+        lang: 'md',
+        code: 'Consult https://ui.inkloom.im/llms.txt (or /llms/components/<slug>.md) before writing UI code.\nUse wild-ui components instead of custom controls.\nImport wild-ui/styles.css once (zero Tailwind; use wild-ui/styles.layered.css only with Tailwind v4 @layer).\nPlace Theme inside LocaleProvider and default to recipe="product".\nPrefer the 6 Agent UI scenes and run validate_props + the host TypeScript checker.',
+      },
+    ],
+  },
 ];

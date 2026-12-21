@@ -10,6 +10,50 @@ export const specimens = new Map(catalog.map(spec => [exportName(spec), spec]));
 export const isAI = (item: Item) => item.group.startsWith('AI ·');
 export const componentPath = (item: Item) => '/docs/components/' + item.id;
 export const guidePath = (id: string) => id === 'introduction' ? '/docs' : '/docs/' + id;
+
+export const subcomponentParent: Record<string, string> = {
+  AlertAction: 'Alert',
+  AlertDescription: 'Alert',
+  AlertIcon: 'Alert',
+  AlertTitle: 'Alert',
+  CardAction: 'Card',
+  CardContent: 'Card',
+  CardDescription: 'Card',
+  CardFooter: 'Card',
+  CardHeader: 'Card',
+  CardTitle: 'Card',
+  SelectContent: 'Select',
+  SelectGroup: 'Select',
+  SelectItem: 'Select',
+  SelectItemText: 'Select',
+  SelectLabel: 'Select',
+  SelectRoot: 'Select',
+  SelectSeparator: 'Select',
+  SelectTrigger: 'Select',
+  SelectValue: 'Select',
+  TabsContent: 'Tabs',
+  TabsList: 'Tabs',
+  TabsTrigger: 'Tabs',
+  FormField: 'Form',
+  FormSection: 'Form',
+  InputGroupAddon: 'InputGroup',
+  AttachmentItem: 'Attachment',
+  AttachmentPreview: 'Attachment',
+  DataTableColumnSettings: 'DataTable',
+};
+
+export function getSubcomponents(parentName: string): Item[] {
+  return components.filter(item => subcomponentParent[item.name] === parentName);
+}
+
+export function getDirectoryStats() {
+  return {
+    totalExports: directory.length,
+    componentCount: components.length,
+    agentComponentCount: components.filter(isAI).length,
+  };
+}
+
 export const sections = groups.concat('其他组件').map((title, index) => ({
   title, id: 'group-' + index, items: components.filter(item => item.group === title),
 })).filter(group => group.items.length);
@@ -28,10 +72,15 @@ export function findDocs(query: string) {
   const extra = directory.filter(item => !matches.includes(item) && [item.name, item.id, item.en, item.zh, item.group].join(' ').toLowerCase().includes(term));
   const items = [...matches, ...extra].sort((a, b) =>
     Number(b.name === query || b.id === term) - Number(a.name === query || a.id === term));
-  const entries = items.map(item => ({
-    title: item.name, detail: specimens.get(item.name)?.title ?? item.zh,
-    href: item.kind === 'Component' ? componentPath(item) : '/#/patterns/api/' + item.name,
-  }));
+  const entries = items.map(item => {
+    const parent = subcomponentParent[item.name];
+    const baseDetail = specimens.get(item.name)?.title ?? item.zh;
+    return {
+      title: item.name,
+      detail: parent ? `${baseDetail} · 所属 ${parent}` : baseDetail,
+      href: item.kind === 'Component' ? componentPath(item) : '/#/patterns/api/' + item.name,
+    };
+  });
   const pages = guides.filter(guide => [guide.title, guide.id, guide.summary].join(' ').toLowerCase().includes(term))
     .map(guide => ({ title: guide.title, detail: '文档', href: guidePath(guide.id) }));
   return [...pages, ...entries];

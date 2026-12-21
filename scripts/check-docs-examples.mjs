@@ -4,15 +4,19 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { createServer } from 'vite';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const normalizePath = path => path.replaceAll('\\', '/');
+const root = normalizePath(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(join(root, path), 'utf8');
 const virtualFiles = new Map();
 const virtualDirectories = new Set();
 function setFile(path, contents) {
-  const file = resolve(root, path);
+  const file = normalizePath(resolve(root, path));
   virtualFiles.set(file, contents);
-  for (let current = dirname(file); current.startsWith(root); current = dirname(current)) {
+  for (let current = normalizePath(dirname(file)); current.startsWith(root); ) {
     virtualDirectories.add(current);
+    const parent = normalizePath(dirname(current));
+    if (parent === current) break;
+    current = parent;
   }
   return file;
 }
@@ -112,13 +116,13 @@ try {
   const host = ts.createCompilerHost(options);
   const { readFile, fileExists, directoryExists } = host;
   host.getCurrentDirectory = () => root;
-  host.readFile = path => virtualFiles.get(path) ?? readFile(path);
-  host.fileExists = path => virtualFiles.has(path) || fileExists(path);
-  host.directoryExists = path => virtualDirectories.has(path) || directoryExists(path);
+  host.readFile = path => virtualFiles.get(normalizePath(path)) ?? readFile(path);
+  host.fileExists = path => virtualFiles.has(normalizePath(path)) || fileExists(path);
+  host.directoryExists = path => virtualDirectories.has(normalizePath(path)) || directoryExists(path);
   const program = ts.createProgram(sources, options, host);
   const diagnostics = ts.getPreEmitDiagnostics(program);
   failOnDiagnostics(diagnostics);
-  const declarationFile = program.getSourceFile(resolve(root, publish.exports['.'].types));
+  const declarationFile = program.getSourceFile(normalizePath(resolve(root, publish.exports['.'].types)));
   if (!declarationFile) throw new Error('Examples did not resolve the public package declaration');
   const checker = program.getTypeChecker();
   const publicComponents = checker.getExportsOfModule(checker.getSymbolAtLocation(declarationFile)).filter(entry => {
