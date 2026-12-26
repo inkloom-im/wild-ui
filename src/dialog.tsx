@@ -15,6 +15,7 @@ export type DialogContentProps = Omit<ComponentPropsWithoutRef<typeof Base.Popup
 };
 
 function panelContent(kind: 'dialog' | 'drawer') {
+  // biome-ignore lint/correctness/noComponentHookFactories: module-level factory called once per exported component
   const Content = forwardRef<HTMLDivElement, DialogContentProps>(
     ({ className, container, children, mobileLayout, scrollBody, ...props }, ref) => {
       const host = useOverlayContainer(container);

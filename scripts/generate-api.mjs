@@ -181,7 +181,12 @@ for (const symbol of exported) {
   if (!description) throw Error('Provide a description for ' + name);
   const [zh,en]=glossary[name]??[];
   if(!zh||!en)throw Error('Provide translated summaries for '+name);
+  const depTag =
+    resolved.getJsDocTags().find(t => t.name === 'deprecated') ??
+    symbol.getJsDocTags().find(t => t.name === 'deprecated');
+  const deprecated = depTag ? ts.displayPartsToString(depTag.text).trim() || true : undefined;
   entries.push({ name, kind, description, members, props,zh,en,...moduleStats(origin.getSourceFile()),
+    ...(deprecated ? { deprecated } : {}),
     signature: signature ? clean(checker.signatureToString(signature)) : members.join(', '),
     source: relative('.',origin.getSourceFile().fileName).replaceAll('\\','/'),
     usage: 'import { '+name+' } from "wild-ui";', example });
@@ -237,7 +242,10 @@ const requiredProps = e => e.props.filter(p => p.required).map(p => p.name).join
 const componentLine = e => {
   const id = slug(e.name);
   const req = requiredProps(e);
-  return '- [' + e.name + '](' + SITE + '/docs/components/' + id + ') · [md](' + SITE + '/llms/components/' + id + '.md) · ' + (req ? 'required: ' + req : e.en);
+  const dep = e.deprecated
+    ? ' · [DEPRECATED' + (typeof e.deprecated === 'string' ? ': ' + e.deprecated : '') + ']'
+    : '';
+  return '- [' + e.name + '](' + SITE + '/docs/components/' + id + ') · [md](' + SITE + '/llms/components/' + id + '.md) · ' + (req ? 'required: ' + req : e.en) + dep;
 };
 const helperEntries = entries.filter(e => e.kind !== 'Component');
 const componentEntries = entries.filter(e => e.kind === 'Component');
@@ -267,6 +275,13 @@ const llms = [
   '- Agent Skill: `skills/wild-ui/SKILL.md` (included in the npm package and repo)',
   '- Local MCP Server: `npx wild-ui mcp` — 8 tools: `audit_source`, `recommend_components`, `generate_page`, `get_recipe`, `search_components`, `get_component`, `validate_props`, `release_changes`',
   '',
+  '## Domain Subpaths (2.x)',
+  '- `wild-ui/ai` — Chat, reasoning, approvals, orchestration, artifacts, context & model governance',
+  '- `wild-ui/data` — Tables, grids, filters, pagination, charts & dashboards',
+  '- `wild-ui/forms` — Inputs, selects, date pickers, uploads & schema forms',
+  '- `wild-ui/editor` — Code/rich-text editors, file trees, diffs & workspace layouts',
+  '- `wild-ui/mobile` — Action sheets, pickers, pull-to-refresh & touch gestures',
+  '',
   '## Agent UI (6 Scenes)',
   ...agentScenes.flatMap(scene => [
     '',
@@ -288,8 +303,11 @@ const fullSection = entry => {
     ? entry.props.map(p => '- `' + p.name + '` · ' + p.type + (p.required ? ' · required' : ' · optional') + (p.description ? ' · ' + p.description : '')).join('\n')
     : '- No documented props.';
   const deps = externalDeps(entry.deps);
+  const depNote = entry.deprecated
+    ? '> **Deprecated**: ' + (typeof entry.deprecated === 'string' ? entry.deprecated : 'Scheduled for removal in 3.0.')
+    : null;
   const example = entry.example?.code ? '\n### Example\n\n```tsx\n' + entry.example.code + '\n```' : '';
-  return ['## ' + entry.name, entry.description || entry.zh || '', '### Signature', '```ts', entry.signature, '```', '### Props', props,
+  return ['## ' + entry.name, ...(depNote ? [depNote] : []), entry.description || entry.zh || '', '### Signature', '```ts', entry.signature, '```', '### Props', props,
     '### Usage', '```ts', entry.usage, '```', '### Dependencies', deps.length ? deps.map(dep => '- `' + dep + '`').join('\n') : '- None', example].join('\n\n');
 };
 const llmsFull = [
@@ -327,10 +345,14 @@ const componentDoc = entry => {
     ? ['| Prop | Type | Required | Description |', '| --- | --- | --- | --- |',
       ...entry.props.map(p => '| `' + mdCell(p.name) + '` | `' + mdCell(p.type) + '` | ' + (p.required ? 'Yes' : 'No') + ' | ' + mdCell(p.description || '') + ' |')].join('\n')
     : '- No documented props.';
+  const depNote = entry.deprecated
+    ? '> **Deprecated**: ' + (typeof entry.deprecated === 'string' ? entry.deprecated : 'Scheduled for removal in 3.0.')
+    : null;
   const sections = [
     '# ' + entry.name,
     '',
     entry.zh + ' / ' + entry.en,
+    ...(depNote ? ['', depNote] : []),
     '',
     'Canonical URL: ' + SITE + '/docs/components/' + id,
     '',

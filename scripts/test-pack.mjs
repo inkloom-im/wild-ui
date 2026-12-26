@@ -24,10 +24,13 @@ function run(script, args, cwd, capture = false) {
 
 function verifyPackedStyles(app) {
   const dist = join(app, 'node_modules/wild-ui/dist');
-  for (const name of ['styles.css', 'tokens.css']) {
-    assert.deepEqual(readFileSync(join(dist, name)), readFileSync(join(workspace, 'src', name)),
-      name + ' must retain the original bytes');
-  }
+  assert.deepEqual(readFileSync(join(dist, 'tokens.css')), readFileSync(join(workspace, 'src', 'tokens.css')),
+    'tokens.css must retain the original bytes');
+  const bundled = readFileSync(join(dist, 'styles.css'), 'utf8');
+  assert.match(bundled, /^@import "\.\/tokens\.css";/);
+  assert.doesNotMatch(bundled, /@import\s+["']\.\/styles\//);
+  assert.match(bundled, /\.rw-button/);
+  assert.match(bundled, /\[data-rw-recipe=product\]/);
   const layered = readFileSync(join(dist, 'styles.layered.css'), 'utf8');
   assert.match(layered, /^@layer wild-ui\.tokens, wild-ui\.components;/);
   assert.match(layered, /@layer wild-ui\.tokens \{[\s\S]+--rw-canvas:/);
@@ -96,6 +99,20 @@ async function verifyTreeShaking(app) {
   for (const name of ['data-table', 'ai-chat', 'composer', 'series-plot', 'calendar', 'workflow', 'server-data-table', 'schema-form', 'chat-provider', 'pro/layout', 'pro/intelligence','advanced/grid','advanced/plots','advanced/agent','advanced/forms','suite/plot','suite/studio','suite/builder','suite/mobile','suite/window-grid','suite/dock','suite/chat']) {
     assert.ok(!includes(name), 'Unexpected module in button-only build: ' + name);
   }
+  const mobileInput = join(app, 'mobile-only.js');
+  writeFileSync(mobileInput, "import { ActionSheet } from 'wild-ui/mobile'; console.log(ActionSheet);");
+  const mobileResult = await build({
+    root: app, configFile: false, logLevel: 'error',
+    build: { write: false, rollupOptions: { input: mobileInput } },
+  });
+  const mobileFiles = mobileResult.output.filter(chunk => chunk.type === 'chunk')
+    .flatMap(chunk => Object.entries(chunk.modules).filter(([, mod]) => mod.renderedLength > 0)
+      .map(([id]) => id.replaceAll('\\', '/')));
+  const mobileIncludes = file => mobileFiles.some(id => id.endsWith('/wild-ui/dist/' + file + '.js'));
+  assert.ok(mobileIncludes('suite/mobile'), 'Check the wild-ui/mobile bundle');
+  for (const name of ['data-table', 'ai-chat', 'composer', 'calendar', 'workspace/matrix']) {
+    assert.ok(!mobileIncludes(name), 'Unexpected module in mobile-only build: ' + name);
+  }
 }
 
 try {
@@ -121,9 +138,14 @@ try {
       'import {createRegistry} from "wild-ui/core";',
       'import {WildProvider} from "wild-ui/platform";',
       'import {messageJournal} from "wild-ui/production";',
+      'import {Composer} from "wild-ui/ai";',
+      'import {DataTable} from "wild-ui/data";',
+      'import {SchemaForm} from "wild-ui/forms";',
+      'import {CodeEditor} from "wild-ui/editor";',
+      'import {ActionSheet} from "wild-ui/mobile";',
       'import {Button} from "wild-ui";',
       'import {Button as Previous} from "wild-ui/v1";',
-      'if(Previous!==Button||![createRegistry,WildProvider,messageJournal].every(f=>typeof f==="function"))throw Error("Invalid subpaths");'
+      'if(Previous!==Button||![createRegistry,WildProvider,messageJournal,Composer,DataTable,SchemaForm,CodeEditor,ActionSheet].every(f=>typeof f==="function"))throw Error("Invalid subpaths");'
     ].join('\n'));
     run(verify,[],app);
     const core=await import(pathToFileURL(join(app,'node_modules/wild-ui/dist/platform/core.js')));
@@ -136,7 +158,9 @@ try {
     if (major === 19) await verifyTailwindBuild(app);
     const cli = join(app, 'node_modules/wild-ui/cli/wild-ui.mjs');
     run(cli, ['add', 'Button', 'Tree', 'ServerDataTable', 'GenerativeUI', 'AppLayout'], app);
-    assert.ok(JSON.parse(run(cli,['doctor'],app,true)).components>100);
+    const doctorReport = JSON.parse(run(cli,['doctor'],app,true));
+    assert.ok(doctorReport.components>100);
+    assert.ok(Array.isArray(doctorReport.checks) && doctorReport.checks.length>=4);
     for(const name of ['router','next'])run(cli,['init',name,name],app);
     assert.equal(JSON.parse(run(cli,['theme','forest'],app,true)).brand.value,'#20644b');
     const manifest=join(app,'admin','package.json');

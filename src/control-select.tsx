@@ -1,3 +1,4 @@
+'use client';
 import type { RefObject } from 'react';
 import type { SelectRoot as BaseSelectRoot } from '@base-ui/react/select';
 import { SelectContent, SelectItem, SelectItemText, SelectRoot, SelectTrigger, SelectValue } from './compound-select.js';

@@ -1,13 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { Button, Collapsible, IconButton, Input, Switch, Theme, WildIcon, type ColorScheme, type Wildness } from '../src';
-import { ProductionFoundations } from './production-foundations';
 import { DemoSelect } from './demo-select';
-import { ComponentPage } from './docs-preview';
-import { ApiExample, ComponentAgentBar } from './docs-detail';
 import { ExamplePanel } from './docs-code';
-import { HomeShowcase } from './home-showcase';
-import { DesignPhilosophyPage, designMeta, designToc } from './design-philosophy';
-import { CodingAgentExample, ExamplesHubPage, ModelOperationsExample, ResearchEditorialExample } from './examples-hub';
+import { designMeta, designToc } from './design-meta';
 import { agentScenes } from './agent-scenes';
 import { guides, type Guide } from './guides';
 import { useSiteTheme, useSiteWildness, saveSiteTheme, saveSiteWildness } from './site-prefs';
@@ -17,6 +12,17 @@ import {
 } from './docs-directory';
 import './docs.css';
 import './docs-site.css';
+
+const ProductionFoundations = lazy(() => import('./production-foundations').then(m => ({ default: m.ProductionFoundations })));
+const ComponentPage = lazy(() => import('./docs-preview').then(m => ({ default: m.ComponentPage })));
+const ApiExample = lazy(() => import('./docs-detail').then(m => ({ default: m.ApiExample })));
+const ComponentAgentBar = lazy(() => import('./docs-detail').then(m => ({ default: m.ComponentAgentBar })));
+const HomeShowcase = lazy(() => import('./home-showcase').then(m => ({ default: m.HomeShowcase })));
+const DesignPhilosophyPage = lazy(() => import('./design-philosophy').then(m => ({ default: m.DesignPhilosophyPage })));
+const ExamplesHubPage = lazy(() => import('./examples-hub').then(m => ({ default: m.ExamplesHubPage })));
+const CodingAgentExample = lazy(() => import('./examples-hub').then(m => ({ default: m.CodingAgentExample })));
+const ResearchEditorialExample = lazy(() => import('./examples-hub').then(m => ({ default: m.ResearchEditorialExample })));
+const ModelOperationsExample = lazy(() => import('./examples-hub').then(m => ({ default: m.ModelOperationsExample })));
 
 export { PlaygroundCatalog } from './docs-preview';
 
@@ -116,7 +122,7 @@ function CatalogPage({ ai }: { ai: boolean }) {
     {lists.map(({ title, id, items }) => items.length ? <section key={id} id={id} className="ds-group">
       <h2>{title} <small>{items.length}</small></h2>
       <ul>{items.map(item => <li key={item.id}><a className="rw-nav-key" href={componentPath(item)}>
-        <strong>{item.name}</strong><span>{specimens.get(item.name)?.title ?? item.zh}</span>
+        <strong>{item.name}{item.deprecated && <span className="ds-deprecated-tag">Deprecated</span>}</strong><span>{specimens.get(item.name)?.title ?? item.zh}</span>
       </a></li>)}</ul>
     </section> : null)}
   </>;
@@ -147,6 +153,10 @@ function DetailPage({ item, scheme, wildness }: { item: Item } & ThemeProps) {
       <h1>{item.name}{spec && <span> / {spec.title}</span>}</h1>
       <p>{spec?.summary ?? item.zh}</p>
       {parentItem && <p className="ds-parent-note">所属复合组件：<a href={componentPath(parentItem)}>{parentItem.name} →</a></p>}
+      {item.deprecated && <div className="ds-deprecated-banner" role="note">
+        <strong>兼容保留（Deprecated）</strong>
+        <span>{typeof item.deprecated === 'string' ? item.deprecated : '计划在 3.0 移除，请优先使用新版替代组件。'}</span>
+      </div>}
       <ComponentAgentBar item={item} />
     </div>
     {spec ? <ComponentPage spec={spec} scheme={scheme} wildness={wildness}/>
@@ -172,7 +182,7 @@ function DetailPage({ item, scheme, wildness }: { item: Item } & ThemeProps) {
       <div className="ds-crosslinks">
         <a href="/docs/installation">安装指南 →</a>
         <a href="/docs/theming">主题与样式 →</a>
-        <a href={'/#/patterns/api/' + item.name}>完整 API ↗</a>
+        <a href={'/llms/components/' + item.id + '.md'}>Markdown 文档 ↗</a>
       </div>
     </section>
   </>;
@@ -189,9 +199,13 @@ function Sidebar({ path, ai }: { path: string; ai: boolean }) {
     .filter(section => !ai || isAI(section.items[0]))
     .map(section => ({
       ...section,
-      items: section.items.filter(item => !(item.name in subcomponentParent)),
+      items: section.items.filter(item => !(item.name in subcomponentParent) && !item.deprecated),
     }))
     .filter(section => section.items.length > 0);
+  const deprecatedItems = sections
+    .filter(section => !ai || isAI(section.items[0]))
+    .flatMap(section => section.items.filter(item => !(item.name in subcomponentParent) && Boolean(item.deprecated)));
+  const deprecatedHasCurrent = deprecatedItems.some(item => path === componentPath(item));
 
   return <nav ref={ref} className="ds-sidebar" aria-label="组件目录" id="component-nav">
     <div className="ds-mobile-nav">
@@ -223,6 +237,15 @@ function Sidebar({ path, ai }: { path: string; ai: boolean }) {
         </div>
       </details>;
     })}
+    {deprecatedItems.length > 0 && <details className="ds-sidebar-group ds-sidebar-deprecated" open={deprecatedHasCurrent || undefined}>
+      <summary className="ds-sidebar-summary rw-nav-key"><span>兼容保留（Deprecated）</span><small>{deprecatedItems.length}</small></summary>
+      <div className="ds-sidebar-group-body">
+        {deprecatedItems.map(item => <a key={item.id} className="ds-sidebar-item rw-nav-key" href={componentPath(item)}
+          aria-current={path === componentPath(item) ? 'page' : undefined} aria-description={item.zh}>
+          <span>{item.name}</span><small>Deprecated</small>
+        </a>)}
+      </div>
+    </details>}
   </nav>;
 }
 
@@ -428,18 +451,20 @@ export function DocsApp() {
           <Collapsible.Panel><nav aria-label="本页目录">{toc.map(section =>
             <a className="rw-nav-key" key={section.id} href={path + '#' + section.id}>{section.title}</a>)}</nav></Collapsible.Panel>
         </Collapsible.Root>}
-        {home ? <Home scheme={scheme} wildness={wildness}/> :
-          isDesign ? <DesignPhilosophyPage scheme={scheme} wildness={wildness}/> :
-          isExamplesHub ? <ExamplesHubPage/> :
-          isCodingExample ? <CodingAgentExample scheme={scheme} wildness={wildness}/> :
-          isResearchExample ? <ResearchEditorialExample scheme={scheme} wildness={wildness}/> :
-          isModelOpsExample ? <ModelOperationsExample scheme={scheme} wildness={wildness}/> :
-          guide ? <GuidePage guide={guide}/> :
-          path === '/docs/archive' ? <ArchivePage/> :
-          index ? <CatalogPage key={'catalog:' + path} ai={ai}/> :
-          item ? <DetailPage key={'detail:' + item.name} item={item} scheme={scheme} wildness={wildness}/> :
-          path === '/patterns/production-foundations' ? <ProductionFoundations/> :
-          <div className="docs-intro"><h1>组件不存在</h1><p><a href="/docs/components">返回组件目录</a></p></div>}
+        <Suspense fallback={<p className="site-loading" role="status">正在加载页面…</p>}>
+          {home ? <Home scheme={scheme} wildness={wildness}/> :
+            isDesign ? <DesignPhilosophyPage scheme={scheme} wildness={wildness}/> :
+            isExamplesHub ? <ExamplesHubPage/> :
+            isCodingExample ? <CodingAgentExample scheme={scheme} wildness={wildness}/> :
+            isResearchExample ? <ResearchEditorialExample scheme={scheme} wildness={wildness}/> :
+            isModelOpsExample ? <ModelOperationsExample scheme={scheme} wildness={wildness}/> :
+            guide ? <GuidePage guide={guide}/> :
+            path === '/docs/archive' ? <ArchivePage/> :
+            index ? <CatalogPage key={'catalog:' + path} ai={ai}/> :
+            item ? <DetailPage key={'detail:' + item.name} item={item} scheme={scheme} wildness={wildness}/> :
+            path === '/patterns/production-foundations' ? <ProductionFoundations/> :
+            <div className="docs-intro"><h1>组件不存在</h1><p><a href="/docs/components">返回组件目录</a></p></div>}
+        </Suspense>
         {!hideSidebar && offset >= 0 && <nav className="ds-pager" aria-label="相邻文档">
           {offset > 0 && <a href={links[offset - 1].href}>← {links[offset - 1].title}</a>}
           {offset < links.length - 1 && <a href={links[offset + 1].href}>{links[offset + 1].title} →</a>}

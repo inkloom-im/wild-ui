@@ -6,12 +6,15 @@ const recommendations={'antd':'Table → DataTable, Form → Form, Modal → Dia
 export function analyze(source){
   const results=[],symbols=new Map();
   function flag(m,issue){results.push({line:source.slice(0,m.index).split('\n').length,issue});}
-  for(const m of source.matchAll(/import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+['"]wild-ui['"]/g)){
+  for(const m of source.matchAll(/import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+['"]wild-ui(?:\/(?:ai|data|forms|editor|mobile|v1))?['"]/g)){
     for(const imp of m[1].split(',')){
       if(!imp.trim()||imp.trim().startsWith('type '))continue;
       const [name,alias=name]=imp.trim().split(/\s+as\s+/);
       const entry=entries.find(e=>e.name===name);
-      if(entry)symbols.set(alias,entry);
+      if(entry){
+        symbols.set(alias,entry);
+        if(entry.deprecated)flag(m,'Deprecated: '+entry.name+(typeof entry.deprecated==='string'?' — '+entry.deprecated:''));
+      }
       else flag(m,'Check export '+name+' (type-only imports should use import type)');
     }
   }
@@ -31,7 +34,7 @@ export function analyze(source){
   for(const m of source.matchAll(/(?:color|background(?:-color)?)\s*:\s*['"]?#[a-f\d]{3,8}\b/gi))flag(m,'Review literal color against --rw-ink, --rw-surface and --rw-action-face');
   return results;
 }
-export function audit(){
+export function audit(rootDir='.'){
   let files=0,skipped=0;const issues=[];
   function walk(dir){
     for(const item of readdirSync(dir,{withFileTypes:true})){
@@ -44,6 +47,6 @@ export function audit(){
       for(const x of analyze(readFileSync(path,'utf8')))issues.push({path,...x});
     }
   }
-  walk('.');
+  walk(rootDir);
   return {files,skipped,issues};
 }

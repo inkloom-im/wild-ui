@@ -35,6 +35,7 @@ function call({ name, arguments: args } = {}) {
     const e=entries.find(e=>e.name===args.name&&e.kind==='Component');
     if(!e)return {issues:['Unknown or removed component']};
     const issues=[];
+    if(e.deprecated)issues.push('Deprecated component: '+e.name+(typeof e.deprecated==='string'?' — '+e.deprecated:''));
     for(const k of Object.keys(args.props)){
       const prop=e.props.find(p=>p.name===k);
       if(!prop&&!/^(data-|aria-|id$|key$|ref$|style$|className$|title$)/.test(k))issues.push('Undocumented: '+k);
@@ -49,7 +50,7 @@ function call({ name, arguments: args } = {}) {
   if (name === 'search_components' && typeof args?.query === 'string') {
     const q = args.query.toLowerCase();
     return entries.filter(e => (e.name+' '+e.kind+' '+e.zh+' '+e.en+' '+e.description+' '+e.props.map(p=>p.name).join(' ')).toLowerCase().includes(q))
-      .map(e => ({ name:e.name,kind:e.kind }));
+      .map(e => ({ name:e.name,kind:e.kind,...(e.deprecated ? { deprecated:e.deprecated } : {}) }));
   }
   if (name === 'get_component' && typeof args?.name === 'string')
     return entries.find(e => e.name === args.name);

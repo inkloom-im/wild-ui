@@ -39,13 +39,8 @@ if (!action || action === '--help') {
   console.error('Contrast on white',contrastRatio(brand,'#ffffff').toFixed(2),'on black',contrastRatio(brand,'#000000').toFixed(2));
   console.log(JSON.stringify(exportTokens({brand,font:key==='mono'?'mono':'system',radius:4,shadow:3}),null,2));
 } else if (action === 'doctor') {
-  const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
-  const app=existsSync('package.json')?JSON.parse(readFileSync('package.json','utf8')):{};
-  const deps={...app.devDependencies,...app.dependencies};
-  const installed=deps['wild-ui'];
-  console.log(JSON.stringify({ version:pkg.version, declared:installed??null, react:deps.react??null,
-    reviewUpgrade:!installed||installed!==pkg.version, components:names.length,
-    migration:'wild-ui migrate Button Card --dry-run',styles:'wild-ui/styles.css' },null,2));
+  const { doctor } = await import('./doctor.mjs');
+  console.log(JSON.stringify(doctor(), null, 2));
 } else if (action==='audit'){
   const {audit}=await import('./audit.mjs');
   console.log(JSON.stringify(audit(),null,2));

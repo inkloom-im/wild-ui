@@ -1,0 +1,23 @@
+[data-rw-recipe=product] .rw-slider{--rw-slider-track-radius:var(--rw-radius)}
+[data-rw-recipe=product] .rw-slider::-webkit-slider-runnable-track{border:var(--rw-border) solid var(--rw-strong)}
+[data-rw-recipe=product] .rw-slider::-moz-range-track{border:var(--rw-border) solid var(--rw-strong)}
+[data-rw-recipe=product] :is(.rw-skeleton-avatar,.rw-skeleton-bars>span,.rw-scroll-area-thumb){border-radius:var(--rw-radius)}
+[data-rw-recipe=product] .rw-scroll-area-thumb{background:var(--rw-strong)}
+[data-rw-recipe=product] .rw-button.rw-range-trigger{background:var(--rw-field-face,var(--rw-recessed))}
+[data-rw-recipe=product] :is(.rw-button.rw-range-trigger,.rw-button.rw-citation-trigger,.rw-avatar,.rw-scroll-area,.rw-chat-turn [data-role=user],.rw-bubble-copy){border:var(--rw-border) solid var(--rw-frame);border-radius:var(--rw-radius)}
+[data-rw-recipe=product] .rw-avatar{box-shadow:2px 2px 0 var(--rw-strong)}
+[data-rw-recipe=product] .rw-timeline li{border-inline-start:2px solid var(--rw-strong)}
+[data-rw-recipe=product] .rw-timeline li::before{border-radius:var(--rw-radius);border:2px solid var(--rw-strong);background:var(--rw-action-face);box-sizing:border-box}
+[data-rw-recipe=product] .rw-kbd{border:2px solid var(--rw-strong);box-shadow:2px 2px 0 var(--rw-strong);font-weight:700}
+[data-rw-recipe=product] .rw-tooltip{border:2px solid var(--rw-strong);box-shadow:3px 3px 0 var(--rw-action-face)}
+[data-rw-recipe=product] .rw-carousel-example{border:2px solid var(--rw-strong);box-shadow:var(--rw-card-shadow);background:#111;color:#fff}
+[data-rw-recipe=product] .rw-carousel-example[data-cover=indigo]{background:#1e3a5f}
+[data-rw-recipe=product] .rw-carousel-example[data-cover=olive]{background:#166534}
+[data-rw-recipe=product][data-rw-wildness=wild] .rw-switch-track::after{border-radius:var(--rw-radius)}
+[data-rw-recipe=product][data-rw-wildness=wild] .rw-alert{box-shadow:3px 3px 0 var(--rw-strong)}
+[data-rw-recipe=product][data-rw-wildness=wild] :is(.rw-chat-turn [data-role=user],.rw-bubble[data-align=end] .rw-bubble-copy){box-shadow:3px 3px 0 var(--rw-strong)}
+[data-rw-recipe=product][data-rw-wildness=wild] :is(.rw-static-table-frame,.rw-empty:not(.rw-table-state *,.ai-code-body *),.rw-plot:not(.home-showcase *),div.rw-stat-card:not(.rw-widget>:only-child),.rw-code-block pre,.rw-code-host,.rw-diff[data-kind],.rw-reasoning,.rw-artifact,.rw-description-list,.rw-query,.rw-kanban>section,.rw-dashboard>section,.rw-transfer fieldset,.rw-resizable,.rw-message-notice,.rw-suite-panel:not(.docs-live-playground .docs-example-preview>*),.rw-stage,.rw-skeleton:is([data-variant=card],[data-variant=table]):not(.rw-stat-card *),fieldset.rw-pro-stack,.rw-pro-preview,.rw-test-results[data-compact]){border:2px solid var(--rw-strong);box-shadow:var(--rw-card-shadow)}
+[data-rw-recipe=product][data-rw-wildness=wild] .rw-data-table:not([data-responsive=cards]:has(>.rw-data-cards)){border:1px solid var(--rw-strong);box-shadow:var(--rw-card-shadow)}
+[data-rw-recipe=product][data-rw-wildness=wild] .rw-data-table>table>thead th{border-block-end:2px solid var(--rw-strong)}
+[data-rw-recipe=product][data-rw-wildness=wild] .rw-diff[data-kind] .rw-code-block pre{box-shadow:none}
+[data-rw-recipe=product][data-rw-wildness=wild] :is(button.rw-stat-card,.rw-toggle-group,.rw-form-studio-versions,.rw-review-blocks,.rw-otp-slots>span,.rw-attachments:not(.rw-input-group-addon *),.rw-attachment-item,.rw-kanban article,.rw-mini,.rw-tool-details,.rw-plan-row,.rw-queue>ul>li,.rw-subagent-result,.rw-terminal-scroller .rw-message-viewport,.rw-stack-trace li,.rw-test-results-row:not(.rw-test-results[data-compact] *)){border:2px solid var(--rw-strong)}

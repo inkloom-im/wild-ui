@@ -4,13 +4,10 @@ import '../src/styles.css';
 import './workbench.css';
 import './site-system.css';
 const DocsApp = lazy(() => import('./docs-app').then(module => ({ default: module.DocsApp })));
-const Examples = lazy(() => import('./examples'));
 const ProductScenes = lazy(() => import('./product-scenes'));
-const Reference = lazy(() => import('./reference'));
 const Studio = lazy(() => import('./studio'));
 const Business = lazy(() => import('./business'));
 const AiLab = lazy(() => import('./ai-lab'));
-const Editing = lazy(() => import('./editing'));
 const Platform=lazy(()=>import('./platform'));
 const Workbench13=lazy(()=>import('./workbench13'));
 const Workbench12=lazy(()=>import('./workbench12'));
@@ -19,9 +16,7 @@ const Release = lazy(()=>import('./release'));
 const Playground = lazy(() => import('./playground'));
 const SystemDemo = lazy(() => import('./system-demo'));
 const NavigationPattern = lazy(() => import('./command-catalog').then(module => ({ default: module.NavigationPattern })));
-const AIWorkbench = lazy(() => import('./ai-workbench'));
 const ModelAdmin = lazy(() => import('./model-admin').then(module => ({ default: module.ModelAdmin })));
-const TaskQueueDemo = lazy(() => import('./task-queue').then(module => ({ default: module.TaskQueueDemo })));
 const RecordsDemo = lazy(() => import('./records').then(module => ({ default: module.RecordsDemo })));
 
 function slugify(name: string) {
@@ -91,27 +86,18 @@ function Entry() {
       <ProductScenes scene={route.endsWith('/assistant') ? 'assistant' : route.endsWith('/desk') ? 'desk' : 'tools'} />
     </Suspense>;
   }
-  if (route === '#/patterns/api' || route.startsWith('#/patterns/api/')) {
-    return <Suspense fallback={<p className="site-loading" role="status">正在加载 API…</p>}><Reference name={route.split('/')[3]}/></Suspense>;
-  }
-  const Lab = route === '#/patterns/2.1' ? Editing : route==='#/patterns/2.0'?Platform:/^#\/patterns\/1\.3(\/|$)/.test(route) ? Workbench13 : route === '#/patterns/1.2' ? Workbench12 : route === '#/patterns/1.1' ? Workbench11 : route === '#/patterns/v1' ? Release : route === '#/patterns/studio' ? Studio : route === '#/patterns/business' ? Business : route === '#/patterns/ai-lab' ? AiLab :
+  const Lab = route==='#/patterns/2.0'?Platform:/^#\/patterns\/1\.3(\/|$)/.test(route) ? Workbench13 : route === '#/patterns/1.2' ? Workbench12 : route === '#/patterns/1.1' ? Workbench11 : route === '#/patterns/v1' ? Release : route === '#/patterns/studio' ? Studio : route === '#/patterns/business' ? Business : route === '#/patterns/ai-lab' ? AiLab :
     route === '#/patterns/playground' ? Playground : null;
   if (Lab) return <Suspense fallback={<p className="site-loading" role="status">正在加载示例…</p>}><Lab/></Suspense>;
   if (route === '#/patterns/navigation') return <Suspense fallback={<SearchLoading/>}><SearchRoute><NavigationPattern /></SearchRoute></Suspense>;
-  if (route === '#/patterns/ai-workbench' || route === '#/patterns/ai-workbench/code') {
-    return <Suspense fallback={<p className="site-loading" role="status">正在加载工作台…</p>}><AIWorkbench codeMode={route.endsWith('/code')} /></Suspense>;
-  }
-  if (route === '#/patterns/model-admin' || route === '#/patterns/model-admin/virtual' || route === '#/patterns/model-admin/pagination') {
+  if (route === '#/patterns/model-admin/virtual' || route === '#/patterns/model-admin/pagination') {
     return <Suspense fallback={<p className="site-loading" role="status">正在加载模型管理台。</p>}>
       <ModelAdmin key={route} virtual={route.endsWith('/virtual')} large={route.endsWith('/pagination')} />
     </Suspense>;
   }
-  if (route === '#/patterns/task-queue') return <Suspense fallback={<p className="site-loading" role="status">正在加载后台任务队列…</p>}><TaskQueueDemo /></Suspense>;
   if (route === '#/patterns/records') return <Suspense fallback={<p className="site-loading" role="status">正在加载预设工作台…</p>}><RecordsDemo /></Suspense>;
-  if (route === '#/patterns/system' || route === '#/examples') {
-    return <Suspense fallback={<p className="site-loading" role="status">正在加载示例…</p>}>
-      {route === '#/patterns/system' ? <SystemDemo /> : <Examples />}
-    </Suspense>;
+  if (route === '#/patterns/system') {
+    return <Suspense fallback={<p className="site-loading" role="status">正在加载示例…</p>}><SystemDemo /></Suspense>;
   }
   return <Suspense fallback={<SearchLoading/>}><SearchRoute><DocsApp /></SearchRoute></Suspense>;
 }

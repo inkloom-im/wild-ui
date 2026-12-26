@@ -17,3 +17,4 @@ playwright-report/
 
 /public/changes.json
 /.pilot-builds/
+test/visual/*.spec.ts-snapshots/

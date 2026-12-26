@@ -6,6 +6,7 @@ import { flagshipExamples, showcaseProjects } from '../demo/showcase-data';
 
 interface Api {
   name: string; zh: string; en: string; kind: string;
+  deprecated?: string | boolean;
   props: { name: string; type: string; required: boolean }[];
 }
 
@@ -26,11 +27,12 @@ const groups = {
 const categories = new Map(Object.entries(groups).flatMap(([category, names]) => names.split(' ').map(name => [name, category] as const)));
 const api = () => JSON.parse(readFileSync('public/api.json', 'utf8')).entries as Api[];
 const slug = (name: string) => name.replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-const directory = () => api().map(({ name, kind, zh, en }) => ({
+const directory = () => api().map(({ name, kind, zh, en, deprecated }) => ({
   name, kind, zh, en, id: slug(name), group: categories.get(name) ?? '其他组件',
+  ...(deprecated ? { deprecated } : {}),
 }));
-const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const link = (path: string, label: string) => `<a href="${path}">${escape(label)}</a>`;
+const escapeHtml = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const link = (path: string, label: string) => `<a href="${path}">${escapeHtml(label)}</a>`;
 
 // Static host has no SPA fallback. Every public docs URL gets its own readable HTML,
 // title and canonical. The browser enhances that document with the same entry bundle.
@@ -59,9 +61,9 @@ export function docsPages(): Plugin {
           link('/docs/components', '基础组件'),
           link('/examples', '示例与案例'),
         ].join(' · ');
-        const page = layout.replace(/<title>.*?<\/title>/, () => `<title>${escape(title)}</title><link rel="canonical" href="https://ui.inkloom.im${path}">`)
-          .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}">`)
-          .replace('<div id="root"></div>', () => `<div id="root"><div class="ds-site"><div class="docs-static" data-rw-theme="light" data-rw-wildness="standard" data-rw-recipe="product" data-rw-density="comfortable"><header><nav aria-label="站点导航">${nav}</nav></header><main><h1>${escape(title.split(' / ')[0])}</h1><p>${escape(description)}</p>${body}</main></div></div></div>`);
+        const page = layout.replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(title)}</title><link rel="canonical" href="https://ui.inkloom.im${path}">`)
+          .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${escapeHtml(description)}">`)
+          .replace('<div id="root"></div>', () => `<div id="root"><div class="ds-site"><div class="docs-static" data-rw-theme="light" data-rw-wildness="standard" data-rw-recipe="product" data-rw-density="comfortable"><header><nav aria-label="站点导航">${nav}</nav></header><main><h1>${escapeHtml(title.split(' / ')[0])}</h1><p>${escapeHtml(description)}</p>${body}</main></div></div></div>`);
         const dir = join(root, path);
         mkdirSync(dir, { recursive: true });
         writeFileSync(join(dir, 'index.html'), page);
@@ -69,7 +71,7 @@ export function docsPages(): Plugin {
       const components = directory().filter(entry => entry.kind === 'Component');
       const entries = new Map(api().map(entry => [entry.name, entry]));
       const index = (ai: boolean) => components.filter(item => !ai || item.group.startsWith('AI ·')).map(item =>
-        `<li>${link('/docs/components/' + item.id, item.name)} · ${escape(item.zh)}</li>`).join('');
+        `<li>${link('/docs/components/' + item.id, item.name)} · ${escapeHtml(item.zh)}</li>`).join('');
       const archiveItems = [
         { label: '1.0 体验台', href: '/#/patterns/v1' },
         { label: '1.1 应用工作台', href: '/#/patterns/1.1' },
@@ -109,9 +111,9 @@ export function docsPages(): Plugin {
         '示例与案例 / Wild UI',
         '三个官方实战样板与正在使用 Wild UI 的真实项目展示墙。',
         '<h2 id="flagships">官方实战样板</h2><ul>' +
-        flagshipExamples.map(ex => `<li>${link(ex.href, ex.title)} · ${escape(ex.summary)}</li>`).join('') +
+        flagshipExamples.map(ex => `<li>${link(ex.href, ex.title)} · ${escapeHtml(ex.summary)}</li>`).join('') +
         '</ul><h2 id="showcase">正在使用 Wild UI 的项目</h2><ul>' +
-        showcaseProjects.map(p => `<li><strong>${escape(p.name)}</strong>（${escape(p.mode)}）· ${escape(p.summary)}</li>`).join('') +
+        showcaseProjects.map(p => `<li><strong>${escapeHtml(p.name)}</strong>（${escapeHtml(p.mode)}）· ${escapeHtml(p.summary)}</li>`).join('') +
         '</ul>',
       );
       for (const ex of flagshipExamples) {
@@ -122,7 +124,7 @@ export function docsPages(): Plugin {
           '<p>' + link('/examples', '返回示例与案例') + '</p><h2>核心组件</h2><ul>' +
           ex.components.map(name => {
             const target = components.find(item => item.name === name);
-            return target ? `<li>${link('/docs/components/' + target.id, name)} · ${escape(target.zh)}</li>` : `<li>${escape(name)}</li>`;
+            return target ? `<li>${link('/docs/components/' + target.id, name)} · ${escapeHtml(target.zh)}</li>` : `<li>${escapeHtml(name)}</li>`;
           }).join('') +
           '</ul>',
         );
@@ -132,20 +134,20 @@ export function docsPages(): Plugin {
         '版本归档 / Wild UI',
         '历史实验台保留用于回溯，不作为新版站点的主入口。',
         '<h2>历史版本</h2><ul>' +
-        archiveItems.map(item => `<li><a href="${item.href}">${escape(item.label)}</a></li>`).join('') +
+        archiveItems.map(item => `<li><a href="${item.href}">${escapeHtml(item.label)}</a></li>`).join('') +
         '</ul>',
       );
       for (const item of components) {
         const entry = entries.get(item.name)!;
         render('/docs/components/' + item.id, item.name + ' / Wild UI', item.zh,
           `<pre>import { ${item.name} } from 'wild-ui';\nimport 'wild-ui/styles.css';</pre><h2>API</h2><dl>` +
-          entry.props.map(p => `<dt>${escape(p.name)}${p.required ? ' · 必填' : ''}</dt><dd>${escape(p.type)}</dd>`).join('') + '</dl>');
+          entry.props.map(p => `<dt>${escapeHtml(p.name)}${p.required ? ' · 必填' : ''}</dt><dd>${escapeHtml(p.type)}</dd>`).join('') + '</dl>');
       }
       for (const guide of guides) {
         render(guide.id === 'introduction' ? '/docs' : '/docs/' + guide.id, guide.title + ' / Wild UI', guide.summary,
           '<nav>' + guides.map(g => link(g.id === 'introduction' ? '/docs' : '/docs/' + g.id, g.title)).join(' · ') + '</nav>' +
-          guide.sections.map(s => `<h2 id="${s.id}">${escape(s.title)}</h2><p>${escape(s.text)}</p>` +
-            (s.code ? '<pre>' + escape(s.code) + '</pre>' : '') + (s.links?.map(l => link(l.href, l.title)).join(' · ') ?? '')).join(''));
+          guide.sections.map(s => `<h2 id="${s.id}">${escapeHtml(s.title)}</h2><p>${escapeHtml(s.text)}</p>` +
+            (s.code ? '<pre>' + escapeHtml(s.code) + '</pre>' : '') + (s.links?.map(l => link(l.href, l.title)).join(' · ') ?? '')).join(''));
       }
       writeFileSync(join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         [...pages].map(path => `  <url><loc>https://ui.inkloom.im${path}</loc></url>`).join('\n') + '\n</urlset>\n');

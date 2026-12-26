@@ -412,3 +412,29 @@
   .p0-examples-grid { grid-template-columns: 1fr; }
   .docs-panel .docs-select-cases { padding: var(--site-space-3); }
 }
+
+.ds-deprecated-banner {
+  display: grid;
+  gap: var(--site-space-1);
+  margin-block-start: var(--site-space-4);
+  padding: var(--site-space-3) var(--site-space-4);
+  border: var(--rw-border) solid var(--rw-warning);
+  background: var(--rw-recessed);
+  color: var(--rw-ink);
+  font-size: var(--site-text-sm);
+}
+.ds-deprecated-banner strong {
+  color: var(--rw-warning);
+}
+.ds-deprecated-tag {
+  display: inline-block;
+  margin-inline-start: var(--site-space-2);
+  padding: 0 var(--site-space-1);
+  border: 1px solid var(--rw-warning);
+  color: var(--rw-warning);
+  font: 600 0.7rem/1.4 var(--site-font-code);
+  vertical-align: middle;
+}
+.ds-sidebar-deprecated > .ds-sidebar-summary {
+  color: var(--rw-muted);
+}

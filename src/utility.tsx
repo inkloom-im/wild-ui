@@ -1,5 +1,5 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
-import { classes } from './theme.js';
+import { classes } from './classes.js';
 
 export interface SeparatorProps extends Omit<ComponentPropsWithoutRef<'div'>,'children'|'role'|'aria-orientation'> {
   orientation?: 'horizontal'|'vertical';

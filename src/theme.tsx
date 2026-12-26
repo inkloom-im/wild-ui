@@ -1,6 +1,8 @@
 'use client';
 import { useLocale } from './locale.js';
 import { createContext, useContext, useRef, useState, type PointerEvent, type ComponentPropsWithoutRef, type CSSProperties } from 'react';
+import { classes } from './classes.js';
+export { classes };
 import { OverlayHost } from './overlay-host.js';
 
 export type Density = 'comfortable' | 'compact' | 'spacious';
@@ -72,5 +74,3 @@ export function Theme({ scheme = 'light', recipe, wildness = recipe === 'product
     <div ref={setHost} data-rw-overlays="" />
   </div>;
 }
-
-export const classes = (base: string, custom?: string) => custom ? base + ' ' + custom : base;

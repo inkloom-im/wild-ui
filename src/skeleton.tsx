@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { classes } from './theme.js';
+import { classes } from './classes.js';
 
 export interface SkeletonProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children'> {
   variant?: 'bar' | 'text' | 'card' | 'table' | 'list' | 'chart';

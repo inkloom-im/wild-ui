@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { classes } from './theme.js';
+import { classes } from './classes.js';
 
 export type InputGroupProps = ComponentPropsWithoutRef<'div'> & { layout?: 'stacked' | 'inline' };
 export function InputGroup({ children, className, layout, ...props }: InputGroupProps) {

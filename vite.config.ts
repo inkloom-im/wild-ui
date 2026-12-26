@@ -16,6 +16,10 @@ export default defineConfig(({ mode }) => {
       model: env.OPENAI_REVIEW_MODEL,
       qwenModel: env.WORKBENCH_REVIEW_QWEN_MODEL,
     })],
-    test: { environment: 'jsdom', include: ['test/**/*.test.tsx'] },
+    test: {
+      environment: 'jsdom',
+      include: ['test/**/*.test.tsx'],
+      maxWorkers: process.platform === 'win32' ? 1 : undefined,
+    },
   };
 });

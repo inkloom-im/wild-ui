@@ -1,3 +1,4 @@
+'use client';
 import { forwardRef, useId } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { classes } from './theme.js';
@@ -19,6 +20,7 @@ function Field({ id, label, description, error, children }: FieldHelp & { id: st
   </div>;
 }
 
+/** @deprecated Use Field + Input instead. Scheduled for removal in 3.0. */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({
   label, description, error, id: providedId, className, 'aria-describedby': extra, 'aria-invalid': invalid, ...props
 }, ref) {
@@ -30,6 +32,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   </Field>;
 });
 
+/** @deprecated Use Field + Textarea instead (avoids TextArea vs Textarea casing collision). Scheduled for removal in 3.0. */
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea({
   label, description, error, id: providedId, className, 'aria-describedby': extra, 'aria-invalid': invalid, rows = 4, ...props
 }, ref) {
@@ -43,6 +46,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
 
 export type SelectProps = FieldHelp & Omit<ComponentPropsWithoutRef<'select'>, 'size' | 'multiple'>;
 
+/** @deprecated Use ThemedSelect (or NativeSelect for native select options). Scheduled for removal in 3.0. */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({
   label, description, error, id: providedId, className, children,
   'aria-describedby': extra, 'aria-invalid': invalid, ...props

@@ -1,5 +1,5 @@
 import {forwardRef, type ComponentPropsWithoutRef} from 'react';
-import {classes} from './theme.js';
+import {classes} from './classes.js';
 export interface TableProps extends ComponentPropsWithoutRef<'table'> { label: string; }
 const Root=forwardRef<HTMLTableElement,TableProps>(function Table({label,className,...props},ref){
   return <div className="rw-static-table-frame" role="region" aria-label={label} tabIndex={0}>

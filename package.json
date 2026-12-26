@@ -49,6 +49,26 @@
       "types": "./dist/production/index.d.ts",
       "import": "./dist/production/index.js"
     },
+    "./ai": {
+      "types": "./dist/entries/ai.d.ts",
+      "import": "./dist/entries/ai.js"
+    },
+    "./data": {
+      "types": "./dist/entries/data.d.ts",
+      "import": "./dist/entries/data.js"
+    },
+    "./forms": {
+      "types": "./dist/entries/forms.d.ts",
+      "import": "./dist/entries/forms.js"
+    },
+    "./editor": {
+      "types": "./dist/entries/editor.d.ts",
+      "import": "./dist/entries/editor.js"
+    },
+    "./mobile": {
+      "types": "./dist/entries/mobile.d.ts",
+      "import": "./dist/entries/mobile.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./suite.css": "./dist/suite.css",
     "./advanced.css": "./dist/advanced.css",
@@ -65,11 +85,14 @@
     "check:design": "node scripts/check-design.mjs",
     "docs:check-examples": "node scripts/check-docs-examples.mjs",
     "docs:api": "node scripts/generate-api.mjs",
+    "new:component": "node scripts/new-component.mjs",
     "dev": "node scripts/generate-api.mjs && vite --host 127.0.0.1",
     "preview": "vite preview --outDir site-dist",
     "preview:worker": "pnpm run build:demo && wrangler dev",
     "deploy": "pnpm run build:demo && wrangler deploy",
     "typecheck": "tsc --noEmit",
+    "lint": "biome lint src cli scripts server && biome format src/suite src/workspace src/platform",
+    "format": "biome format --write src cli scripts server",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-css.mjs && node scripts/generate-api.mjs",
     "build:figma": "node scripts/build-figma.mjs && node --test scripts/test-figma.mjs",
     "build:demo": "node scripts/generate-api.mjs && vite build --outDir site-dist",
@@ -94,6 +117,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.0",
+    "@biomejs/biome": "2.6.12",
     "@playwright/test": "^1.56.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
@@ -127,11 +151,5 @@
     "katex": "0.19.1",
     "marked": "16.4.2",
     "qrcode.react": "4.2.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "workerd"
-    ]
   }
 }

@@ -33,14 +33,14 @@ export function useColumnMove(columns: readonly Column[], onChange: ColumnOrderP
   const dragging = Boolean(preview);
   useEffect(() => {
     if (!dragging) return;
-    function escape(event: KeyboardEvent) {
+    function onEscape(event: KeyboardEvent) {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
       cancel();
     }
-    window.addEventListener('keydown', escape, true);
-    return () => window.removeEventListener('keydown', escape, true);
+    window.addEventListener('keydown', onEscape, true);
+    return () => window.removeEventListener('keydown', onEscape, true);
   }, [dragging]);
 
   function move(source: string, target: string) {

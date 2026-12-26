@@ -1,5 +1,5 @@
 import {forwardRef, type ComponentPropsWithoutRef} from 'react';
-import {classes} from './theme.js';
+import {classes} from './classes.js';
 export interface LabelProps extends ComponentPropsWithoutRef<'label'> {
   requiredMark?: boolean;
 }

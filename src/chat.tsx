@@ -37,6 +37,7 @@ export interface PromptInputProps {
   value: string; onChange: (value: string) => void; onSend: () => void; onStop?: () => void;
   busy?: boolean; disabled?: boolean; label?: string; placeholder?: string; children?: ReactNode; toolbar?: ReactNode;
 }
+/** @deprecated Use Composer instead. Scheduled for removal in 3.0. */
 export function PromptInput({ value, onChange, onSend, onStop, busy, disabled, label, placeholder, children, toolbar }: PromptInputProps) {
   const en = useLocale() === 'en-US';
   if (label === undefined) label = en ? "Prompt" : '提示词';
@@ -62,6 +63,7 @@ export function PromptInput({ value, onChange, onSend, onStop, busy, disabled, l
 
 export interface ChatMessage { id: string; role: 'user' | 'assistant'; content: ReactNode; status?: 'streaming' | 'error' | 'stopped' }
 export interface MessageListProps { messages: readonly ChatMessage[]; empty?: ReactNode; onRetry?: (id: string) => void; retryDisabled?: boolean }
+/** @deprecated Use MessageScroller + Message or ChatWorkspace instead. Scheduled for removal in 3.0. */
 export function MessageList({ messages, empty, onRetry, retryDisabled }: MessageListProps) {
   const en = useLocale() === 'en-US';
   if (empty === undefined) empty = en ? "No messages yet." : '还没有消息。';
