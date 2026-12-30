@@ -130,6 +130,12 @@ export function docsPages(): Plugin {
         );
       }
       render(
+        '/examples/motion-lab',
+        '狂野动效与涂鸦实验室 / Wild UI',
+        '交互式体验 Wild UI 物理回弹、零依赖 FLIP 动效与 6 套美式街头涂鸦视觉方案。',
+        '<p>' + link('/examples', '返回示例与案例') + '</p><h2>实验室模块</h2><ul><li>美式涂鸦 6 大设计方案库</li><li>物理回弹与 2D FLIP 滑轨</li><li>全局命令面板原型</li><li>制图纸十字准线图</li><li>原位 FLIP 画廊与印章上传</li><li>行进墨线 DAG、流式光标与 InkDock</li></ul>',
+      );
+      render(
         '/docs/archive',
         '版本归档 / Wild UI',
         '历史实验台保留用于回溯，不作为新版站点的主入口。',

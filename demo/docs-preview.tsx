@@ -9,6 +9,7 @@ import { exportName, snippet } from './docs-snippet';
 import { ApiExample, ButtonExamples } from './docs-detail';
 import { byExport } from './docs-directory';
 import { DemoSelect } from './demo-select';
+import { useSiteGraffiti, useSiteSpray } from './site-prefs';
 
 const SelectScenarios = lazy(() => import('./select-scenarios'));
 const playgroundComponents = catalog.map(item => ({ value: item.id, label: item.name + ' · ' + item.title }));
@@ -37,12 +38,14 @@ function PreviewControl({ control, state, update }: {
 
 export function PlaygroundCatalog({ dark, compact, wildness }: { dark: boolean; compact: boolean; wildness: Wildness }) {
   const [id, select] = useState('button');
+  const graffiti = useSiteGraffiti();
+  const spray = useSiteSpray();
   const spec = catalog.find(entry => entry.id === id) ?? catalog[0];
   return <div className="rw-pro-stack">
     <DemoSelect label={'交互示例 · ' + catalog.length} options={playgroundComponents} value={spec.id}
       onValueChange={id => { if (id !== null) select(id); }}/>
     <a href={'#/patterns/api/'+exportName(spec)}>查阅 {spec.name} 的类型和参数 ↗</a>
-    <Theme recipe="product" scheme={dark ? 'dark' : 'light'} wildness={wildness} density={compact ? 'compact' : 'comfortable'} className="rw-pro-stack">
+    <Theme recipe="product" scheme={dark ? 'dark' : 'light'} wildness={wildness} graffiti={graffiti} spray={spray} density={compact ? 'compact' : 'comfortable'} className="rw-pro-stack">
       <Suspense fallback={<p role="status">正在加载预览…</p>}>
         <ComponentPage key={spec.id} spec={spec} scheme={dark ? 'dark' : 'light'} wildness={wildness} embedded compact={compact}/>
       </Suspense>

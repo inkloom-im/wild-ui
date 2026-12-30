@@ -5,13 +5,18 @@ import { ExamplePanel } from './docs-code';
 import { designMeta, designToc } from './design-meta';
 import { agentScenes } from './agent-scenes';
 import { guides, type Guide } from './guides';
-import { useSiteTheme, useSiteWildness, saveSiteTheme, saveSiteWildness } from './site-prefs';
+import {
+  useSiteTheme, useSiteWildness, useSiteGraffiti, useSiteSpray,
+  saveSiteTheme, saveSiteWildness, saveSiteGraffiti, saveSiteSpray,
+  type SiteSpray,
+} from './site-prefs';
 import {
   components, componentPath, sections, specimens, isAI, links,
   guideLinks, guidePath, findDocs, subcomponentParent, getSubcomponents, getDirectoryStats, type Item,
 } from './docs-directory';
 import './docs.css';
 import './docs-site.css';
+import './site-graffiti.css';
 
 const ProductionFoundations = lazy(() => import('./production-foundations').then(m => ({ default: m.ProductionFoundations })));
 const ComponentPage = lazy(() => import('./docs-preview').then(m => ({ default: m.ComponentPage })));
@@ -23,6 +28,7 @@ const ExamplesHubPage = lazy(() => import('./examples-hub').then(m => ({ default
 const CodingAgentExample = lazy(() => import('./examples-hub').then(m => ({ default: m.CodingAgentExample })));
 const ResearchEditorialExample = lazy(() => import('./examples-hub').then(m => ({ default: m.ResearchEditorialExample })));
 const ModelOperationsExample = lazy(() => import('./examples-hub').then(m => ({ default: m.ModelOperationsExample })));
+const MotionLabPage = lazy(() => import('./motion-lab').then(m => ({ default: m.MotionLabPage })));
 
 export { PlaygroundCatalog } from './docs-preview';
 
@@ -32,6 +38,44 @@ const levels = [
   { value: 'standard', label: '标准' },
   { value: 'wild', label: '狂野' },
 ];
+const spraySwatches: readonly { id: SiteSpray; label: string; color: string }[] = [
+  { id: 'taxi', label: '色板：暖赭金', color: '#F4C430' },
+  { id: 'subway', label: '色板：印画朱砂', color: '#E85D4A' },
+  { id: 'cyan', label: '色板：钴釉青', color: '#5CC8E6' },
+  { id: 'lime', label: '色板：苔藓青柠', color: '#A7D948' },
+];
+
+function GraffitiControls({
+  graffiti,
+  spray,
+  className,
+}: {
+  graffiti: boolean;
+  spray: SiteSpray;
+  className?: string;
+}) {
+  return <div className={className ? 'ds-graffiti ' + className : 'ds-graffiti'} role="group" aria-label="街头涂鸦与喷漆色板">
+    <button
+      type="button"
+      className="ds-graffiti-toggle rw-nav-key"
+      aria-pressed={graffiti}
+      aria-label="切换街头涂鸦层"
+      onClick={() => saveSiteGraffiti(!graffiti)}
+    >涂鸦</button>
+    <div className="ds-spray-swatches" role="group" aria-label="喷漆色板">
+      {spraySwatches.map(item => <button
+        key={item.id}
+        type="button"
+        className="ds-spray-swatch"
+        style={{ backgroundColor: item.color }}
+        aria-label={item.label}
+        aria-pressed={spray === item.id}
+        title={item.label}
+        onClick={() => saveSiteSpray(item.id)}
+      />)}
+    </div>
+  </div>;
+}
 const mainLinks = [
   { title: '文档', href: '/docs' },
   { title: '设计理念', href: '/design' },
@@ -188,7 +232,7 @@ function DetailPage({ item, scheme, wildness }: { item: Item } & ThemeProps) {
   </>;
 }
 
-function Sidebar({ path, ai }: { path: string; ai: boolean }) {
+function Sidebar({ path, ai, graffiti, spray }: { path: string; ai: boolean; graffiti: boolean; spray: SiteSpray }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const side = ref.current;
@@ -212,6 +256,7 @@ function Sidebar({ path, ai }: { path: string; ai: boolean }) {
       <h2>站点导航</h2>
       {mainLinks.map(link => <a className="rw-nav-key" key={link.href} href={link.href}
         aria-current={path === link.href || (link.href === '/examples' && path.startsWith('/examples/')) ? 'page' : undefined}>{link.title}</a>)}
+      <GraffitiControls className="ds-graffiti-mobile" graffiti={graffiti} spray={spray}/>
     </div>
     <h2>快速上手</h2>
     {guideLinks.map(link => <a className="rw-nav-key" key={link.href} href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.title}</a>)}
@@ -305,6 +350,8 @@ export function DocsApp() {
   const previousPath = useRef(path);
   const scheme = useSiteTheme();
   const wildness = useSiteWildness();
+  const graffiti = useSiteGraffiti();
+  const spray = useSiteSpray();
   const [open, menu] = useState(false);
   const main = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -314,7 +361,8 @@ export function DocsApp() {
   const isCodingExample = path === '/examples/coding-agent';
   const isResearchExample = path === '/examples/research-editorial';
   const isModelOpsExample = path === '/examples/model-operations';
-  const isExamples = isExamplesHub || isCodingExample || isResearchExample || isModelOpsExample;
+  const isMotionLab = path === '/examples/motion-lab';
+  const isExamples = isExamplesHub || isCodingExample || isResearchExample || isModelOpsExample || isMotionLab;
   const hideSidebar = home || isDesign || isExamples;
   const guide = guides.find(g => guidePath(g.id) === path);
   const ai = path === '/docs/agent' || path === '/docs/ai-elements';
@@ -336,6 +384,7 @@ export function DocsApp() {
     '/examples/coding-agent': 'Coding Agent 审批工作台',
     '/examples/research-editorial': '深度研究与稿件审阅台',
     '/examples/model-operations': '模型路由与 Token 运营台',
+    '/examples/motion-lab': '狂野动效与涂鸦实验室',
     '/docs/archive': '版本归档',
   };
   const title = home
@@ -420,7 +469,7 @@ export function DocsApp() {
     (widePreview ? ' ds-wide-preview' : '') +
     (open ? ' ds-menu-open' : '');
 
-  return <Theme recipe="product" className="docs-shell" scheme={scheme} wildness={wildness} onClick={follow}>
+  return <Theme recipe="product" className="docs-shell" scheme={scheme} wildness={wildness} graffiti={graffiti} spray={spray} onClick={follow}>
     <header className="site-mast docs-bar">
       <a href={path + '#main-docs'} className="ds-skip" onClick={event => {
         event.preventDefault(); main.current?.focus(); main.current?.scrollIntoView();
@@ -431,6 +480,7 @@ export function DocsApp() {
           <a className="rw-nav-key" key={link.href} href={link.href} aria-current={!home && active === link.href ? 'page' : undefined}>{link.title}</a>)}</nav>
         <Search/>
         <span className="ds-wildness"><DemoSelect label="视觉强度" value={wildness} options={levels} onValueChange={value => { if (value) saveSiteWildness(value as Wildness); }}/></span>
+        <GraffitiControls className="ds-graffiti-bar" graffiti={graffiti} spray={spray}/>
         <a className="ds-github rw-nav-key" href={repo}>GitHub ↗</a>
         <span className="ds-theme"><Switch label="暗色" checked={scheme === 'dark'} onChange={e => saveSiteTheme(e.currentTarget.checked ? 'dark' : 'light')}/></span>
         <IconButton ref={opener} variant="secondary" className="ds-menu" aria-expanded={open}
@@ -439,7 +489,7 @@ export function DocsApp() {
       </div>
     </header>
     <div className={layoutClass}>
-      {(!hideSidebar || open) && <Sidebar path={path} ai={ai}/>}
+      {(!hideSidebar || open) && <Sidebar path={path} ai={ai} graffiti={graffiti} spray={spray}/>}
       <main id="main-docs" inert={open || undefined} ref={main} tabIndex={-1} className="docs-main">
         {!hideSidebar && <div className="ds-tools">
           <a href={location.hash.startsWith('#/') ? '#/' : index ? '/docs' : '/docs/components'} className="ds-back rw-nav-key">
@@ -458,6 +508,7 @@ export function DocsApp() {
             isCodingExample ? <CodingAgentExample scheme={scheme} wildness={wildness}/> :
             isResearchExample ? <ResearchEditorialExample scheme={scheme} wildness={wildness}/> :
             isModelOpsExample ? <ModelOperationsExample scheme={scheme} wildness={wildness}/> :
+            isMotionLab ? <MotionLabPage scheme={scheme} wildness={wildness}/> :
             guide ? <GuidePage guide={guide}/> :
             path === '/docs/archive' ? <ArchivePage/> :
             index ? <CatalogPage key={'catalog:' + path} ai={ai}/> :

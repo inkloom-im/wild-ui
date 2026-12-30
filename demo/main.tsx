@@ -32,6 +32,7 @@ function legacyPath(hash: string) {
   if (hash === '#/patterns/ai-workbench' || hash === '#/patterns/ai-workbench/code') return '/examples/coding-agent';
   if (hash === '#/patterns/2.1') return '/examples/research-editorial';
   if (hash === '#/patterns/model-admin' || hash === '#/patterns/task-queue') return '/examples/model-operations';
+  if (hash === '#/patterns/motion-lab') return '/examples/motion-lab';
   return undefined;
 }
 

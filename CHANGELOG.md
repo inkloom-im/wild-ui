@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2.3.0 · 2026-12-30
+
+- `<Theme>` 与 `DesignProvider` 新增可选 `graffiti?: boolean` 与 `spray?: 'taxi' | 'subway' | 'cyan' | 'lime'` 主题轴（暖赭金 / 印画朱砂 / 钴釉青 / 苔藓青柠四套孔版印画色板，嵌套边界自动隔离，未启用时保持零变动）。
+- 核心 `Segmented` 接入 SSR 安全的 2D 换行兼容 FLIP 滑块、移动漆滴与切换火花；核心 `Slider` 接入同色系孔版斜纹填充条、挤压回弹刻槽方钮、方向倾斜悬浮数值气泡与松手火花。
+- 新增 `src/styles/graffiti.css` 覆盖全量基础、表单、数据、浮层与 AI/Agent 组件（含 `Confirmation` 盖章回弹与放射墨线、`AgentStudio` 运行虚线边，同时严格保持嵌套 `Plan`、`Checkpoint` 与状态徽标平实克制，CSS 压缩体积稳居 40 KB 预算内）。
+- 文档站新增顶栏全局涂鸦开关与 4 色喷漆切换、全站孔版印画主题层（`demo/site-graffiti.css`）及 `/examples/motion-lab` 交互式动效与涂鸦实验室。
+
 ## 2.2.0 · 2026-12-17
 
 - Product 配方（`recipe="product"`）全面升级为 Classic Neo-Brutalism（狂野风）视觉体系：采用 `#FFFFFF` / `#F4F3EE` / `#111111` / `#FFD43B` / `#FFF9DB` 明暗高对比色板、0px 锐利直角、`2px` 黑框与零模糊硬偏移投影，保留 Classic 配方向后兼容。

@@ -18,6 +18,7 @@ export function useDensity(includeSpacious=false) {
 export type Wildness = 'restrained' | 'standard' | 'wild';
 export type ColorScheme = 'light' | 'dark';
 export type ThemeRecipe = 'product';
+export type GraffitiSpray = 'taxi' | 'subway' | 'cyan' | 'lime';
 export type WildThemeStyle = CSSProperties & Partial<Record<`--rw-${string}`, string | number>>;
 export interface ThemeProps extends Omit<ComponentPropsWithoutRef<'div'>, 'style'> {
   density?: Density;
@@ -25,10 +26,14 @@ export interface ThemeProps extends Omit<ComponentPropsWithoutRef<'div'>, 'style
   wildness?: Wildness;
   /** Opt in to quiet work surfaces and high-emphasis primary actions. */
   recipe?: ThemeRecipe;
+  /** Opt in to the Wild × American Street Graffiti surface system. */
+  graffiti?: boolean;
+  /** Graffiti spray accent palette when `graffiti` is enabled. */
+  spray?: GraffitiSpray;
   style?: WildThemeStyle;
 }
 
-export function Theme({ scheme = 'light', recipe, wildness = recipe === 'product' ? 'wild' : 'standard', density, children, ...props }: ThemeProps) {
+export function Theme({ scheme = 'light', recipe, graffiti, spray, wildness = recipe === 'product' ? 'wild' : 'standard', density, children, ...props }: ThemeProps) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   // Touch browsers may defer :active until release. Mirror contact only: the browser
   // still owns pointer capture, scrolling, focus, and activation (including cancellation).
@@ -51,7 +56,7 @@ export function Theme({ scheme = 'light', recipe, wildness = recipe === 'product
   const inherited = useDensity(true);
   const resolved = density ?? inherited;
   const locale = useLocale();
-  return <div lang={locale} {...props} data-rw-density={resolved} data-rw-theme={scheme} data-rw-wildness={wildness} data-rw-recipe={recipe}
+  return <div lang={locale} {...props} data-rw-density={resolved} data-rw-theme={scheme} data-rw-wildness={wildness} data-rw-recipe={recipe} data-rw-graffiti={graffiti ? 'on' : undefined} data-rw-spray={spray}
     onPointerDownCapture={event => {
       props.onPointerDownCapture?.(event);
       if (wildness !== 'wild' || !event.isPrimary || event.pointerType !== 'touch' || event.defaultPrevented) return;

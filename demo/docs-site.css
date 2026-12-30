@@ -24,7 +24,7 @@
 .docs-shell .docs-bar { background: var(--rw-paper); border-block-end: 2px solid var(--rw-strong); }
 .docs-bar-inner {
   box-sizing: border-box; min-height: var(--ds-top); padding-block: 0;
-  justify-content: start; gap: clamp(var(--site-space-2), 1.4vw, var(--site-space-6));
+  justify-content: start; gap: clamp(var(--site-space-2), 1vw, var(--site-space-4));
 }
 .docs-brand { flex-shrink: 0; }
 .docs-bar-inner > nav {
@@ -34,14 +34,50 @@
 .docs-bar-inner > nav a { white-space: nowrap; padding-inline: var(--site-space-2); }
 .docs-bar-inner > nav a, .ds-theme .rw-switch, .ds-github { min-height: var(--site-hit); display: inline-flex; align-items: center; }
 .ds-theme, .ds-github { font-size: var(--site-text-sm); white-space: nowrap; }
-.ds-wildness { flex: 0 1 8.75rem; min-inline-size: 7.5rem; }
+.ds-wildness { flex: 0 1 7.25rem; min-inline-size: 6.25rem; }
 .ds-wildness .rw-field { display: block; position: relative; }
 .ds-wildness .rw-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-wildness .rw-themed-select-trigger { min-block-size: var(--site-hit); inline-size: 100%; }
+.ds-graffiti { display: inline-flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+.ds-graffiti-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-block-size: 1.75rem; padding-inline: 0.48rem;
+  border: 2px solid var(--rw-strong); border-radius: 0;
+  background: var(--rw-surface); color: var(--rw-ink);
+  font: var(--site-weight-strong) var(--site-text-xs)/1 var(--site-font-ui);
+  white-space: nowrap; cursor: pointer; box-shadow: none;
+}
+.ds-graffiti-toggle:hover {
+  background: var(--rw-selection); color: var(--rw-selection-ink);
+}
+.ds-graffiti-toggle[aria-pressed="true"] {
+  background: var(--rw-spray, #FFD43B); color: #111111;
+  box-shadow: 2px 2px 0 var(--rw-strong);
+}
+.ds-graffiti-toggle[aria-pressed="true"]:hover {
+  background: var(--rw-spray, #FFD43B); color: #111111;
+}
+.ds-spray-swatches { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ds-spray-swatch {
+  box-sizing: border-box; inline-size: 14px; block-size: 14px; padding: 0;
+  border: 2px solid var(--rw-strong); border-radius: 0;
+  cursor: pointer; flex: none; forced-color-adjust: none;
+}
+.ds-spray-swatch[aria-pressed="true"] {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--rw-strong);
+}
+@media (forced-colors: active) {
+  .ds-graffiti-toggle[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight; color: HighlightText; box-shadow: none;
+  }
+}
+.ds-graffiti-mobile { margin-block-start: var(--site-space-2); padding-inline: var(--site-space-3); }
 .ds-github { padding-inline: var(--site-space-3); box-shadow: none; text-decoration: none; }
 .docs-shell .ds-github:hover { background: var(--rw-selection); color: var(--rw-selection-ink); text-decoration: none; }
 .ds-github:is(:active, [data-rw-contact]) { background: var(--rw-role-press); box-shadow: var(--rw-contact-shadow); }
-.ds-search { flex: 0 1 16rem; margin-inline-start: auto; position: relative; min-inline-size: 0; }
+.ds-search { flex: 0 1 13.5rem; margin-inline-start: auto; position: relative; min-inline-size: 0; }
 .ds-search .rw-input {
   box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--site-hit); padding-block: var(--site-space-1);
   padding-inline: 2.35rem 3.4rem;
@@ -351,6 +387,10 @@
   .docs-primary .docs-preview:has(.docs-controls), .docs-preview:has(.docs-controls) { grid-template-columns: minmax(0,1fr); }
   .docs-controls { border-left: 0; border-top-color: var(--site-rule); }
 }
+@media (max-width: 77.5rem) {
+  .ds-search kbd { display: none; }
+  .ds-search .rw-input { padding-inline-end: 0.75rem; }
+}
 @media (max-width: 1180px) {
   .docs-bar-inner > .ds-github { display: none; }
   .docs-brand small { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
@@ -369,6 +409,7 @@
   .docs-shell { --ds-top: 4rem; }
   .docs-bar-inner { gap: var(--site-space-3); flex-wrap: nowrap; }
   .docs-bar-inner > nav { display: none; }
+  .ds-graffiti-bar { display: none; }
   .ds-layout { display: block; }
   .ds-sidebar { display: none; }
   .ds-mobile-nav { display: block; padding-block-end: var(--site-space-3); margin-block-end: var(--site-space-3); border-block-end: 1px solid var(--rw-divider); }

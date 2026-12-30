@@ -44,6 +44,7 @@ import {
   showcaseProjects,
   type FlagshipExample,
 } from './showcase-data';
+import { useSiteGraffiti, useSiteSpray } from './site-prefs';
 import './examples-hub.css';
 
 type ExampleThemeProps = { scheme: ColorScheme; wildness: Wildness };
@@ -58,6 +59,36 @@ export function ExamplesHubPage() {
           用三个可直接操作的官方实战样板，体验 Wild UI 如何承载完整的 Agent 产品工作流；同时浏览正在生产或试点中使用 Wild UI 的真实项目。
         </p>
       </header>
+
+      <Card
+        className="examples-flagship-card"
+        style={{
+          padding: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '1rem 1.5rem',
+        }}
+      >
+        <div style={{ display: 'grid', gap: '0.4rem', minInlineSize: 0, flex: '1 1 22rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+            <Badge tone="warning">NEW LAB</Badge>
+            <p className="examples-hub-kicker" style={{ margin: 0 }}>MOTION &amp; GRAFFITI / 06 STATIONS</p>
+          </div>
+          <h2 style={{ margin: 0, fontSize: 'clamp(1.25rem, 2vw, 1.55rem)', color: 'var(--rw-ink)' }}>
+            Wild × 美式涂鸦动效实验室
+          </h2>
+          <p className="examples-hub-lede" style={{ fontSize: '0.94rem' }}>
+            一站式交互体验物理回弹、2D FLIP 滑轨、火漆盖章、命令面板、十字准线图表、原位灯箱与 6 套美式街头涂鸦视觉方案。
+          </p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <Button variant="primary" asChild>
+            <a href="/examples/motion-lab">进入实验室 →</a>
+          </Button>
+        </div>
+      </Card>
 
       <section id="flagships" className="examples-hub-section" aria-labelledby="flagships-title">
         <div className="examples-hub-section-head">
@@ -570,6 +601,8 @@ const codingPresets: readonly CodingTaskPreset[] = [
 ];
 
 export function CodingAgentExample({ scheme, wildness }: ExampleThemeProps) {
+  const graffiti = useSiteGraffiti();
+  const spray = useSiteSpray();
   const [presetId, setPresetId] = useState<CodingTaskPreset['id']>('button-build');
   const preset = codingPresets.find((p) => p.id === presetId)!;
   const [selectedFileId, setSelectedFileId] = useState<string>(preset.defaultFileId);
@@ -642,7 +675,7 @@ export function CodingAgentExample({ scheme, wildness }: ExampleThemeProps) {
   };
 
   return (
-    <Theme scheme={scheme} wildness={wildness} recipe="product" className="flagship-demo" data-example-id="coding-agent">
+    <Theme scheme={scheme} wildness={wildness} recipe="product" graffiti={graffiti} spray={spray} className="flagship-demo" data-example-id="coding-agent">
       <ExampleToolbar
         id="coding-agent"
         kicker="FLAGSHIP 01 / CODING AGENT"
@@ -870,6 +903,8 @@ const initialParagraphs: readonly ArticleParagraph[] = [
 type ParagraphDecision = 'original' | 'accepted' | 'rejected' | 'edited';
 
 export function ResearchEditorialExample({ scheme, wildness }: ExampleThemeProps) {
+  const graffiti = useSiteGraffiti();
+  const spray = useSiteSpray();
   const [texts, setTexts] = useState<Record<string, string>>(() =>
     Object.fromEntries(initialParagraphs.map((p) => [p.id, p.original])),
   );
@@ -972,7 +1007,7 @@ export function ResearchEditorialExample({ scheme, wildness }: ExampleThemeProps
   };
 
   return (
-    <Theme scheme={scheme} wildness={wildness} recipe="product" className="flagship-demo" data-example-id="research-editorial">
+    <Theme scheme={scheme} wildness={wildness} recipe="product" graffiti={graffiti} spray={spray} className="flagship-demo" data-example-id="research-editorial">
       <ExampleToolbar
         id="research-editorial"
         kicker="FLAGSHIP 02 / RESEARCH & EDITORIAL"
@@ -1306,6 +1341,8 @@ const routeStatusBadge: Record<RouteStatus, { label: string; tone: 'success' | '
 };
 
 export function ModelOperationsExample({ scheme, wildness }: ExampleThemeProps) {
+  const graffiti = useSiteGraffiti();
+  const spray = useSiteSpray();
   const [tier, setTier] = useState<BudgetTier>('standard');
   const [activeModel, setActiveModel] = useState<string>('balanced');
   const [routes, setRoutes] = useState<readonly RouteRow[]>(initialRoutes);
@@ -1519,7 +1556,7 @@ export function ModelOperationsExample({ scheme, wildness }: ExampleThemeProps) 
   ];
 
   return (
-    <Theme scheme={scheme} wildness={wildness} recipe="product" className="flagship-demo" data-example-id="model-operations">
+    <Theme scheme={scheme} wildness={wildness} recipe="product" graffiti={graffiti} spray={spray} className="flagship-demo" data-example-id="model-operations">
       <ExampleToolbar
         id="model-operations"
         kicker="FLAGSHIP 03 / MODEL OPERATIONS"

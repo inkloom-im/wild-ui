@@ -5,6 +5,7 @@ import { examples } from './api-examples';
 import source from './api-examples.tsx?raw';
 import { ExamplePanel } from './docs-code';
 import { DemoSelect } from './demo-select';
+import { useSiteGraffiti, useSiteSpray } from './site-prefs';
 import './live-reference.css';
 
 type Prop = { name: string; type: string };
@@ -29,6 +30,8 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
   const Example = examples[name];
   if (!Example) return null;
   const dark = darkOverride ?? initialDark;
+  const graffiti = useSiteGraffiti();
+  const spray = useSiteSpray();
   const locale = en ? 'en-US' : 'zh-CN';
   const mode = dark ? 'dark' : 'light';
   const density = dense ? 'compact' : 'comfortable';
@@ -91,7 +94,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
     <ExamplePanel primary={primary} title={name + ' · ' + scenes[scene]} en={en}
       code={standalone(name, values, locale, mode, density, scene, other, wildness)}>
       <LocaleProvider locale={locale}>
-        <Theme recipe="product" scheme={mode} density={density} wildness={wildness} className="rw-suite-panel" data-example={name}>
+        <Theme recipe="product" scheme={mode} density={density} wildness={wildness} graffiti={graffiti} spray={spray} className="rw-suite-panel" data-example={name}>
           {scene === 'business' ? (
             <Card>
               <CardHeader><CardTitle>Atlas / {name}</CardTitle></CardHeader>
@@ -114,7 +117,7 @@ export function LiveReference({ name, props, en, initialDark = false, primary = 
           return <ExamplePanel key={key} title={key || (en ? 'Dark' : '深色')} en={en}
             code={standalone(name, state, locale, tone, density, 'basic', undefined, wildness)}>
             <LocaleProvider locale={locale}>
-              <Theme recipe="product" scheme={tone} density={density} wildness={wildness} className="rw-suite-panel">
+              <Theme recipe="product" scheme={tone} density={density} wildness={wildness} graffiti={graffiti} spray={spray} className="rw-suite-panel">
                 <Example {...state} />
               </Theme>
             </LocaleProvider>
